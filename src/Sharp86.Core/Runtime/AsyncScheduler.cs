@@ -1,0 +1,88 @@
+using Sharp86.Cpu;
+
+namespace Sharp86.Runtime;
+
+/// <summary>
+/// Source of asynchronous events that call back into the guest (multimedia timers, finished
+/// audio buffers, …). On Windows these callbacks run on other threads; Sharp86 runs them on its
+/// single CPU between instructions or API calls.
+/// </summary>
+public interface IAsyncSource
+{
+    /// <summary>Cheap check whether <see cref="Poll"/> has something to do right now.</summary>
+    bool HasDueWork { get; }
+
+    /// <summary>Runs all due callbacks (may call <see cref="Emulator.CallGuest"/>).</summary>
+    void Poll();
+}
+
+/// <summary>
+/// Delivers asynchronous guest callbacks. It is serviced every 4096 instructions, before each API
+/// call and while the guest sleeps or waits. The interrupted guest context (registers, flags,
+/// last error) is saved and restored around the callbacks, like a thread switch.
+/// </summary>
+public sealed class AsyncScheduler(Emulator emu)
+{
+    readonly List<IAsyncSource> _sources = [];
+    bool _inService;
+
+    /// <summary>True if at least one source is registered.</summary>
+    public bool Active => _sources.Count > 0;
+
+    public void Register(IAsyncSource source) { if (!_sources.Contains(source)) _sources.Add(source); }
+    public void Unregister(IAsyncSource source) => _sources.Remove(source);
+
+    public void Service()
+    {
+        if (_inService || _sources.Count == 0) return;
+        IAsyncSource? due = null;
+        foreach (var s in _sources) if (s.HasDueWork) { due = s; break; }
+        if (due == null) return;
+
+        var cpu = emu.Cpu;
+        var regs = (uint[])cpu.R.Clone();
+        uint eip = cpu.Eip, flags = cpu.Eflags, lastError = emu.LastError;
+        _inService = true;
+        try
+        {
+            foreach (var s in _sources.ToArray()) if (s.HasDueWork) s.Poll();
+        }
+        finally
+        {
+            _inService = false;
+            Array.Copy(regs, cpu.R, 8);
+            cpu.Eip = eip;
+            cpu.Eflags = flags;
+            emu.LastError = lastError;
+        }
+    }
+
+    /// <summary>Sleeps for the given time while still delivering asynchronous callbacks.</summary>
+    public void Sleep(uint ms)
+    {
+        emu.Console.Flush();
+        if (!Active)
+        {
+            if (ms > 0 && ms != uint.MaxValue) Thread.Sleep((int)Math.Min(ms, int.MaxValue));
+            return;
+        }
+        WaitUntil(() => false, ms);
+    }
+
+    /// <summary>
+    /// Waits until <paramref name="condition"/> becomes true or the timeout (ms, uint.MaxValue = infinite)
+    /// expires, delivering asynchronous callbacks meanwhile. Returns the final value of the condition.
+    /// </summary>
+    public bool WaitUntil(Func<bool> condition, uint ms)
+    {
+        long deadline = ms == uint.MaxValue ? long.MaxValue : Environment.TickCount64 + ms;
+        while (true)
+        {
+            Service();
+            if (condition()) return true;
+            long left = deadline - Environment.TickCount64;
+            if (left <= 0) return false;
+            Thread.Sleep((int)Math.Min(left, 1));
+        }
+    }
+}

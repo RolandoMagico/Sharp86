@@ -1,0 +1,9 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Simulation of kernel32.dll (incl. api-ms-win-core-*, kernelbase.dll): every exported function is a class of its own -->
+  <PropertyGroup>
+    <RootNamespace>Sharp86.Kernel32</RootNamespace>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../Sharp86.Core/Sharp86.Core.csproj" />
+  </ItemGroup>
+</Project>

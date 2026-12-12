@@ -1,0 +1,137 @@
+using Sharp86.Core;
+
+namespace Sharp86.Loader;
+
+/// <summary>
+/// A resource type or name as Windows passes it: an integer ID (MAKEINTRESOURCE, pointer value
+/// below 0x10000) or a string. A string of the form "#123" means ID 123.
+/// </summary>
+public readonly record struct ResId(ushort Id, string? Name)
+{
+    public static ResId FromId(ushort id) => new(id, null);
+
+    public static ResId FromString(string s) =>
+        s.StartsWith('#') && ushort.TryParse(s.AsSpan(1), out ushort id) ? new(id, null) : new(0, s);
+
+    /// <summary>Reads a resource name argument from guest memory (ANSI or UTF-16).</summary>
+    public static ResId Read(Memory mem, uint p, bool wide, Func<uint, string> readAnsi) =>
+        (p >> 16) == 0 ? FromId((ushort)p) : FromString(wide ? mem.ReadUtf16(p) : readAnsi(p));
+
+    public bool IsId => Name == null;
+    public override string ToString() => Name ?? "#" + Id;
+}
+
+/// <summary>
+/// Reads the resource section (.rsrc) of a module that is mapped into guest memory.
+/// The tree has three levels: type → name → language; leaves are IMAGE_RESOURCE_DATA_ENTRY.
+/// </summary>
+public static class PeResources
+{
+    /// <summary>Well-known resource types (RT_*).</summary>
+    public const ushort RT_CURSOR = 1, RT_BITMAP = 2, RT_ICON = 3, RT_MENU = 4, RT_DIALOG = 5, RT_STRING = 6,
+        RT_ACCELERATOR = 9, RT_RCDATA = 10, RT_GROUP_CURSOR = 12, RT_GROUP_ICON = 14, RT_VERSION = 16, RT_MANIFEST = 24;
+
+    /// <summary>Address and size of the resource directory, or (0, 0) if the module has none.</summary>
+    public static (uint root, uint size) Directory(Memory mem, uint moduleBase)
+    {
+        if (mem.Read16(moduleBase) != 0x5A4D) return (0, 0);
+        uint nt = moduleBase + mem.Read32(moduleBase + 0x3C);
+        if (mem.Read32(nt) != 0x4550) return (0, 0);
+        uint opt = nt + 24;
+        if (mem.Read16(opt) != 0x10B || mem.Read32(opt + 92) <= 2) return (0, 0);
+        uint rva = mem.Read32(opt + 96 + 2 * 8), size = mem.Read32(opt + 96 + 2 * 8 + 4);
+        return rva == 0 ? (0, 0) : (moduleBase + rva, size);
+    }
+
+    /// <summary>
+    /// Finds a resource and returns the guest address of its IMAGE_RESOURCE_DATA_ENTRY (the HRSRC), or 0.
+    /// <paramref name="lang"/> 0 picks the first language.
+    /// </summary>
+    public static uint Find(Memory mem, uint moduleBase, ResId type, ResId name, ushort lang = 0)
+    {
+        var (root, _) = Directory(mem, moduleBase);
+        if (root == 0) return 0;
+        uint dir = FindEntry(mem, root, root, type, dirWanted: true);
+        if (dir == 0) return 0;
+        dir = FindEntry(mem, root, dir, name, dirWanted: true);
+        if (dir == 0) return 0;
+        uint leaf = lang != 0 ? FindEntry(mem, root, dir, ResId.FromId(lang), dirWanted: false) : 0;
+        if (leaf == 0) leaf = FirstLeaf(mem, root, dir);
+        return leaf;
+    }
+
+    /// <summary>Data of a resource found with <see cref="Find"/>: guest address and size.</summary>
+    public static (uint data, uint size) Data(Memory mem, uint moduleBase, uint dataEntry) =>
+        dataEntry == 0 ? (0, 0) : (moduleBase + mem.Read32(dataEntry), mem.Read32(dataEntry + 4));
+
+    /// <summary>All names (IDs or strings) of one resource type, in directory order.</summary>
+    public static List<ResId> Names(Memory mem, uint moduleBase, ResId type)
+    {
+        var result = new List<ResId>();
+        var (root, _) = Directory(mem, moduleBase);
+        if (root == 0) return result;
+        uint dir = FindEntry(mem, root, root, type, dirWanted: true);
+        if (dir == 0) return result;
+        foreach (var (id, _) in Entries(mem, root, dir)) result.Add(id);
+        return result;
+    }
+
+    /// <summary>All language IDs of one resource.</summary>
+    public static List<ushort> Languages(Memory mem, uint moduleBase, ResId type, ResId name)
+    {
+        var result = new List<ushort>();
+        var (root, _) = Directory(mem, moduleBase);
+        if (root == 0) return result;
+        uint dir = FindEntry(mem, root, root, type, dirWanted: true);
+        if (dir != 0) dir = FindEntry(mem, root, dir, name, dirWanted: true);
+        if (dir == 0) return result;
+        foreach (var (id, _) in Entries(mem, root, dir)) if (id.IsId) result.Add(id.Id);
+        return result;
+    }
+
+    /// <summary>All resource types of a module.</summary>
+    public static List<ResId> Types(Memory mem, uint moduleBase)
+    {
+        var (root, _) = Directory(mem, moduleBase);
+        return root == 0 ? [] : Entries(mem, root, root).Select(e => e.id).ToList();
+    }
+
+    static IEnumerable<(ResId id, uint target)> Entries(Memory mem, uint root, uint dir)
+    {
+        int count = mem.Read16(dir + 12) + mem.Read16(dir + 14);
+        for (int i = 0; i < count; i++)
+        {
+            uint e = dir + 16 + (uint)i * 8;
+            uint nameField = mem.Read32(e), target = mem.Read32(e + 4);
+            ResId id;
+            if ((nameField & 0x80000000) != 0)
+            {
+                uint s = root + (nameField & 0x7FFFFFFF);
+                id = new ResId(0, mem.ReadUtf16(s + 2, mem.Read16(s)));
+            }
+            else id = ResId.FromId((ushort)nameField);
+            yield return (id, target);
+        }
+    }
+
+    static uint FindEntry(Memory mem, uint root, uint dir, ResId wanted, bool dirWanted)
+    {
+        foreach (var (id, target) in Entries(mem, root, dir))
+        {
+            bool match = wanted.IsId ? id.IsId && id.Id == wanted.Id
+                : !id.IsId && string.Equals(id.Name, wanted.Name, StringComparison.OrdinalIgnoreCase);
+            if (!match) continue;
+            bool isDir = (target & 0x80000000) != 0;
+            if (isDir != dirWanted) return 0;
+            return root + (target & 0x7FFFFFFF);
+        }
+        return 0;
+    }
+
+    static uint FirstLeaf(Memory mem, uint root, uint dir)
+    {
+        foreach (var (_, target) in Entries(mem, root, dir))
+            return (target & 0x80000000) != 0 ? FirstLeaf(mem, root, root + (target & 0x7FFFFFFF)) : root + target;
+        return 0;
+    }
+}

@@ -1,0 +1,13 @@
+using System.Text;
+using Sharp86.Runtime;
+using static Sharp86.Api.W;
+using static Sharp86.Msvcrt.MsvcrtShared;
+
+namespace Sharp86.Msvcrt;
+
+[Dll("msvcrt.dll", Cdecl = true)]
+[Export("_stat64i32"), Export("_stati64")]
+public static class _stat64i32
+{
+    public static int Call(uint p, uint buf) => StatCore(A(p), null, buf, 2);
+}

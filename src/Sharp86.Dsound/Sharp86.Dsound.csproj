@@ -1,0 +1,10 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Simulation of dsound.dll (DirectSound): exports and COM interface methods are classes of their own.
+       Sound buffers are mixed in software into a host audio stream (Sharp86.Host.IHostAudio). -->
+  <PropertyGroup>
+    <RootNamespace>Sharp86.Dsound</RootNamespace>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../Sharp86.Core/Sharp86.Core.csproj" />
+  </ItemGroup>
+</Project>

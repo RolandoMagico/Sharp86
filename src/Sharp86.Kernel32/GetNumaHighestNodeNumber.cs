@@ -1,0 +1,15 @@
+using Sharp86.Runtime;
+using static Sharp86.Api.W;
+using static Sharp86.Kernel32.Kernel32Shared;
+
+namespace Sharp86.Kernel32;
+
+[Dll("kernel32.dll")]
+public static class GetNumaHighestNodeNumber
+{
+    public static bool Call(uint p)
+    {
+        M.Write32(p, 0);
+        return true;
+    }
+}

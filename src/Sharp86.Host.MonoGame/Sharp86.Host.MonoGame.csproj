@@ -1,0 +1,11 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Host backend with MonoGame (DesktopGL: SDL2 + OpenGL + OpenAL): a real window for the emulated program's
+       screen, keyboard and mouse input, and sound output. -->
+  <PropertyGroup>
+    <RootNamespace>Sharp86.Host.MonoGame</RootNamespace>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../Sharp86.Core/Sharp86.Core.csproj" />
+    <PackageReference Include="MonoGame.Framework.DesktopGL" Version="3.8.6.1" />
+  </ItemGroup>
+</Project>

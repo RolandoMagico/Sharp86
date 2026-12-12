@@ -1,0 +1,12 @@
+using Sharp86.Runtime;
+using static Sharp86.Api.W;
+using static Sharp86.Ws2_32.Ws2_32Shared;
+
+namespace Sharp86.Wsock32;
+
+/// <summary>Registers a service. Stub: returns SOCKET_ERROR.</summary>
+[Dll("wsock32.dll"), Ordinal(1118)]
+public static class SetServiceW
+{
+    public static int Call(uint nameSpace, uint operation, uint flags, uint serviceInfo, uint asyncInfo, uint statusFlags) => SocketError(WSAENETDOWN);
+}

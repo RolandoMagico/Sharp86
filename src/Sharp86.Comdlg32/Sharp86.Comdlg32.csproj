@@ -1,0 +1,9 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Simulation of comdlg32.dll (common dialogs): every exported function is a class of its own. There is no user to answer a dialog headless, so dialogs report "cancelled". -->
+  <PropertyGroup>
+    <RootNamespace>Sharp86.Comdlg32</RootNamespace>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../Sharp86.Core/Sharp86.Core.csproj" />
+  </ItemGroup>
+</Project>

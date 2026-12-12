@@ -1,0 +1,302 @@
+using System.Reflection;
+using System.Runtime.ExceptionServices;
+using Sharp86.Core;
+using Sharp86.Cpu;
+
+namespace Sharp86.Runtime;
+
+/// <summary>
+/// Marks a class as the implementation of a Windows API function of the given DLL.
+/// The class is named after the export and contains a method <c>public static … Call(…)</c>.
+/// </summary>
+[AttributeUsage(AttributeTargets.Class, AllowMultiple = true)]
+public sealed class DllAttribute(string name) : Attribute
+{
+    public string Name { get; } = name;
+    /// <summary>Default calling convention of the class: cdecl (C runtime) instead of stdcall (WINAPI).</summary>
+    public bool Cdecl { get; init; }
+}
+
+/// <summary>Export name(s) if different from the class name (e.g. C++ names).</summary>
+[AttributeUsage(AttributeTargets.Class, AllowMultiple = true)]
+public sealed class ExportAttribute(string name) : Attribute { public string Name { get; } = name; }
+
+/// <summary>Export ordinal, for DLLs whose functions are often imported by number only (e.g. wsock32.dll).</summary>
+[AttributeUsage(AttributeTargets.Class)]
+public sealed class OrdinalAttribute(ushort ordinal) : Attribute { public ushort Ordinal { get; } = ordinal; }
+
+[AttributeUsage(AttributeTargets.Class)] public sealed class CdeclAttribute : Attribute;
+[AttributeUsage(AttributeTargets.Class)] public sealed class StdcallAttribute : Attribute;
+/// <summary>Data export: Call(ApiCall) returns the guest address of the variable (e.g. msvcrt!_iob).</summary>
+[AttributeUsage(AttributeTargets.Class)] public sealed class DataExportAttribute : Attribute;
+
+public sealed class UnimplementedApiException(string api, uint caller)
+    : Exception($"Unimplemented Windows API called: {api} (caller 0x{caller:X8})")
+{
+    public string Api { get; } = api;
+}
+
+/// <summary>Context of an API call: access to the emulator, memory and (variadic) arguments.</summary>
+public sealed class ApiCall(Emulator emu, uint argBase, uint returnAddress, string name)
+{
+    public Emulator Emu { get; } = emu;
+    public Memory Mem => Emu.Mem;
+    public X86Cpu Cpu => Emu.Cpu;
+    public uint ArgBase { get; } = argBase;
+    public uint ReturnAddress { get; } = returnAddress;
+    public string Name { get; } = name;
+    /// <summary>The handler has set EIP/ESP itself (e.g. longjmp) – no normal return.</summary>
+    public bool ControlTransferred { get; set; }
+    public uint Arg(int slot) => Mem.Read32(ArgBase + (uint)slot * 4);
+    public VaList Args(int fromSlot) => new(Mem, ArgBase + (uint)fromSlot * 4);
+}
+
+/// <summary>va_list on x86: simply a pointer into the stack.</summary>
+public sealed class VaList(Memory mem, uint ptr)
+{
+    public uint Ptr { get; private set; } = ptr;
+    public uint U32() { uint v = mem.Read32(Ptr); Ptr += 4; return v; }
+    public ulong U64() { ulong v = mem.Read64(Ptr); Ptr += 8; return v; }
+    public double F64() => BitConverter.UInt64BitsToDouble(U64());
+}
+
+public sealed class ApiEntry
+{
+    public required string Dll;
+    public required string Name;
+    public MethodInfo? Method;
+    public bool Cdecl;
+    public int ArgBytes;
+    public ParamKind[] Params = [];
+    public uint Address;
+    public bool IsData;
+    public string FullName => $"{Dll}!{Name}";
+}
+
+public enum ParamKind { Call, U32, I32, Bool, F64, F32, I64, U64 }
+
+/// <summary>
+/// Knows all Windows functions implemented in C#. Every imported function gets a
+/// "thunk" address in the reserved range starting at 0xF0000000. When the guest jumps there, instead of
+/// x86 code the matching .NET method is executed.
+/// </summary>
+public sealed class ApiRegistry
+{
+    public const uint ThunkBase = 0xF0000000;
+    public const uint ThunkStride = 16;
+    public uint ReturnGate => ThunkBase; // thunk 0: return from guest callbacks
+
+    readonly Emulator _emu;
+    readonly Dictionary<(string, string), MethodInfo> _methods = new();
+    readonly Dictionary<(string, string), bool> _cdecl = new();
+    readonly Dictionary<string, List<string>> _byName = new(StringComparer.Ordinal);
+    readonly List<ApiEntry> _thunks = [];
+    readonly Dictionary<(string, string), ApiEntry> _resolved = new();
+    public readonly HashSet<string> BuiltinDlls = new(StringComparer.OrdinalIgnoreCase);
+    public bool Trace;
+    public long CallCount;
+
+    public ApiRegistry(Emulator emu, IEnumerable<Assembly> apiAssemblies)
+    {
+        _emu = emu;
+        _thunks.Add(new ApiEntry { Dll = "<emu>", Name = "<return-gate>", Address = ThunkBase });
+        // The core itself contributes the generic COM methods (IUnknown)
+        foreach (var type in apiAssemblies.Append(typeof(ApiRegistry).Assembly).Distinct().SelectMany(a => a.GetTypes()))
+        {
+            var dlls = type.GetCustomAttributes<DllAttribute>().ToArray();
+            if (dlls.Length == 0) continue;
+            var m = type.GetMethod("Call", BindingFlags.Public | BindingFlags.Static)
+                ?? throw new InvalidOperationException($"API class {type.FullName} has no public static method Call");
+            var names = type.GetCustomAttributes<ExportAttribute>().Select(e => e.Name).ToList();
+            // COM methods are only reachable through vtables, under the name "Interface::Method"
+            var com = type.GetCustomAttributes<ComMethodAttribute>().Select(c => c.ExportName).ToList();
+            if (com.Count > 0) names = com;
+            if (names.Count == 0) names.Add(type.Name);
+            // Imports by ordinal arrive as "#<n>"; they are only valid for the DLL that defines them
+            var ordinal = type.GetCustomAttribute<OrdinalAttribute>();
+            if (ordinal != null) names.Add("#" + ordinal.Ordinal);
+            foreach (var d in dlls)
+            {
+                string dll = NormalizeDll(d.Name);
+                BuiltinDlls.Add(dll);
+                bool cdecl = type.GetCustomAttribute<CdeclAttribute>() != null || (d.Cdecl && type.GetCustomAttribute<StdcallAttribute>() == null);
+                foreach (var n in names)
+                {
+                    _methods[(dll, n)] = m;
+                    _cdecl[(dll, n)] = cdecl;
+                    if (n.StartsWith('#')) continue;
+                    if (!_byName.TryGetValue(n, out var l)) _byName[n] = l = [];
+                    if (!l.Contains(dll)) l.Add(dll);
+                }
+            }
+        }
+    }
+
+    public int ImplementedCount => _methods.Where(kv => !kv.Key.Item2.Contains("::")).Select(kv => kv.Value).Distinct().Count();
+
+    /// <summary>Number of implemented COM interface methods.</summary>
+    public int ComMethodCount => _methods.Where(kv => kv.Key.Item2.Contains("::")).Select(kv => kv.Value).Distinct().Count();
+
+    /// <summary>Folds the many names of the C runtime and the Windows API sets together.</summary>
+    public static string NormalizeDll(string dll)
+    {
+        string d = dll.ToLowerInvariant();
+        if (!d.EndsWith(".dll") && !d.EndsWith(".drv") && !d.EndsWith(".exe")) d += ".dll";
+        if (d.StartsWith("api-ms-win-crt-") || d == "ucrtbase.dll" || d == "ucrtbased.dll" || d.StartsWith("msvcr")
+            || d.StartsWith("vcruntime") || d == "crtdll.dll")
+            return "msvcrt.dll";
+        if (d.StartsWith("api-ms-win-core-") || d.StartsWith("ext-ms-win-") || d == "kernelbase.dll") return "kernel32.dll";
+        return d;
+    }
+
+    /// <summary>Export name behind an ordinal of a built-in DLL (for display), or null.</summary>
+    public string? NameForOrdinal(string dll, ushort ordinal) =>
+        _methods.TryGetValue((NormalizeDll(dll), "#" + ordinal), out var m) ? m.DeclaringType!.Name : null;
+
+    public bool IsBuiltinDll(string dll) => BuiltinDlls.Contains(NormalizeDll(dll));
+
+    public bool IsImplemented(string dll, string name) => FindMethod(NormalizeDll(dll), name, out _, out _);
+
+    bool FindMethod(string dll, string name, out MethodInfo m, out string actualDll)
+    {
+        actualDll = dll;
+        if (_methods.TryGetValue((dll, name), out m!)) return true;
+        // Common forwardings (kernel32 -> ntdll etc.) and functions of the same name in other DLLs
+        if (!name.StartsWith('#') && _byName.TryGetValue(name, out var dlls))
+        {
+            actualDll = dlls[0];
+            m = _methods[(actualDll, name)];
+            return true;
+        }
+        return false;
+    }
+
+    /// <summary>Returns the address for dll!name (thunk or data address). 0 = unknown (if allowStub=false).</summary>
+    public uint Resolve(string dll, string name, bool allowStub)
+    {
+        string nd = NormalizeDll(dll);
+        if (_resolved.TryGetValue((nd, name), out var e)) return e.Address;
+        if (!FindMethod(nd, name, out var m, out var actual))
+        {
+            if (!allowStub) return 0;
+            e = NewThunk(dll, name);
+            _resolved[(nd, name)] = e;
+            return e.Address;
+        }
+        if (m.DeclaringType!.GetCustomAttribute<DataExportAttribute>() != null)
+        {
+            var call = new ApiCall(_emu, 0, 0, name);
+            uint addr = Convert.ToUInt32(m.Invoke(null, [call]));
+            e = new ApiEntry { Dll = dll, Name = name, Address = addr, IsData = true };
+            _resolved[(nd, name)] = e;
+            return addr;
+        }
+        e = NewThunk(dll, name);
+        e.Method = m;
+        e.Cdecl = _cdecl[(actual, name)];
+        var ps = m.GetParameters();
+        e.Params = new ParamKind[ps.Length];
+        int bytes = 0;
+        for (int i = 0; i < ps.Length; i++)
+        {
+            var t = ps[i].ParameterType;
+            e.Params[i] = t == typeof(ApiCall) ? ParamKind.Call
+                : t == typeof(uint) ? ParamKind.U32 : t == typeof(int) ? ParamKind.I32 : t == typeof(bool) ? ParamKind.Bool
+                : t == typeof(double) ? ParamKind.F64 : t == typeof(float) ? ParamKind.F32
+                : t == typeof(long) ? ParamKind.I64 : t == typeof(ulong) ? ParamKind.U64
+                : throw new InvalidOperationException($"Parameter type {t} in {m.Name} not supported");
+            bytes += e.Params[i] switch { ParamKind.Call => 0, ParamKind.F64 or ParamKind.I64 or ParamKind.U64 => 8, _ => 4 };
+        }
+        e.ArgBytes = bytes;
+        _resolved[(nd, name)] = e;
+        return e.Address;
+    }
+
+    ApiEntry NewThunk(string dll, string name)
+    {
+        var e = new ApiEntry { Dll = dll, Name = name, Address = ThunkBase + (uint)_thunks.Count * ThunkStride };
+        _thunks.Add(e);
+        return e;
+    }
+
+    public ApiEntry? EntryAt(uint addr)
+    {
+        if (addr < ThunkBase) return null;
+        uint id = (addr - ThunkBase) / ThunkStride;
+        return id < _thunks.Count ? _thunks[(int)id] : null;
+    }
+
+    /// <summary>Runs the .NET implementation for the thunk at EIP and returns like "ret".</summary>
+    public void Dispatch(uint eip)
+    {
+        // Deliver due asynchronous callbacks (timers, audio) before the call, like a thread switch
+        if (_emu.Async.Active) _emu.Async.Service();
+        var cpu = _emu.Cpu;
+        var e = EntryAt(eip);
+        uint esp = cpu.R[X86Cpu.ESP];
+        uint ret = _emu.Mem.Read32(esp);
+        if (e == null || (eip - ThunkBase) % ThunkStride != 0)
+            throw new GuestException(GuestException.AccessViolation, $"Jump to invalid address 0x{eip:X8} (caller 0x{ret:X8})", 8, eip);
+        if (e.Method == null) throw new UnimplementedApiException(e.FullName, ret);
+
+        CallCount++;
+        uint argBase = esp + 4;
+        var call = new ApiCall(_emu, argBase, ret, e.Name);
+        var args = new object?[e.Params.Length];
+        uint p = argBase;
+        var mem = _emu.Mem;
+        for (int i = 0; i < args.Length; i++)
+        {
+            switch (e.Params[i])
+            {
+                case ParamKind.Call: args[i] = call; break;
+                case ParamKind.U32: args[i] = mem.Read32(p); p += 4; break;
+                case ParamKind.I32: args[i] = (int)mem.Read32(p); p += 4; break;
+                case ParamKind.Bool: args[i] = mem.Read32(p) != 0; p += 4; break;
+                case ParamKind.F32: args[i] = BitConverter.UInt32BitsToSingle(mem.Read32(p)); p += 4; break;
+                case ParamKind.F64: args[i] = BitConverter.UInt64BitsToDouble(mem.Read64(p)); p += 8; break;
+                case ParamKind.I64: args[i] = (long)mem.Read64(p); p += 8; break;
+                case ParamKind.U64: args[i] = mem.Read64(p); p += 8; break;
+            }
+        }
+
+        object? result;
+        try { result = e.Method.Invoke(null, args); }
+        catch (TargetInvocationException tie) when (tie.InnerException != null)
+        {
+            ExceptionDispatchInfo.Capture(tie.InnerException).Throw();
+            throw;
+        }
+
+        switch (result)
+        {
+            case null: break;
+            case uint u: cpu.R[X86Cpu.EAX] = u; break;
+            case int i: cpu.R[X86Cpu.EAX] = (uint)i; break;
+            case bool b: cpu.R[X86Cpu.EAX] = b ? 1u : 0u; break;
+            case long l: cpu.R[X86Cpu.EAX] = (uint)l; cpu.R[X86Cpu.EDX] = (uint)((ulong)l >> 32); break;
+            case ulong ul: cpu.R[X86Cpu.EAX] = (uint)ul; cpu.R[X86Cpu.EDX] = (uint)(ul >> 32); break;
+            case double d: cpu.FpuPush(d); break;
+            case float f: cpu.FpuPush(f); break;
+            default: throw new InvalidOperationException($"Return type {result.GetType()} not supported");
+        }
+
+        if (Trace) TraceCall(e, args, result, ret);
+        if (call.ControlTransferred) return;
+        cpu.R[X86Cpu.ESP] = argBase + (e.Cdecl ? 0u : (uint)e.ArgBytes);
+        cpu.Eip = ret;
+    }
+
+    void TraceCall(ApiEntry e, object?[] args, object? result, uint ret)
+    {
+        var parts = args.Where(a => a is not ApiCall).Select(a => a switch
+        {
+            uint u => "0x" + u.ToString("X"),
+            int i => i.ToString(),
+            double d => d.ToString(System.Globalization.CultureInfo.InvariantCulture),
+            _ => a?.ToString() ?? "null",
+        });
+        string r = result switch { null => "", uint u => " = 0x" + u.ToString("X"), bool b => " = " + (b ? "TRUE" : "FALSE"), _ => " = " + result };
+        _emu.Log($"[api] {e.FullName}({string.Join(", ", parts)}){r}   <- 0x{ret:X8}");
+    }
+}

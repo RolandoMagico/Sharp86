@@ -1,0 +1,6 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Core: memory, x86 CPU (integer, x87, SSE2), PE loader, process/SEH runtime, API registry -->
+  <PropertyGroup>
+    <RootNamespace>Sharp86</RootNamespace>
+  </PropertyGroup>
+</Project>

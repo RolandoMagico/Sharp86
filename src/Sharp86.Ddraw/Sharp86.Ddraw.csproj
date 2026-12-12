@@ -1,0 +1,13 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Simulation of ddraw.dll (DirectDraw 1–7): COM objects for the DirectDraw object, surfaces, palettes and clippers.
+       Surfaces live in guest memory; blits run in .NET; the primary surface is shown in the cooperative window
+       (off-screen; the screenshot option saves it). -->
+  <PropertyGroup>
+    <RootNamespace>Sharp86.Ddraw</RootNamespace>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../Sharp86.Core/Sharp86.Core.csproj" />
+    <ProjectReference Include="../Sharp86.Gdi32/Sharp86.Gdi32.csproj" />
+    <ProjectReference Include="../Sharp86.User32/Sharp86.User32.csproj" />
+  </ItemGroup>
+</Project>

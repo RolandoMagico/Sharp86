@@ -1,0 +1,8 @@
+LIBRARY WS2_32.dll
+EXPORTS
+ioctlsocket@12 @10 NONAME
+inet_addr@4 @11 NONAME
+inet_ntoa@4 @12 NONAME
+WSAGetLastError@0 @111 NONAME
+WSAStartup@8 @115 NONAME
+WSACleanup@0 @116 NONAME

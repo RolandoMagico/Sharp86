@@ -1,0 +1,19 @@
+using System.Diagnostics;
+using System.Security.Cryptography;
+using Sharp86.Cpu;
+using Sharp86.Runtime;
+using static Sharp86.Api.W;
+using static Sharp86.User32.User32Shared;
+
+namespace Sharp86.User32;
+
+[Dll("user32.dll")]
+public static class CharToOemA
+{
+    public static bool Call(uint src, uint dst)
+    {
+        M.Write(dst, ConsoleIO.Enc(437).GetBytes(A(src)));
+        M.Write8(dst + (uint)M.StrLen(src), 0);
+        return true;
+    }
+}

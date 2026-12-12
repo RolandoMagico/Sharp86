@@ -1,0 +1,10 @@
+LIBRARY VCRUNTIME140.dll
+EXPORTS
+_CxxThrowException@8
+__CxxFrameHandler3
+_except_handler4_common
+memset
+memcpy
+__std_terminate
+_purecall
+_except_handler3

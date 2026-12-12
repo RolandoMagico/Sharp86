@@ -1,0 +1,32 @@
+#include <windows.h>
+#define IDM_MAIN 100
+#define IDM_EXIT 1001
+#define IDM_ABOUT 1002
+#define IDS_TITLE 1
+#define IDS_GREETING 2
+#define IDA_MAIN 200
+
+IDM_MAIN MENU
+BEGIN
+    POPUP "&File"
+    BEGIN
+        MENUITEM "&Open...", 1003
+        MENUITEM SEPARATOR
+        MENUITEM "E&xit", IDM_EXIT
+    END
+    POPUP "&Help"
+    BEGIN
+        MENUITEM "&About", IDM_ABOUT
+    END
+END
+
+STRINGTABLE
+BEGIN
+    IDS_TITLE "Sharp86 GUI Test"
+    IDS_GREETING "Hello from a Win32 window"
+END
+
+IDA_MAIN ACCELERATORS
+BEGIN
+    "X", IDM_EXIT, VIRTKEY, ALT
+END

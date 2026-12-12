@@ -1,0 +1,10 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Simulation of user32.dll: every exported function is a class of its own -->
+  <PropertyGroup>
+    <RootNamespace>Sharp86.User32</RootNamespace>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../Sharp86.Core/Sharp86.Core.csproj" />
+    <ProjectReference Include="../Sharp86.Gdi32/Sharp86.Gdi32.csproj" />
+  </ItemGroup>
+</Project>

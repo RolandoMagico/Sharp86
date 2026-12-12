@@ -1,0 +1,12 @@
+using Sharp86.Runtime;
+using static Sharp86.Api.W;
+using static Sharp86.Ws2_32.Ws2_32Shared;
+
+namespace Sharp86.Ws2_32;
+
+/// <summary>Stub: no socket can exist, returns SOCKET_ERROR (WSAENOTSOCK).</summary>
+[Dll("ws2_32.dll")]
+public static class WSASendMsg
+{
+    public static int Call(uint s, uint msg, uint flags, uint pSent, uint overlapped, uint completion) => SocketError(WSAENOTSOCK);
+}

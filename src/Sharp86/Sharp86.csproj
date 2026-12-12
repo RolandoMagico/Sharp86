@@ -1,0 +1,36 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Main program: loads a Windows x86 EXE and runs it with the simulated DLLs -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <AssemblyName>Sharp86</AssemblyName>
+    <RootNamespace>Sharp86</RootNamespace>
+    <TieredPGO>true</TieredPGO>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../Sharp86.Core/Sharp86.Core.csproj" />
+    <ProjectReference Include="../Sharp86.Host.MonoGame/Sharp86.Host.MonoGame.csproj" />
+    <ProjectReference Include="../Sharp86.Kernel32/Sharp86.Kernel32.csproj" />
+    <ProjectReference Include="../Sharp86.Msvcrt/Sharp86.Msvcrt.csproj" />
+    <ProjectReference Include="../Sharp86.User32/Sharp86.User32.csproj" />
+    <ProjectReference Include="../Sharp86.Advapi32/Sharp86.Advapi32.csproj" />
+    <ProjectReference Include="../Sharp86.Ntdll/Sharp86.Ntdll.csproj" />
+    <ProjectReference Include="../Sharp86.Shell32/Sharp86.Shell32.csproj" />
+    <ProjectReference Include="../Sharp86.Shlwapi/Sharp86.Shlwapi.csproj" />
+    <ProjectReference Include="../Sharp86.Ws2_32/Sharp86.Ws2_32.csproj" />
+    <ProjectReference Include="../Sharp86.Wsock32/Sharp86.Wsock32.csproj" />
+    <ProjectReference Include="../Sharp86.Winmm/Sharp86.Winmm.csproj" />
+    <ProjectReference Include="../Sharp86.Dsound/Sharp86.Dsound.csproj" />
+    <ProjectReference Include="../Sharp86.Version/Sharp86.Version.csproj" />
+    <ProjectReference Include="../Sharp86.Comctl32/Sharp86.Comctl32.csproj" />
+    <ProjectReference Include="../Sharp86.Comdlg32/Sharp86.Comdlg32.csproj" />
+    <ProjectReference Include="../Sharp86.Winspool/Sharp86.Winspool.csproj" />
+    <ProjectReference Include="../Sharp86.Ole32/Sharp86.Ole32.csproj" />
+    <ProjectReference Include="../Sharp86.Oleaut32/Sharp86.Oleaut32.csproj" />
+    <ProjectReference Include="../Sharp86.Oledlg/Sharp86.Oledlg.csproj" />
+    <ProjectReference Include="../Sharp86.Wininet/Sharp86.Wininet.csproj" />
+    <ProjectReference Include="../Sharp86.Oleacc/Sharp86.Oleacc.csproj" />
+    <ProjectReference Include="../Sharp86.Ddraw/Sharp86.Ddraw.csproj" />
+    <ProjectReference Include="../Sharp86.Opengl32/Sharp86.Opengl32.csproj" />
+    <ProjectReference Include="../Sharp86.Gdi32/Sharp86.Gdi32.csproj" />
+  </ItemGroup>
+</Project>

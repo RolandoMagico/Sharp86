@@ -1,0 +1,12 @@
+using Sharp86.Runtime;
+using static Sharp86.Api.W;
+using static Sharp86.Winmm.WinmmShared;
+
+namespace Sharp86.Winmm;
+
+/// <summary>Stub: no joystick is connected.</summary>
+[Dll("winmm.dll")]
+public static class joySetThreshold
+{
+    public static uint Call(uint id, uint threshold) => id < 16 ? JOYERR_UNPLUGGED : JOYERR_PARMS;
+}

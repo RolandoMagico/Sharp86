@@ -1,0 +1,12 @@
+LIBRARY WSOCK32.dll
+EXPORTS
+inet_addr@4 @10 NONAME
+inet_ntoa@4 @11 NONAME
+htons@4 @9 NONAME
+ntohl@4 @14 NONAME
+socket@12 @23 NONAME
+gethostbyname@4 @52 NONAME
+gethostname@8 @57 NONAME
+WSAGetLastError@0 @111 NONAME
+WSAStartup@8 @115 NONAME
+WSACleanup@0 @116 NONAME

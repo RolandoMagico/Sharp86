@@ -1,0 +1,5 @@
+REGEDIT4
+
+[HKEY_CURRENT_USER\Software\Team17SoftwareLTD\WormsArmageddon\Options]
+"Renderer"=dword:00000001
+"Name"="A \"quoted\" C:\\path"
