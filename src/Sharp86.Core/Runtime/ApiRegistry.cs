@@ -74,12 +74,14 @@ public sealed class VaList(Memory mem, uint ptr)
         this.Ptr += 4;
         return v;
     }
+
     public ulong U64()
     {
         ulong v = mem.Read64(this.Ptr);
         this.Ptr += 8;
         return v;
     }
+
     public double F64() => BitConverter.UInt64BitsToDouble(this.U64());
 }
 
@@ -163,6 +165,7 @@ public sealed class ApiRegistry
         {
             names.AddRange(exports.Select(e => e.Name ?? m.Name));
         }
+
         // Imports by ordinal arrive as "#<n>"; they are only valid for the DLL that defines them
         if (m.GetCustomAttribute<OrdinalAttribute>() is { } ordinal)
         {
@@ -238,6 +241,7 @@ public sealed class ApiRegistry
         {
             return true;
         }
+
         // Common forwardings (kernel32 -> ntdll etc.) and functions of the same name in other DLLs
         if (!name.StartsWith('#') && this.byName.TryGetValue(name, out var dlls))
         {
@@ -245,6 +249,7 @@ public sealed class ApiRegistry
             m = this.methods[(actualDll, name)];
             return true;
         }
+
         return false;
     }
 
@@ -268,6 +273,7 @@ public sealed class ApiRegistry
             this.resolved[(nd, name)] = e;
             return e.Address;
         }
+
         if (m.GetCustomAttribute<DataExportAttribute>() != null)
         {
             var call = new ApiCall(this.emu, 0, 0, name);
@@ -276,6 +282,7 @@ public sealed class ApiRegistry
             this.resolved[(nd, name)] = e;
             return addr;
         }
+
         e = this.NewThunk(dll, name);
         e.Method = m;
         e.Cdecl = this.cdecl[(actual, name)];
@@ -292,6 +299,7 @@ public sealed class ApiRegistry
                 : throw new InvalidOperationException($"Parameter type {t} in {m.Name} not supported");
             bytes += e.Params[i] switch { ParamKind.Call => 0, ParamKind.F64 or ParamKind.I64 or ParamKind.U64 => 8, _ => 4 };
         }
+
         e.ArgBytes = bytes;
         this.resolved[(nd, name)] = e;
         return e.Address;

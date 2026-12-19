@@ -211,6 +211,7 @@ public static partial class Shlwapi
                 return true;
             }
         }
+
         return false;
     }
 
@@ -238,6 +239,7 @@ public static partial class Shlwapi
                 return true;
             }
         }
+
         return false;
     }
 
@@ -336,6 +338,7 @@ public static partial class Shlwapi
             E.WriteAnsiString(path, "");
             return false;
         }
+
         E.WriteAnsiString(path, root);
         return true;
     }
@@ -365,6 +368,7 @@ public static partial class Shlwapi
             M.WriteUtf16(path, "");
             return false;
         }
+
         M.WriteUtf16(path, root);
         return true;
     }

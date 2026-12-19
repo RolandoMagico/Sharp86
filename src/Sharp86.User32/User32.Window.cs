@@ -70,6 +70,7 @@ public static partial class User32
             int i = list.FindIndex(w => w.Handle == after);
             start = i < 0 ? list.Count : i + 1;
         }
+
         var c = cls != 0 ? FindClass(cls, wide) : null;
         if (cls != 0 && c == null)
         {
@@ -92,6 +93,7 @@ public static partial class User32
 
             return w;
         }
+
         return null;
     }
 
@@ -345,6 +347,7 @@ public static partial class User32
             Ui.TopLevel.Insert(0, w);
             w.Style &= ~WS_CHILD;
         }
+
         Invalidate(w, null, true);
         return old;
     }

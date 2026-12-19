@@ -67,6 +67,7 @@ internal static unsafe class SdlDisplay
                 return true;
             }
         }
+
         lib = 0;
         return false;
     }

@@ -176,6 +176,7 @@ public static partial class Ddraw
                 return DDERR_INVALIDPARAMS;
             }
         }
+
         DefineInterfaces();
         var dd = new DirectDraw();
         Current = dd;
@@ -239,6 +240,7 @@ public static partial class Ddraw
             E.ProcessHeap.Free(desc);
             E.ProcessHeap.Free(name);
         }
+
         return DD_OK;
     }
 
@@ -262,6 +264,7 @@ public static partial class Ddraw
             E.ProcessHeap.Free(desc);
             E.ProcessHeap.Free(name);
         }
+
         return DD_OK;
     }
 
@@ -285,6 +288,7 @@ public static partial class Ddraw
             E.ProcessHeap.Free(desc);
             E.ProcessHeap.Free(name);
         }
+
         return DD_OK;
     }
 
@@ -308,6 +312,7 @@ public static partial class Ddraw
             E.ProcessHeap.Free(desc);
             E.ProcessHeap.Free(name);
         }
+
         return DD_OK;
     }
 

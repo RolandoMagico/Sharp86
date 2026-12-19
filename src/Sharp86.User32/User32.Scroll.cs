@@ -31,6 +31,7 @@ public static partial class User32
             M.Write32(info + 8, (uint)s.Min);
             M.Write32(info + 12, (uint)s.Max);
         }
+
         if ((mask & 0x2) != 0)
         {
             M.Write32(info + 16, (uint)s.Page);
@@ -86,6 +87,7 @@ public static partial class User32
             s.Min = (int)M.Read32(info + 8);
             s.Max = (int)M.Read32(info + 12);
         }
+
         if ((mask & 0x2) != 0)
         {
             s.Page = (int)M.Read32(info + 16);
@@ -150,6 +152,7 @@ public static partial class User32
             w.Style = show ? w.Style | bits : w.Style & ~bits;
             EnsureSurface(w);
         }
+
         return true;
     }
 }

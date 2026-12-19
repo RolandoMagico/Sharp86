@@ -45,6 +45,7 @@ public static partial class Kernel32
             E.LastError = 183; // ERROR_ALREADY_EXISTS
             return h;
         }
+
         if (sizeHigh != 0)
         {
             return Fail(ERROR_NOT_ENOUGH_MEMORY);
@@ -79,6 +80,7 @@ public static partial class Kernel32
 
                 f.Stream.SetLength(sizeLow);
             }
+
             m.File = f;
         }
         else if (sizeLow == 0)
@@ -133,10 +135,12 @@ public static partial class Kernel32
 
                     read += n;
                 }
+
                 s.Position = pos;
                 M.Write(m.View, buf);
             }
         }
+
         m.Views++;
         return m.View + offset;
     }
@@ -172,6 +176,7 @@ public static partial class Kernel32
             m.View = 0;
             m.Views = 0;
         }
+
         return true;
     }
 

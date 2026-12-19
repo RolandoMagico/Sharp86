@@ -42,6 +42,7 @@ public static partial class Ddraw
 
             return DDERR_NOCLIPPERATTACHED;
         }
+
         s.Clipper.RefCount++;
         M.Write32(ppClipper, E.Com.Expose(s.Clipper, "IDirectDrawClipper"));
         return DD_OK;
@@ -67,12 +68,14 @@ public static partial class Ddraw
             M.Write32(key + 4, s.SrcKeyHigh);
             return DD_OK;
         }
+
         if ((flags & DDCKEY_DESTBLT) != 0 && s.HasDestKey)
         {
             M.Write32(key, s.DestKeyLow);
             M.Write32(key + 4, s.DestKeyHigh);
             return DD_OK;
         }
+
         return DDERR_NOCOLORKEY;
     }
 
@@ -106,6 +109,7 @@ public static partial class Ddraw
 
             return DDERR_NOPALETTEATTACHED;
         }
+
         s.Palette.RefCount++;
         M.Write32(ppPalette, E.Com.Expose(s.Palette, "IDirectDrawPalette"));
         return DD_OK;
@@ -186,12 +190,14 @@ public static partial class Ddraw
             s.SrcKeyLow = lo;
             s.SrcKeyHigh = hi;
         }
+
         if ((flags & DDCKEY_DESTBLT) != 0)
         {
             s.HasDestKey = set;
             s.DestKeyLow = lo;
             s.DestKeyHigh = hi;
         }
+
         return DD_OK;
     }
 

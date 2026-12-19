@@ -27,6 +27,7 @@ public static partial class User32
 
             p += 2 + (uint)len * 2;
         }
+
         return null;
     }
 
@@ -50,6 +51,7 @@ public static partial class User32
 
             p += 2 + (uint)len * 2;
         }
+
         return (0, 0);
     }
 
@@ -199,6 +201,7 @@ public static partial class User32
             M.Write8(buf, 0);
             return 0;
         }
+
         return WriteText(buf, s, (uint)max, false);
     }
 
@@ -217,6 +220,7 @@ public static partial class User32
 
             return len;
         }
+
         string? s = LoadStringCore(hInstance, id);
         if (buf == 0 || max < 0)
         {
@@ -228,6 +232,7 @@ public static partial class User32
             M.Write16(buf, 0);
             return 0;
         }
+
         return WriteText(buf, s, (uint)max, true);
     }
 

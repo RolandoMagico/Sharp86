@@ -52,6 +52,7 @@ public static partial class User32
             Trace($"CreateWindowEx: class {(className >> 16 == 0 ? "#" + className : ReadText(className, wide))} not registered");
             return Fail(ERROR_CANNOT_FIND_WND_CLASS);
         }
+
         Window? parent = null;
         if (hParent != 0 && hParent != DesktopHandle && hParent != HWND_MESSAGE)
         {
@@ -61,6 +62,7 @@ public static partial class User32
                 return Fail(ERROR_INVALID_WINDOW_HANDLE);
             }
         }
+
         bool child = (style & WS_CHILD) != 0;
         if (child && parent == null)
         {
@@ -84,6 +86,7 @@ public static partial class User32
             x = child ? 0 : 100 + 26 * (ui.TopLevel.Count % 8);
             y = child ? 0 : 100 + 26 * (ui.TopLevel.Count % 8);
         }
+
         if (width == CW_USEDEFAULT)
         {
             width = child ? 0 : 1024;
@@ -157,6 +160,7 @@ public static partial class User32
                     DestroyWindowCore(w, sendMessages: false);
                     return 0;
                 }
+
                 // the hook may change position and size in the CREATESTRUCT
                 w.X = (int)M.Read32(cs + 28);
                 w.Y = (int)M.Read32(cs + 24);
@@ -164,12 +168,14 @@ public static partial class User32
                 w.Height = Math.Max(0, (int)M.Read32(cs + 16));
                 EnsureSurface(w);
             }
+
             if (Send(w, WM_NCCREATE, 0, cs) == 0 || w.Destroyed)
             {
                 Trace("  WM_NCCREATE returned FALSE");
                 DestroyWindowCore(w, sendMessages: false);
                 return 0;
             }
+
             if ((int)Send(w, WM_CREATE, 0, cs) == -1 || w.Destroyed)
             {
                 Trace("  WM_CREATE returned -1");
@@ -221,6 +227,7 @@ public static partial class User32
             cx -= px;
             cy -= py;
         }
+
         return (uint)(cx & 0xFFFF) | ((uint)(cy & 0xFFFF) << 16);
     }
 
@@ -276,6 +283,7 @@ public static partial class User32
 
             n = next;
         }
+
         if (ui.Focus == w.Handle)
         {
             ui.Focus = 0;
@@ -304,11 +312,13 @@ public static partial class User32
                 Activate(next);
             }
         }
+
         foreach (var dc in ui.WindowDcs.Where(kv => kv.Value == w).Select(kv => kv.Key).ToArray())
         {
             ui.WindowDcs.Remove(dc);
             E.Handles.Close(dc);
         }
+
         w.Destroyed = true;
         E.Handles.Close(w.Handle);
     }

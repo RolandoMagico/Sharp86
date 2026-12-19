@@ -91,6 +91,7 @@ public sealed partial class X86Cpu
             this.fv = (this.fv & ~FC) | (value ? FC : 0);
         }
     }
+
     public bool PF
     {
         get
@@ -104,6 +105,7 @@ public sealed partial class X86Cpu
             this.fv = (this.fv & ~FP) | (value ? FP : 0);
         }
     }
+
     public bool AF
     {
         get
@@ -117,6 +119,7 @@ public sealed partial class X86Cpu
             this.fv = (this.fv & ~FA) | (value ? FA : 0);
         }
     }
+
     public bool ZF
     {
         get
@@ -130,6 +133,7 @@ public sealed partial class X86Cpu
             this.fv = (this.fv & ~FZ) | (value ? FZ : 0);
         }
     }
+
     public bool SF
     {
         get
@@ -143,6 +147,7 @@ public sealed partial class X86Cpu
             this.fv = (this.fv & ~FS) | (value ? FS : 0);
         }
     }
+
     public bool OF
     {
         get
@@ -214,6 +219,7 @@ public sealed partial class X86Cpu
         this.fv = (this.fv & ~flags) | v;
         this.lazy &= ~flags;
     }
+
     public uint FsBase;
     public uint GsBase;
     public readonly Memory Mem;
@@ -375,6 +381,7 @@ public sealed partial class X86Cpu
             this.Eip = eip + 2;
             return *(ushort*)(this.memBase + eip);
         }
+
         var v = this.Mem.Read16(eip);
         this.Eip = eip + 2;
         return v;
@@ -389,10 +396,12 @@ public sealed partial class X86Cpu
             this.Eip = eip + 4;
             return *(uint*)(this.memBase + eip);
         }
+
         var v = this.Mem.Read32(eip);
         this.Eip = eip + 4;
         return v;
     }
+
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     private uint FetchImm(int size) => size == 1 ? this.Fetch8() : size == 2 ? this.Fetch16() : this.Fetch32();
     private int OS => this.opSize ? 2 : 4;
@@ -408,23 +417,27 @@ public sealed partial class X86Cpu
         this.R[ESP] -= 4;
         this.Mem.Write32(this.R[ESP], v);
     }
+
     public uint Pop32()
     {
         uint v = this.Mem.Read32(this.R[ESP]);
         this.R[ESP] += 4;
         return v;
     }
+
     private void Push16(ushort v)
     {
         this.R[ESP] -= 2;
         this.Mem.Write16(this.R[ESP], v);
     }
+
     private ushort Pop16()
     {
         ushort v = this.Mem.Read16(this.R[ESP]);
         this.R[ESP] += 2;
         return v;
     }
+
     private void PushOS(uint v)
     {
         if (this.opSize)
@@ -436,6 +449,7 @@ public sealed partial class X86Cpu
             this.Push32(v);
         }
     }
+
     private uint PopOS() => this.opSize ? this.Pop16() : this.Pop32();
 
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
@@ -501,6 +515,7 @@ public sealed partial class X86Cpu
             this.eIsReg = true;
             return;
         }
+
         this.eIsReg = false;
         uint a;
         if (rm == 4)
@@ -553,6 +568,7 @@ public sealed partial class X86Cpu
             this.WriteMem(this.ea, size, v);
         }
     }
+
     private void RequireMem()
     {
         if (this.eIsReg)
@@ -656,6 +672,7 @@ public sealed partial class X86Cpu
         this.CF = c;
         return r;
     }
+
     private uint Dec(uint v, int size)
     {
         bool c = this.CF;
@@ -703,6 +720,7 @@ public sealed partial class X86Cpu
                     this.OF = ((r & sb) != 0) ^ this.CF;
                     return r;
                 }
+
             case 1: // ROR
                 {
                     int c = count % bits;
@@ -711,6 +729,7 @@ public sealed partial class X86Cpu
                     this.OF = ((r & sb) != 0) ^ ((r & (sb >> 1)) != 0);
                     return r;
                 }
+
             case 2: // RCL
                 {
                     int c = count % (bits + 1);
@@ -722,10 +741,12 @@ public sealed partial class X86Cpu
                         r = ((r << 1) | (cf ? 1u : 0u)) & m;
                         cf = n;
                     }
+
                     this.CF = cf;
                     this.OF = ((r & sb) != 0) ^ this.CF;
                     return r;
                 }
+
             case 3: // RCR
                 {
                     int c = count % (bits + 1);
@@ -738,9 +759,11 @@ public sealed partial class X86Cpu
                         r = (r >> 1) | (cf ? sb : 0);
                         cf = n;
                     }
+
                     this.CF = cf;
                     return r;
                 }
+
             case 4:
             case 6: // SHL/SAL
                 r = count < bits ? (v << count) & m : 0;
@@ -808,8 +831,10 @@ public sealed partial class X86Cpu
                 case 0x26: case 0x2E: case 0x36: case 0x3E: continue;
                 case 0x67: throw this.Illegal("16-bit addressing");
             }
+
             break;
         }
+
         if (this.opSize || this.rep != 0 || !this.ExecuteFast(op))
         {
             this.Execute(op);
@@ -825,6 +850,7 @@ public sealed partial class X86Cpu
             this.Jit.Run(limit, count);
             return;
         }
+
         int n = 0;
         try
         {
@@ -849,16 +875,19 @@ public sealed partial class X86Cpu
         this.InstrStart = this.Eip = at;
         return this.Mem.Read8(a);
     }
+
     internal uint JitRead16(uint a, uint at)
     {
         this.InstrStart = this.Eip = at;
         return this.Mem.Read16(a);
     }
+
     internal uint JitRead32(uint a, uint at)
     {
         this.InstrStart = this.Eip = at;
         return this.Mem.Read32(a);
     }
+
     internal bool JitWrite8(uint a, uint v, uint at)
     {
         this.InstrStart = this.Eip = at;
@@ -866,6 +895,7 @@ public sealed partial class X86Cpu
         this.Mem.Write8(a, (byte)v);
         return this.SmcHit;
     }
+
     internal bool JitWrite16(uint a, uint v, uint at)
     {
         this.InstrStart = this.Eip = at;
@@ -873,6 +903,7 @@ public sealed partial class X86Cpu
         this.Mem.Write16(a, (ushort)v);
         return this.SmcHit;
     }
+
     internal bool JitWrite32(uint a, uint v, uint at)
     {
         this.InstrStart = this.Eip = at;
@@ -880,6 +911,7 @@ public sealed partial class X86Cpu
         this.Mem.Write32(a, v);
         return this.SmcHit;
     }
+
     internal uint JitShift(int op, uint v, int count, int size) => this.Shift(op, v, count, size);
     internal uint JitIMul(uint a, uint b) => this.IMul2((int)a, (int)b, 4);
     internal uint JitInc(uint v, int size) => this.Inc(v, size);
@@ -891,6 +923,7 @@ public sealed partial class X86Cpu
         this.InstrStart = this.Eip = at;
         this.Mem.Read(a, this.Xmm(reg));
     }
+
     internal bool JitXmmStore(uint a, int reg, uint at)
     {
         this.InstrStart = this.Eip = at;
@@ -898,6 +931,7 @@ public sealed partial class X86Cpu
         this.Mem.Write(a, this.Xmm(reg));
         return this.SmcHit;
     }
+
     internal uint JitCarry() => this.CF ? 1u : 0u;
     [MethodImpl(MethodImplOptions.AggressiveOptimization)] // called from compiled code: no slow warm-up phase
     internal void JitStep(uint at)

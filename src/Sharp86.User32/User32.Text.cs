@@ -55,6 +55,7 @@ public static partial class User32
                     lines.Add(raw);
                     continue;
                 }
+
                 string line = "";
                 foreach (var word in raw.Split(' '))
                 {
@@ -69,6 +70,7 @@ public static partial class User32
                         line = candidate;
                     }
                 }
+
                 lines.Add(line);
             }
         }
@@ -80,6 +82,7 @@ public static partial class User32
             Gdi32.WriteRect(pRect, new Gdi32.GdiRect(r.Left, r.Top, r.Left + maxW, r.Top + height));
             return height;
         }
+
         int y = r.Top;
         if ((format & DT_SINGLELINE) != 0)
         {
@@ -92,6 +95,7 @@ public static partial class User32
                 y = r.Bottom - ch;
             }
         }
+
         uint savedAlign = dc.S.TextAlign;
         dc.S.TextAlign = Gdi32.TA_LEFT | Gdi32.TA_TOP;
         foreach (var line in lines)
@@ -101,6 +105,7 @@ public static partial class User32
             Gdi32.DrawExtTextOut(dc, x, y, 0, 0, line, 0);
             y += ch;
         }
+
         dc.S.TextAlign = savedAlign;
         return height;
     }

@@ -24,6 +24,7 @@ public static partial class Gdi32
             bgra = 0;
             return false;
         }
+
         if (b.Style == BS_PATTERN && b.Pattern != null && b.Pattern.Width > 0 && b.Pattern.Height > 0)
         {
             int px = ((x - dc.S.BrushOrgX) % b.Pattern.Width + b.Pattern.Width) % b.Pattern.Width;
@@ -36,6 +37,7 @@ public static partial class Gdi32
 
             return true;
         }
+
         if (b.Style == BS_HATCHED && b.Hatch < 6)
         {
             int hx = ((x - dc.S.BrushOrgX) & 7);
@@ -48,10 +50,12 @@ public static partial class Gdi32
                     bgra = 0;
                     return false;
                 }
+
                 bgra = ColorRefToBgra(dc.S.BkColor);
                 return true;
             }
         }
+
         bgra = ColorRefToBgra(dc.ResolveBrushColor());
         return true;
     }

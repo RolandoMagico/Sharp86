@@ -43,6 +43,7 @@ public static partial class Gdi32
             var lp = dc.DpToLp(p.X, p.Y);
             WritePoint(addr, lp.X, lp.Y);
         }
+
         return true;
     }
 
@@ -139,6 +140,7 @@ public static partial class Gdi32
             var dp = dc.LpToDp(p.X, p.Y);
             WritePoint(addr, dp.X, dp.Y);
         }
+
         return true;
     }
 
@@ -161,6 +163,7 @@ public static partial class Gdi32
             dc.S.Dy = 0f;
             return true;
         }
+
         if (pXform == 0)
         {
             return false;
@@ -184,6 +187,7 @@ public static partial class Gdi32
             dc.S.Dy = ndy;
             return true;
         }
+
         if (mode == MWT_RIGHTMULTIPLY)
         {
             float n11 = dc.S.M11 * a11 + dc.S.M12 * a21;
@@ -200,6 +204,7 @@ public static partial class Gdi32
             dc.S.Dy = ndy;
             return true;
         }
+
         return false;
     }
 
@@ -260,6 +265,7 @@ public static partial class Gdi32
             dc.S.VpExtX = dc.S.VpExtX * xn / xd;
             dc.S.VpExtY = dc.S.VpExtY * yn / yd;
         }
+
         return true;
     }
 
@@ -282,6 +288,7 @@ public static partial class Gdi32
             dc.S.WinExtX = dc.S.WinExtX * xn / xd;
             dc.S.WinExtY = dc.S.WinExtY * yn / yd;
         }
+
         return true;
     }
 
@@ -319,6 +326,7 @@ public static partial class Gdi32
             case MM_HIENGLISH: dc.S.WinExtX = 1000; dc.S.WinExtY = -1000; dc.S.VpExtX = 96; dc.S.VpExtY = 96; break;
             case MM_TWIPS: dc.S.WinExtX = 1440; dc.S.WinExtY = -1440; dc.S.VpExtX = 96; dc.S.VpExtY = 96; break;
         }
+
         return prev;
     }
 
@@ -341,6 +349,7 @@ public static partial class Gdi32
             dc.S.VpExtX = x;
             dc.S.VpExtY = y;
         }
+
         return true;
     }
 
@@ -382,6 +391,7 @@ public static partial class Gdi32
             dc.S.WinExtX = x;
             dc.S.WinExtY = y;
         }
+
         return true;
     }
 

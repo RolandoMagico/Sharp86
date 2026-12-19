@@ -28,6 +28,7 @@ public static partial class Ddraw
         {
             return DDERR_NOTFLIPPABLE;
         }
+
         // rotate the memory: front <- back1 <- back2 … <- front
         var chain = new List<Surface> { front };
         for (var s = front.Next; s != null && s != front; s = s.Next)
@@ -49,8 +50,10 @@ public static partial class Ddraw
                 E.Handles.Close(s.Dc);
                 s.Dc = 0;
             }
+
             s.Uniqueness++;
         }
+
         MarkDirty();
         if ((flags & DDFLIP_NOVSYNC) == 0)
         {
@@ -73,6 +76,7 @@ public static partial class Ddraw
             hooked = true;
             User32.BeforeScreenshot += Present;
         }
+
         User32.PumpDisplay(); // show the frame in the host window (at most 60 times per second)
     }
 
@@ -120,6 +124,7 @@ public static partial class Ddraw
                 }
             }
         }
+
         int bpp = p.Bpp / 8;
         for (int y = 0; y < target.Height; y++)
         {
@@ -143,6 +148,7 @@ public static partial class Ddraw
                 System.Runtime.InteropServices.MemoryMarshal.Cast<byte, uint>(row).CopyTo(px.AsSpan(baseIndex, x1 - x0));
                 continue;
             }
+
             if (bpp == 1)
             {
                 var dst = px.AsSpan(baseIndex, x1 - x0);
@@ -153,6 +159,7 @@ public static partial class Ddraw
 
                 continue;
             }
+
             for (int sx = x0; sx < x1; sx++)
             {
                 uint v = ReadPixel(row, sx - x0, bpp);
@@ -209,6 +216,7 @@ public static partial class Ddraw
                 bmp.DibPalette[i] = 0xFF000000u | ((e & 0xFF) << 16) | (e & 0xFF00) | ((e >> 16) & 0xFF);
             }
         }
+
         bmp.Handle = E.Handles.Add(bmp);
         var dc = new Gdi32.GdiDc();
         Gdi32.State.InitDcDefaults(dc, bmp);

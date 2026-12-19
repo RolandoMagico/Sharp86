@@ -13,6 +13,7 @@ public static partial class Gdi32
         {
             return false;
         }
+
         // POLYTEXTA/W is 40 bytes on 32-bit x86
         for (int i = 0; i < nstrings; i++)
         {
@@ -25,6 +26,7 @@ public static partial class Gdi32
             uint pdx = M.Read32(p + 36);
             DrawExtTextOut(dc, x, y, flags, p + 20, ReadText(lpstr, (int)n, wide), pdx);
         }
+
         return true;
     }
 
@@ -50,6 +52,7 @@ public static partial class Gdi32
 
             return new string(chars);
         }
+
         return Sharp86.Runtime.Emulator.Ansi.GetString(M.ReadBytes(ptr, count));
     }
 
@@ -60,6 +63,7 @@ public static partial class Gdi32
             x = dc.S.CurX;
             y = dc.S.CurY;
         }
+
         var dp = dc.LpToDp(x, y);
         int chW = dc.S.Font.CharWidth;
         int chH = dc.S.Font.PixelHeight;
@@ -115,6 +119,7 @@ public static partial class Gdi32
                     }
                 }
             }
+
             if ((options & ETO_CLIPPED) != 0)
             {
                 clipRect = devR;
@@ -162,6 +167,7 @@ public static partial class Gdi32
                             on = (rowBits & (0x80 >> ((px - 1) * 8 / chW))) != 0;
                         }
                     }
+
                     if (on)
                     {
                         dc.Surface.SetPixelBgra(dx, dy, fg);
@@ -172,6 +178,7 @@ public static partial class Gdi32
                     }
                 }
             }
+
             if (dc.S.Font.Underline != 0)
             {
                 int uy = drawY + Math.Min(chH - 1, (int)Math.Round(chH * 14.0 / 16.0));
@@ -183,6 +190,7 @@ public static partial class Gdi32
                     }
                 }
             }
+
             if (dc.S.Font.StrikeOut != 0)
             {
                 int sy = drawY + chH / 2;
@@ -194,6 +202,7 @@ public static partial class Gdi32
                     }
                 }
             }
+
             curX += adv;
         }
 
@@ -203,6 +212,7 @@ public static partial class Gdi32
             dc.S.CurX = lp.X;
             dc.S.CurY = lp.Y;
         }
+
         return true;
     }
 

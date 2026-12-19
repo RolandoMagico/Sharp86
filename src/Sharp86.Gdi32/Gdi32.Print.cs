@@ -39,6 +39,7 @@ public static partial class Gdi32
             M.Write8(ppfd + 23, 24);  // cDepthBits
             M.Write8(ppfd + 24, 8);   // cStencilBits
         }
+
         return 1;
     }
 

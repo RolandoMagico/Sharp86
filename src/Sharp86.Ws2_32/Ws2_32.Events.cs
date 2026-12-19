@@ -59,6 +59,7 @@ public static partial class Ws2_32
             E.LastError = WSA_INVALID_HANDLE;
             return WSA_WAIT_FAILED;
         }
+
         int hit = -1;
         bool Check()
         {
@@ -69,8 +70,10 @@ public static partial class Ws2_32
                     hit = 0;
                     return true;
                 }
+
                 return false;
             }
+
             for (int i = 0; i < hs.Length; i++)
             {
                 if (IsSignaled(hs[i]))
@@ -82,6 +85,7 @@ public static partial class Ws2_32
 
             return false;
         }
+
         if (Check())
         {
             return WSA_WAIT_EVENT_0 + (uint)hit;
@@ -92,6 +96,7 @@ public static partial class Ws2_32
             E.Log("sharp86: WSAWaitForMultipleEvents(INFINITE) would wait forever (no socket can signal the events).");
             throw new ProcessExitException(-1);
         }
+
         return E.Async.WaitUntil(Check, timeout) ? WSA_WAIT_EVENT_0 + (uint)hit : WSA_WAIT_TIMEOUT;
     }
 }

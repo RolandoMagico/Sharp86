@@ -50,6 +50,7 @@ public static partial class User32
                 KeyStates[vk] ^= 1;
             }
         }
+
         KeyStates[vk] = (byte)((KeyStates[vk] & 1) | (down ? 0x80 : 0));
     }
 

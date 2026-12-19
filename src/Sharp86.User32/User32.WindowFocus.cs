@@ -28,11 +28,13 @@ public static partial class User32
                 return;
             }
         }
+
         if (Win(old) is { } o)
         {
             Send(o, WM_NCACTIVATE, 0, 0);
             Send(o, WM_ACTIVATE, 0, w.Handle);
         }
+
         ui.Active = w.Handle;
         ui.TopLevel.Remove(w);
         ui.TopLevel.Insert(0, w);
@@ -105,6 +107,7 @@ public static partial class User32
             Send(w, WM_ENABLE, enable ? 1u : 0u, 0);
             Invalidate(w, null, true);
         }
+
         return wasDisabled;
     }
 

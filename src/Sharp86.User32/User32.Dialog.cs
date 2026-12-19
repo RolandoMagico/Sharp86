@@ -81,6 +81,7 @@ public static partial class User32
 
             E.ProcessHeap.Free(title);
         }
+
         if (hDlg == 0)
         {
             return 0;
@@ -103,6 +104,7 @@ public static partial class User32
                 Trace($"  control class \"{it.Class}\" could not be created");
                 continue;
             }
+
             if (Win(h) is { } cw2)
             {
                 Send(cw2, WM_SETFONT, font, 0);
@@ -167,6 +169,7 @@ public static partial class User32
                 state.Result = IDCANCEL;
                 Post(0, WM_NULL, 0, 0);
             }
+
             return true;
         }
 
@@ -179,6 +182,7 @@ public static partial class User32
                 ui.QuitCode = m.WParam;
                 break;
             }
+
             if (HasHooks(WH_GETMESSAGE) || HasHooks(WH_MSGFILTER) || HasHooks(WH_SYSMSGFILTER))
             {
                 uint pMsg = E.ProcessHeap.Alloc(28);
@@ -192,11 +196,13 @@ public static partial class User32
                     continue;
                 }
             }
+
             if (!DialogMessageCore(hDlg, m, dlg.Wide))
             {
                 DispatchCore(m, dlg.Wide);
             }
         }
+
         uint result = state.Ended ? state.Result : 0;
         if (owner != null && ownerWasEnabled)
         {
@@ -257,6 +263,7 @@ public static partial class User32
                 return BitConverter.ToUInt32(w.Extra, DWL_MSGRESULT);
             }
         }
+
         switch (msg)
         {
             case WM_INITDIALOG: return 1;
@@ -266,6 +273,7 @@ public static partial class User32
                     Send(w, WM_COMMAND, IDCANCEL, cancel?.Handle ?? 0);
                     return 0;
                 }
+
             case WM_ERASEBKGND:
                 FillColor(wp, ClientRect(w), COLOR_BTNFACE);
                 return 1;
@@ -273,6 +281,7 @@ public static partial class User32
                 Ui.Dialogs.Remove(hwnd);
                 break;
         }
+
         return DefWindowProcCore(hwnd, msg, wp, lp, wide);
     }
 
@@ -301,6 +310,7 @@ public static partial class User32
                         Send(dlg, WM_COMMAND, id & 0xFFFF, def?.Handle ?? 0, wide);
                         return true;
                     }
+
                 case VK_ESCAPE:
                     Send(dlg, WM_COMMAND, IDCANCEL, dlg.Children.FirstOrDefault(c => c.Id == IDCANCEL)?.Handle ?? 0, wide);
                     return true;
@@ -313,10 +323,12 @@ public static partial class User32
                             int n = IsDown(VK_SHIFT) ? (i <= 0 ? tabs.Count - 1 : i - 1) : (i + 1) % tabs.Count;
                             SetFocusCore(tabs[n].Handle);
                         }
+
                         return true;
                     }
             }
         }
+
         DispatchCore(m, wide);
         return true;
     }
@@ -334,6 +346,7 @@ public static partial class User32
             st.Ended = true;
             st.Result = result;
         }
+
         ShowWindowCore(w, SW_HIDE);
         return true;
     }

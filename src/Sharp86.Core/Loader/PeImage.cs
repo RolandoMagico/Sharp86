@@ -96,6 +96,7 @@ public sealed class PeImage
             this.dirRva[i] = this.U32(opt + 96 + i * 8);
             this.dirSize[i] = this.U32(opt + 100 + i * 8);
         }
+
         this.ExportDirRva = this.dirRva[0];
         this.TlsDirRva = this.dirRva[9];
 
@@ -132,6 +133,7 @@ public sealed class PeImage
 
             b = space.Allocate(0, size, true, 0x40, AddressSpace.MEM_IMAGE, name);
         }
+
         this.ImageBase = b;
         var mem = space.Mem;
         mem.Write(b, this.file.AsSpan(0, (int)Math.Min(this.sizeOfHeaders, (uint)this.file.Length)));
@@ -143,6 +145,7 @@ public sealed class PeImage
                 mem.Write(b + s.VirtualAddress, this.file.AsSpan((int)s.RawOffset, (int)Math.Min(n, (uint)this.file.Length - s.RawOffset)));
             }
         }
+
         if (this.ImageBase != this.PreferredBase)
         {
             this.ApplyRelocations(mem, this.ImageBase - this.PreferredBase);
@@ -177,6 +180,7 @@ public sealed class PeImage
                     default: throw new BadImageFormatException($"Relocation type {type} not supported");
                 }
             }
+
             p += blockSize;
         }
     }
@@ -223,6 +227,7 @@ public sealed class PeImage
                         imp.Ordinal = mem.Read16(hint);
                         imp.Name = mem.ReadAnsi(hint + 2);
                     }
+
                     this.DelayImports.Add(imp);
                 }
             }
@@ -265,6 +270,7 @@ public sealed class PeImage
                     imp.Ordinal = mem.Read16(this.ImageBase + entry);
                     imp.Name = mem.ReadAnsi(this.ImageBase + entry + 2);
                 }
+
                 this.Imports.Add(imp);
             }
         }

@@ -55,6 +55,7 @@ public static partial class Gdi32
                 fit = i + 1;
             }
         }
+
         if (lpnFit != 0)
         {
             M.Write32(lpnFit, (uint)fit);
@@ -149,6 +150,7 @@ public static partial class Gdi32
             M.Write32(p + 4, b);
             M.Write32(p + 8, 1);
         }
+
         return true;
     }
 
@@ -170,6 +172,7 @@ public static partial class Gdi32
             M.Write32(p + 4, bBits);
             M.Write32(p + 8, cBits);
         }
+
         return true;
     }
 
@@ -229,6 +232,7 @@ public static partial class Gdi32
             M.Write16(lpgm + 16, (ushort)w);
             M.Write16(lpgm + 18, 0);
         }
+
         if (format == 0)
         {
             return 0; // GGO_METRICS
@@ -260,6 +264,7 @@ public static partial class Gdi32
                 }
             }
         }
+
         return need;
     }
 
@@ -296,6 +301,7 @@ public static partial class Gdi32
             M.Fill(lpSig, 0, 24);
             M.Write32(lpSig + 16, 1); // fsCsb[0]: Latin 1 (cp1252)
         }
+
         return dc.S.Font.CharSet;
     }
 

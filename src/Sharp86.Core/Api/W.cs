@@ -42,6 +42,7 @@ public static class W
         E.LastError = error;
         return 0;
     }
+
     public static bool FailB(uint error)
     {
         E.LastError = error;
@@ -97,6 +98,7 @@ public static class W
             E.LastError = ERROR_INSUFFICIENT_BUFFER;
             return size;
         }
+
         return (uint)n;
     }
 
@@ -114,6 +116,7 @@ public static class W
             E.LastError = ERROR_INSUFFICIENT_BUFFER;
             return size;
         }
+
         return (uint)n;
     }
 

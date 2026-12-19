@@ -84,6 +84,7 @@ public sealed class ComRegistry(Emulator emu)
             this.objects.Remove(p);
             emu.ProcessHeap.Free(p);
         }
+
         obj.Pointers.Clear();
     }
 
@@ -113,6 +114,7 @@ public sealed class ComRegistry(Emulator emu)
 
             emu.Mem.Write32(vt + (uint)i * 4, addr);
         }
+
         this.vtables[name] = vt;
         return vt;
     }
@@ -149,6 +151,7 @@ public static class ComUnknown
             M.Write32(ppv, 0);
             return ComRegistry.E_NOINTERFACE;
         }
+
         obj.RefCount++;
         M.Write32(ppv, E.Com.Expose(obj, iface));
         return ComRegistry.S_OK;

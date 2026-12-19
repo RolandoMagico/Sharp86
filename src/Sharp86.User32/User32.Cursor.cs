@@ -28,6 +28,7 @@ public static partial class User32
 
             return h;
         }
+
         var id = Res.Id(name, wide);
         ushort type = cursor ? PeResources.RT_GROUP_CURSOR : PeResources.RT_GROUP_ICON;
         if (Res.Find(hInst, ResId.FromId(type), id) == 0)
@@ -178,6 +179,7 @@ public static partial class User32
             Ui.CursorWarped = true;
             UpdateMouseMode();
         }
+
         return true;
     }
 

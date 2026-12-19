@@ -17,6 +17,7 @@ public static partial class User32
 
             return BitConverter.ToUInt32(w.Extra, index);
         }
+
         return index switch
         {
             GWL_WNDPROC => w.WndProc,
@@ -43,6 +44,7 @@ public static partial class User32
             BitConverter.TryWriteBytes(w.Extra.AsSpan(index), value);
             return old;
         }
+
         switch (index)
         {
             case GWL_WNDPROC: w.WndProc = value; w.Wide = wide; break;
@@ -52,6 +54,7 @@ public static partial class User32
                 {
                     w.Owner = value;
                 }
+
                 break;
             case GWL_ID: w.Id = value; break;
             case GWL_STYLE:
@@ -64,12 +67,14 @@ public static partial class User32
                         Invalidate(w, null, true);
                     }
                 }
+
                 EnsureSurface(w);
                 break;
             case GWL_EXSTYLE: w.ExStyle = value; EnsureSurface(w); break;
             case GWL_USERDATA: w.UserData = value; break;
             default: return Fail(1413);
         }
+
         E.LastError = 0;
         return old;
     }

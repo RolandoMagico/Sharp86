@@ -93,6 +93,7 @@ public static partial class Gdi32
                 wx = nx;
                 wy = ny;
             }
+
             int dx = this.S.WinExtX != 0
                 ? (int)Math.Round((wx - this.S.WinOrgX) * this.S.VpExtX / this.S.WinExtX + this.S.VpOrgX)
                 : (int)Math.Round(wx - this.S.WinOrgX + this.S.VpOrgX);
@@ -127,6 +128,7 @@ public static partial class Gdi32
                     return new((int)Math.Round(lx), (int)Math.Round(ly));
                 }
             }
+
             return new((int)Math.Round(wx), (int)Math.Round(wy));
         }
 

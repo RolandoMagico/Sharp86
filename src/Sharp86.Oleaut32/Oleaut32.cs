@@ -68,6 +68,7 @@ public static partial class Oleaut32
             E.CallGuest(M.Read32(M.Read32(unk) + 8), unk);
         }
     }
+
     private static void AddRef(uint unk)
     {
         if (unk != 0)
@@ -90,6 +91,7 @@ public static partial class Oleaut32
                 Release(M.Read32(v + 8));
             }
         }
+
         M.Write16(v, VT_EMPTY);
         return S_OK;
     }
@@ -164,9 +166,11 @@ public static partial class Oleaut32
                         return DISP_E_TYPEMISMATCH;
                     }
                 }
+
                 break;
             default: return DISP_E_TYPEMISMATCH;
         }
+
         long l = (long)Math.Round(d);
         bool Range(long min, long max) => l >= min && l <= max;
         Clear(dst);
@@ -178,6 +182,7 @@ public static partial class Oleaut32
                 {
                     return DISP_E_OVERFLOW;
                 }
+
                 M.Write8(dst + 8, (byte)l);
                 break;
             case VT_UI1:
@@ -185,6 +190,7 @@ public static partial class Oleaut32
                 {
                     return DISP_E_OVERFLOW;
                 }
+
                 M.Write8(dst + 8, (byte)l);
                 break;
             case VT_I2:
@@ -192,6 +198,7 @@ public static partial class Oleaut32
                 {
                     return DISP_E_OVERFLOW;
                 }
+
                 M.Write16(dst + 8, (ushort)l);
                 break;
             case VT_UI2:
@@ -199,6 +206,7 @@ public static partial class Oleaut32
                 {
                     return DISP_E_OVERFLOW;
                 }
+
                 M.Write16(dst + 8, (ushort)l);
                 break;
             case VT_I4 or VT_INT:
@@ -206,6 +214,7 @@ public static partial class Oleaut32
                 {
                     return DISP_E_OVERFLOW;
                 }
+
                 M.Write32(dst + 8, (uint)l);
                 break;
             case VT_UI4 or VT_UINT:
@@ -213,6 +222,7 @@ public static partial class Oleaut32
                 {
                     return DISP_E_OVERFLOW;
                 }
+
                 M.Write32(dst + 8, (uint)l);
                 break;
             case VT_I8 or VT_UI8: M.Write64(dst + 8, (ulong)l); break;
@@ -225,6 +235,7 @@ public static partial class Oleaut32
                 break;
             default: return DISP_E_BADVARTYPE;
         }
+
         M.Write16(dst, vt);
         return S_OK;
     }

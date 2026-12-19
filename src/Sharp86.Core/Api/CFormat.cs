@@ -26,6 +26,7 @@ public static class CFormat
                 sb.Append(ch);
                 continue;
             }
+
             if (i >= fmt.Length)
             {
                 break;
@@ -67,6 +68,7 @@ public static class CFormat
                     break;
                 }
             }
+
             int width = -1;
             if (i < fmt.Length && fmt[i] == '*')
             {
@@ -76,6 +78,7 @@ public static class CFormat
                     left = true;
                     width = -width;
                 }
+
                 i++;
             }
             else
@@ -111,6 +114,7 @@ public static class CFormat
                     }
                 }
             }
+
             // length modifier: 1=h 2=hh 3=l 4=ll/I64 5=L 6=w
             int len = 0;
             while (i < fmt.Length)
@@ -169,6 +173,7 @@ public static class CFormat
                     break;
                 }
             }
+
             if (i >= fmt.Length)
             {
                 break;
@@ -189,6 +194,7 @@ public static class CFormat
                         prefix = v < 0 ? "-" : plus ? "+" : space ? " " : "";
                         break;
                     }
+
                 case 'u':
                 case 'o':
                 case 'x':
@@ -210,6 +216,7 @@ public static class CFormat
 
                         break;
                     }
+
                 case 'p':
                     body = va.U32().ToString("X8");
                     numeric = false;
@@ -223,6 +230,7 @@ public static class CFormat
                         numeric = false;
                         break;
                     }
+
                 case 's':
                 case 'S':
                 case 'Z':
@@ -262,6 +270,7 @@ public static class CFormat
 
                             body = NarrowToOut(mem.ReadBytes(p, n), wideOut);
                         }
+
                         if (prec >= 0 && body.Length > prec)
                         {
                             body = body[..prec];
@@ -270,6 +279,7 @@ public static class CFormat
                         numeric = false;
                         break;
                     }
+
                 case 'n':
                     {
                         uint p = va.U32();
@@ -284,6 +294,7 @@ public static class CFormat
 
                         continue;
                     }
+
                 case 'f':
                 case 'F':
                 case 'e':
@@ -313,6 +324,7 @@ public static class CFormat
 
                         break;
                     }
+
                 default:
                     sb.Append('%').Append(conv);
                     continue;
@@ -340,6 +352,7 @@ public static class CFormat
                 sb.Append(prefix).Append(body);
             }
         }
+
         return sb.ToString();
     }
 
@@ -365,6 +378,7 @@ public static class CFormat
                 _ => Convert.ToString((long)v, radix),
             };
         }
+
         if (prec > d.Length)
         {
             d = new string('0', prec - d.Length) + d;
@@ -392,6 +406,7 @@ public static class CFormat
 
                     return s;
                 }
+
             case 'e':
                 return ExpFormat(v, prec, alt, char.IsUpper(conv));
             case 'g':
@@ -403,6 +418,7 @@ public static class CFormat
                         string e = v.ToString("E" + (p - 1), Inv);
                         x = int.Parse(e[(e.IndexOf('E') + 1)..], Inv);
                     }
+
                     string r;
                     if (p > x && x >= -4)
                     {
@@ -431,6 +447,7 @@ public static class CFormat
 
                     return r;
                 }
+
             default: // 'a'
                 {
                     if (v == 0)
@@ -484,6 +501,7 @@ public static class CFormat
 
             return c;
         }
+
         public void Unget(int c)
         {
             if (c >= 0)
@@ -492,6 +510,7 @@ public static class CFormat
                 this.Consumed--;
             }
         }
+
         public int Peek()
         {
             int c = get();
@@ -535,9 +554,11 @@ public static class CFormat
                         break;
                     }
                 }
+
                 i++;
                 continue;
             }
+
             if (f != '%')
             {
                 int c = input.Get();
@@ -551,10 +572,12 @@ public static class CFormat
                     input.Unget(c);
                     return assigned;
                 }
+
                 anyInput = true;
                 i++;
                 continue;
             }
+
             i++;
             if (i < fmt.Length && fmt[i] == '%')
             {
@@ -565,21 +588,25 @@ public static class CFormat
                     input.Unget(c);
                     return assigned;
                 }
+
                 i++;
                 continue;
             }
+
             bool suppress = false;
             if (i < fmt.Length && fmt[i] == '*')
             {
                 suppress = true;
                 i++;
             }
+
             int width = 0;
             while (i < fmt.Length && char.IsAsciiDigit(fmt[i]))
             {
                 width = width * 10 + (fmt[i] - '0');
                 i++;
             }
+
             int len = 0; // 1=h 2=hh 3=l 4=ll 5=L 6=w
             while (i < fmt.Length)
             {
@@ -623,6 +650,7 @@ public static class CFormat
                     break;
                 }
             }
+
             if (i >= fmt.Length)
             {
                 break;
@@ -656,6 +684,7 @@ public static class CFormat
                             tok.Append((char)c);
                             c = input.Get();
                         }
+
                         int radix = conv switch { 'o' => 8, 'x' or 'X' => 16, 'i' => 0, _ => 10 };
                         if ((radix == 16 || radix == 0) && c == '0' && tok.Length < width)
                         {
@@ -677,6 +706,7 @@ public static class CFormat
                                 c = input.Get();
                             }
                         }
+
                         if (radix == 0)
                         {
                             radix = 10;
@@ -687,6 +717,7 @@ public static class CFormat
                             tok.Append((char)c);
                             c = input.Get();
                         }
+
                         input.Unget(c);
                         string t = tok.ToString();
                         if (t.Length == 0 || t == "-" || t == "+")
@@ -726,8 +757,10 @@ public static class CFormat
 
                             assigned++;
                         }
+
                         break;
                     }
+
                 case 'f':
                 case 'e':
                 case 'g':
@@ -749,6 +782,7 @@ public static class CFormat
                             tok.Append((char)c);
                             c = input.Get();
                         }
+
                         bool seenExp = false, seenDot = false;
                         while (c >= 0 && tok.Length < width)
                         {
@@ -788,8 +822,10 @@ public static class CFormat
                                         input.Unget(c3);
                                         break;
                                     }
+
                                     tok.Append((char)c3);
                                 }
+
                                 c = -2;
                                 break;
                             }
@@ -800,6 +836,7 @@ public static class CFormat
 
                             c = input.Get();
                         }
+
                         if (c != -2)
                         {
                             input.Unget(c);
@@ -825,8 +862,10 @@ public static class CFormat
 
                             assigned++;
                         }
+
                         break;
                     }
+
                 case 's':
                 case 'S':
                 case 'c':
@@ -844,11 +883,13 @@ public static class CFormat
                                 neg = true;
                                 i++;
                             }
+
                             if (i < fmt.Length && fmt[i] == ']')
                             {
                                 set.Add(']');
                                 i++;
                             }
+
                             while (i < fmt.Length && fmt[i] != ']')
                             {
                                 if (i + 2 < fmt.Length && fmt[i + 1] == '-' && fmt[i + 2] != ']')
@@ -865,6 +906,7 @@ public static class CFormat
                                     set.Add(fmt[i++]);
                                 }
                             }
+
                             i++;
                             accept = c => set.Contains((char)c) != neg;
                         }
@@ -892,8 +934,10 @@ public static class CFormat
                                 input.Unget(ch);
                                 break;
                             }
+
                             chars.Append((char)ch);
                         }
+
                         if (chars.Length == 0)
                         {
                             return anyInput || assigned > 0 ? assigned : (input.Peek() < 0 ? -1 : assigned);
@@ -924,10 +968,13 @@ public static class CFormat
                                     mem.Write8(p + (uint)b.Length, 0);
                                 }
                             }
+
                             assigned++;
                         }
+
                         break;
                     }
+
                 case 'n':
                     if (!suppress)
                     {
@@ -956,12 +1003,15 @@ public static class CFormat
                             mem.Write32(va.U32(), Convert.ToUInt32(tok.ToString(), 16));
                             assigned++;
                         }
+
                         break;
                     }
+
                 default:
                     return assigned;
             }
         }
+
         return assigned;
     }
 
@@ -1002,11 +1052,13 @@ public static class CFormat
             v = neg ? double.NegativeInfinity : double.PositiveInfinity;
             return true;
         }
+
         if (m.StartsWith("nan"))
         {
             v = double.NaN;
             return true;
         }
+
         return double.TryParse(t, NumberStyles.Float, Inv, out v);
     }
 
@@ -1031,16 +1083,19 @@ public static class CFormat
             i += 8;
             return (s[start] == '-' ? double.NegativeInfinity : double.PositiveInfinity, i);
         }
+
         if (rest.StartsWith("inf"))
         {
             i += 3;
             return (s[start] == '-' ? double.NegativeInfinity : double.PositiveInfinity, i);
         }
+
         if (rest.StartsWith("nan"))
         {
             i += 3;
             return (double.NaN, i);
         }
+
         if (rest.StartsWith("0x"))
         {
             int j = i + 2;
@@ -1052,6 +1107,7 @@ public static class CFormat
                 j++;
                 any = true;
             }
+
             if (j < s.Length && s[j] == '.')
             {
                 j++;
@@ -1064,6 +1120,7 @@ public static class CFormat
                     any = true;
                 }
             }
+
             if (any && j < s.Length && (s[j] == 'p' || s[j] == 'P'))
             {
                 int k = j + 1;
@@ -1073,6 +1130,7 @@ public static class CFormat
                     eneg = s[k] == '-';
                     k++;
                 }
+
                 int e = 0;
                 bool ed = false;
                 while (k < s.Length && char.IsAsciiDigit(s[k]))
@@ -1081,23 +1139,27 @@ public static class CFormat
                     k++;
                     ed = true;
                 }
+
                 if (ed)
                 {
                     val = Math.ScaleB(val, eneg ? -e : e);
                     j = k;
                 }
             }
+
             if (any)
             {
                 return (s[start] == '-' ? -val : val, j);
             }
         }
+
         int digits = 0;
         while (i < s.Length && char.IsAsciiDigit(s[i]))
         {
             i++;
             digits++;
         }
+
         if (i < s.Length && s[i] == '.')
         {
             i++;
@@ -1107,6 +1169,7 @@ public static class CFormat
                 digits++;
             }
         }
+
         if (digits == 0)
         {
             return (0, 0);
@@ -1130,6 +1193,7 @@ public static class CFormat
                 i = k;
             }
         }
+
         double.TryParse(s[start..i], NumberStyles.Float, Inv, out double r);
         return (r, i);
     }

@@ -93,6 +93,7 @@ public static partial class User32
                         M.Write32(p, v);
                         p += 4;
                     }
+
                     Gdi32.WriteLogFont(font, p, wide);
                     p += lf;                         // lfCaptionFont
                     M.Write32(p, 22);
@@ -116,6 +117,7 @@ public static partial class User32
 
                     return true;
                 }
+
             case 0x1F: // SPI_GETICONTITLELOGFONT
                 Gdi32.WriteLogFont((Gdi32.GdiFont)E.Handles.Get(Gdi32.State.Stock[Gdi32.DEFAULT_GUI_FONT])!, pv, wide);
                 return true;
@@ -124,54 +126,63 @@ public static partial class User32
                 {
                     M.Write32(pv, 75);
                 }
+
                 return true;           // SPI_ICONHORIZONTALSPACING
             case 0x0E:
                 if (pv != 0)
                 {
                     M.Write32(pv, 1000);
                 }
+
                 return true;         // SPI_GETSCREENSAVETIMEOUT
             case 0x16:
                 if (pv != 0)
                 {
                     M.Write32(pv, 1);
                 }
+
                 return true;            // SPI_GETKEYBOARDDELAY
             case 0x0A:
                 if (pv != 0)
                 {
                     M.Write32(pv, 31);
                 }
+
                 return true;           // SPI_GETKEYBOARDSPEED
             case 0x68:
                 if (pv != 0)
                 {
                     M.Write32(pv, 3);
                 }
+
                 return true;            // SPI_GETWHEELSCROLLLINES
             case 0x70:
                 if (pv != 0)
                 {
                     M.Write32(pv, 10);
                 }
+
                 return true;           // SPI_GETMOUSESPEED
             case 0x1024:
                 if (pv != 0)
                 {
                     M.Write32(pv, 1);
                 }
+
                 return true;          // SPI_GETDROPSHADOW
             case 0x100A or 0x1018 or 0x1042:
                 if (pv != 0)
                 {
                     M.Write32(pv, 1);
                 }
+
                 return true; // animations, gradient captions
             case 0x4A:
                 if (pv != 0)
                 {
                     M.Write32(pv, 0);
                 }
+
                 return true;            // SPI_GETFONTSMOOTHING (FALSE: bitmap font)
             case 0x2C: // SPI_GETICONMETRICS
                 {
@@ -183,6 +194,7 @@ public static partial class User32
                     Gdi32.WriteLogFont((Gdi32.GdiFont)E.Handles.Get(Gdi32.State.Stock[Gdi32.DEFAULT_GUI_FONT])!, pv + 16, wide);
                     return true;
                 }
+
             default:
                 // other SPI_GET* actions store a BOOL/UINT; SPI_SET* actions are accepted
                 bool isGet = action < 0x2000 && (action & 1) == 0 || action is >= 0x1000 and < 0x2000 && (action & 1) == 0;

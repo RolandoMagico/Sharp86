@@ -272,6 +272,7 @@ public static partial class Kernel32
             E.LastError = 87;
             return 0;
         }
+
         return l.Lcid;
     }
 
@@ -284,6 +285,7 @@ public static partial class Kernel32
             E.LastError = 87;
             return false;
         } // ERROR_INVALID_PARAMETER
+
         ThreadLocale = l.Lcid;
         return true;
     }

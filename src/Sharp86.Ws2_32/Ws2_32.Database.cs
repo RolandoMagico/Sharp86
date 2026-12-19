@@ -166,6 +166,7 @@ public static partial class Ws2_32
             socktype = (int)M.Read32(hints + 8);
             protocol = (int)M.Read32(hints + 12);
         }
+
         if (family is not (AF_UNSPEC or AF_INET or AF_INET6))
         {
             return Err(WSAEAFNOSUPPORT);
@@ -190,6 +191,7 @@ public static partial class Ws2_32
             Trace($"getaddrinfo(\"{node}\") -> WSAHOST_NOT_FOUND (network not available)");
             return Err(WSAHOST_NOT_FOUND);
         }
+
         addrs = addrs.Where(a => family == AF_UNSPEC || FamilyOf(a) == family).ToArray();
         if (addrs.Length == 0)
         {
@@ -293,6 +295,7 @@ public static partial class Ws2_32
                 E.WriteAnsiString(host, name);
             }
         }
+
         if (serv != 0 && servLen > 0)
         {
             string proto = (flags & NI_DGRAM) != 0 ? "udp" : "tcp";
@@ -311,6 +314,7 @@ public static partial class Ws2_32
                 E.WriteAnsiString(serv, s);
             }
         }
+
         E.LastError = 0;
         return 0;
     }
@@ -364,6 +368,7 @@ public static partial class Ws2_32
             Trace($"gethostbyname(\"{host}\") -> NULL (network not available)");
             return FailNull(WSAHOST_NOT_FOUND);
         }
+
         return HostEnt(host, ip);
     }
 

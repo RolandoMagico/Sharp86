@@ -127,6 +127,7 @@ internal sealed unsafe class BlockCompiler
                 break;
             }
         }
+
         // Code that is mostly interpreted anyway (x87, SSE) runs faster in the plain interpreter
         int native = list.Count(d => d.Kind is InsnKind.Native or InsnKind.NativeEnd);
         return native == 0 || native * 3 < list.Count * 2 ? null : list;
@@ -157,6 +158,7 @@ internal sealed unsafe class BlockCompiler
             int alu = op >> 3;
             return (InsnKind.Native, alu is 2 or 3 ? FlagUse.ReadWrite : FlagUse.Write);
         }
+
         switch (op)
         {
             case >= 0x40 and <= 0x4F: return (InsnKind.Native, FlagUse.ReadWrite);
@@ -329,6 +331,7 @@ internal sealed unsafe class BlockCompiler
                 pk = -1;
                 continue;
             }
+
             int cc = CondCode(d);
             if (cc >= 0)
             {
@@ -428,6 +431,7 @@ internal sealed unsafe class BlockCompiler
                 this.prodKind = -1;
                 this.pending = null;
             }
+
             this.cur = i;
             this.wrote = false;
             ended = false;
@@ -441,6 +445,7 @@ internal sealed unsafe class BlockCompiler
                         this.EmitFallback(d, i, end: false, flush, reload);
                         break;
                     }
+
                 case InsnKind.FallbackEnd:
                     this.EmitFallback(d, i, end: true, flush: i == 0 || list[i - 1].Kind != InsnKind.Fallback || targets.Contains(i), reload: false);
                     ended = true;
@@ -455,9 +460,11 @@ internal sealed unsafe class BlockCompiler
                         this.ExitConst(d.Next, i + 1); // the instruction changed compiled code: continue outside
                         il.MarkLabel(go);
                     }
+
                     break;
             }
         }
+
         if (!ended)
         {
             this.ExitConst(list[n - 1].Next, n);
@@ -567,6 +574,7 @@ internal sealed unsafe class BlockCompiler
             this.Ld(8);
             this.il.Emit(OpCodes.Shr_Un);
         }
+
         this.Ld(0xFF);
         this.il.Emit(OpCodes.And);
     }
@@ -588,6 +596,7 @@ internal sealed unsafe class BlockCompiler
             this.Ld(8);
             il.Emit(OpCodes.Shl);
         }
+
         il.Emit(OpCodes.Or);
         this.StR(r & 3);
     }
@@ -696,6 +705,7 @@ internal sealed unsafe class BlockCompiler
             this.LdR(d.Base);
             any = true;
         }
+
         if (d.Index >= 0)
         {
             this.LdR(d.Index);
@@ -704,6 +714,7 @@ internal sealed unsafe class BlockCompiler
                 this.Ld(d.Scale);
                 il.Emit(OpCodes.Shl);
             }
+
             if (any)
             {
                 il.Emit(OpCodes.Add);
@@ -711,6 +722,7 @@ internal sealed unsafe class BlockCompiler
 
             any = true;
         }
+
         if (d.Disp != 0 || !any)
         {
             this.Ld(d.Disp);
@@ -719,6 +731,7 @@ internal sealed unsafe class BlockCompiler
                 il.Emit(OpCodes.Add);
             }
         }
+
         if (segment)
         {
             this.Seg(d);
@@ -757,6 +770,7 @@ internal sealed unsafe class BlockCompiler
             this.Ld(0x1000 - size);
             il.Emit(OpCodes.Bgt_Un, slow);
         }
+
         this.LdPtr(this.mem.PageTable);
         il.Emit(OpCodes.Ldloc, this.addr);
         this.Ld(12);
@@ -796,6 +810,7 @@ internal sealed unsafe class BlockCompiler
             this.Ld(0x1000 - size);
             il.Emit(OpCodes.Bgt_Un, slow);
         }
+
         this.LdPtr(this.mem.PageTable);
         il.Emit(OpCodes.Ldloc, this.addr);
         this.Ld(12);
@@ -843,6 +858,7 @@ internal sealed unsafe class BlockCompiler
 
             return;
         }
+
         this.EA(d);
         this.il.Emit(OpCodes.Stloc, this.addr);
         this.ReadMem(size, d.Addr);
@@ -856,12 +872,14 @@ internal sealed unsafe class BlockCompiler
             this.StReg(d.Rm, size);
             return;
         }
+
         this.il.Emit(OpCodes.Stloc, this.wv);
         if (!reuseAddr)
         {
             this.EA(d);
             this.il.Emit(OpCodes.Stloc, this.addr);
         }
+
         this.WriteMem(size, d.Addr);
     }
 
@@ -909,11 +927,13 @@ internal sealed unsafe class BlockCompiler
             case 6: il.Emit(OpCodes.Xor); break;
             default: il.Emit(OpCodes.Sub); break; // SUB, CMP
         }
+
         if (size == 1)
         {
             this.Ld(0xFF);
             il.Emit(OpCodes.And);
         }
+
         il.Emit(OpCodes.Stloc, this.pres);
         int kind = op switch { 0 or 2 => LAdd, 3 or 5 or 7 => LSub, _ => LLogic };
         if (live)
@@ -939,6 +959,7 @@ internal sealed unsafe class BlockCompiler
             value();
             il.Emit(OpCodes.Stfld, f);
         }
+
         if (kind == KSzp)
         {
             Set(FLr, () => il.Emit(OpCodes.Ldloc, this.pres));
@@ -947,6 +968,7 @@ internal sealed unsafe class BlockCompiler
             Set(FLazy, () => this.Ld(FlagsSZP));
             return;
         }
+
         if (kind is KInc or KDec)
         {
             Set(FLop, () => this.Ld(kind == KInc ? LAdd : LSub));
@@ -960,6 +982,7 @@ internal sealed unsafe class BlockCompiler
             Set(FLazy, () => this.Ld(AllArith & ~FlagCF));
             return;
         }
+
         Set(FLop, () => this.Ld(kind));
         if (kind != LLogic)
         {
@@ -977,6 +1000,7 @@ internal sealed unsafe class BlockCompiler
                 }
             });
         }
+
         Set(FLr, () => il.Emit(OpCodes.Ldloc, this.pres));
         Set(FLmask, () => this.Ld(size == 1 ? 0xFFu : 0xFFFFFFFFu));
         Set(FLsign, () => this.Ld(size == 1 ? 0x80u : 0x80000000u));
@@ -1055,6 +1079,7 @@ internal sealed unsafe class BlockCompiler
             this.Ld(0xFF);
             il.Emit(OpCodes.And);
         }
+
         il.Emit(OpCodes.Stloc, this.pres);
         this.Produced(inc ? KInc : KDec, size);
         il.Emit(OpCodes.Ldloc, this.pres);
@@ -1077,6 +1102,7 @@ internal sealed unsafe class BlockCompiler
                 this.Ld(m);
                 il.Emit(OpCodes.And);
             }
+
             il.Emit(OpCodes.Stloc, this.pres);
             il.Emit(OpCodes.Ldloc, this.pa);
             this.Ld(bits - count);
@@ -1116,6 +1142,7 @@ internal sealed unsafe class BlockCompiler
                     il.Emit(OpCodes.Conv_I1);
                 }
             }
+
             Signed();
             this.Ld(count);
             il.Emit(OpCodes.Shr);
@@ -1124,6 +1151,7 @@ internal sealed unsafe class BlockCompiler
                 this.Ld(m);
                 il.Emit(OpCodes.And);
             }
+
             il.Emit(OpCodes.Stloc, this.pres);
             Signed();
             this.Ld(count - 1);
@@ -1133,6 +1161,7 @@ internal sealed unsafe class BlockCompiler
             il.Emit(OpCodes.Stloc, this.t1);
             this.Ld(0);
         }
+
         // stack: OF (0/1); t1: CF (0/1)  ->  pc = CF | OF << 11
         this.Ld(11);
         il.Emit(OpCodes.Shl);
@@ -1187,6 +1216,7 @@ internal sealed unsafe class BlockCompiler
             this.Ld(0);
             il.Emit(OpCodes.Ceq);
         }
+
         void ResSign()
         {
             il.Emit(OpCodes.Ldloc, this.pres);
@@ -1195,11 +1225,13 @@ internal sealed unsafe class BlockCompiler
             this.Ld(0);
             il.Emit(OpCodes.Cgt_Un);
         }
+
         void Not()
         {
             this.Ld(0);
             il.Emit(OpCodes.Ceq);
         }
+
         void Signed(Action load)
         {
             load();
@@ -1248,6 +1280,7 @@ internal sealed unsafe class BlockCompiler
                 this.Ld(0);
                 il.Emit(OpCodes.Cgt_Un);
             }
+
             switch (c)
             {
                 case 0: Pc(FlagOF); break;
@@ -1290,6 +1323,7 @@ internal sealed unsafe class BlockCompiler
             this.CallHelper(MCond); // includes the negation
             return;
         }
+
         if (neg)
         {
             Not();
@@ -1314,6 +1348,7 @@ internal sealed unsafe class BlockCompiler
             this.Return(i + 1);
             return;
         }
+
         var cont = il.DefineLabel();
         il.Emit(OpCodes.Ldarg_0);
         il.Emit(OpCodes.Ldfld, FEip);
@@ -1350,9 +1385,11 @@ internal sealed unsafe class BlockCompiler
                 this.ExitConst(target, 0);
                 il.MarkLabel(go);
             }
+
             il.Emit(OpCodes.Br, this.labels[k]);
             return;
         }
+
         this.ExitConst(target, i + 1);
     }
 
@@ -1391,6 +1428,7 @@ internal sealed unsafe class BlockCompiler
                         il.Emit(OpCodes.Ldloc, this.pres);
                         this.StoreE(d, size, reuseAddr: true);
                     }
+
                     return false;
                 case 2:
                 case 3:
@@ -1404,6 +1442,7 @@ internal sealed unsafe class BlockCompiler
                         il.Emit(OpCodes.Ldloc, this.pres);
                         this.StReg(d.Reg, size);
                     }
+
                     return false;
                 default: // 4: AL, imm8; 5: EAX, imm32
                     this.LdReg(0, size);
@@ -1416,6 +1455,7 @@ internal sealed unsafe class BlockCompiler
                         il.Emit(OpCodes.Ldloc, this.pres);
                         this.StReg(0, size);
                     }
+
                     return false;
             }
         }
@@ -1430,6 +1470,7 @@ internal sealed unsafe class BlockCompiler
                     this.StR(r);
                     return false;
                 }
+
             case >= 0x50 and <= 0x57:
                 this.LdR(op - 0x50); il.Emit(OpCodes.Stloc, this.wv); this.PushWv(d.Addr); return false;
             case >= 0x58 and <= 0x5F:
@@ -1465,8 +1506,10 @@ internal sealed unsafe class BlockCompiler
                         il.Emit(OpCodes.Ldloc, this.pres);
                         this.StoreE(d, size, reuseAddr: true);
                     }
+
                     return false;
                 }
+
             case 0x84:
             case 0x85:
                 {
@@ -1478,6 +1521,7 @@ internal sealed unsafe class BlockCompiler
                     this.Alu(4, size, live);
                     return false;
                 }
+
             case 0xA8:
             case 0xA9:
                 {
@@ -1489,6 +1533,7 @@ internal sealed unsafe class BlockCompiler
                     this.Alu(4, size, live);
                     return false;
                 }
+
             case 0x87: // XCHG reg, reg
                 this.LdR(d.Rm);
                 il.Emit(OpCodes.Stloc, this.t0);
@@ -1516,6 +1561,7 @@ internal sealed unsafe class BlockCompiler
                     this.StR(0);
                     return false;
                 }
+
             case 0x98: this.LdR(0); il.Emit(OpCodes.Conv_I2); this.StR(0); return false;                         // CWDE
             case 0x99: this.LdR(0); this.Ld(31); il.Emit(OpCodes.Shr); this.StR(2); return false;                     // CDQ
             case 0xA0:
@@ -1529,6 +1575,7 @@ internal sealed unsafe class BlockCompiler
                     this.StReg(0, size);
                     return false;
                 }
+
             case 0xA2:
             case 0xA3:
                 {
@@ -1541,6 +1588,7 @@ internal sealed unsafe class BlockCompiler
                     this.WriteMem(size, d.Addr);
                     return false;
                 }
+
             case >= 0xB0 and <= 0xB7: this.Ld(d.Imm); this.StR8(op - 0xB0); return false;
             case >= 0xB8 and <= 0xBF: this.Ld(d.Imm); this.StR(op - 0xB8); return false;
             case 0xC0:
@@ -1559,6 +1607,7 @@ internal sealed unsafe class BlockCompiler
                         this.StoreE(d, size, reuseAddr: true);
                         return false;
                     }
+
                     this.LoadE(d, size);
                     il.Emit(OpCodes.Stloc, this.t0);
                     il.Emit(OpCodes.Ldarg_0);
@@ -1578,12 +1627,14 @@ internal sealed unsafe class BlockCompiler
                         this.Ld(0xFF);
                         il.Emit(OpCodes.And);
                     }
+
                     this.Ld(size);
                     this.CallHelper(MShift);
                     this.StoreE(d, size, reuseAddr: true);
                     this.prodKind = -1;
                     return false;
                 }
+
             case 0xC2:
             case 0xC3:
                 this.PopT0(d.Addr, op == 0xC2 ? d.Imm : 0);
@@ -1638,6 +1689,7 @@ internal sealed unsafe class BlockCompiler
                             return false;
                     }
                 }
+
             case 0xFE:
             case 0xFF:
                 {
@@ -1670,6 +1722,7 @@ internal sealed unsafe class BlockCompiler
                             return false;
                     }
                 }
+
             case 0x0F:
                 {
                     byte op2 = d.Op2;
@@ -1693,6 +1746,7 @@ internal sealed unsafe class BlockCompiler
                                 il.MarkLabel(skip);
                                 return false;
                             }
+
                         case 0xB6: this.LoadE(d, 1); this.StR(d.Reg); return false;
                         case 0xB7: this.LoadE(d, 2); this.StR(d.Reg); return false;
                         case 0xBE: this.LoadE(d, 1); il.Emit(OpCodes.Conv_I1); this.StR(d.Reg); return false;
@@ -1704,9 +1758,11 @@ internal sealed unsafe class BlockCompiler
                             this.StR(d.Reg);
                             return false;
                     }
+
                     break;
                 }
         }
+
         throw new InvalidOperationException($"No translation for opcode {op:X2} at 0x{d.Addr:X8}");
     }
 
@@ -1737,9 +1793,11 @@ internal sealed unsafe class BlockCompiler
                 this.Ld(d.Rm);
                 this.Ld(xr);
             }
+
             this.CallHelper(MXmmMove);
             return;
         }
+
         this.EA(d);
         il.Emit(OpCodes.Stloc, this.addr);
         var slow = il.DefineLabel();
@@ -1766,6 +1824,7 @@ internal sealed unsafe class BlockCompiler
             this.Ld((int)Memory.PageMapped);
             il.Emit(OpCodes.Bne_Un, slow);
         }
+
         if (load)
         {
             this.LdXmmRef(xr);
@@ -1782,6 +1841,7 @@ internal sealed unsafe class BlockCompiler
             il.Emit(OpCodes.Add);
             this.LdXmmRef(xr);
         }
+
         this.Ld(16);
         il.Emit(OpCodes.Unaligned, (byte)1);
         il.Emit(OpCodes.Cpblk);
@@ -1802,6 +1862,7 @@ internal sealed unsafe class BlockCompiler
             this.Ld(1);
             il.Emit(OpCodes.Stloc, this.smc);
         }
+
         il.MarkLabel(done);
         if (!load)
         {

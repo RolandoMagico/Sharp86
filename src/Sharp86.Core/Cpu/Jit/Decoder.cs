@@ -84,8 +84,10 @@ internal static class Decoder
                     case 0x65: d.Seg = 2; continue;
                     case 0x67: return null; // 16-bit addressing is not supported
                 }
+
                 break;
             }
+
             d.Op = op;
             bool modrm;
             int imm;
@@ -160,6 +162,7 @@ internal static class Decoder
                         d.Disp += Read32(mem, ref p);
                     }
                 }
+
                 // Group 3: TEST has an immediate, the other forms do not
                 if (op == 0xF6 && d.Reg <= 1)
                 {
@@ -187,6 +190,7 @@ internal static class Decoder
                 case 6: // far pointer
                     d.Imm = Read32(mem, ref p); d.Imm2 = (uint)(Next() | Next() << 8); d.ImmSize = 4; break;
             }
+
             d.Len = (int)(p - addr);
             return d.Len <= 15 ? d : null;
         }
@@ -220,6 +224,7 @@ internal static class Decoder
                 default: return op != 0x0F; // push/pop seg, DAA/DAS/AAA/AAS (prefixes never get here)
             }
         }
+
         switch (op)
         {
             case <= 0x61: return true;                        // INC/DEC/PUSH/POP reg, PUSHAD/POPAD

@@ -43,6 +43,7 @@ public static partial class User32
             case SW_SHOWNORMAL or SW_RESTORE or SW_SHOWDEFAULT:
                 w.Style &= ~(WS_MINIMIZE | WS_MAXIMIZE); break;
         }
+
         if (show != was)
         {
             Send(w, WM_SHOWWINDOW, show ? 1u : 0u, 0);
@@ -68,6 +69,7 @@ public static partial class User32
                 }
             }
         }
+
         if (show && !w.IsChildWindow && cmd is not (SW_SHOWNA or SW_SHOWNOACTIVATE or SW_SHOWMINNOACTIVE))
         {
             Activate(w);
@@ -82,6 +84,7 @@ public static partial class User32
                 Activate(next);
             }
         }
+
         return was;
     }
 
@@ -93,11 +96,13 @@ public static partial class User32
             x = w.X;
             y = w.Y;
         }
+
         if ((flags & SWP_NOSIZE) != 0)
         {
             cx = w.Width;
             cy = w.Height;
         }
+
         // WINDOWPOS: hwnd, hwndInsertAfter, x, y, cx, cy, flags
         uint wp = E.ProcessHeap.Alloc(28, true);
         uint[] f = [w.Handle, after, (uint)x, (uint)y, (uint)cx, (uint)cy, flags];
@@ -141,6 +146,7 @@ public static partial class User32
                     list.Insert(list.IndexOf(a) + 1, w);
                 }
             }
+
             uint outFlags = flags | (moved ? 0 : SWP_NOMOVE) | (sized ? 0 : SWP_NOSIZE);
             M.Write32(wp + 24, outFlags);
             if ((flags & SWP_SHOWWINDOW) != 0)
@@ -192,6 +198,7 @@ public static partial class User32
             w.Parent!.Children.Remove(w);
             w.Parent.Children.Insert(0, w);
         }
+
         return true;
     }
 
@@ -224,6 +231,7 @@ public static partial class User32
             Gdi32.WriteRect(rect, new(0, 0, 1920, 1080));
             return true;
         }
+
         var w = Win(hwnd);
         if (w == null)
         {
@@ -243,6 +251,7 @@ public static partial class User32
         {
             return FailB(ERROR_INVALID_WINDOW_HANDLE);
         }
+
         // WINDOWPLACEMENT: length, flags, showCmd, ptMinPosition, ptMaxPosition, rcNormalPosition
         M.Write32(p + 4, 0);
         M.Write32(p + 8, (uint)(!w.Visible ? SW_HIDE : (w.Style & WS_MINIMIZE) != 0 ? SW_SHOWMINIMIZED : (w.Style & WS_MAXIMIZE) != 0 ? SW_MAXIMIZE : SW_SHOWNORMAL));
@@ -264,6 +273,7 @@ public static partial class User32
             Gdi32.WriteRect(rect, new(0, 0, 1920, 1080));
             return true;
         }
+
         var w = Win(hwnd);
         if (w == null)
         {
@@ -295,6 +305,7 @@ public static partial class User32
             M.Write32(pts + i * 4, (uint)((int)M.Read32(pts + i * 4) + dx));
             M.Write32(pts + i * 4 + 4, (uint)((int)M.Read32(pts + i * 4 + 4) + dy));
         }
+
         E.LastError = 0;
         return (dx & 0xFFFF) | (dy << 16);
     }

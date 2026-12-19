@@ -77,6 +77,7 @@ public static partial class Ddraw
                     return DDERR_INVALIDPIXELFORMAT;
                 }
             }
+
             if (width <= 0 || height <= 0 || width > 16384 || height > 16384 || bpp is not (8 or 16 or 24 or 32))
             {
                 return DDERR_INVALIDPARAMS;
@@ -101,6 +102,7 @@ public static partial class Ddraw
                 s.PfFlags |= DDPF_ALPHAPIXELS;
             }
         }
+
         s.Caps = caps | (primary ? DDSCAPS_VISIBLE | DDSCAPS_FRONTBUFFER : 0) | ((caps & DDSCAPS_SYSTEMMEMORY) == 0 ? DDSCAPS_VIDEOMEMORY | DDSCAPS_LOCALVIDMEM : 0);
         if (!primary && (caps & (DDSCAPS_TEXTURE | DDSCAPS_ZBUFFER | DDSCAPS_3DDEVICE | DDSCAPS_OFFSCREENPLAIN)) == 0)
         {
@@ -118,6 +120,7 @@ public static partial class Ddraw
             s.SrcKeyLow = M.Read32(desc + 64);
             s.SrcKeyHigh = M.Read32(desc + 68);
         }
+
         if ((flags & DDSD_CKDESTBLT) != 0)
         {
             s.HasDestKey = true;
@@ -143,6 +146,7 @@ public static partial class Ddraw
                 prev.Next = b;
                 prev = b;
             }
+
             if (backs > 0)
             {
                 prev.Next = s; // circular chain
@@ -193,12 +197,14 @@ public static partial class Ddraw
             M.Write32(desc + 64, s.SrcKeyLow);
             M.Write32(desc + 68, s.SrcKeyHigh);
         }
+
         if (s.HasDestKey)
         {
             flags |= DDSD_CKDESTBLT;
             M.Write32(desc + 48, s.DestKeyLow);
             M.Write32(desc + 52, s.DestKeyHigh);
         }
+
         int backs = 0;
         if (s.IsPrimary)
         {
@@ -213,6 +219,7 @@ public static partial class Ddraw
             flags |= DDSD_BACKBUFFERCOUNT;
             M.Write32(desc + 20, (uint)backs);
         }
+
         M.Write32(desc + 4, flags);
         M.Write32(desc + 8, (uint)s.Height);
         M.Write32(desc + 12, (uint)s.Width);

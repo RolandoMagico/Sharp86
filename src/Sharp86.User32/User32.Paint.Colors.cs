@@ -52,6 +52,7 @@ public static partial class User32
             b.Handle = E.Handles.Add(b);
             sysBrushes[index] = b.Handle;
         }
+
         return sysBrushes[index];
     }
 
@@ -146,6 +147,7 @@ public static partial class User32
                 dc.Surface.SetPixelBgra(x, y, dc.Surface.GetPixelBgra(x, y) ^ 0x00FFFFFFu);
             }
         }
+
         for (int x = a.X; x <= b.X; x++)
         {
             Xor(x, a.Y);
@@ -154,6 +156,7 @@ public static partial class User32
                 Xor(x, b.Y);
             }
         }
+
         for (int y = a.Y + 1; y < b.Y; y++)
         {
             Xor(a.X, y);
@@ -162,6 +165,7 @@ public static partial class User32
                 Xor(b.X, y);
             }
         }
+
         return true;
     }
 
@@ -230,6 +234,7 @@ public static partial class User32
                 SysColors[idx] = M.Read32(colors + (uint)i * 4);
             }
         }
+
         return true;
     }
 }

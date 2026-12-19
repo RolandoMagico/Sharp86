@@ -76,6 +76,7 @@ public sealed class NullDisplay : IHostDisplay
     public void Present(ReadOnlySpan<uint> argb, int width, int height, string title)
     {
     }
+
     public bool HasInput => false;
     public bool TryGetInput(out InputEvent e)
     {

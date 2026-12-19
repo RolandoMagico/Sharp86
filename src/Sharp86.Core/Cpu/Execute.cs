@@ -23,6 +23,7 @@ public sealed partial class X86Cpu
                         {
                             this.WriteE(1, res);
                         }
+
                         return;
                     case 1:
                         this.DecodeModRM();
@@ -33,6 +34,7 @@ public sealed partial class X86Cpu
                         {
                             this.WriteE(this.OS, res);
                         }
+
                         return;
                     case 2:
                         this.DecodeModRM();
@@ -43,6 +45,7 @@ public sealed partial class X86Cpu
                         {
                             this.SetReg(this.reg, 1, res);
                         }
+
                         return;
                     case 3:
                         this.DecodeModRM();
@@ -53,6 +56,7 @@ public sealed partial class X86Cpu
                         {
                             this.SetReg(this.reg, this.OS, res);
                         }
+
                         return;
                     case 4:
                         b = this.Fetch8();
@@ -61,6 +65,7 @@ public sealed partial class X86Cpu
                         {
                             this.SetReg(EAX, 1, res);
                         }
+
                         return;
                     default:
                         b = this.FetchImm(this.OS);
@@ -69,9 +74,11 @@ public sealed partial class X86Cpu
                         {
                             this.SetReg(EAX, this.OS, res);
                         }
+
                         return;
                 }
             }
+
             switch (op)
             {
                 case 0x06: case 0x0E: case 0x16: case 0x1E: this.PushOS(0x2B); return;   // push seg
@@ -101,6 +108,7 @@ public sealed partial class X86Cpu
                     this.SetReg(op - 0x58, this.OS, v);
                     return;
                 }
+
             case 0x60: // PUSHAD
                 {
                     uint t = this.R[ESP];
@@ -111,6 +119,7 @@ public sealed partial class X86Cpu
 
                     return;
                 }
+
             case 0x61: // POPAD
                 {
                     for (int i = 7; i >= 0; i--)
@@ -121,8 +130,10 @@ public sealed partial class X86Cpu
                             this.R[i] = v;
                         }
                     }
+
                     return;
                 }
+
             case 0x68: this.PushOS(this.FetchImm(this.OS)); return;
             case 0x6A: this.PushOS((uint)(sbyte)this.Fetch8()); return;
             case 0x69:
@@ -135,6 +146,7 @@ public sealed partial class X86Cpu
                     this.SetReg(this.reg, s, this.IMul2(src, imm, s));
                     return;
                 }
+
             case 0x70:
             case 0x71:
             case 0x72:
@@ -160,6 +172,7 @@ public sealed partial class X86Cpu
 
                     return;
                 }
+
             case 0x80:
             case 0x82:
             case 0x81:
@@ -177,6 +190,7 @@ public sealed partial class X86Cpu
 
                     return;
                 }
+
             case 0x84: this.DecodeModRM(); this.Logic(this.ReadE(1) & this.GetReg(this.reg, 1), 1); return;
             case 0x85: this.DecodeModRM(); this.Logic(this.ReadE(this.OS) & this.GetReg(this.reg, this.OS), this.OS); return;
             case 0x86:
@@ -187,6 +201,7 @@ public sealed partial class X86Cpu
                     this.SetReg(this.reg, 1, a);
                     return;
                 }
+
             case 0x87:
                 {
                     this.DecodeModRM();
@@ -195,6 +210,7 @@ public sealed partial class X86Cpu
                     this.SetReg(this.reg, this.OS, a);
                     return;
                 }
+
             case 0x88: this.DecodeModRM(); this.WriteE(1, this.GetReg(this.reg, 1)); return;
             case 0x89: this.DecodeModRM(); this.WriteE(this.OS, this.GetReg(this.reg, this.OS)); return;
             case 0x8A: this.DecodeModRM(); this.SetReg(this.reg, 1, this.ReadE(1)); return;
@@ -209,6 +225,7 @@ public sealed partial class X86Cpu
                     this.WriteE(this.OS, v);
                     return;
                 }
+
             case 0x90: return; // NOP / PAUSE
             case 0x91:
             case 0x92:
@@ -224,6 +241,7 @@ public sealed partial class X86Cpu
                     this.SetReg(EAX, this.OS, t);
                     return;
                 }
+
             case 0x98:
                 if (this.opSize)
                 {
@@ -233,6 +251,7 @@ public sealed partial class X86Cpu
                 {
                     this.R[EAX] = (uint)(short)this.R[EAX];
                 }
+
                 return;
             case 0x99:
                 if (this.opSize)
@@ -253,12 +272,14 @@ public sealed partial class X86Cpu
                     this.Eflags = this.opSize ? (this.Eflags & 0xFFFF0000) | v : v;
                     return;
                 }
+
             case 0x9E:
                 {
                     uint ah = (this.R[EAX] >> 8) & 0xFF;
                     this.Eflags = (this.Eflags & 0xFFFFFF00) | (ah & 0xD5) | 2;
                     return;
                 }
+
             case 0x9F: this.SetReg(4, 1, this.Eflags & 0xD7); return; // AH = flags
             case 0xA0: this.SetReg(EAX, 1, this.Mem.Read8(this.Fetch32() + this.seg)); return;
             case 0xA1: this.SetReg(EAX, this.OS, this.ReadMem(this.Fetch32() + this.seg, this.OS)); return;
@@ -292,6 +313,7 @@ public sealed partial class X86Cpu
                     this.WriteE(s, this.Shift(this.reg, v, count, s));
                     return;
                 }
+
             case 0xC2:
                 {
                     ushort n = this.Fetch16();
@@ -299,6 +321,7 @@ public sealed partial class X86Cpu
                     this.R[ESP] += n;
                     return;
                 }
+
             case 0xC3: this.Eip = this.Pop32(); return;
             case 0xC6: this.DecodeModRM(); this.WriteE(1, this.Fetch8()); return;
             case 0xC7: this.DecodeModRM(); this.WriteE(this.OS, this.FetchImm(this.OS)); return;
@@ -313,6 +336,7 @@ public sealed partial class X86Cpu
                         this.R[EBP] -= 4;
                         this.Push32(this.Mem.Read32(this.R[EBP]));
                     }
+
                     if (level > 0)
                     {
                         this.Push32(frame);
@@ -322,6 +346,7 @@ public sealed partial class X86Cpu
                     this.R[ESP] -= size;
                     return;
                 }
+
             case 0xC9: this.R[ESP] = this.R[EBP]; this.R[EBP] = this.Pop32(); return;
             case 0xCC: this.Eip = this.InstrStart; throw new GuestException(GuestException.Breakpoint, $"INT3 at 0x{this.InstrStart:X8}");
             case 0xCD:
@@ -340,12 +365,14 @@ public sealed partial class X86Cpu
 
                     throw new GuestException(GuestException.AccessViolation, $"INT {n:X2}h (direct system call) at 0x{this.InstrStart:X8} is not supported");
                 }
+
             case 0xCE:
                 if (this.OF)
                 {
                     this.Eip = this.InstrStart;
                     throw new GuestException(GuestException.IntOverflow, "INTO");
                 }
+
                 return;
             case 0xD7: this.SetReg(EAX, 1, this.Mem.Read8(this.R[EBX] + (this.R[EAX] & 0xFF) + this.seg)); return;
             case 0xD8: case 0xD9: case 0xDA: case 0xDB: case 0xDC: case 0xDD: case 0xDE: case 0xDF: this.ExecuteFpu(op); return;
@@ -363,6 +390,7 @@ public sealed partial class X86Cpu
 
                     return;
                 }
+
             case 0xE3:
                 {
                     int d = (sbyte)this.Fetch8();
@@ -373,6 +401,7 @@ public sealed partial class X86Cpu
 
                     return;
                 }
+
             case 0xE8:
                 {
                     int d = (int)this.Fetch32();
@@ -380,18 +409,21 @@ public sealed partial class X86Cpu
                     this.Eip = (uint)(this.Eip + d);
                     return;
                 }
+
             case 0xE9:
                 {
                     int d = (int)this.Fetch32();
                     this.Eip = (uint)(this.Eip + d);
                     return;
                 }
+
             case 0xEB:
                 {
                     int d = (sbyte)this.Fetch8();
                     this.Eip = (uint)(this.Eip + d);
                     return;
                 }
+
             case 0xF4:
             case 0xFA:
             case 0xFB:
@@ -441,12 +473,14 @@ public sealed partial class X86Cpu
                                 this.Eip = t;
                                 return;
                             }
+
                         case 4: this.Eip = this.ReadE(4); return;
                         case 6: this.PushOS(this.ReadE(this.OS)); return;
                         default: throw this.Illegal("Far call/jmp");
                     }
                 }
         }
+
         throw this.Illegal();
     }
 
@@ -476,6 +510,7 @@ public sealed partial class X86Cpu
                     this.WriteE(s, r);
                     return;
                 }
+
             case 4: // MUL
                 if (s == 1)
                 {
@@ -500,6 +535,7 @@ public sealed partial class X86Cpu
                     this.CF = this.OF = this.R[EDX] != 0;
                     this.SetSZP((uint)r, 4);
                 }
+
                 return;
             case 5: // IMUL
                 if (s == 1)
@@ -525,6 +561,7 @@ public sealed partial class X86Cpu
                     this.CF = this.OF = r != (int)r;
                     this.SetSZP((uint)r, 4);
                 }
+
                 return;
             case 6: // DIV
                 {
@@ -533,6 +570,7 @@ public sealed partial class X86Cpu
                         this.Eip = this.InstrStart;
                         throw new GuestException(GuestException.IntDivideByZero, $"Division by zero at 0x{this.InstrStart:X8}");
                     }
+
                     if (s == 1)
                     {
                         uint n = this.R[EAX] & 0xFFFF;
@@ -569,8 +607,10 @@ public sealed partial class X86Cpu
                         this.R[EAX] = (uint)q;
                         this.R[EDX] = (uint)(n % v);
                     }
+
                     return;
                 }
+
             default: // IDIV
                 {
                     if ((v & Mask(s)) == 0)
@@ -578,6 +618,7 @@ public sealed partial class X86Cpu
                         this.Eip = this.InstrStart;
                         throw new GuestException(GuestException.IntDivideByZero, $"Division by zero at 0x{this.InstrStart:X8}");
                     }
+
                     if (s == 1)
                     {
                         int n = (short)this.R[EAX];
@@ -622,6 +663,7 @@ public sealed partial class X86Cpu
                         this.R[EAX] = (uint)q;
                         this.R[EDX] = (uint)(n % d);
                     }
+
                     return;
                 }
         }
@@ -679,6 +721,7 @@ public sealed partial class X86Cpu
 
                 this.R[ESI] += bytes;
             }
+
             this.R[EDI] += bytes;
             this.R[ECX] = 0;
             return;
@@ -694,6 +737,7 @@ public sealed partial class X86Cpu
                 case 3: this.SetReg(EAX, s, this.ReadMem(this.R[ESI] + this.seg, s)); this.R[ESI] += (uint)step; break;
                 default: this.Sub(this.GetReg(EAX, s), this.ReadMem(this.R[EDI], s), 0, s); this.R[EDI] += (uint)step; break;
             }
+
             if (!rep)
             {
                 return;

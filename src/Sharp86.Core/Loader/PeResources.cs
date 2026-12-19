@@ -199,6 +199,7 @@ public static class PeResources
 
             return root + (target & 0x7FFFFFFF);
         }
+
         return 0;
     }
 

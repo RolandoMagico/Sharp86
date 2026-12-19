@@ -115,6 +115,7 @@ public static partial class Gdi32
                 }
             }
         }
+
         return best;
     }
 
@@ -138,6 +139,7 @@ public static partial class Gdi32
             M.Write32(pEntries + i * 4, pal.Entries[start + i]);
             copied++;
         }
+
         return copied;
     }
 
@@ -212,6 +214,7 @@ public static partial class Gdi32
             pal.Entries[start + i] = M.Read32(pEntries + i * 4) & 0x00FFFFFFu;
             updated++;
         }
+
         return updated;
     }
 

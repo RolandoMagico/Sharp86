@@ -89,6 +89,7 @@ public static partial class Dsound
             M.Write32(pWritten, 18);
             return DS_OK;
         }
+
         if (size < 16)
         {
             return DSERR_INVALIDPARAM;
@@ -210,10 +211,12 @@ public static partial class Dsound
             offset = 0;
             bytes = b.Size;
         }
+
         if (offset >= b.Size || bytes == 0 || bytes > b.Size)
         {
             return DSERR_INVALIDPARAM;
         }
+
         // The data lives in guest memory, so the program gets pointers straight into the buffer (wrapping at the end)
         uint len1 = Math.Min(bytes, b.Size - offset);
         M.Write32(ppPtr1, b.Memory + offset);
@@ -252,6 +255,7 @@ public static partial class Dsound
             b.Playing = true;
             return DS_OK;
         }
+
         // A new run: events still scheduled for an earlier run must not affect it
         if (!b.Playing || b.Draining)
         {
@@ -311,6 +315,7 @@ public static partial class Dsound
         {
             return DSERR_BADFORMAT;
         }
+
         // The mixer always produces 44.1 kHz stereo; the primary format is only stored and reported
         b.Format = f.Value;
         b.Frequency = (uint)f.Value.SampleRate;
@@ -450,6 +455,7 @@ public static partial class Dsound
 
             list.Add((offset, ev));
         }
+
         b.Notifications = list;
         return DS_OK;
     }

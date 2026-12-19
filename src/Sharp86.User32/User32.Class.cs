@@ -70,6 +70,7 @@ public static partial class User32
             BitConverter.TryWriteBytes(c.Extra.AsSpan(index), v);
             return old;
         }
+
         switch (index)
         {
             case GCL_MENUNAME: c.MenuName = v; break;
@@ -82,6 +83,7 @@ public static partial class User32
             case GCL_HICONSM: c.IconSm = v; break;
             default: return Fail(1413);
         }
+
         return old;
     }
 
@@ -102,6 +104,7 @@ public static partial class User32
             E.LastError = ERROR_CLASS_ALREADY_EXISTS;
             return 0;
         }
+
         var c = new WndClass
         {
             Name = name,
@@ -124,6 +127,7 @@ public static partial class User32
             // keep a private copy of the menu name: the guest string may be on the stack
             c.MenuName = AllocText(ReadText(c.MenuName, wide), wide);
         }
+
         ui.Classes[name] = c;
         Trace($"RegisterClass(\"{name}\", proc=0x{c.WndProc:X8}) -> 0x{c.Atom:X4}");
         return c.Atom;

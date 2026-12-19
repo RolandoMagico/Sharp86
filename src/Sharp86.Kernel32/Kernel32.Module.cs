@@ -29,6 +29,7 @@ public static partial class Kernel32
         {
             return E.MainModule.Base;
         }
+
         // System libraries are always loaded on Windows
         string n = ApiRegistry.NormalizeDll(file);
         if (n is "kernel32.dll" or "ntdll.dll" or "kernelbase.dll")

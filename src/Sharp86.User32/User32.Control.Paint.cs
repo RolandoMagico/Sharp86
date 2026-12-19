@@ -66,15 +66,18 @@ public static partial class User32
                         FillColor(hdc, r, ss == 4 ? COLOR_WINDOWTEXT : ss == 5 ? COLOR_BTNSHADOW : COLOR_WINDOW);
                         break;
                     } // SS_BLACKRECT…
+
                     if (ss is 7 or 8 or 9)
                     {
                         Frame3D(hdc, r, ss == 7 ? COLOR_WINDOWTEXT : COLOR_BTNSHADOW, ss == 7 ? COLOR_WINDOWTEXT : COLOR_BTNSHADOW);
                         break;
                     }
+
                     uint fmt = (ss == 1 ? DT_CENTER : ss == 2 ? DT_RIGHT : 0) | DT_WORDBREAK | ((w.Style & 0x80) != 0 ? DT_NOPREFIX : 0);
                     DrawTextIn(hdc, text, r, fmt);
                     break;
                 }
+
             case "BUTTON":
                 if (type == 7) // BS_GROUPBOX
                 {
@@ -110,6 +113,7 @@ public static partial class User32
 
                     DrawTextIn(hdc, text, r, DT_CENTER | DT_VCENTER | DT_SINGLELINE);
                 }
+
                 break;
             case "EDIT":
                 FillRectCore(hdc, r, brush);
@@ -137,8 +141,10 @@ public static partial class User32
                         dc.S.TextColor = SysColors[sel ? COLOR_HIGHLIGHTTEXT : COLOR_WINDOWTEXT];
                         DrawTextIn(hdc, d.Items[i].text, new(2, y, r.Right, y + 16), DT_SINGLELINE | DT_NOPREFIX);
                     }
+
                     break;
                 }
+
             case "COMBOBOX":
                 {
                     FillColor(hdc, r, COLOR_WINDOW);
@@ -151,6 +157,7 @@ public static partial class User32
                     DrawTextIn(hdc, "v", arrow, DT_SINGLELINE | DT_VCENTER | DT_CENTER);
                     break;
                 }
+
             default:
                 FillRectCore(hdc, r, brush);
                 break;

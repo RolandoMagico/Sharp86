@@ -72,6 +72,7 @@ public static partial class Gdi32
         public GdiRegion()
         {
         }
+
         public GdiRegion(IEnumerable<GdiRect> rects) => this.Rects = rects.Where(r => !r.IsEmpty).ToList();
 
         public int Complexity => this.Rects.Count switch { 0 => NULLREGION, 1 => SIMPLEREGION, _ => COMPLEXREGION };
@@ -108,6 +109,7 @@ public static partial class Gdi32
                         b = x.Bottom;
                     }
                 }
+
                 return new(l, t, r, b);
             }
         }

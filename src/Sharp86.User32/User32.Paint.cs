@@ -17,6 +17,7 @@ public static partial class User32
             Array.Fill(w.Surface.EnsurePixels(), 0xFFFFFFFFu);
             return;
         }
+
         var s = w.Surface;
         if (s.Width == cw && s.Height == ch)
         {
@@ -64,6 +65,7 @@ public static partial class User32
                 return;
             }
         }
+
         w.NeedsPaint = false;
         w.NeedsErase = false;
         w.Update = default;
@@ -131,6 +133,7 @@ public static partial class User32
             M.Write32(ps + 4, fErase ? 1u : 0u);
             Gdi32.WriteRect(ps + 8, rc);
         }
+
         return hdc;
     }
 
@@ -200,6 +203,7 @@ public static partial class User32
 
             return true;
         }
+
         var win = Win(hwnd);
         if (win == null)
         {
@@ -241,6 +245,7 @@ public static partial class User32
                 Validate(x, null);
             }
         }
+
         if ((flags & (RDW_UPDATENOW | RDW_ERASENOW)) != 0)
         {
             foreach (var x in list)

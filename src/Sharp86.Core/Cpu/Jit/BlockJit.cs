@@ -83,6 +83,7 @@ public sealed class BlockJit
                     this.BlockRuns++;
                     continue;
                 }
+
                 // Interpret up to the next jump (a jump target is where blocks start)
                 do
                 {
@@ -113,12 +114,14 @@ public sealed class BlockJit
             e.Interpret = false;
             return fn;
         }
+
         int h = Slot(eip);
         if (this.hitEip[h] != eip)
         {
             this.hitEip[h] = eip;
             this.hits[h] = 0;
         }
+
         if (++this.hits[h] < Threshold)
         {
             return null;
@@ -159,6 +162,7 @@ public sealed class BlockJit
                 list.Add(eip);
                 this.mem.MarkCode(p);
             }
+
             this.blocks[eip] = fn;
             this.BlocksCompiled++;
             return fn;
@@ -219,6 +223,7 @@ public sealed class BlockJit
                 }
             }
         }
+
         this.mem.UnmarkCode(page);
         if (rewrite)
         {

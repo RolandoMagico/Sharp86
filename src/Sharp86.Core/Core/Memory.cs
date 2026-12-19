@@ -48,6 +48,7 @@ public sealed unsafe class Memory : IDisposable
             this.present[page] = PageCode;
         }
     }
+
     /// <summary>Back to a plain mapped page (its compiled code was dropped).</summary>
     public void UnmarkCode(uint page)
     {
@@ -185,6 +186,7 @@ public sealed unsafe class Memory : IDisposable
                 NativeMemory.Clear(this.@base + o, PageSize);
             }
         }
+
         this.Version++;
         this.Unmapped?.Invoke((uint)first, (uint)last);
     }
@@ -281,6 +283,7 @@ public sealed unsafe class Memory : IDisposable
             this.PrepareWrite(a, (uint)count);
             return;
         }
+
         ulong last = (a + count - 1) >> 12;
         if (last > 0xFFFFF)
         {
@@ -359,6 +362,7 @@ public sealed unsafe class Memory : IDisposable
 
         return n;
     }
+
     public int WcsLen(uint a)
     {
         int n = 0;
@@ -388,6 +392,7 @@ public sealed unsafe class Memory : IDisposable
 
             sb.Append((char)b);
         }
+
         return sb.ToString();
     }
 
@@ -409,6 +414,7 @@ public sealed unsafe class Memory : IDisposable
 
             sb.Append((char)c);
         }
+
         return sb.ToString();
     }
 
@@ -522,6 +528,7 @@ public sealed class AddressSpace(Memory mem)
 
             cand = AlignUp(hit.End, Granularity);
         }
+
         return 0;
     }
 
@@ -541,6 +548,7 @@ public sealed class AddressSpace(Memory mem)
                 return 0;
             }
         }
+
         if (addr == 0)
         {
             return 0;
@@ -603,10 +611,12 @@ public sealed class Heap(AddressSpace space, string name)
             {
                 return 0;
             }
+
             // keep the first 16 bytes free so that no block starts at a segment boundary
             this.AddFree(seg + 16, segSize - 16);
             return this.Alloc(size, zero);
         }
+
         this.free.Remove(found);
         if (foundSize - need >= 32)
         {
@@ -636,6 +646,7 @@ public sealed class Heap(AddressSpace space, string name)
             this.free.Remove(end);
             size += nextSize;
         }
+
         foreach (var kv in this.free)
         {
             if (kv.Key + kv.Value == addr)
@@ -643,11 +654,13 @@ public sealed class Heap(AddressSpace space, string name)
                 this.free[kv.Key] = kv.Value + size;
                 return;
             }
+
             if (kv.Key > addr)
             {
                 break;
             }
         }
+
         this.free[addr] = size;
     }
 
@@ -695,6 +708,7 @@ public sealed class Heap(AddressSpace space, string name)
 
             return addr;
         }
+
         uint n = this.Alloc(size, zero);
         if (n == 0)
         {

@@ -51,8 +51,10 @@ public static partial class Gdi32
                 dc.S.ClipRegion = null;
                 return SIMPLEREGION;
             }
+
             return RGN_ERROR;
         }
+
         var rgn = E.Handles.Get<GdiRegion>(hrgn);
         if (rgn == null)
         {
@@ -82,6 +84,7 @@ public static partial class Gdi32
             var p1 = dc.DpToLp(dev.Right, dev.Bottom);
             WriteRect(pRect, new GdiRect(p0.X, p0.Y, p1.X, p1.Y).Normalized());
         }
+
         return dev.IsEmpty ? NULLREGION : (dc.S.ClipRegion?.Complexity ?? SIMPLEREGION);
     }
 

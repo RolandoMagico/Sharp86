@@ -33,6 +33,7 @@ public static partial class Kernel32
             s.Processes.Add((Explorer, 0, "explorer.exe", 1));
             s.Processes.Add((E.ProcessId, Explorer, Path.GetFileName(E.MainModule.HostPath), 1));
         }
+
         if ((flags & TH32CS_SNAPTHREAD) != 0)
         {
             s.Threads.Add((E.ThreadId, E.ProcessId));
@@ -127,6 +128,7 @@ public static partial class Kernel32
             E.WriteAnsiString(me + 32, name);
             E.WriteAnsiString(me + 32 + 256, path);
         }
+
         return true;
     }
 

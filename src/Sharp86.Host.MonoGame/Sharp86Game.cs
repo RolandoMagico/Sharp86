@@ -62,6 +62,7 @@ internal sealed class Sharp86Game : Game
             this.Exit();
             return;
         }
+
         this.TakeFrame();
         this.UpdateFullscreen();
         if (this.IsActive)
@@ -81,6 +82,7 @@ internal sealed class Sharp86Game : Game
             this.programFullscreen = this.display.WantFullscreen;
             this.userFullscreen = null; // a new request of the program wins over an earlier Alt+Enter
         }
+
         bool want = this.userFullscreen ?? (this.programFullscreen && !this.windowed);
         if (want == this.fullscreen || this.frameW == 0)
         {
@@ -101,6 +103,7 @@ internal sealed class Sharp86Game : Game
             this.graphics.IsFullScreen = false;
             this.SetWindowSize();
         }
+
         this.graphics.ApplyChanges();
     }
 
@@ -132,6 +135,7 @@ internal sealed class Sharp86Game : Game
                 this.graphics.ApplyChanges();
             }
         }
+
         this.texture.SetData(this.pixels);
         string caption = string.IsNullOrEmpty(title) ? "Sharp86" : title + " – Sharp86";
         if (this.Window.Title != caption)
@@ -153,6 +157,7 @@ internal sealed class Sharp86Game : Game
                     this.userFullscreen = !this.fullscreen;
                     continue;
                 } // Alt+Enter: window <-> fullscreen
+
                 this.display.Enqueue(new InputEvent(InputKind.KeyDown, (int)k));
                 char c = k switch { Keys.Back => '\b', Keys.Enter => '\r', Keys.Tab => '\t', Keys.Escape => '\x1B', _ => '\0' };
                 if (c != '\0')
@@ -181,11 +186,13 @@ internal sealed class Sharp86Game : Game
             this.mouse = m;
             this.mouseInitialized = true;
         }
+
         if (this.dest.Width <= 0 || this.frameW == 0)
         {
             this.mouse = m;
             return;
         }
+
         bool relative = this.display.WantRelativeMouse && this.IsActive;
         if (relative != this.relative)
         {
@@ -193,6 +200,7 @@ internal sealed class Sharp86Game : Game
             this.IsMouseVisible = !relative;
             this.fracX = this.fracY = 0;
         }
+
         int fx = Math.Clamp((m.X - this.dest.X) * this.frameW / this.dest.Width, 0, this.frameW - 1);
         int fy = Math.Clamp((m.Y - this.dest.Y) * this.frameH / this.dest.Height, 0, this.frameH - 1);
         var client = this.Window.ClientBounds;
@@ -215,6 +223,7 @@ internal sealed class Sharp86Game : Game
                 this.display.Enqueue(new InputEvent(InputKind.MouseMove, 0, fx, fy, DX: dx, DY: dy));
             }
         }
+
         void Button(ButtonState now, ButtonState before, int index)
         {
             if (now == before)
@@ -229,6 +238,7 @@ internal sealed class Sharp86Game : Game
 
             this.display.Enqueue(new InputEvent(now == ButtonState.Pressed ? InputKind.MouseDown : InputKind.MouseUp, index, fx, fy));
         }
+
         Button(m.LeftButton, this.mouse.LeftButton, 0);
         Button(m.RightButton, this.mouse.RightButton, 1);
         Button(m.MiddleButton, this.mouse.MiddleButton, 2);
@@ -279,6 +289,7 @@ internal sealed class Sharp86Game : Game
                     this.prescaled?.Dispose();
                     this.prescaled = new RenderTarget2D(this.GraphicsDevice, pw, ph);
                 }
+
                 this.GraphicsDevice.SetRenderTarget(this.prescaled);
                 this.batch.Begin(blendState: BlendState.Opaque, samplerState: SamplerState.PointClamp);
                 this.batch.Draw(this.texture, new Rectangle(0, 0, pw, ph), Color.White);
@@ -286,6 +297,7 @@ internal sealed class Sharp86Game : Game
                 this.GraphicsDevice.SetRenderTarget(null);
                 source = this.prescaled;
             }
+
             this.GraphicsDevice.Clear(Color.Black);
             this.batch.Begin(blendState: BlendState.Opaque, samplerState: integer ? SamplerState.PointClamp : SamplerState.LinearClamp);
             this.batch.Draw(source, this.dest, Color.White);

@@ -96,6 +96,7 @@ public static partial class Gdi32
                     }
                 }
             }
+
             return spans;
         });
         rgn.Handle = E.Handles.Add(rgn);
@@ -129,6 +130,7 @@ public static partial class Gdi32
                 return [((int)Math.Ceiling(cx - dx), (int)Math.Floor(cx + dx + 0.5))];
             });
         }
+
         rgn.Handle = E.Handles.Add(rgn);
         return rgn.Handle;
     }
@@ -183,6 +185,7 @@ public static partial class Gdi32
 
             off += (uint)n;
         }
+
         return RasterizeContours(contours, fillMode);
     }
 
@@ -240,10 +243,12 @@ public static partial class Gdi32
                         double dy = (py - (r.Bottom - ry)) / ry;
                         inset = rx * (1.0 - Math.Sqrt(Math.Max(0, 1.0 - dy * dy)));
                     }
+
                     return [((int)Math.Round(r.Left + inset), (int)Math.Round(r.Right - inset))];
                 });
             }
         }
+
         rgn.Handle = E.Handles.Add(rgn);
         return rgn.Handle;
     }
@@ -266,6 +271,7 @@ public static partial class Gdi32
                 rects.Add(r);
             }
         }
+
         var rgn = new GdiRegion(rects);
         rgn.Handle = E.Handles.Add(rgn);
         return rgn.Handle;

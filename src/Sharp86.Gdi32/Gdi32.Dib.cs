@@ -30,6 +30,7 @@ public static partial class Gdi32
                 bmp.Pixels = decoded;
             }
         }
+
         bmp.Handle = E.Handles.Add(bmp);
         return bmp.Handle;
     }
@@ -122,6 +123,7 @@ public static partial class Gdi32
             M.Write32(pColors + i * 4, pal[start + i] & 0x00FFFFFFu);
             copied++;
         }
+
         return copied;
     }
 
@@ -185,6 +187,7 @@ public static partial class Gdi32
                 }
             }
         }
+
         int stride = DibStrideBytes(bmp.Width, info.BitCount);
         int end = (int)Math.Min((uint)bmp.Height, start + cLines);
         int copied = 0;
@@ -216,6 +219,7 @@ public static partial class Gdi32
                             M.Write8(dstRow + (uint)x, lum);
                             break;
                         }
+
                     case 1:
                         {
                             uint p = dstRow + (uint)(x >> 3);
@@ -227,8 +231,10 @@ public static partial class Gdi32
                         }
                 }
             }
+
             copied++;
         }
+
         return copied;
     }
 
@@ -249,6 +255,7 @@ public static partial class Gdi32
             dc.Surface.DibPalette[start + i] = 0xFF000000u | (M.Read32(pColors + i * 4) & 0x00FFFFFFu);
             updated++;
         }
+
         return updated;
     }
 
@@ -283,6 +290,7 @@ public static partial class Gdi32
                 copied++;
             }
         }
+
         return copied;
     }
 

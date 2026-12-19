@@ -41,6 +41,7 @@ public static partial class Gdi32
                 }
             }
         }
+
         return total;
     }
 
@@ -62,6 +63,7 @@ public static partial class Gdi32
             int stride = bmp.WidthBytes;
             WriteBitsToBitmap(bmp, pBits, stride * h);
         }
+
         bmp.Handle = E.Handles.Add(bmp);
         return bmp.Handle;
     }
@@ -145,10 +147,12 @@ public static partial class Gdi32
                         }
                     }
                 }
+
                 M.Write8(pBits + (uint)written, val);
                 written++;
             }
         }
+
         return written;
     }
 

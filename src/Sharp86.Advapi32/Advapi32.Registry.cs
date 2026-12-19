@@ -109,6 +109,7 @@ public static partial class Advapi32
                 M.Write64(lastWrite, ToFileTime(DateTime.UtcNow));
             }
         }
+
         return r;
     }
 
@@ -144,6 +145,7 @@ public static partial class Advapi32
                 M.Write64(lastWrite, ToFileTime(DateTime.UtcNow));
             }
         }
+
         return r;
     }
 
@@ -222,6 +224,7 @@ public static partial class Advapi32
                 return r;
             }
         }
+
         try
         {
             string? path = KeyPath(key);
@@ -234,6 +237,7 @@ public static partial class Advapi32
             {
                 return Query(key, "", 0, data, pSize, false);
             }
+
             // a key without a default value returns an empty string
             uint need = 1u;
             if (pSize != 0)
@@ -245,6 +249,7 @@ public static partial class Advapi32
                     return ERROR_MORE_DATA;
                 }
             }
+
             if (data != 0)
             {
                 M.Write8(data, 0);
@@ -283,6 +288,7 @@ public static partial class Advapi32
                 return r;
             }
         }
+
         try
         {
             string? path = KeyPath(key);
@@ -295,6 +301,7 @@ public static partial class Advapi32
             {
                 return Query(key, "", 0, data, pSize, true);
             }
+
             // a key without a default value returns an empty string
             uint need = 2u;
             if (pSize != 0)
@@ -306,6 +313,7 @@ public static partial class Advapi32
                     return ERROR_MORE_DATA;
                 }
             }
+
             if (data != 0)
             {
                 M.Write16(data, 0);
@@ -343,6 +351,7 @@ public static partial class Advapi32
                 return r;
             }
         }
+
         string text = A(data);
         uint tmp = E.ProcessHeap.Alloc((uint)text.Length + 1);
         E.WriteAnsiString(tmp, text);
@@ -383,6 +392,7 @@ public static partial class Advapi32
                 return r;
             }
         }
+
         string text = U(data);
         uint tmp = E.AllocUtf16(text);
 

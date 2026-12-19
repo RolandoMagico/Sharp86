@@ -36,6 +36,7 @@ public static partial class User32
                 }
             }
         }
+
         return null;
     }
 
@@ -168,6 +169,7 @@ public static partial class User32
             m.Items.Add(it);
             return true;
         }
+
         var at = FindItem(m, position, flags);
         if (at == null)
         {
@@ -197,6 +199,7 @@ public static partial class User32
             m.Items.Add(it);
             return true;
         }
+
         var at = FindItem(m, position, flags);
         if (at == null)
         {

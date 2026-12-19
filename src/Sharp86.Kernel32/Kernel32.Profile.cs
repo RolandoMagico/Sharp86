@@ -221,6 +221,7 @@ public static partial class Kernel32
             entries.Add(line);
             p += (uint)(line.Length + 1) * 1u;
         }
+
         string ini = file == 0 ? "" : A(file);
         IniWrite(section, null, null, ini);              // replace the whole section
         foreach (var e in entries)
@@ -231,6 +232,7 @@ public static partial class Kernel32
                 IniWrite(section, e[..eq], e[(eq + 1)..], ini);
             }
         }
+
         return true;
     }
 
@@ -251,6 +253,7 @@ public static partial class Kernel32
             entries.Add(line);
             p += (uint)(line.Length + 1) * 2u;
         }
+
         string ini = file == 0 ? "" : U(file);
         IniWrite(section, null, null, ini);              // replace the whole section
         foreach (var e in entries)
@@ -261,6 +264,7 @@ public static partial class Kernel32
                 IniWrite(section, e[..eq], e[(eq + 1)..], ini);
             }
         }
+
         return true;
     }
 

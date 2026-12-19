@@ -46,6 +46,7 @@ public static partial class User32
             Gdi32.WriteRect(dst, default);
             return false;
         }
+
         Gdi32.WriteRect(dst, r);
         return true;
     }
@@ -129,6 +130,7 @@ public static partial class User32
                 }
             }
         }
+
         Gdi32.WriteRect(dst, ra.IsEmpty ? default : ra);
         return !ra.IsEmpty;
     }

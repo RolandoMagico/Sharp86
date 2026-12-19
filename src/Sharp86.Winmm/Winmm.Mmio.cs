@@ -25,6 +25,7 @@ public static partial class Winmm
                 M.Write16(info + 12, (ushort)e);
             }
         }
+
         string? host = name == null ? null : E.Paths.ToHost(name);
         if ((flags & MMIO_PARSE) != 0)
         {
@@ -40,6 +41,7 @@ public static partial class Winmm
 
             return 1;
         }
+
         if ((flags & MMIO_EXIST) != 0)
         {
             return host != null && File.Exists(host) ? 1u : 0u;
@@ -52,6 +54,7 @@ public static partial class Winmm
                 SetError(MMIOERR_FILENOTFOUND);
                 return 0;
             }
+
             try
             {
                 File.Delete(host);
@@ -63,6 +66,7 @@ public static partial class Winmm
                 return 0;
             }
         }
+
         uint mode = flags & MMIO_RWMODE;
         bool write = mode is MMIO_WRITE or MMIO_READWRITE;
         // Memory file: MMIOINFO.fccIOProc = 'MEM ', pchBuffer/cchBuffer describe the data
@@ -74,11 +78,13 @@ public static partial class Winmm
             ms.Position = 0;
             return E.Handles.Add(new MmioFile { Stream = ms, MemoryBuffer = buf, Writable = write });
         }
+
         if (host == null)
         {
             SetError(MMIOERR_CANNOTOPEN);
             return 0;
         }
+
         try
         {
             var fm = (flags & MMIO_CREATE) != 0 ? FileMode.Create : FileMode.Open;
@@ -151,6 +157,7 @@ public static partial class Winmm
                 s.WriteByte(0);
             }
         }
+
         s.Position = dataOffset + size + (size & 1);
         return MMSYSERR_NOERROR;
     }
@@ -244,6 +251,7 @@ public static partial class Winmm
                     s.Position = container ? dataOffset + 4 : dataOffset;
                     return MMSYSERR_NOERROR;
                 }
+
                 s.Position = dataOffset + size + (size & 1);
             }
         }

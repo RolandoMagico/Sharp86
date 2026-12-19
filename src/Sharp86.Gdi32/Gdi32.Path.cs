@@ -13,12 +13,14 @@ public static partial class Gdi32
             outPts.Add(p3);
             return;
         }
+
         int d1 = Math.Abs(p1.X - p0.X) + Math.Abs(p1.Y - p0.Y) + Math.Abs(p2.X - p1.X) + Math.Abs(p2.Y - p1.Y) + Math.Abs(p3.X - p2.X) + Math.Abs(p3.Y - p2.Y);
         if (d1 <= 8)
         {
             outPts.Add(p3);
             return;
         }
+
         double x01 = (p0.X + p1.X) * 0.5, y01 = (p0.Y + p1.Y) * 0.5;
         double x12 = (p1.X + p2.X) * 0.5, y12 = (p1.Y + p2.Y) * 0.5;
         double x23 = (p2.X + p3.X) * 0.5, y23 = (p2.Y + p3.Y) * 0.5;
@@ -45,6 +47,7 @@ public static partial class Gdi32
             cur.Clear();
             closed = false;
         }
+
         for (int i = 0; i < dc.PathPoints.Count; i++)
         {
             var pt = dc.PathPoints[i];
@@ -68,11 +71,13 @@ public static partial class Gdi32
                 i += 2;
                 pt = dc.PathPoints[i];
             }
+
             if ((pt.Type & PT_CLOSEFIGURE) != 0)
             {
                 closed = true;
             }
         }
+
         Flush();
         return contours;
     }
@@ -233,6 +238,7 @@ public static partial class Gdi32
             WritePoint(pPts + (uint)i * 8, lp.X, lp.Y);
             M.Write8(pTypes + (uint)i, pt.Type);
         }
+
         return n;
     }
 

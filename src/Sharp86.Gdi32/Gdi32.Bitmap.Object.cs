@@ -43,6 +43,7 @@ public static partial class Gdi32
                     Array.Fill(this.Pixels, 0xFF000000u);
                 }
             }
+
             return this.Pixels;
         }
 
@@ -78,6 +79,7 @@ public static partial class Gdi32
                 this.WriteDibPixel(x, y, bgra);
                 return;
             }
+
             var px = this.EnsurePixels();
             px[y * this.Width + x] = this.BitsPerPixel == 1
                 ? ((bgra & 0xFFFFFF) == 0 ? 0xFF000000u : 0xFFFFFFFFu)
@@ -109,6 +111,7 @@ public static partial class Gdi32
                         byte b = M.Read8(p), g = M.Read8(p + 1), r = M.Read8(p + 2);
                         return 0xFF000000u | ((uint)r << 16) | ((uint)g << 8) | b;
                     }
+
                 case 16:
                     {
                         ushort v16 = M.Read16(row + (uint)x * 2);
@@ -116,6 +119,7 @@ public static partial class Gdi32
                             ? UnpackBitfields(v16, this.MaskR, this.MaskG, this.MaskB)
                             : UnpackBitfields(v16, 0x7C00, 0x03E0, 0x001F);
                     }
+
                 case 8:
                     return this.PaletteColor(M.Read8(row + (uint)x));
                 case 4:
@@ -124,12 +128,14 @@ public static partial class Gdi32
                         int idx = (x & 1) == 0 ? (b >> 4) & 0xF : b & 0xF;
                         return this.PaletteColor(idx);
                     }
+
                 case 1:
                     {
                         byte b = M.Read8(row + (uint)(x >> 3));
                         int idx = (b >> (7 - (x & 7))) & 1;
                         return this.PaletteColor(idx);
                     }
+
                 default:
                     return 0xFF000000u;
             }
@@ -153,6 +159,7 @@ public static partial class Gdi32
                         M.Write8(p + 2, (byte)(bgra >> 16));
                         break;
                     }
+
                 case 16:
                     {
                         uint v = this.DibCompression == BI_BITFIELDS
@@ -161,6 +168,7 @@ public static partial class Gdi32
                         M.Write16(row + (uint)x * 2, (ushort)v);
                         break;
                     }
+
                 case 8:
                     M.Write8(row + (uint)x, (byte)this.NearestPaletteIndex(bgra));
                     break;
@@ -172,6 +180,7 @@ public static partial class Gdi32
                         M.Write8(p, (byte)((x & 1) == 0 ? ((old & 0x0F) | (idx << 4)) : ((old & 0xF0) | idx)));
                         break;
                     }
+
                 case 1:
                     {
                         uint p = row + (uint)(x >> 3);
@@ -207,6 +216,7 @@ public static partial class Gdi32
                 int lum = ((int)((bgra >> 16) & 0xFF) * 77 + (int)((bgra >> 8) & 0xFF) * 150 + (int)(bgra & 0xFF) * 29) >> 8;
                 return this.BitsPerPixel == 1 ? (lum >= 128 ? 1 : 0) : lum;
             }
+
             int r = (int)((bgra >> 16) & 0xFF), g = (int)((bgra >> 8) & 0xFF), b = (int)(bgra & 0xFF);
             int best = 0, bestDist = int.MaxValue;
             for (int i = 0; i < this.DibPalette.Length; i++)
@@ -224,6 +234,7 @@ public static partial class Gdi32
                     }
                 }
             }
+
             return best;
         }
 

@@ -47,6 +47,7 @@ public static partial class Gdi32
                 pixels[y * w + x] = c;
             }
         }
+
         return pixels;
     }
 
@@ -123,6 +124,7 @@ public static partial class Gdi32
 
                     x++;
                 }
+
                 int bytesRead = is4 ? (abs + 1) / 2 : abs;
                 if ((bytesRead & 1) != 0)
                 {
@@ -148,6 +150,7 @@ public static partial class Gdi32
             uint val = (v & m) >> shift;
             return bits >= 8 ? (val >> (bits - 8)) & 0xFF : (val * 255u / Math.Max(1u, (1u << bits) - 1));
         }
+
         return 0xFF000000u | (Extract(raw, maskR) << 16) | (Extract(raw, maskG) << 8) | Extract(raw, maskB);
     }
 
@@ -166,6 +169,7 @@ public static partial class Gdi32
             uint v = (c * max + 127) / 255;
             return (v << shift) & m;
         }
+
         return Insert((bgra >> 16) & 0xFF, maskR) | Insert((bgra >> 8) & 0xFF, maskG) | Insert(bgra & 0xFF, maskB);
     }
 
@@ -205,6 +209,7 @@ public static partial class Gdi32
             info.BitCount = M.Read16(pbmi + 10);
             return info.Width > 0 && info.Height > 0;
         }
+
         if (sz < 40)
         {
             return false;
@@ -242,6 +247,7 @@ public static partial class Gdi32
             info.MaskG = 0x0000FF00;
             info.MaskB = 0x000000FF;
         }
+
         return info.Width > 0 && info.Height > 0;
     }
 
@@ -274,6 +280,7 @@ public static partial class Gdi32
                 pal[i] = 0xFF000000u | (q & 0x00FFFFFFu);
             }
         }
+
         return pal;
     }
 

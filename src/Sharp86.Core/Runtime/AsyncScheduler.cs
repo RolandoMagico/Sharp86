@@ -36,6 +36,7 @@ public sealed class AsyncScheduler(Emulator emu)
             this.sources.Add(source);
         }
     }
+
     public void Unregister(IAsyncSource source) => this.sources.Remove(source);
 
     public void Service()
@@ -97,6 +98,7 @@ public sealed class AsyncScheduler(Emulator emu)
 
             return;
         }
+
         this.WaitUntil(() => false, ms);
     }
 

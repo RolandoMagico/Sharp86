@@ -37,6 +37,7 @@ public static partial class User32
         DesktopHeight = ScreenHeight = h;
         DisplaySizes = BuildSizes(w, h);
     }
+
     public static readonly int[] DisplayDepths = [8, 16, 32];
 
     public static IEnumerable<(int w, int h, int bpp)> DisplayModes() =>
@@ -105,6 +106,7 @@ public static partial class User32
             SetScreenMode(1920, 1080, 32);
             return 0;
         }
+
         uint nameSize = 32u;
         uint fields = M.Read32(devMode + nameSize + 8);
         int width = (fields & 0x80000) != 0 ? (int)M.Read32(devMode + nameSize + 76) : ScreenWidth;
@@ -132,6 +134,7 @@ public static partial class User32
             SetScreenMode(1920, 1080, 32);
             return 0;
         }
+
         uint nameSize = 32u;
         uint fields = M.Read32(devMode + nameSize + 8);
         int width = (fields & 0x80000) != 0 ? (int)M.Read32(devMode + nameSize + 76) : ScreenWidth;
@@ -159,6 +162,7 @@ public static partial class User32
             SetScreenMode(1920, 1080, 32);
             return 0;
         }
+
         uint nameSize = 64u;
         uint fields = M.Read32(devMode + nameSize + 8);
         int width = (fields & 0x80000) != 0 ? (int)M.Read32(devMode + nameSize + 76) : ScreenWidth;
@@ -186,6 +190,7 @@ public static partial class User32
             SetScreenMode(1920, 1080, 32);
             return 0;
         }
+
         uint nameSize = 64u;
         uint fields = M.Read32(devMode + nameSize + 8);
         int width = (fields & 0x80000) != 0 ? (int)M.Read32(devMode + nameSize + 76) : ScreenWidth;
@@ -212,6 +217,7 @@ public static partial class User32
         {
             return false;
         }
+
         // DISPLAY_DEVICE: cb, DeviceName[32], DeviceString[128], StateFlags, DeviceID[128], DeviceKey[128]
         uint cs = false ? 2u : 1u;
         WriteText(dd + 4, @"\\.\DISPLAY1", 32, false);
@@ -228,6 +234,7 @@ public static partial class User32
         {
             return false;
         }
+
         // DISPLAY_DEVICE: cb, DeviceName[32], DeviceString[128], StateFlags, DeviceID[128], DeviceKey[128]
         uint cs = true ? 2u : 1u;
         WriteText(dd + 4, @"\\.\DISPLAY1", 32, true);
@@ -256,6 +263,7 @@ public static partial class User32
             WriteDevMode(devMode, false);
             return true;
         }
+
         var modes = DisplayModes().ToList();
         if (mode >= modes.Count)
         {
@@ -284,6 +292,7 @@ public static partial class User32
             WriteDevMode(devMode, true);
             return true;
         }
+
         var modes = DisplayModes().ToList();
         if (mode >= modes.Count)
         {

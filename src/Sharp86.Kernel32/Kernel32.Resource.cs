@@ -115,6 +115,7 @@ public static partial class Kernel32
                 E.ProcessHeap.Free(t);
             }
         }
+
         return true;
     }
 
@@ -152,6 +153,7 @@ public static partial class Kernel32
                 E.ProcessHeap.Free(t);
             }
         }
+
         return true;
     }
 
@@ -183,6 +185,7 @@ public static partial class Kernel32
                 E.ProcessHeap.Free(t);
             }
         }
+
         return true;
     }
 
@@ -214,6 +217,7 @@ public static partial class Kernel32
                 E.ProcessHeap.Free(t);
             }
         }
+
         return true;
     }
 

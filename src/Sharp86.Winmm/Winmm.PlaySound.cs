@@ -14,6 +14,7 @@ public static partial class Winmm
             Audio.StopSound();
             return true;
         }
+
         bool wait = (flags & SND_ASYNC) == 0, loop = (flags & SND_LOOP) != 0 && !wait;
         bool played = false;
 
@@ -69,6 +70,7 @@ public static partial class Winmm
                 }
             }
         }
+
         if (!played && (flags & SND_NODEFAULT) == 0)
         {
             Audio.PlaySystemSound(".Default", wait);

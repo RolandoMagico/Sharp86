@@ -81,6 +81,7 @@ public static partial class Ws2_32
             E.Console.Flush();
             Thread.Sleep((int)Math.Min(ms, int.MaxValue));
         }
+
         return 0;
     }
 
@@ -178,6 +179,7 @@ public static partial class Ws2_32
                 n++;
             }
         }
+
         return n;
     }
 

@@ -31,6 +31,7 @@ public static partial class User32
 
                     return 1;
                 }
+
             case WM_CLOSE:
                 DestroyWindowCore(w);
                 return 0;
@@ -58,6 +59,7 @@ public static partial class User32
                     FillRectCore(wp, ClientRect(w), brush);
                     return 1;
                 }
+
             case WM_PAINT:
                 {
                     uint ps = E.ProcessHeap.Alloc(64, true);
@@ -66,6 +68,7 @@ public static partial class User32
                     E.ProcessHeap.Free(ps);
                     return 0;
                 }
+
             case WM_WINDOWPOSCHANGED:
                 {
                     uint flags = M.Read32(lp + 24);
@@ -79,8 +82,10 @@ public static partial class User32
                         uint type = (w.Style & WS_MAXIMIZE) != 0 ? 2u : (w.Style & WS_MINIMIZE) != 0 ? 1u : 0u;
                         Send(w, WM_SIZE, type, (uint)(w.ClientWidth & 0xFFFF) | ((uint)w.ClientHeight << 16));
                     }
+
                     return 0;
                 }
+
             case WM_SYSCOMMAND:
                 if ((wp & 0xFFF0) == SC_CLOSE)
                 {
@@ -129,6 +134,7 @@ public static partial class User32
 
                     return old;
                 }
+
             case WM_GETICON: return wp == 0 ? w.IconSm : w.Icon;
             case WM_NOTIFYFORMAT: return wide ? 2u : 1u;
             case >= WM_CTLCOLORMSGBOX and <= WM_CTLCOLORSTATIC:
@@ -140,8 +146,10 @@ public static partial class User32
                         dc.S.TextColor = SysColors[COLOR_WINDOWTEXT];
                         dc.S.BkColor = SysColors[white ? COLOR_WINDOW : COLOR_BTNFACE];
                     }
+
                     return SysColorBrush(white ? COLOR_WINDOW : COLOR_BTNFACE);
                 }
+
             default:
                 return 0;
         }

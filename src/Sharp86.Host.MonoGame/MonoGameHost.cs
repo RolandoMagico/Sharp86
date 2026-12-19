@@ -73,6 +73,7 @@ public sealed class MonoGameHost : IHost
                 Console.Error.WriteLine($"sharp86: the window could not be opened ({ex.Message}) – continuing without display.");
                 this.display.Available = false;
             }
+
             if (!this.finished.IsSet)
             {
                 // window closed by the user: the program got WM_CLOSE; give it a moment to end
@@ -84,6 +85,7 @@ public sealed class MonoGameHost : IHost
                 }
             }
         }
+
         this.finished.Wait();
         if (failure != null)
         {

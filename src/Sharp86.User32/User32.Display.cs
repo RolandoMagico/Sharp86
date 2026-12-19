@@ -38,6 +38,7 @@ public static partial class User32
                 E.Handles.Close(canvasDc);
                 canvasDc = 0;
             }
+
             if (canvas != null)
             {
                 E.Handles.Close(canvas.Handle);
@@ -49,6 +50,7 @@ public static partial class User32
             Gdi32.State.InitDcDefaults(dc, canvas);
             dc.Handle = canvasDc = E.Handles.Add(dc);
         }
+
         // a DirectDraw fullscreen window covers the whole frame; otherwise start with a black screen
         if (!main.ExclusiveFullscreen || main.Insets.l != 0 || main.Insets.t != 0)
         {
@@ -74,6 +76,7 @@ public static partial class User32
 
             DrawWindowFrame(t, tx - mx, ty - my);
         }
+
         return (canvas, mx, my, main.Text);
     }
 
@@ -94,6 +97,7 @@ public static partial class User32
                 dc.S.TextColor = SysColors[COLOR_CAPTIONTEXT];
                 Gdi32.DrawExtTextOut(dc, x + ins.l + 6, y + ins.l + 3, 0, 0, w.Text, 0);
             }
+
             if (w.Menu != 0 && !w.IsChildWindow && E.Handles.Get(w.Menu) is MenuObject menu)
             {
                 int top = y + ins.t - 20;
@@ -109,6 +113,7 @@ public static partial class User32
                 }
             }
         }
+
         CopySurface(w, x + ins.l, y + ins.t);
     }
 

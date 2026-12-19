@@ -29,6 +29,7 @@ public sealed partial class X86Cpu
                     this.R[EDX] = (uint)(t >> 32);
                     return;
                 }
+
             case 0x40:
             case 0x41:
             case 0x42:
@@ -55,6 +56,7 @@ public sealed partial class X86Cpu
 
                     return;
                 }
+
             case 0x80:
             case 0x81:
             case 0x82:
@@ -80,6 +82,7 @@ public sealed partial class X86Cpu
 
                     return;
                 }
+
             case 0x90: case 0x91: case 0x92: case 0x93: case 0x94: case 0x95: case 0x96: case 0x97: case 0x98: case 0x99: case 0x9A: case 0x9B: case 0x9C: case 0x9D: case 0x9E: case 0x9F: this.DecodeModRM(); this.WriteE(1, this.Cond(op - 0x90) ? 1u : 0u); return;
             case 0xA0: case 0xA8: this.PushOS(op == 0xA0 ? 0x53u : 0x2Bu); return;
             case 0xA1: case 0xA9: this.PopOS(); return;
@@ -94,6 +97,7 @@ public sealed partial class X86Cpu
                     this.BitOp(kind, this.GetReg(this.reg, this.OS), true);
                     return;
                 }
+
             case 0xBA:
                 {
                     this.DecodeModRM();
@@ -106,6 +110,7 @@ public sealed partial class X86Cpu
                     this.BitOp(this.reg - 4, bit, false);
                     return;
                 }
+
             case 0xA4:
             case 0xA5:
             case 0xAC:
@@ -116,6 +121,7 @@ public sealed partial class X86Cpu
                     this.ShiftDouble(op <= 0xA5, count);
                     return;
                 }
+
             case 0xAE: this.Group15(); return;
             case 0xAF:
                 {
@@ -124,6 +130,7 @@ public sealed partial class X86Cpu
                     this.SetReg(this.reg, s, this.IMul2(SignExtend(this.GetReg(this.reg, s), s), SignExtend(this.ReadE(s), s), s));
                     return;
                 }
+
             case 0xB0:
             case 0xB1:
                 {
@@ -145,8 +152,10 @@ public sealed partial class X86Cpu
 
                         this.SetReg(EAX, s, dst);
                     }
+
                     return;
                 }
+
             case 0xB6: this.DecodeModRM(); this.SetReg(this.reg, this.OS, this.ReadE(1)); return;
             case 0xB7: this.DecodeModRM(); this.SetReg(this.reg, this.OS, this.ReadE(2)); return;
             case 0xBE: this.DecodeModRM(); this.SetReg(this.reg, this.OS, (uint)(sbyte)this.ReadE(1)); return;
@@ -167,15 +176,18 @@ public sealed partial class X86Cpu
                         this.SetReg(this.reg, s, r);
                         return;
                     }
+
                     if (v == 0)
                     {
                         this.ZF = true;
                         return;
                     }
+
                     this.ZF = false;
                     this.SetReg(this.reg, s, op == 0xBC ? (uint)BitOperations.TrailingZeroCount(v) : (uint)(31 - BitOperations.LeadingZeroCount(v)));
                     return;
                 }
+
             case 0xC0:
             case 0xC1:
                 {
@@ -187,6 +199,7 @@ public sealed partial class X86Cpu
                     this.WriteE(s, sum);
                     return;
                 }
+
             case 0xC3: this.DecodeModRM(); this.RequireMem(); this.Mem.Write32(this.ea, this.R[this.reg]); return; // MOVNTI
             case 0xC7:
                 {
@@ -210,8 +223,10 @@ public sealed partial class X86Cpu
                         this.R[EDX] = (uint)(cur >> 32);
                         this.ZF = false;
                     }
+
                     return;
                 }
+
             case 0xC8: case 0xC9: case 0xCA: case 0xCB: case 0xCC: case 0xCD: case 0xCE: case 0xCF: this.R[op - 0xC8] = BinaryReverse(this.R[op - 0xC8]); return;
             case 0x05:
             case 0x34:
@@ -219,6 +234,7 @@ public sealed partial class X86Cpu
                 this.Eip = this.InstrStart;
                 throw new GuestException(GuestException.IllegalInstruction, $"Direct system call (SYSCALL/SYSENTER) at 0x{this.InstrStart:X8} is not supported");
         }
+
         if (this.TryExecuteSse(op))
         {
             return;
@@ -254,8 +270,10 @@ public sealed partial class X86Cpu
                 addr = this.ea;
                 bit = (int)(bitOffset & (uint)(bits - 1));
             }
+
             v = this.ReadMem(addr, s);
         }
+
         this.CF = ((v >> bit) & 1) != 0;
         if (kind == 0)
         {
@@ -312,6 +330,7 @@ public sealed partial class X86Cpu
                 this.CF = ((combined >> (count - 1)) & 1) != 0;
             }
         }
+
         this.OF = ((res ^ dst) & Sign(s)) != 0;
         this.SetSZP(res, s);
         this.WriteE(s, res);
@@ -353,6 +372,7 @@ public sealed partial class X86Cpu
             this.Eip++;
             return;
         } // LFENCE / MFENCE / SFENCE
+
         this.DecodeModRM();
         switch (this.reg)
         {

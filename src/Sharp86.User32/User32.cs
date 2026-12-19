@@ -215,6 +215,7 @@ public static partial class User32
                 return Math.Max(0, this.Width - i.l - i.r);
             }
         }
+
         public int ClientHeight
         {
             get

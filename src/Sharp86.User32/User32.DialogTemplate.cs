@@ -100,6 +100,7 @@ public static partial class User32
             t.Cy = (short)M.Read16(p + 16);
             p += 18;
         }
+
         (t.Menu, p) = ReadSzOrOrd(p);
         ResId? cls;
         (cls, p) = ReadSzOrOrd(p);
@@ -112,6 +113,7 @@ public static partial class User32
             string face = M.ReadUtf16(p);
             p += (uint)(face.Length + 1) * 2;
         }
+
         for (int i = 0; i < count; i++)
         {
             p = (p + 3) & ~3u;
@@ -138,6 +140,7 @@ public static partial class User32
                 it.Id = M.Read16(p + 16);
                 p += 18;
             }
+
             ResId? icls, ititle;
             (icls, p) = ReadSzOrOrd(p);
             (ititle, p) = ReadSzOrOrd(p);
@@ -152,6 +155,7 @@ public static partial class User32
             p += 2u + extra;
             t.Items.Add(it);
         }
+
         return t;
     }
 

@@ -129,6 +129,7 @@ public sealed partial class X86Cpu
                     this.LoadSrc(s, 16);
                     s.CopyTo(this.Xmm(this.reg));
                 }
+
                 return true;
             case 0x11:
                 this.DecodeModRM();
@@ -230,8 +231,10 @@ public sealed partial class X86Cpu
                         dd[2] = td[o + 1];
                         dd[3] = sd[o + 1];
                     }
+
                     return true;
                 }
+
             case 0x28: this.DecodeModRM(); this.LoadSrc(s, 16); s.CopyTo(this.Xmm(this.reg)); return true;
             case 0x29: case 0x2B: this.DecodeModRM(); this.StoreDst(this.Xmm(this.reg), 16); return true;
             case 0x2A: // CVTSI2SS / CVTSI2SD
@@ -254,6 +257,7 @@ public sealed partial class X86Cpu
 
                     return true;
                 }
+
             case 0x2C:
             case 0x2D: // CVT(T)SS2SI / CVT(T)SD2SI
                 {
@@ -268,6 +272,7 @@ public sealed partial class X86Cpu
                     this.R[this.reg] = (uint)this.CvtRound(v, op == 0x2C);
                     return true;
                 }
+
             case 0x2E:
             case 0x2F: // (U)COMISS / (U)COMISD
                 {
@@ -278,6 +283,7 @@ public sealed partial class X86Cpu
                     this.FCompareEflags(a, b);
                     return true;
                 }
+
             case 0x50: // MOVMSKPS/PD
                 {
                     this.DecodeModRM();
@@ -296,9 +302,11 @@ public sealed partial class X86Cpu
                             m |= (u[i] >> 31) << i;
                         }
                     }
+
                     this.R[this.reg] = m;
                     return true;
                 }
+
             case 0x51:
             case 0x52:
             case 0x53:
@@ -325,8 +333,10 @@ public sealed partial class X86Cpu
                             F(d)[i] = (float)fn(F(s)[i]);
                         }
                     }
+
                     return true;
                 }
+
             case 0x54:
             case 0x55:
             case 0x56:
@@ -343,6 +353,7 @@ public sealed partial class X86Cpu
 
                     return true;
                 }
+
             case 0x58:
             case 0x59:
             case 0x5C:
@@ -374,8 +385,10 @@ public sealed partial class X86Cpu
                             df[i] = (float)FArith(op, df[i], sf[i]);
                         }
                     }
+
                     return true;
                 }
+
             case 0x5A:
                 {
                     this.DecodeModRM();
@@ -407,8 +420,10 @@ public sealed partial class X86Cpu
                         dd[0] = sf[0];
                         dd[1] = sf[1];
                     }
+
                     return true;
                 }
+
             case 0x5B:
                 {
                     this.DecodeModRM();
@@ -432,8 +447,10 @@ public sealed partial class X86Cpu
                             di[i] = this.CvtRound(sf[i], pF3);
                         }
                     }
+
                     return true;
                 }
+
             case 0x6E: // MOVD xmm, r/m32
                 if (!p66)
                 {
@@ -446,6 +463,7 @@ public sealed partial class X86Cpu
                     d.Clear();
                     U32(d)[0] = this.ReadE(4);
                 }
+
                 return true;
             case 0x7E:
                 this.DecodeModRM();
@@ -454,6 +472,7 @@ public sealed partial class X86Cpu
                     this.WriteE(4, U32(this.Xmm(this.reg))[0]);
                     return true;
                 }      // MOVD r/m32, xmm
+
                 if (pF3)
                 {
                     this.LoadSrc(s, 8);
@@ -461,6 +480,7 @@ public sealed partial class X86Cpu
                     s.CopyTo(this.Xmm(this.reg));
                     return true;
                 } // MOVQ xmm, xmm/m64
+
                 return false;
             case 0xD6: // MOVQ xmm/m64, xmm
                 if (!p66)
@@ -532,8 +552,10 @@ public sealed partial class X86Cpu
                             dw[o + i] = sw[o + ((imm >> (i * 2)) & 3)];
                         }
                     }
+
                     return true;
                 }
+
             case 0x71:
             case 0x72:
             case 0x73: // shift by immediate
@@ -549,6 +571,7 @@ public sealed partial class X86Cpu
                     ShiftPacked(op, this.reg, d, cnt);
                     return true;
                 }
+
             case 0xC2: // CMPPS/PD/SS/SD
                 {
                     this.DecodeModRM();
@@ -576,8 +599,10 @@ public sealed partial class X86Cpu
                             du[i] = CmpPred(pred, df[i], sf[i]) ? uint.MaxValue : 0;
                         }
                     }
+
                     return true;
                 }
+
             case 0xC4: // PINSRW
                 {
                     if (!p66)
@@ -591,6 +616,7 @@ public sealed partial class X86Cpu
                     U16(this.Xmm(this.reg))[idx] = (ushort)v;
                     return true;
                 }
+
             case 0xC5: // PEXTRW
                 {
                     if (!p66)
@@ -603,6 +629,7 @@ public sealed partial class X86Cpu
                     this.R[this.reg] = U16(this.Xmm(this.rm))[idx];
                     return true;
                 }
+
             case 0xC6: // SHUFPS / SHUFPD
                 {
                     this.DecodeModRM();
@@ -626,8 +653,10 @@ public sealed partial class X86Cpu
                         du[2] = su[(imm >> 4) & 3];
                         du[3] = su[(imm >> 6) & 3];
                     }
+
                     return true;
                 }
+
             case 0xD7: // PMOVMSKB
                 {
                     if (!p66)
@@ -646,6 +675,7 @@ public sealed partial class X86Cpu
                     this.R[this.reg] = m;
                     return true;
                 }
+
             case 0xE6:
                 {
                     this.DecodeModRM();
@@ -660,6 +690,7 @@ public sealed partial class X86Cpu
                         dd[1] = b;
                         return true;
                     } // CVTDQ2PD
+
                     if (p66 || pF2)
                     {
                         var sd = D(s);
@@ -670,8 +701,10 @@ public sealed partial class X86Cpu
                         U64(d)[1] = 0;
                         return true;
                     }
+
                     return false;
                 }
+
             case 0xF7: // MASKMOVDQU
                 {
                     if (!p66)
@@ -708,6 +741,7 @@ public sealed partial class X86Cpu
             d.CopyTo(t);
             return this.PackedInt(op, d, t, s);
         }
+
         return false;
     }
 
@@ -737,6 +771,7 @@ public sealed partial class X86Cpu
 
                     break;
                 }
+
             case 0x72:
                 {
                     var u = U32(d);
@@ -759,6 +794,7 @@ public sealed partial class X86Cpu
 
                     break;
                 }
+
             default:
                 {
                     var q = U64(d);
@@ -791,6 +827,7 @@ public sealed partial class X86Cpu
                             tmp[..(16 - n)].CopyTo(d[n..]);         // PSLLDQ
                         }
                     }
+
                     break;
                 }
         }
@@ -812,6 +849,7 @@ public sealed partial class X86Cpu
                     d[i * 2] = a[i];
                     d[i * 2 + 1] = b[i];
                 }
+
                 return true;
             case 0x61:
                 {
@@ -823,8 +861,10 @@ public sealed partial class X86Cpu
                         dw[i * 2] = aw[i];
                         dw[i * 2 + 1] = bw[i];
                     }
+
                     return true;
                 }
+
             case 0x62:
                 {
                     var dd = U32(d);
@@ -835,14 +875,17 @@ public sealed partial class X86Cpu
                         dd[i * 2] = ad[i];
                         dd[i * 2 + 1] = bd[i];
                     }
+
                     return true;
                 }
+
             case 0x68:
                 for (int i = 0; i < 8; i++)
                 {
                     d[i * 2] = a[8 + i];
                     d[i * 2 + 1] = b[8 + i];
                 }
+
                 return true;
             case 0x69:
                 {
@@ -854,8 +897,10 @@ public sealed partial class X86Cpu
                         dw[i * 2] = aw[4 + i];
                         dw[i * 2 + 1] = bw[4 + i];
                     }
+
                     return true;
                 }
+
             case 0x6A:
                 {
                     var dd = U32(d);
@@ -866,8 +911,10 @@ public sealed partial class X86Cpu
                         dd[i * 2] = ad[2 + i];
                         dd[i * 2 + 1] = bd[2 + i];
                     }
+
                     return true;
                 }
+
             case 0x6C:
                 {
                     var q = U64(d);
@@ -875,6 +922,7 @@ public sealed partial class X86Cpu
                     q[1] = U64(b)[0];
                     return true;
                 }
+
             case 0x6D:
                 {
                     var q = U64(d);
@@ -882,6 +930,7 @@ public sealed partial class X86Cpu
                     q[1] = U64(b)[1];
                     return true;
                 }
+
             case 0x63:
                 {
                     var aw = I16(a);
@@ -891,8 +940,10 @@ public sealed partial class X86Cpu
                         sb[i] = SatI8(aw[i]);
                         sb[8 + i] = SatI8(bw[i]);
                     }
+
                     return true;
                 }
+
             case 0x67:
                 {
                     var aw = I16(a);
@@ -902,8 +953,10 @@ public sealed partial class X86Cpu
                         d[i] = SatU8(aw[i]);
                         d[8 + i] = SatU8(bw[i]);
                     }
+
                     return true;
                 }
+
             case 0x6B:
                 {
                     var ad = I32(a);
@@ -914,8 +967,10 @@ public sealed partial class X86Cpu
                         dw[i] = SatI16(ad[i]);
                         dw[4 + i] = SatI16(bd[i]);
                     }
+
                     return true;
                 }
+
             case 0x64:
                 {
                     var asb = MemoryMarshal.Cast<byte, sbyte>(a);
@@ -927,6 +982,7 @@ public sealed partial class X86Cpu
 
                     return true;
                 }
+
             case 0x65:
                 {
                     var aw = I16(a);
@@ -939,6 +995,7 @@ public sealed partial class X86Cpu
 
                     return true;
                 }
+
             case 0x66:
                 {
                     var ad = I32(a);
@@ -951,11 +1008,13 @@ public sealed partial class X86Cpu
 
                     return true;
                 }
+
             case 0x74:
                 for (int i = 0; i < 16; i++)
                 {
                     d[i] = a[i] == b[i] ? (byte)0xFF : (byte)0;
                 }
+
                 return true;
             case 0x75:
                 {
@@ -969,6 +1028,7 @@ public sealed partial class X86Cpu
 
                     return true;
                 }
+
             case 0x76:
                 {
                     var ad = U32(a);
@@ -981,6 +1041,7 @@ public sealed partial class X86Cpu
 
                     return true;
                 }
+
             case 0xD1:
             case 0xD2:
             case 0xD3:
@@ -1007,6 +1068,7 @@ public sealed partial class X86Cpu
                     ShiftPacked(grp, kind, d, cnt);
                     return true;
                 }
+
             case 0xD4:
                 {
                     var q = U64(d);
@@ -1019,6 +1081,7 @@ public sealed partial class X86Cpu
 
                     return true;
                 }
+
             case 0xFB:
                 {
                     var q = U64(d);
@@ -1031,6 +1094,7 @@ public sealed partial class X86Cpu
 
                     return true;
                 }
+
             case 0xD5:
                 {
                     var dw = I16(d);
@@ -1043,6 +1107,7 @@ public sealed partial class X86Cpu
 
                     return true;
                 }
+
             case 0xE5:
                 {
                     var dw = I16(d);
@@ -1055,6 +1120,7 @@ public sealed partial class X86Cpu
 
                     return true;
                 }
+
             case 0xE4:
                 {
                     var dw = U16(d);
@@ -1067,6 +1133,7 @@ public sealed partial class X86Cpu
 
                     return true;
                 }
+
             case 0xF4:
                 {
                     var q = U64(d);
@@ -1076,6 +1143,7 @@ public sealed partial class X86Cpu
                     q[1] = (ulong)ad[2] * bd[2];
                     return true;
                 }
+
             case 0xF5:
                 {
                     var di = I32(d);
@@ -1088,6 +1156,7 @@ public sealed partial class X86Cpu
 
                     return true;
                 }
+
             case 0xF6:
                 {
                     var q = U64(d);
@@ -1097,15 +1166,18 @@ public sealed partial class X86Cpu
                         s0 += (ulong)Math.Abs(a[i] - b[i]);
                         s1 += (ulong)Math.Abs(a[8 + i] - b[8 + i]);
                     }
+
                     q[0] = s0;
                     q[1] = s1;
                     return true;
                 }
+
             case 0xD8:
                 for (int i = 0; i < 16; i++)
                 {
                     d[i] = SatU8(a[i] - b[i]);
                 }
+
                 return true;
             case 0xD9:
                 {
@@ -1119,17 +1191,20 @@ public sealed partial class X86Cpu
 
                     return true;
                 }
+
             case 0xDA:
                 for (int i = 0; i < 16; i++)
                 {
                     d[i] = Math.Min(a[i], b[i]);
                 }
+
                 return true;
             case 0xDE:
                 for (int i = 0; i < 16; i++)
                 {
                     d[i] = Math.Max(a[i], b[i]);
                 }
+
                 return true;
             case 0xDB:
                 {
@@ -1143,6 +1218,7 @@ public sealed partial class X86Cpu
 
                     return true;
                 }
+
             case 0xDF:
                 {
                     var q = U64(d);
@@ -1155,6 +1231,7 @@ public sealed partial class X86Cpu
 
                     return true;
                 }
+
             case 0xEB:
                 {
                     var q = U64(d);
@@ -1167,6 +1244,7 @@ public sealed partial class X86Cpu
 
                     return true;
                 }
+
             case 0xEF:
                 {
                     var q = U64(d);
@@ -1179,11 +1257,13 @@ public sealed partial class X86Cpu
 
                     return true;
                 }
+
             case 0xDC:
                 for (int i = 0; i < 16; i++)
                 {
                     d[i] = SatU8(a[i] + b[i]);
                 }
+
                 return true;
             case 0xDD:
                 {
@@ -1197,11 +1277,13 @@ public sealed partial class X86Cpu
 
                     return true;
                 }
+
             case 0xE0:
                 for (int i = 0; i < 16; i++)
                 {
                     d[i] = (byte)((a[i] + b[i] + 1) >> 1);
                 }
+
                 return true;
             case 0xE3:
                 {
@@ -1215,6 +1297,7 @@ public sealed partial class X86Cpu
 
                     return true;
                 }
+
             case 0xE8:
                 {
                     var asb = MemoryMarshal.Cast<byte, sbyte>(a);
@@ -1226,6 +1309,7 @@ public sealed partial class X86Cpu
 
                     return true;
                 }
+
             case 0xEC:
                 {
                     var asb = MemoryMarshal.Cast<byte, sbyte>(a);
@@ -1237,6 +1321,7 @@ public sealed partial class X86Cpu
 
                     return true;
                 }
+
             case 0xE9:
                 {
                     var dw = I16(d);
@@ -1249,6 +1334,7 @@ public sealed partial class X86Cpu
 
                     return true;
                 }
+
             case 0xED:
                 {
                     var dw = I16(d);
@@ -1261,6 +1347,7 @@ public sealed partial class X86Cpu
 
                     return true;
                 }
+
             case 0xEA:
                 {
                     var dw = I16(d);
@@ -1273,6 +1360,7 @@ public sealed partial class X86Cpu
 
                     return true;
                 }
+
             case 0xEE:
                 {
                     var dw = I16(d);
@@ -1285,11 +1373,13 @@ public sealed partial class X86Cpu
 
                     return true;
                 }
+
             case 0xF8:
                 for (int i = 0; i < 16; i++)
                 {
                     d[i] = (byte)(a[i] - b[i]);
                 }
+
                 return true;
             case 0xF9:
                 {
@@ -1303,6 +1393,7 @@ public sealed partial class X86Cpu
 
                     return true;
                 }
+
             case 0xFA:
                 {
                     var du = U32(d);
@@ -1315,11 +1406,13 @@ public sealed partial class X86Cpu
 
                     return true;
                 }
+
             case 0xFC:
                 for (int i = 0; i < 16; i++)
                 {
                     d[i] = (byte)(a[i] + b[i]);
                 }
+
                 return true;
             case 0xFD:
                 {
@@ -1333,6 +1426,7 @@ public sealed partial class X86Cpu
 
                     return true;
                 }
+
             case 0xFE:
                 {
                     var du = U32(d);
@@ -1346,6 +1440,7 @@ public sealed partial class X86Cpu
                     return true;
                 }
         }
+
         return false;
     }
 }

@@ -47,6 +47,7 @@ public static partial class Dsound
 
             E.Async.Register(this);
         }
+
         public void Remove(SoundBuffer b) => this.buffers.Remove(b);
         public void StopAll()
         {
@@ -125,11 +126,13 @@ public static partial class Dsound
                             break;
                         }
                     }
+
                     var (l, r) = b.ReadFrame(frame);
                     left[i] += l * gl;
                     right[i] += r * gr;
                     b.Position += step;
                 }
+
                 if (b.Looping && b.Position >= b.Frames)
                 {
                     b.Position -= b.Frames;
@@ -155,12 +158,14 @@ public static partial class Dsound
                     });
                 }
             }
+
             var pcm = new byte[ChunkFrames * 4];
             for (int i = 0; i < ChunkFrames; i++)
             {
                 BitConverter.TryWriteBytes(pcm.AsSpan(i * 4), (short)Math.Clamp(left[i] * 32767f, -32768f, 32767f));
                 BitConverter.TryWriteBytes(pcm.AsSpan(i * 4 + 2), (short)Math.Clamp(right[i] * 32767f, -32768f, 32767f));
             }
+
             this.@out!.Submit(pcm);
         }
     }

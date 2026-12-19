@@ -88,6 +88,7 @@ public sealed class HeadlessAudio(bool useAfplay) : IHostAudio
                 catch { }
             }
         }
+
         Process? Start()
         {
             try
@@ -107,6 +108,7 @@ public sealed class HeadlessAudio(bool useAfplay) : IHostAudio
                 return null;
             }
         }
+
         if (wait && !loop)
         {
             using var p = Start();
@@ -114,12 +116,14 @@ public sealed class HeadlessAudio(bool useAfplay) : IHostAudio
             Cleanup();
             return p != null;
         }
+
         var first = Start();
         if (first == null)
         {
             Cleanup();
             return false;
         }
+
         Task.Run(() =>
         {
             var p = first;
@@ -134,6 +138,7 @@ public sealed class HeadlessAudio(bool useAfplay) : IHostAudio
 
                 p = Start();
             }
+
             Cleanup();
         });
         return true;
@@ -183,6 +188,7 @@ public sealed class TimedNullStream(AudioFormat format) : IAudioStream
             {
                 return played;
             }
+
             // Underrun: everything has been played, the clock stops until new data arrives
             this.clock.Reset();
             this.playedBase = this.submitted;

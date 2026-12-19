@@ -192,6 +192,7 @@ public static partial class Dsound
                 float v = Sample(p);
                 return (v, v);
             }
+
             int bytes = this.Format.BitsPerSample / 8;
             return (Sample(p), Sample(p + (uint)bytes));
         }

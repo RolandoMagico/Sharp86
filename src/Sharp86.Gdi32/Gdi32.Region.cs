@@ -36,11 +36,13 @@ public static partial class Gdi32
             ys.Add(r.Top);
             ys.Add(r.Bottom);
         }
+
         foreach (var r in r2)
         {
             ys.Add(r.Top);
             ys.Add(r.Bottom);
         }
+
         int[] yArr = [.. ys];
         var outRects = new List<GdiRect>();
 
@@ -122,6 +124,7 @@ public static partial class Gdi32
                 }
             }
         }
+
         return MergeVerticalBands(outRects);
     }
 
@@ -143,11 +146,13 @@ public static partial class Gdi32
                     match = i;
                     break;
                 }
+
                 if (result[i].Bottom < r.Top)
                 {
                     break;
                 }
             }
+
             if (match >= 0)
             {
                 result[match] = result[match] with { Bottom = r.Bottom };
@@ -157,6 +162,7 @@ public static partial class Gdi32
                 result.Add(r);
             }
         }
+
         return new GdiRegion(result);
     }
 
@@ -328,6 +334,7 @@ public static partial class Gdi32
                 }
             }
         }
+
         return true;
     }
 

@@ -278,6 +278,7 @@ public static partial class Kernel32
             M.Write16(ofs + 2, (ushort)E.LastError);
             return 0xFFFFFFFF;
         }
+
         uint access = (style & 3) == OF_WRITE ? 0x40000000u : (style & 3) == OF_READWRITE ? 0xC0000000u : 0x80000000u;
         uint h = CreateFileA(name, access, 3, 0, (style & OF_CREATE) != 0 ? 2u : 3u, 0x80, 0);
         if (h == 0xFFFFFFFF)
@@ -285,11 +286,13 @@ public static partial class Kernel32
             M.Write16(ofs + 2, (ushort)E.LastError);
             return 0xFFFFFFFF; // HFILE_ERROR
         }
+
         if ((style & OF_EXIST) != 0)
         {
             E.Handles.Close(h);
             return 1;
         }
+
         return h;
     }
 

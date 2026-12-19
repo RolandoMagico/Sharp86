@@ -111,8 +111,10 @@ public static partial class User32
                 ReleaseDcCore(hdc);
                 E.ProcessHeap.Free(ps);
             }
+
             return 0;
         }
+
         if (msg == WM_ERASEBKGND)
         {
             return 1;
@@ -153,6 +155,7 @@ public static partial class User32
 
                             return 0;
                         }
+
                     case WM_KEYUP when wp == ' ':
                         Send(w, BM_CLICK, 0, 0, wide);
                         return 0;
@@ -183,6 +186,7 @@ public static partial class User32
 
                             d.Check = 1;
                         }
+
                         if (w.Parent != null)
                         {
                             Send(w.Parent, WM_COMMAND, (BN_CLICKED << 16) | (w.Id & 0xFFFF), hwnd);
@@ -190,6 +194,7 @@ public static partial class User32
 
                         return 0;
                 }
+
                 break;
             case "EDIT":
                 switch (msg)
@@ -248,6 +253,7 @@ public static partial class User32
 
                             return 0;
                         }
+
                     case WM_GETDLGCODE:
                         return 0x80 | 0x4 | 0x1; // DLGC_HASSETSEL | DLGC_WANTCHARS | DLGC_WANTARROWS
                     case EM_GETSEL:
@@ -271,6 +277,7 @@ public static partial class User32
                                 d.SelStart = d.SelEnd = (uint)len;
                                 return 0;
                             }
+
                             if (e < 0 || e > len)
                             {
                                 e = len;
@@ -280,6 +287,7 @@ public static partial class User32
                             d.SelEnd = (uint)e;
                             return 0;
                         }
+
                     case EM_REPLACESEL:
                         {
                             string ins = ReadText(lp, wide);
@@ -292,6 +300,7 @@ public static partial class User32
                             Invalidate(w, null, true);
                             return 0;
                         }
+
                     case EM_GETLINECOUNT: return (uint)Math.Max(1, w.Text.Split('\n').Length);
                     case EM_GETMODIFY: return d.Modified ? 1u : 0u;
                     case EM_SETMODIFY: d.Modified = wp != 0; return 0;
@@ -303,6 +312,7 @@ public static partial class User32
                         d.Modified = false;
                         break;
                 }
+
                 break;
             case "LISTBOX" or "COMBOBOX" or "COMBOLBOX":
                 {
@@ -335,6 +345,7 @@ public static partial class User32
                         d.WantsVScroll = (w.Style & WS_VSCROLL) != 0;
                         UpdateListScrollBar(w, d);
                     }
+
                     if (msg == WM_LBUTTONDOWN && !cb)
                     {
                         int index = (short)(lp >> 16) / 16;
@@ -347,13 +358,16 @@ public static partial class User32
                                 Send(w.Parent, WM_COMMAND, (1u << 16) | (w.Id & 0xFFFF), hwnd); // LBN_SELCHANGE
                             }
                         }
+
                         return 0;
                     }
+
                     if (msg == WM_LBUTTONDBLCLK && !cb && (w.Style & 0x1) != 0 && w.Parent != null)
                     {
                         Send(w.Parent, WM_COMMAND, (2u << 16) | (w.Id & 0xFFFF), hwnd); // LBN_DBLCLK
                         return 0;
                     }
+
                     switch (m)
                     {
                         case LB_ADDSTRING:
@@ -374,6 +388,7 @@ public static partial class User32
                                 Invalidate(w, null, true);
                                 return Lb(at);
                             }
+
                         case LB_INSERTSTRING:
                             {
                                 int at = (int)wp < 0 || (int)wp > d.Items.Count ? d.Items.Count : (int)wp;
@@ -386,6 +401,7 @@ public static partial class User32
                                 Invalidate(w, null, true);
                                 return Lb(at);
                             }
+
                         case LB_DELETESTRING:
                             if (wp >= d.Items.Count)
                             {
@@ -461,12 +477,15 @@ public static partial class User32
                                         return Lb(i);
                                     }
                                 }
+
                                 return LB_ERR;
                             }
                     }
+
                     break;
                 }
         }
+
         return DefWindowProcCore(hwnd, msg, wp, lp, wide);
     }
 }

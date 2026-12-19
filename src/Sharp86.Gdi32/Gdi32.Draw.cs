@@ -27,6 +27,7 @@ public static partial class Gdi32
             double a = (startAngle + sweepAngle * i / steps) * Math.PI / 180.0;
             pts[i] = new((int)Math.Round(c.X + r * Math.Cos(a)), (int)Math.Round(c.Y - r * Math.Sin(a)));
         }
+
         var cur = dc.LpToDp(dc.S.CurX, dc.S.CurY);
         if (dc.PathOpen)
         {
@@ -42,6 +43,7 @@ public static partial class Gdi32
             DrawLineDevice(dc, cur.X, cur.Y, pts[0].X, pts[0].Y);
             DrawPolylineDevice(dc, pts, closed: false);
         }
+
         var endLp = dc.DpToLp(pts[^1].X, pts[^1].Y);
         dc.S.CurX = endLp.X;
         dc.S.CurY = endLp.Y;
@@ -105,10 +107,12 @@ public static partial class Gdi32
                 DrawLineDevice(dc, cur.X, cur.Y, pts[0].X, pts[0].Y);
                 DrawPolylineDevice(dc, pts, closed: false);
             }
+
             var endLp = dc.DpToLp(pts[^1].X, pts[^1].Y);
             dc.S.CurX = endLp.X;
             dc.S.CurY = endLp.Y;
         }
+
         return true;
     }
 
@@ -131,6 +135,7 @@ public static partial class Gdi32
             RecordPathPolyline(dc, pts, closed: true, moveFirst: true);
             return true;
         }
+
         FillPolygonDevice(dc, [pts], WINDING);
         DrawPolygonOutlineDevice(dc, pts);
         return true;
@@ -153,6 +158,7 @@ public static partial class Gdi32
             RecordPathPolyline(dc, pts, closed: true, moveFirst: true);
             return true;
         }
+
         FillPolygonDevice(dc, [pts], WINDING);
         DrawPolygonOutlineDevice(dc, pts);
         return true;
@@ -222,6 +228,7 @@ public static partial class Gdi32
                 }
             }
         }
+
         return true;
     }
 
@@ -287,6 +294,7 @@ public static partial class Gdi32
         {
             DrawLineDevice(dc, p0.X, p0.Y, p1.X, p1.Y, skipLast: true);
         }
+
         dc.S.CurX = x;
         dc.S.CurY = y;
         return true;
@@ -313,6 +321,7 @@ public static partial class Gdi32
             var dp = dc.LpToDp(x, y);
             dc.PathPoints.Add(new PathPoint { X = dp.X, Y = dp.Y, Type = PT_MOVETO });
         }
+
         return true;
     }
 
@@ -337,6 +346,7 @@ public static partial class Gdi32
             RecordPathPolyline(dc, pts, closed: true, moveFirst: true);
             return true;
         }
+
         FillPolygonDevice(dc, [pts], WINDING);
         DrawPolygonOutlineDevice(dc, pts);
         return true;
@@ -365,6 +375,7 @@ public static partial class Gdi32
             RecordPathPolyline(dc, pts, closed: true, moveFirst: true);
             return true;
         }
+
         FillRectDevice(dc, r);
         DrawPolygonOutlineDevice(dc, pts);
         return true;
@@ -392,6 +403,7 @@ public static partial class Gdi32
             RecordPathPolyline(dc, pts, closed: true, moveFirst: true);
             return true;
         }
+
         FillPolygonDevice(dc, [pts], WINDING);
         DrawPolygonOutlineDevice(dc, pts);
         return true;

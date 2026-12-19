@@ -233,6 +233,7 @@ public static partial class Kernel32
             }, ms);
             return hit >= 0 ? WAIT_OBJECT_0 + (uint)hit : WAIT_TIMEOUT;
         }
+
         if (ms == INFINITE)
         {
             E.Log("sharp86: WaitForMultipleObjects(INFINITE) – deadlock.");
@@ -258,6 +259,7 @@ public static partial class Kernel32
         {
             return Fail(ERROR_INVALID_HANDLE) | WAIT_FAILED;
         }
+
         // Asynchronous callbacks (timers, audio) may signal the object while we wait
         if (E.Async.Active)
         {

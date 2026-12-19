@@ -36,17 +36,20 @@ public static partial class Ddraw
             var lim = Gdi32.ReadRect(rect);
             rects = rects.Select(r => r.Intersect(lim)).Where(r => !r.IsEmpty).ToArray();
         }
+
         uint size = 32 + (uint)rects.Length * 16;
         if (rgnData == 0)
         {
             M.Write32(pSize, size);
             return DD_OK;
         }
+
         if (M.Read32(pSize) < size)
         {
             M.Write32(pSize, size);
             return 0x887600B5;
         } // DDERR_REGIONTOOSMALL
+
         // RGNDATAHEADER: dwSize, iType (RDH_RECTANGLES), nCount, nRgnSize, rcBound
         M.Write32(rgnData, 32);
         M.Write32(rgnData + 4, 1);
@@ -110,6 +113,7 @@ public static partial class Ddraw
             c.ClipList = null;
             return DD_OK;
         }
+
         uint n = M.Read32(rgnData + 8);
         c.ClipList = Enumerable.Range(0, (int)n).Select(i => Gdi32.ReadRect(rgnData + 32 + (uint)i * 16)).ToArray();
         return DD_OK;

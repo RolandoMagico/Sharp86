@@ -99,6 +99,7 @@ public static partial class Ws2_32
                 return null;
             }
         }
+
         if (port is < 0 or > 65535 || !IPAddress.TryParse(host, out var ip))
         {
             return null;
@@ -125,6 +126,7 @@ public static partial class Ws2_32
             E.LastError = WSAEAFNOSUPPORT;
             return -1;
         }
+
         if (!IPAddress.TryParse(text, out var ip) || FamilyOf(ip) != family)
         {
             return 0;
@@ -190,6 +192,7 @@ public static partial class Ws2_32
                 return null;
             }
         }
+
         ulong host = parts.Length switch
         {
             1 => values[0],
@@ -313,6 +316,7 @@ public static partial class Ws2_32
             M.Write32(pLength, (uint)s.Length + 1);
             return SocketError(WSAEFAULT);
         }
+
         E.WriteAnsiString(output, s);
         M.Write32(pLength, (uint)s.Length + 1);
         return 0;
@@ -334,6 +338,7 @@ public static partial class Ws2_32
             M.Write32(pLength, (uint)s.Length + 1);
             return SocketError(WSAEFAULT);
         }
+
         M.WriteUtf16(output, s);
         M.Write32(pLength, (uint)s.Length + 1);
         return 0;
@@ -376,6 +381,7 @@ public static partial class Ws2_32
             M.Write32(pLength, need);
             return SocketError(WSAEFAULT);
         }
+
         M.Write32(pLength, WriteSockaddr(addr, parsed.Value.ip, parsed.Value.port));
         return 0;
     }
@@ -401,6 +407,7 @@ public static partial class Ws2_32
             M.Write32(pLength, need);
             return SocketError(WSAEFAULT);
         }
+
         M.Write32(pLength, WriteSockaddr(addr, parsed.Value.ip, parsed.Value.port));
         return 0;
     }

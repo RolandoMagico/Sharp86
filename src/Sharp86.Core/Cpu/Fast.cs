@@ -38,6 +38,7 @@ public sealed partial class X86Cpu
                     this.lc = c;
                     break;
                 }
+
             case 3:
                 {
                     uint c = this.CF ? 1u : 0u;
@@ -46,10 +47,12 @@ public sealed partial class X86Cpu
                     this.lc = c;
                     break;
                 }
+
             case 4: res = a & b; this.lop = LLogic; break;
             case 6: res = a ^ b; this.lop = LLogic; break;
             default: res = a - b; this.lop = LSub; this.lc = 0; break; // SUB, CMP
         }
+
         this.la = a;
         this.lb = b;
         this.lr = res;
@@ -77,6 +80,7 @@ public sealed partial class X86Cpu
             };
             return (cc & 1) != 0 ? !r : r;
         }
+
         return this.Cond(cc);
     }
 
@@ -106,6 +110,7 @@ public sealed partial class X86Cpu
 
                     return true;
                 }
+
             case 0x03:
             case 0x0B:
             case 0x13:
@@ -125,6 +130,7 @@ public sealed partial class X86Cpu
 
                     return true;
                 }
+
             case 0x83:
                 {
                     this.DecodeModRMInline();
@@ -137,6 +143,7 @@ public sealed partial class X86Cpu
 
                     return true;
                 }
+
             case 0x81:
                 {
                     this.DecodeModRMInline();
@@ -149,6 +156,7 @@ public sealed partial class X86Cpu
 
                     return true;
                 }
+
             case 0x85: this.DecodeModRMInline(); this.Alu32(4, this.E32(), this.Reg(this.reg)); return true;
             case 0x05:
             case 0x0D:
@@ -166,6 +174,7 @@ public sealed partial class X86Cpu
 
                     return true;
                 }
+
             case 0x3C: this.Alu(7, this.Reg(EAX) & 0xFF, this.Fetch8(), 1); return true;
             case 0xA8: this.Logic(this.Reg(EAX) & 0xFF & this.Fetch8(), 1); return true;
             case 0x38: this.DecodeModRMInline(); this.Alu(7, this.ReadE(1), this.GetReg(this.reg, 1), 1); return true;
@@ -183,6 +192,7 @@ public sealed partial class X86Cpu
 
                     return true;
                 }
+
             case 0xC1:
             case 0xD1:
             case 0xD3:
@@ -193,6 +203,7 @@ public sealed partial class X86Cpu
                     this.SetE32(this.Shift(this.reg, v, count, 4));
                     return true;
                 }
+
             case 0xC6: this.DecodeModRMInline(); this.WriteE(1, this.Fetch8()); return true;
             case 0xC7: this.DecodeModRMInline(); this.SetE32(this.Fetch32()); return true;
             case 0xFF:
@@ -209,11 +220,13 @@ public sealed partial class X86Cpu
                                 this.Eip = t;
                                 return true;
                             }
+
                         case 4: this.Eip = this.E32(); return true;
                         case 6: this.Push32(this.E32()); return true;
                         default: throw this.Illegal("Far call/jmp");
                     }
                 }
+
             case 0x88: this.DecodeModRMInline(); this.WriteE(1, this.GetReg(this.reg, 1)); return true;
             case 0x89: this.DecodeModRMInline(); this.SetE32(this.Reg(this.reg)); return true;
             case 0x8A: this.DecodeModRMInline(); this.SetReg(this.reg, 1, this.ReadE(1)); return true;
@@ -224,6 +237,7 @@ public sealed partial class X86Cpu
                 {
                     throw this.Illegal();
                 }
+
                 this.Reg(this.reg) = this.ea - this.seg;
                 return true;
             case 0x40:
@@ -266,6 +280,7 @@ public sealed partial class X86Cpu
                     this.Reg(op - 0x58) = v;
                     return true;
                 }
+
             case 0x70:
             case 0x71:
             case 0x72:
@@ -291,6 +306,7 @@ public sealed partial class X86Cpu
 
                     return true;
                 }
+
             case 0xB8:
             case 0xB9:
             case 0xBA:
@@ -308,18 +324,21 @@ public sealed partial class X86Cpu
                     this.Eip = (uint)(this.Eip + d);
                     return true;
                 }
+
             case 0xE9:
                 {
                     int d = (int)this.Fetch32();
                     this.Eip = (uint)(this.Eip + d);
                     return true;
                 }
+
             case 0xEB:
                 {
                     int d = (sbyte)this.Fetch8();
                     this.Eip = (uint)(this.Eip + d);
                     return true;
                 }
+
             case 0x0F:
                 {
                     byte op2 = this.Fetch8();
@@ -350,6 +369,7 @@ public sealed partial class X86Cpu
 
                                 return true;
                             }
+
                         case 0xB6: this.DecodeModRMInline(); this.Reg(this.reg) = this.ReadE(1); return true;
                         case 0xB7: this.DecodeModRMInline(); this.Reg(this.reg) = this.ReadE(2); return true;
                         case 0xBE: this.DecodeModRMInline(); this.Reg(this.reg) = (uint)(sbyte)this.ReadE(1); return true;
@@ -357,6 +377,7 @@ public sealed partial class X86Cpu
                         default: this.Eip--; return false;
                     }
                 }
+
             default: return false;
         }
     }

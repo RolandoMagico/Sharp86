@@ -26,6 +26,7 @@ public static partial class Ddraw
             s.Attached.Add(a);
             a.RefCount++;
         }
+
         return DD_OK;
     }
 
@@ -92,6 +93,7 @@ public static partial class Ddraw
         {
             E.ProcessHeap.Free(desc);
         }
+
         return DD_OK;
     }
 

@@ -83,6 +83,7 @@ public static partial class Dsound
                 M.Write32(ppBuffer, dev.Primary.Pointers["IDirectSoundBuffer"]);
                 return DS_OK;
             }
+
             var prim = new SoundBuffer { Device = dev, Flags = flags | DSBCAPS_LOCSOFTWARE, Format = new AudioFormat(22050, 2, 8), Frequency = 22050 };
             prim.Size = 16384;
             prim.Memory = E.ProcessHeap.Alloc(prim.Size, true);
@@ -91,6 +92,7 @@ public static partial class Dsound
             Trace("primary buffer created");
             return DS_OK;
         }
+
         var format = ReadFormat(pwfx);
         if (format == null)
         {
@@ -116,6 +118,7 @@ public static partial class Dsound
         {
             return DSERR_OUTOFMEMORY;
         }
+
         // silence: 8-bit PCM is unsigned
         if (format.Value.BitsPerSample == 8)
         {
@@ -150,6 +153,7 @@ public static partial class Dsound
                 return DSERR_NODRIVER;
             }
         }
+
         if (!E.Host.Audio.HasOutputDevice || !Mixer.Instance.Open())
         {
             return DSERR_NODRIVER;

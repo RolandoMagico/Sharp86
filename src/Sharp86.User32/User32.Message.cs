@@ -60,6 +60,7 @@ public static partial class User32
                 return 0;
             }
         }
+
         uint result = SendCore(w, msg, wp, lp, callerWide);
         if (HasHooks(WH_CALLWNDPROCRET))
         {
@@ -72,6 +73,7 @@ public static partial class User32
             CallHooks(WH_CALLWNDPROCRET, 0, 1, ret);
             E.ProcessHeap.Free(ret);
         }
+
         return result;
     }
 
@@ -101,6 +103,7 @@ public static partial class User32
                         E.ProcessHeap.Free(tmp);
                     }
                 }
+
             case WM_GETTEXT when lp != 0 && wp > 0:
                 {
                     uint tmp = E.ProcessHeap.Alloc(wp * 2 + 2, true);
@@ -115,6 +118,7 @@ public static partial class User32
                         E.ProcessHeap.Free(tmp);
                     }
                 }
+
             default:
                 return CallProc(proc, w, w.Handle, msg, wp, lp, w.Wide);
         }
@@ -131,6 +135,7 @@ public static partial class User32
 
             return 1;
         }
+
         var w = Win(hwnd);
         return w == null ? Fail(ERROR_INVALID_WINDOW_HANDLE) : Send(w, msg, wp, lp, callerWide);
     }

@@ -29,6 +29,7 @@ public static partial class Ddraw
             var (x, y) = User32.ClientOrigin(w);
             return [new Gdi32.GdiRect(x, y, x + w.ClientWidth, y + w.ClientHeight)];
         }
+
         return null;
     }
 
@@ -102,6 +103,7 @@ public static partial class Ddraw
                 skHigh = skLow;
             }
         }
+
         if (dstKey)
         {
             if (!fast && (flags & DDBLT_KEYDESTOVERRIDE) != 0 && fx != 0)
@@ -124,6 +126,7 @@ public static partial class Ddraw
                 dkHigh = dkLow;
             }
         }
+
         uint fillColor = fill && fx != 0 ? M.Read32(fx + 80) : 0;
 
         // clip the destination against the surface and the clipper; the source follows proportionally
@@ -161,6 +164,7 @@ public static partial class Ddraw
                             continue;
                         }
                     }
+
                     if (dstKey)
                     {
                         uint d = ReadPixel(row, i, bpp);
@@ -169,11 +173,14 @@ public static partial class Ddraw
                             continue;
                         }
                     }
+
                     WritePixel(row, i, bpp, v);
                 }
+
                 M.Write(rowAddr, row);
             }
         }
+
         if (dst.IsVisible)
         {
             MarkDirty();
@@ -203,6 +210,7 @@ public static partial class Ddraw
                 result[y * r.Width + x] = ReadPixel(row, sx, bpp);
             }
         }
+
         return result;
     }
 

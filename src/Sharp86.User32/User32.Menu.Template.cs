@@ -47,6 +47,7 @@ public static partial class User32
                 id = M.Read16(p);
                 p += 2;
             }
+
             string text = M.ReadUtf16(p);
             p += (uint)(text.Length + 1) * 2;
             var item = new MenuItem { Flags = (uint)flags & ~MF_END, Id = id, Text = text };
@@ -61,6 +62,7 @@ public static partial class User32
                 item.Id = item.Sub.Handle;
                 p = ParseMenu(p, item.Sub);
             }
+
             menu.Items.Add(item);
             if ((flags & MF_END) != 0)
             {
@@ -87,6 +89,7 @@ public static partial class User32
                 item.Flags |= MF_POPUP;
                 p = ParseMenuEx(p, item.Sub);
             }
+
             menu.Items.Add(item);
             if ((resInfo & 0x80) != 0)
             {

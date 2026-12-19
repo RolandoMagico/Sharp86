@@ -24,6 +24,7 @@ public static partial class Kernel32
                     this.Atoms[a] = (e.name, e.refs + 1);
                     return a;
                 }
+
             ushort atom = this.Next++;
             this.Atoms[atom] = (name, 1);
             return atom;
@@ -93,6 +94,7 @@ public static partial class Kernel32
             E.LastError = ERROR_INVALID_PARAMETER;
             return 0;
         }
+
         return Atoms(global).Add(name);
     }
 

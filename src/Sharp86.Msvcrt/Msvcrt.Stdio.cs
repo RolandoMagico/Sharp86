@@ -85,6 +85,7 @@ public static partial class Msvcrt
         {
             return Fds.GetValueOrDefault(e.fd);
         }
+
         // unknown FILE*: read the descriptor from the struct
         return M.IsMapped(file + 16) ? Fds.GetValueOrDefault((int)M.Read32(file + 16)) : null;
     }

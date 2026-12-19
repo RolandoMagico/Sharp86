@@ -30,6 +30,7 @@ public static partial class User32
                 break;
             }
         }
+
         return E.Handles.Add(t);
     }
 
@@ -45,6 +46,7 @@ public static partial class User32
             uint p = entries + (uint)i * 6; // ACCEL: fVirt (BYTE), key (WORD), cmd (WORD)
             t.Entries.Add((M.Read8(p), M.Read16(p + 2), M.Read16(p + 4)));
         }
+
         return E.Handles.Add(t);
     }
 
@@ -58,6 +60,7 @@ public static partial class User32
             uint p = entries + (uint)i * 6; // ACCEL: fVirt (BYTE), key (WORD), cmd (WORD)
             t.Entries.Add((M.Read8(p), M.Read16(p + 2), M.Read16(p + 4)));
         }
+
         return E.Handles.Add(t);
     }
 
@@ -105,6 +108,7 @@ public static partial class User32
             Send(w, WM_COMMAND, (1u << 16) | cmd, 0, false);
             return 1;
         }
+
         return 0;
     }
 
@@ -140,6 +144,7 @@ public static partial class User32
             Send(w, WM_COMMAND, (1u << 16) | cmd, 0, true);
             return 1;
         }
+
         return 0;
     }
 

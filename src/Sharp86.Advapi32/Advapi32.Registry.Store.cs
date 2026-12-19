@@ -33,6 +33,7 @@ public static partial class Advapi32
                     E.Log($"sharp86: registry file {file} could not be read: {ex.Message}");
                 }
             }
+
             string loaded = Export(store);
             E.Exiting += () =>
             {
@@ -90,6 +91,7 @@ public static partial class Advapi32
                 lines.Add(l);
             }
         }
+
         Dictionary<string, (uint type, byte[] data)>? current = null;
         int values = 0;
         foreach (var line in lines)
@@ -119,6 +121,7 @@ public static partial class Advapi32
 
                     continue;
                 }
+
                 if (!store.TryGetValue(key, out current))
                 {
                     store[key] = current = new(StringComparer.OrdinalIgnoreCase);
@@ -126,6 +129,7 @@ public static partial class Advapi32
 
                 continue;
             }
+
             if (current == null)
             {
                 continue;
@@ -152,6 +156,7 @@ public static partial class Advapi32
                     sb.Append(line[end]);
                     end++;
                 }
+
                 name = sb.ToString();
                 eq = line.IndexOf('=', end);
             }
@@ -171,6 +176,7 @@ public static partial class Advapi32
                 current.Remove(name);
                 continue;
             }
+
             if (v.StartsWith('"'))
             {
                 var sb = new System.Text.StringBuilder();
@@ -183,6 +189,7 @@ public static partial class Advapi32
 
                     sb.Append(v[i]);
                 }
+
                 current[name] = (1, System.Text.Encoding.Unicode.GetBytes(sb + "\0"));
             }
             else if (v.StartsWith("dword:", StringComparison.OrdinalIgnoreCase))
@@ -208,6 +215,7 @@ public static partial class Advapi32
 
             values++;
         }
+
         return values;
     }
 
@@ -240,6 +248,7 @@ public static partial class Advapi32
                 sb.Append($"{n}={value}\r\n");
             }
         }
+
         return sb.ToString();
     }
 

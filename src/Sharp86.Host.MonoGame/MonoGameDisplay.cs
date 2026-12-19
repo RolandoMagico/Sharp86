@@ -39,6 +39,7 @@ public sealed class MonoGameDisplay : IHostDisplay
             this.title = title;
             this.version++;
         }
+
         this.FrameArrived.Set();
     }
 
@@ -59,6 +60,7 @@ public sealed class MonoGameDisplay : IHostDisplay
                 System.Runtime.Intrinsics.Vector128.CopyTo(System.Runtime.Intrinsics.Vector128.Shuffle(System.Runtime.Intrinsics.Vector128.Create(s.Slice(i, 16)), mask), d.Slice(i, 16));
             }
         }
+
         for (; i < s.Length; i += 4)
         {
             d[i] = s[i + 2];

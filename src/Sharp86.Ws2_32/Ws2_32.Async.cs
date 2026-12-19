@@ -117,6 +117,7 @@ public static partial class Ws2_32
             M.Write16(data + 390, 0xFFFF);
             M.Write16(data + 392, 65467);
         }
+
         StartupCount++;
         E.LastError = 0;
         return 0;

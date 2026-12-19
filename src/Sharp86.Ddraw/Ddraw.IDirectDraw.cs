@@ -144,6 +144,7 @@ public static partial class Ddraw
                 fbpp = (int)M.Read32(desc + 72 + 12);
             }
         }
+
         uint d = E.ProcessHeap.Alloc(124, true);
         try
         {
@@ -165,6 +166,7 @@ public static partial class Ddraw
         {
             E.ProcessHeap.Free(d);
         }
+
         return DD_OK;
     }
 
@@ -231,6 +233,7 @@ public static partial class Ddraw
                 M.Write32(caps + 64, 200u << 20);
             }
         }
+
         return DD_OK;
     }
 
@@ -297,6 +300,7 @@ public static partial class Ddraw
             M.Write32(ppSurface, 0);
             return DDERR_NOTFOUND;
         }
+
         M.Write32(ppSurface, Expose(dd.Primary, VersionOf(self) >= 4 ? VersionOf(self) : 1));
         return DD_OK;
     }
@@ -384,6 +388,7 @@ public static partial class Ddraw
             User32.SetScreenMode(1920, 1080, 32);
             dd.ModeChanged = false;
         }
+
         return DD_OK;
     }
 

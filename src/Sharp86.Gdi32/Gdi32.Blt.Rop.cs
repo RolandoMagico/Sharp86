@@ -149,17 +149,20 @@ public static partial class Gdi32
             dx += dw;
             dw = -dw;
         }
+
         if (dh < 0)
         {
             dy += dh;
             dh = -dh;
         }
+
         if (sw < 0)
         {
             sx += sw;
             sw = -sw;
             flipX = !flipX;
         }
+
         if (sh < 0)
         {
             sy += sh;
@@ -228,6 +231,7 @@ public static partial class Gdi32
                     int sxIdx = (flipX ? (dw - 1 - px) : px) * sw / dw;
                     s = ReadSrcPixel(sxIdx, syIdx);
                 }
+
                 uint p = SampleBrush(dst, x, y, out uint pb) ? pb : 0xFFFFFFFFu;
                 uint d = dst.Surface.GetPixelBgra(x, y);
                 dst.Surface.SetPixelBgra(x, y, ApplyRop3(rop, p, s, d));

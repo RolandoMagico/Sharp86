@@ -48,6 +48,7 @@ internal static unsafe partial class HostVm
                 p = null;
             }
         }
+
         if (p == null)
         {
             throw new OutOfMemoryException($"Cannot reserve {size >> 20} MB of address space for the guest (error {Marshal.GetLastPInvokeError()}).");

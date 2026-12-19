@@ -55,8 +55,10 @@ public static partial class Gdi32
                         M.Write32(pv + 76, bmp.DibSectionHandle);
                         M.Write32(pv + 80, bmp.DibSectionOffset);
                     }
+
                     return need;
                 }
+
             case GdiPen pen:
                 if (pv == 0)
                 {
@@ -104,6 +106,7 @@ public static partial class Gdi32
                     WriteLogFont(font, pv, wide);
                     return need;
                 }
+
             case GdiPalette pal:
                 if (pv == 0)
                 {
@@ -192,18 +195,21 @@ public static partial class Gdi32
                     dc.S.Pen = pen;
                     return old;
                 }
+
             case GdiBrush brush:
                 {
                     uint old = dc.S.Brush.Handle;
                     dc.S.Brush = brush;
                     return old;
                 }
+
             case GdiFont font:
                 {
                     uint old = dc.S.Font.Handle;
                     dc.S.Font = font;
                     return old;
                 }
+
             case GdiBitmap bmp:
                 if (!dc.IsMemory)
                 {

@@ -57,6 +57,7 @@ public static partial class User32
                 ok = true;
             }
         }
+
         if (pTranslated != 0)
         {
             M.Write32(pTranslated, ok ? 1u : 0u);

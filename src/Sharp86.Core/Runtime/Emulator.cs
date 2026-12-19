@@ -167,6 +167,7 @@ public sealed class Emulator
 
             this.Environment[k] = (string)kv.Value!;
         }
+
         this.Environment["PATH"] = @"C:\windows\system32;C:\windows";
         this.Environment["OS"] = "Windows_NT";
         this.Environment["SystemRoot"] = @"C:\windows";
@@ -226,6 +227,7 @@ public sealed class Emulator
             this.Mem.Write32(ldr + o, ldr + o);
             this.Mem.Write32(ldr + o + 4, ldr + o);
         }
+
         this.Mem.Write32(this.PebAddr + 0x0C, ldr);
         // RTL_USER_PROCESS_PARAMETERS with ImagePathName and CommandLine
         uint pp = this.ProcessHeap.Alloc(0x300, true);
@@ -326,6 +328,7 @@ public sealed class Emulator
 
             m.OrdinalExports[(ushort)(ordBase + i)] = m.Base + rva;
         }
+
         for (uint i = 0; i < nNames; i++)
         {
             string name = this.Mem.ReadAnsi(m.Base + this.Mem.Read32(names + i * 4));
@@ -369,6 +372,7 @@ public sealed class Emulator
 
             return null;
         }
+
         var mod = new Module { Name = file };
         mod.Base = this.Space.Allocate(0, 0x1000, true, 0x02, AddressSpace.MEM_IMAGE, file);
         this.Mem.Write16(mod.Base, 0x5A4D); // "MZ"
@@ -389,6 +393,7 @@ public sealed class Emulator
                 return h;
             }
         }
+
         foreach (var dir in dirs)
         {
             if (!Directory.Exists(dir))
@@ -402,6 +407,7 @@ public sealed class Emulator
                 return hit;
             }
         }
+
         return null;
     }
 
@@ -470,6 +476,7 @@ public sealed class Emulator
             var target = this.LoadModule(fw[..dot] + ".dll");
             return target == null ? 0 : this.GetExport(target, fw[(dot + 1)..]);
         }
+
         return m.Exports.TryGetValue(name, out var a) ? a : 0;
     }
 
@@ -508,6 +515,7 @@ public sealed class Emulator
             {
                 addr = this.Api.Resolve(imp.Dll, imp.Name ?? "#" + imp.Ordinal, true);
             }
+
             this.Mem.Write32(imp.IatAddress, addr);
         }
     }
@@ -563,6 +571,7 @@ public sealed class Emulator
                 }
                 catch { }
             }
+
             try
             {
                 this.Exiting?.Invoke();
@@ -572,6 +581,7 @@ public sealed class Emulator
                 this.Log("sharp86: " + ex.Message);
             }
         }
+
         return this.ExitCode;
     }
 
@@ -625,6 +635,7 @@ public sealed class Emulator
                 this.frames.RemoveRange(myFrame, this.frames.Count - myFrame);
             }
         }
+
         uint result = cpu.R[X86Cpu.EAX];
         cpu.R[X86Cpu.ESP] = savedEsp;
         cpu.Eip = savedEip;
@@ -646,6 +657,7 @@ public sealed class Emulator
                         this.Async.Service();
                     }
                 }
+
                 uint eip = cpu.Eip;
                 if (eip == this.Api.ReturnGate)
                 {
@@ -663,6 +675,7 @@ public sealed class Emulator
                             throw new GateUnwind(f);
                         }
                     }
+
                     if (esp > this.frames[myFrame].high)
                     {
                         throw new GateUnwind(0);
@@ -670,6 +683,7 @@ public sealed class Emulator
 
                     return;
                 }
+
                 this.Api.Dispatch(eip);
             }
             catch (MemoryFault f)
@@ -794,6 +808,7 @@ public sealed class Emulator
                     this.LoadContext(ctx);
                     return;
                 }
+
                 frame = this.Mem.Read32(frame);
             }
 
@@ -806,6 +821,7 @@ public sealed class Emulator
                     return;
                 }
             }
+
             throw new UnhandledGuestException($"Unhandled exception 0x{code:X8}: {message}", code);
         }
         finally
@@ -824,6 +840,7 @@ public sealed class Emulator
             this.Mem.Fill(rec, 0, 0x50);
             this.Mem.Write32(rec, 0xC0000027); // STATUS_UNWIND
         }
+
         this.Mem.Write32(rec + 4, this.Mem.Read32(rec + 4) | (targetFrame == 0 ? 6u : 2u));
         uint ctx = (this.Cpu.R[X86Cpu.ESP] - 0x600) & ~15u;
         this.SaveContext(ctx);
@@ -853,6 +870,7 @@ public sealed class Emulator
         this.Mem.WriteAnsi(a, s);
         return a;
     }
+
     public uint AllocUtf16(string s)
     {
         uint a = this.ProcessHeap.Alloc((uint)(s.Length + 1) * 2);

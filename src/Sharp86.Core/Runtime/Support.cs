@@ -15,6 +15,7 @@ public sealed class HandleTable
         this.map[h] = o;
         return h;
     }
+
     public object? Get(uint h) => this.map.TryGetValue(h, out var o) ? o : null;
     public T? Get<T>(uint h) where T : class => this.Get(h) as T;
     public bool Close(uint h)
@@ -53,26 +54,31 @@ public sealed class EventObject
     public bool ManualReset;
     public string? Name;
 }
+
 public sealed class MutexObject
 {
     public int Count;
     public string? Name;
 }
+
 public sealed class SemaphoreObject
 {
     public int Count;
     public int Max;
 }
+
 public sealed class ThreadObject
 {
     public uint Id;
     public uint ExitCode = 259;
     public bool Finished;
 }
+
 public sealed class ProcessObject
 {
     public uint Id;
 }
+
 public sealed class FindObject
 {
     public required IEnumerator<string> Entries;
@@ -151,6 +157,7 @@ public sealed class ConsoleIO
             this.err.Flush();
             return;
         }
+
         this.outBuf.Write(bytes);
         if (s.Contains('\n') || this.outBuf.Length > 8192)
         {
@@ -186,6 +193,7 @@ public sealed class ConsoleIO
                     break;
                 }
             }
+
             if (b < 0 && line.Count == 0)
             {
                 this.InputEof = true;
@@ -204,6 +212,7 @@ public sealed class ConsoleIO
                 }
             }
         }
+
         int n = 0;
         while (n < buffer.Length && this.pendingInput.Count > 0)
         {
@@ -276,12 +285,14 @@ public sealed class PathMapper
             string root = drive == 'Z' ? "/" : this.CDrive;
             return FixCase(Path.Combine(root, rest));
         }
+
         if (s.StartsWith('/'))
         {
             // "\foo" = root of the current drive
             string cwdWin = this.ToWin(Directory.GetCurrentDirectory());
             return this.ToHost(cwdWin[..2] + s);
         }
+
         return FixCase(s);
     }
 
@@ -299,6 +310,7 @@ public sealed class PathMapper
         {
             return path;
         }
+
         // a relative path with a single component ("Graphics") is looked up in the current directory
         bool relativeTop = string.IsNullOrEmpty(dir);
         if (!relativeTop)
@@ -322,6 +334,7 @@ public sealed class PathMapper
             catch (IOException) { }
             catch (UnauthorizedAccessException) { }
         }
+
         return relativeTop ? path : Path.Combine(dir!, name);
     }
 
@@ -333,6 +346,7 @@ public sealed class PathMapper
             string rel = full[this.CDrive.Length..].TrimStart('/');
             return "C:\\" + rel.Replace('/', '\\');
         }
+
         return "Z:" + full.Replace('/', '\\');
     }
 }

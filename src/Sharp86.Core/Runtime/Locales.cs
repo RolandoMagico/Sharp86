@@ -165,6 +165,7 @@ public static class Locales
                 return l;
             }
         }
+
         return first;
     }
 
@@ -184,6 +185,7 @@ public static class Locales
 
             return ByName(s) ?? EnUs;
         }
+
         if (OperatingSystem.IsMacOS())
         {
             var l = ByName(ReadMacDefault("AppleLocale"));
@@ -192,6 +194,7 @@ public static class Locales
                 return l;
             }
         }
+
         return EnUs;
     }
 

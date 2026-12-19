@@ -95,6 +95,7 @@ public static partial class Gdi32
                     }
                 }
             }
+
             if (x0 == x1 && y0 == y1)
             {
                 break;
@@ -106,11 +107,13 @@ public static partial class Gdi32
                 err += dy;
                 x0 += sx;
             }
+
             if (e2 <= dx)
             {
                 err += dx;
                 y0 += sy;
             }
+
             step++;
         }
     }
@@ -127,6 +130,7 @@ public static partial class Gdi32
             bool skip = closed || i < pts.Length - 2;
             DrawLineDevice(dc, pts[i].X, pts[i].Y, pts[i + 1].X, pts[i + 1].Y, skipLast: skip);
         }
+
         if (closed)
         {
             DrawLineDevice(dc, pts[^1].X, pts[^1].Y, pts[0].X, pts[0].Y, skipLast: true);
@@ -195,6 +199,7 @@ public static partial class Gdi32
                     edges.Add(((int)Math.Round(ix), dir));
                 }
             }
+
             if (edges.Count < 2)
             {
                 continue;
@@ -251,6 +256,7 @@ public static partial class Gdi32
             double a = i * 2.0 * Math.PI / n;
             pts[i] = new((int)Math.Round(cx + rx * Math.Cos(a)), (int)Math.Round(cy + ry * Math.Sin(a)));
         }
+
         return pts;
     }
 
@@ -278,6 +284,7 @@ public static partial class Gdi32
                 pts.Add(new((int)Math.Round(cx + rx * Math.Cos(a)), (int)Math.Round(cy + ry * Math.Sin(a))));
             }
         }
+
         Corner(x1 - rx, y0 + ry, -90, 0);
         Corner(x1 - rx, y1 - ry, 0, 90);
         Corner(x0 + rx, y1 - ry, 90, 180);
@@ -311,6 +318,7 @@ public static partial class Gdi32
             double a = ccw ? (aStart - span * i / steps) : (aStart + span * i / steps);
             pts[i] = new((int)Math.Round(cx + rx * Math.Cos(a)), (int)Math.Round(cy + ry * Math.Sin(a)));
         }
+
         return pts;
     }
 

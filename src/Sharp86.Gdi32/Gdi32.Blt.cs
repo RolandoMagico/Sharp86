@@ -64,6 +64,7 @@ public static partial class Gdi32
                 dst.Surface.SetPixelBgra(dx, dy, 0xFF000000u | (r << 16) | (g << 8) | b);
             }
         }
+
         return true;
     }
 
@@ -111,8 +112,10 @@ public static partial class Gdi32
                     }
                 }
             }
+
             return true;
         }
+
         return true;
     }
 
@@ -152,6 +155,7 @@ public static partial class Gdi32
                 dst.Surface.SetPixelBgra(dx, dy, sp | 0xFF000000u);
             }
         }
+
         return true;
     }
 

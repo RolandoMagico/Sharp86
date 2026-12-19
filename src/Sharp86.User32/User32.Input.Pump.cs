@@ -82,6 +82,7 @@ public static partial class User32
 
             return HitChild(t, x, y);
         }
+
         return null;
     }
 
@@ -108,6 +109,7 @@ public static partial class User32
 
             return HitChild(c, x, y);
         }
+
         return parent;
     }
 
@@ -196,6 +198,7 @@ public static partial class User32
                     PostInput(target, down ? (sys ? WM_SYSKEYDOWN : WM_KEYDOWN) : (sys ? WM_SYSKEYUP : WM_KEYUP), (uint)generic, lp);
                     return;
                 }
+
             case InputKind.Char:
                 {
                     var target = KeyTarget();
@@ -208,6 +211,7 @@ public static partial class User32
                     PostInput(target, IsDown(VK_MENU) ? WM_SYSCHAR : WM_CHAR, ch, 1);
                     return;
                 }
+
             case InputKind.MouseMove or InputKind.MouseDown or InputKind.MouseUp or InputKind.Wheel:
                 {
                     int sx, sy;
@@ -221,6 +225,7 @@ public static partial class User32
                         sx = Math.Clamp(ui.CursorX + e.DX, 0, ScreenWidth - 1);
                         sy = Math.Clamp(ui.CursorY + e.DY, 0, ScreenHeight - 1);
                     }
+
                     ui.CursorX = sx;
                     ui.CursorY = sy;
                     int button = Math.Clamp(e.Code, 0, 2);
@@ -245,6 +250,7 @@ public static partial class User32
 
                         return;
                     }
+
                     var w = HitTest(sx, sy);
                     if (w == null)
                     {
@@ -257,6 +263,7 @@ public static partial class User32
                         PostInput(w, WM_MOUSEMOVE, MouseKeys(), lp);
                         return;
                     }
+
                     if (e.Kind == InputKind.MouseDown)
                     {
                         var top = TopLevelOf(w);
@@ -285,6 +292,7 @@ public static partial class User32
 
                     return;
                 }
+
             case InputKind.Close:
                 {
                     var main = MainWindow();
@@ -293,6 +301,7 @@ public static partial class User32
                         E.Log("sharp86: window closed.");
                         throw new ProcessExitException(0);
                     }
+
                     Trace("host window closed -> WM_CLOSE");
                     Post(main.Handle, WM_SYSCOMMAND, SC_CLOSE, 0);
                     ui.CloseAfterDone = true;

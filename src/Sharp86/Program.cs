@@ -90,6 +90,7 @@ public static class Program
                             string.Join(", ", Sharp86.Runtime.Locales.All.Select(l => l.Name)) + ")");
                         return 2;
                     }
+
                     break;
                 case "--winver" when i + 1 < args.Length:
                     {
@@ -108,9 +109,11 @@ public static class Program
                             Console.Error.WriteLine($"sharp86: unknown --winver {args[i]} (10, 8.1, 8, 7, vista, xp)");
                             return 2;
                         }
+
                         winver = v.Value;
                         break;
                     }
+
                 case "--screen" when i + 1 < args.Length:
                     {
                         var wh = args[++i].Split('x', 'X');
@@ -119,9 +122,11 @@ public static class Program
                             Console.Error.WriteLine($"sharp86: invalid --screen {args[i]} (expected e.g. 1280x720)");
                             return 2;
                         }
+
                         screen = (scrW, scrH);
                         break;
                     }
+
                 case "--c-drive" when i + 1 < args.Length: cDrive = args[++i]; break;
                 case "--reg" when i + 1 < args.Length: regFiles.Add(args[++i]); break;
                 case "--screenshot" when i + 1 < args.Length: screenshot = Path.GetFullPath(args[++i]); break;
@@ -130,6 +135,7 @@ public static class Program
                 default: Console.Error.WriteLine($"Unknown option {args[i]}\n\n{Usage}"); return 2;
             }
         }
+
         if (i >= args.Length)
         {
             Console.Error.WriteLine(Usage);
@@ -191,6 +197,7 @@ public static class Program
                 Console.Error.WriteLine($"sharp86: file not found: {reg}");
                 return 2;
             }
+
             int n = Advapi32.ImportFile(reg);
             Console.Error.WriteLine($"sharp86: imported {n} registry value(s) from {Path.GetFileName(reg)}");
         }
@@ -241,6 +248,7 @@ public static class Program
                 Console.WriteLine($"  {(ok ? "✓" : builtin ? "✗" : "?")} {shown}");
             }
         }
+
         Console.WriteLine($"\n{img.Imports.Count + img.DelayImports.Count} imports ({img.DelayImports.Count} delay-load), {missing} of them missing in the emulator ({emu.Api.ImplementedCount} functions implemented).");
         return missing == 0 ? 0 : 1;
     }

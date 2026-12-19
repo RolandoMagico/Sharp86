@@ -188,6 +188,7 @@ public sealed partial class X86Cpu
             int e = -1074 + 63 - lz + 16383;
             return (m, (ushort)(sign | e));
         }
+
         return (0x8000000000000000 | (frac << 11), (ushort)(sign | (exp - 1023 + 16383)));
     }
 
@@ -229,6 +230,7 @@ public sealed partial class X86Cpu
 
             tw |= (ushort)(tag << (i * 2));
         }
+
         return tw;
     }
 
@@ -349,6 +351,7 @@ public sealed partial class X86Cpu
                         case 6: this.FStoreEnv(a); return;
                         case 7: this.Mem.Write16(a, this.FpuControl); return;
                     }
+
                     break;
                 case 0xDB:
                     switch (reg)
@@ -360,6 +363,7 @@ public sealed partial class X86Cpu
                         case 5: this.FpuPush(this.ReadExtended(a)); return;
                         case 7: this.WriteExtended(a, this.FpuPop()); return;
                     }
+
                     break;
                 case 0xDD:
                     switch (reg)
@@ -378,6 +382,7 @@ public sealed partial class X86Cpu
 
                                 return;
                             }
+
                         case 6:
                             {
                                 this.FStoreEnv(a);
@@ -389,8 +394,10 @@ public sealed partial class X86Cpu
                                 this.FInit();
                                 return;
                             }
+
                         case 7: this.Mem.Write16(a, this.FpuStatus); return;
                     }
+
                     break;
                 case 0xDF:
                     switch (reg)
@@ -402,8 +409,10 @@ public sealed partial class X86Cpu
                         case 5: this.FpuPush((long)this.Mem.Read64(a)); return;
                         case 7: this.Mem.Write64(a, (ulong)this.ToInt(this.FpuPop(), false, long.MinValue, long.MaxValue, long.MinValue)); return;
                     }
+
                     break;
             }
+
             throw this.Illegal("x87");
         }
 
@@ -416,12 +425,14 @@ public sealed partial class X86Cpu
                     this.FCompare(this.ST(0), this.ST(i));
                     return;
                 }
+
                 if (reg == 3)
                 {
                     this.FCompare(this.ST(0), this.ST(i));
                     this.FpuPop();
                     return;
                 }
+
                 this.ST(0) = Arith(reg, this.ST(0), this.ST(i));
                 return;
             case 0xDC:
@@ -436,6 +447,7 @@ public sealed partial class X86Cpu
                             this.FpuPop();
                             return;
                         } // FCOMPP
+
                         this.FCompare(this.ST(0), this.ST(i));
                         if (reg == 3)
                         {
@@ -444,6 +456,7 @@ public sealed partial class X86Cpu
 
                         return;
                     }
+
                     int r2 = reg switch { 4 => 5, 5 => 4, 6 => 7, 7 => 6, _ => reg };
                     this.ST(i) = Arith(r2, this.ST(i), this.ST(0));
                     if (op == 0xDE)
@@ -453,6 +466,7 @@ public sealed partial class X86Cpu
 
                     return;
                 }
+
             case 0xD9:
                 switch (reg)
                 {
@@ -462,6 +476,7 @@ public sealed partial class X86Cpu
                             this.FpuPush(v);
                             return;
                         }
+
                     case 1: (this.ST(0), this.ST(i)) = (this.ST(i), this.ST(0)); return;
                     case 2: return; // FNOP
                     case 3:
@@ -472,6 +487,7 @@ public sealed partial class X86Cpu
                             return;
                         }
                 }
+
                 switch (0xC0 | (reg << 3) | i)
                 {
                     case 0xE0: this.ST(0) = -this.ST(0); return;
@@ -492,6 +508,7 @@ public sealed partial class X86Cpu
                             this.ST(0) = this.ST(0) * Math.Log2(x);
                             return;
                         }
+
                     case 0xF2: this.ST(0) = Math.Tan(this.ST(0)); this.FpuPush(1.0); this.SetCC(false, false, false, false); return;
                     case 0xF3:
                         {
@@ -499,6 +516,7 @@ public sealed partial class X86Cpu
                             this.ST(0) = Math.Atan2(this.ST(0), x);
                             return;
                         }
+
                     case 0xF4:
                         {
                             double v = this.ST(0);
@@ -508,11 +526,13 @@ public sealed partial class X86Cpu
                                 this.FpuPush(v);
                                 return;
                             }
+
                             int e = Math.ILogB(v);
                             this.ST(0) = e;
                             this.FpuPush(Math.ScaleB(v, -e));
                             return;
                         }
+
                     case 0xF5:
                     case 0xF8:
                         {
@@ -523,6 +543,7 @@ public sealed partial class X86Cpu
                             this.SetCC((qi & 4) != 0, (qi & 1) != 0, false, (qi & 2) != 0);
                             return;
                         }
+
                     case 0xF6: this.top = (this.top - 1) & 7; return;
                     case 0xF7: this.top = (this.top + 1) & 7; return;
                     case 0xF9:
@@ -531,6 +552,7 @@ public sealed partial class X86Cpu
                             this.ST(0) = this.ST(0) * Math.Log2(x + 1);
                             return;
                         }
+
                     case 0xFA: this.ST(0) = Math.Sqrt(this.ST(0)); return;
                     case 0xFB:
                         {
@@ -540,11 +562,13 @@ public sealed partial class X86Cpu
                             this.SetCC(false, false, false, false);
                             return;
                         }
+
                     case 0xFC: this.ST(0) = this.RoundByControl(this.ST(0)); return;
                     case 0xFD: this.ST(0) = Math.ScaleB(this.ST(0), (int)Math.Truncate(this.ST(1))); return;
                     case 0xFE: this.ST(0) = Math.Sin(this.ST(0)); this.SetCC(false, false, false, false); return;
                     case 0xFF: this.ST(0) = Math.Cos(this.ST(0)); this.SetCC(false, false, false, false); return;
                 }
+
                 break;
             case 0xDA:
                 switch (reg)
@@ -554,24 +578,28 @@ public sealed partial class X86Cpu
                         {
                             this.ST(0) = this.ST(i);
                         }
+
                         return;
                     case 1:
                         if (this.ZF)
                         {
                             this.ST(0) = this.ST(i);
                         }
+
                         return;
                     case 2:
                         if (this.CF || this.ZF)
                         {
                             this.ST(0) = this.ST(i);
                         }
+
                         return;
                     case 3:
                         if (this.PF)
                         {
                             this.ST(0) = this.ST(i);
                         }
+
                         return;
                     case 5:
                         if (i == 1)
@@ -581,8 +609,10 @@ public sealed partial class X86Cpu
                             this.FpuPop();
                             return;
                         }
+
                         break;
                 }
+
                 break;
             case 0xDB:
                 switch (reg)
@@ -592,24 +622,28 @@ public sealed partial class X86Cpu
                         {
                             this.ST(0) = this.ST(i);
                         }
+
                         return;
                     case 1:
                         if (!this.ZF)
                         {
                             this.ST(0) = this.ST(i);
                         }
+
                         return;
                     case 2:
                         if (!this.CF && !this.ZF)
                         {
                             this.ST(0) = this.ST(i);
                         }
+
                         return;
                     case 3:
                         if (!this.PF)
                         {
                             this.ST(0) = this.ST(i);
                         }
+
                         return;
                     case 4:
                         if (i == 2)
@@ -617,14 +651,17 @@ public sealed partial class X86Cpu
                             this.fswFlags &= 0x7F00;
                             return;
                         } // FNCLEX
+
                         if (i == 3)
                         {
                             this.FInit();
                             return;
                         }
+
                         return; // FENI/FDISI/FSETPM: NOP
                     case 5: case 6: this.FCompareEflags(this.ST(0), this.ST(i)); return; // FUCOMI / FCOMI
                 }
+
                 break;
             case 0xDD:
                 switch (reg)
@@ -635,6 +672,7 @@ public sealed partial class X86Cpu
                     case 4: this.FCompare(this.ST(0), this.ST(i)); return;
                     case 5: this.FCompare(this.ST(0), this.ST(i)); this.FpuPop(); return;
                 }
+
                 break;
             case 0xDF:
                 switch (reg)
@@ -645,12 +683,15 @@ public sealed partial class X86Cpu
                             this.SetReg(EAX, 2, this.FpuStatus);
                             return;
                         }
+
                         break;
                     case 5: case 6: this.FCompareEflags(this.ST(0), this.ST(i)); this.FpuPop(); return; // FUCOMIP / FCOMIP
                     case 0: this.stEmpty[(this.top + i) & 7] = true; this.FpuPop(); return; // FFREEP
                 }
+
                 break;
         }
+
         throw this.Illegal("x87");
     }
 
@@ -661,12 +702,14 @@ public sealed partial class X86Cpu
             this.FCompare(this.ST(0), m);
             return;
         }
+
         if (reg == 3)
         {
             this.FCompare(this.ST(0), m);
             this.FpuPop();
             return;
         }
+
         this.ST(0) = Arith(reg, this.ST(0), m);
     }
 

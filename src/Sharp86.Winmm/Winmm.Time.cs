@@ -73,6 +73,7 @@ public static partial class Winmm
                     E.CallGuest(t.Callback, t.Id, 0, t.User, 0, 0);
                 }
             }
+
             if (this.Timers.Count == 0)
             {
                 E.Async.Unregister(this);

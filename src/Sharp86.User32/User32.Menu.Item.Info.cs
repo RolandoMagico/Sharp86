@@ -49,6 +49,7 @@ public static partial class User32
 
             M.Write32(mii + 40, (uint)it.Text.Length);
         }
+
         return true;
     }
 
@@ -95,6 +96,7 @@ public static partial class User32
 
             M.Write32(mii + 40, (uint)it.Text.Length);
         }
+
         return true;
     }
 
@@ -255,6 +257,7 @@ public static partial class User32
                 it.Flags |= MF_POPUP;
             }
         }
+
         if ((mask & 0x50) != 0 && (it.Flags & MF_SEPARATOR) == 0)
         {
             it.Text = ReadText(M.Read32(mii + 36), false);
@@ -298,6 +301,7 @@ public static partial class User32
                 it.Flags |= MF_POPUP;
             }
         }
+
         if ((mask & 0x50) != 0 && (it.Flags & MF_SEPARATOR) == 0)
         {
             it.Text = ReadText(M.Read32(mii + 36), true);

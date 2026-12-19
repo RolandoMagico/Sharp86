@@ -26,8 +26,10 @@ public static partial class Gdi32
                 var dp = dc.LpToDp(lp.X, lp.Y);
                 dc.PathPoints.Add(new PathPoint { X = dp.X, Y = dp.Y, Type = PT_BEZIERTO });
             }
+
             return true;
         }
+
         var flat = new List<GdiPoint> { d0 };
         for (uint i = 1; i + 2 < cpt; i += 3)
         {
@@ -36,6 +38,7 @@ public static partial class Gdi32
             var lp3 = ReadPoint(pPts + (i + 2) * 8);
             FlattenBezier(flat[^1], dc.LpToDp(lp1.X, lp1.Y), dc.LpToDp(lp2.X, lp2.Y), dc.LpToDp(lp3.X, lp3.Y), flat);
         }
+
         DrawPolylineDevice(dc, flat.ToArray(), closed: false);
         return true;
     }
@@ -64,10 +67,12 @@ public static partial class Gdi32
                 var dp = dc.LpToDp(lastLp.X, lastLp.Y);
                 dc.PathPoints.Add(new PathPoint { X = dp.X, Y = dp.Y, Type = PT_BEZIERTO });
             }
+
             dc.S.CurX = lastLp.X;
             dc.S.CurY = lastLp.Y;
             return true;
         }
+
         var flat = new List<GdiPoint> { d0 };
         for (uint i = 0; i + 2 < cpt; i += 3)
         {
@@ -76,6 +81,7 @@ public static partial class Gdi32
             lastLp = ReadPoint(pPts + (i + 2) * 8);
             FlattenBezier(flat[^1], dc.LpToDp(lp1.X, lp1.Y), dc.LpToDp(lp2.X, lp2.Y), dc.LpToDp(lastLp.X, lastLp.Y), flat);
         }
+
         DrawPolylineDevice(dc, flat.ToArray(), closed: false);
         dc.S.CurX = lastLp.X;
         dc.S.CurY = lastLp.Y;
@@ -133,9 +139,11 @@ public static partial class Gdi32
 
                 i += 2;
             }
+
             dc.S.CurX = lp.X;
             dc.S.CurY = lp.Y;
         }
+
         return true;
     }
 
@@ -154,11 +162,13 @@ public static partial class Gdi32
             var lp = ReadPoint(pPts + (uint)i * 8);
             pts[i] = dc.LpToDp(lp.X, lp.Y);
         }
+
         if (dc.PathOpen)
         {
             RecordPathPolyline(dc, pts, closed: true, moveFirst: true);
             return true;
         }
+
         FillPolygonDevice(dc, [pts], dc.S.PolyFillMode);
         DrawPolygonOutlineDevice(dc, pts);
         return true;
@@ -179,6 +189,7 @@ public static partial class Gdi32
             var lp = ReadPoint(pPts + (uint)i * 8);
             pts[i] = dc.LpToDp(lp.X, lp.Y);
         }
+
         if (dc.PathOpen)
         {
             RecordPathPolyline(dc, pts, closed: false, moveFirst: true);
@@ -209,6 +220,7 @@ public static partial class Gdi32
             lastLp = ReadPoint(pPts + (uint)i * 8);
             pts[i + 1] = dc.LpToDp(lastLp.X, lastLp.Y);
         }
+
         if (dc.PathOpen)
         {
             RecordPathPolyline(dc, pts.AsSpan(1), closed: false, moveFirst: dc.PathPoints.Count == 0);
@@ -243,9 +255,11 @@ public static partial class Gdi32
                 var lp = ReadPoint(pPts + (off + (uint)i) * 8);
                 arr[i] = dc.LpToDp(lp.X, lp.Y);
             }
+
             contours[p] = arr;
             off += (uint)n;
         }
+
         if (dc.PathOpen)
         {
             foreach (var c in contours)
@@ -255,6 +269,7 @@ public static partial class Gdi32
 
             return true;
         }
+
         FillPolygonDevice(dc, contours, dc.S.PolyFillMode);
         foreach (var c in contours)
         {
@@ -284,6 +299,7 @@ public static partial class Gdi32
 
             off += (uint)Math.Max(0, n);
         }
+
         return true;
     }
 }

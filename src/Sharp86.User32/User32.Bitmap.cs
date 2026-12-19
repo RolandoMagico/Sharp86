@@ -27,6 +27,7 @@ public static partial class User32
             int entries = used != 0 ? (int)used : bits <= 8 ? 1 << bits : 0;
             colors = entries * 4 + (compression == 3 && hdr == 40 ? 12 : 0);
         }
+
         uint pBits = p + hdr + (uint)colors;
         return BitmapFromBits(p, pBits, dibSection);
     }
@@ -58,6 +59,7 @@ public static partial class User32
                 E.ProcessHeap.Free(ppv);
             }
         }
+
         return Gdi32.CreateDIBitmap(Gdi32.ScreenDcHandle, pbmi, Gdi32.CBM_INIT, pBits, pbmi, Gdi32.DIB_RGB_COLORS);
     }
 

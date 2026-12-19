@@ -145,6 +145,7 @@ public static partial class Kernel32
         {
             info[i] = M.Read32(args + (uint)i * 4);
         }
+
         // Prepare the return after the call so that EXCEPTION_CONTINUE_EXECUTION resumes there
         CPU.R[X86Cpu.ESP] = c.ArgBase + 16;
         CPU.Eip = c.ReturnAddress;

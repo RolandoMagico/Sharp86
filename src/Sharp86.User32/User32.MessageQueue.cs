@@ -54,6 +54,7 @@ public static partial class User32
                         Trace($"input message 0x{m.Message:X} taken for 0x{m.Hwnd:X} (lParam 0x{m.LParam:X})");
                     }
                 }
+
                 ui.Last = m;
                 return true;
             }
@@ -70,6 +71,7 @@ public static partial class User32
             ui.Last = m;
             return true;
         }
+
         if (InRange(WM_PAINT))
         {
             foreach (var w in AllWindows())
@@ -101,6 +103,7 @@ public static partial class User32
                 }
             }
         }
+
         m = default;
         return false;
     }
@@ -140,6 +143,7 @@ public static partial class User32
                 E.Async.WaitUntil(() => ui.Posted.Count > 0 || ui.QuitPosted || E.Host.Display.HasInput, wait);
                 continue;
             }
+
             long nextTimer = ui.Timers.Count > 0 ? ui.Timers.Min(t => t.Due) : long.MaxValue;
             long closeAt = CloseAfterDeadline();
             long next = Math.Min(nextTimer, closeAt);
@@ -148,6 +152,7 @@ public static partial class User32
                 E.Async.WaitUntil(() => ui.Posted.Count > 0 || ui.QuitPosted, (uint)Math.Clamp(next - now, 0, 1000));
                 continue;
             }
+
             if (E.Async.Active && E.Async.WaitUntil(() => ui.Posted.Count > 0 || ui.QuitPosted, 1000))
             {
                 continue;
@@ -184,8 +189,10 @@ public static partial class User32
                 E.Log("sharp86: the program did not end within 5 s after WM_CLOSE – terminating it.");
                 throw new ProcessExitException(0);
             }
+
             return;
         }
+
         if (CloseAfterDeadline() > Environment.TickCount64)
         {
             return;
@@ -255,6 +262,7 @@ public static partial class User32
                 id = ui.NextTimerId++;
             }
         }
+
         ui.Timers.RemoveAll(t => t.Hwnd == hwnd && t.Id == id);
         ui.Timers.Add(new WinTimer { Hwnd = hwnd, Id = id, Proc = proc, Interval = Math.Max(10, ms), Due = Environment.TickCount64 + Math.Max(10, ms) });
         return hwnd == 0 ? id : (id == 0 ? 1 : id);
@@ -365,6 +373,7 @@ public static partial class User32
 
                 return (uint)(waitAll ? 0 : i);
             }
+
             if (TryGetMessage(0, 0, 0, false, out _))
             {
                 return count;
@@ -430,6 +439,7 @@ public static partial class User32
 
             return true;
         }
+
         if (hwnd != 0 && Win(hwnd) == null)
         {
             return FailB(ERROR_INVALID_WINDOW_HANDLE);
@@ -452,6 +462,7 @@ public static partial class User32
 
             return true;
         }
+
         if (hwnd != 0 && Win(hwnd) == null)
         {
             return FailB(ERROR_INVALID_WINDOW_HANDLE);

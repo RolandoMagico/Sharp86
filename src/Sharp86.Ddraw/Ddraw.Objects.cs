@@ -89,6 +89,7 @@ public static partial class Ddraw
                 E.Handles.Close(this.Dc);
                 this.Dc = 0;
             }
+
             if (this.OwnsMemory && this.Memory != 0)
             {
                 E.Space.Release(this.Memory);

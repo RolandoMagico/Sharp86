@@ -22,6 +22,7 @@ public static partial class Version
 
             host = m.HostPath;
         }
+
         byte[] f;
         try
         {
@@ -31,6 +32,7 @@ public static partial class Version
         {
             return null;
         }
+
         if (f.Length < 0x40 || f[0] != 'M' || f[1] != 'Z')
         {
             return null;
@@ -66,13 +68,16 @@ public static partial class Version
                     return (int)(raw + rva - va);
                 }
             }
+
             return -1;
         }
+
         int root = Off(rsrc);
         if (root < 0)
         {
             return null;
         }
+
         // type 16 (RT_VERSION) -> first name -> first language
         int dir = root;
         for (int level = 0; level < 3; level++)
@@ -89,6 +94,7 @@ public static partial class Version
                     break;
                 }
             }
+
             if (pick < 0)
             {
                 return null;
@@ -112,6 +118,7 @@ public static partial class Version
                 return data < 0 || data + size > f.Length ? null : f.AsSpan(data, size).ToArray();
             }
         }
+
         return null;
     }
 
@@ -146,8 +153,10 @@ public static partial class Version
                     found = child;
                     break;
                 }
+
                 child = Align4(child + len);
             }
+
             if (found == 0)
             {
                 return null;
@@ -155,6 +164,7 @@ public static partial class Version
 
             node = found;
         }
+
         string k = M.ReadUtf16(node + 6);
         uint v = Align4(node + 6 + (uint)(k.Length + 1) * 2);
         return (v, M.Read16(node + 2), M.Read16(node + 4) == 1);
@@ -195,6 +205,7 @@ public static partial class Version
         {
             return Fail(1813); // ERROR_RESOURCE_TYPE_NOT_FOUND
         }
+
         // twice the size, as on Windows: room for the ANSI copies made by VerQueryValueA
         return (uint)res.Length * 2;
     }
@@ -213,6 +224,7 @@ public static partial class Version
         {
             return Fail(1813); // ERROR_RESOURCE_TYPE_NOT_FOUND
         }
+
         // twice the size, as on Windows: room for the ANSI copies made by VerQueryValueA
         return (uint)res.Length * 2;
     }
@@ -255,6 +267,7 @@ public static partial class Version
             value = block + size + (value - block) / 2;
             E.WriteAnsiString(value, s);
         }
+
         M.Write32(ppBuffer, value);
         if (pLength != 0)
         {
