@@ -42,8 +42,9 @@ internal static unsafe class SdlDisplay
             quit(SDL_INIT_VIDEO);
             return r == 0 && mode.W >= 320 && mode.H >= 200 ? (mode.W, mode.H) : null;
         }
-        catch (Exception) // no SDL or no display: keep the default size
+        catch (Exception)
         {
+            // no SDL or no display: keep the default size
             return null;
         }
     }

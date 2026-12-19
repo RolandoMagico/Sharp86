@@ -198,8 +198,9 @@ public static partial class Gdi32
         }
 
         uint sz = M.Read32(pbmi);
-        if (sz == 12) // BITMAPCOREHEADER
+        if (sz == 12)
         {
+            // BITMAPCOREHEADER
             info.HeaderSize = 12;
             info.IsCore = true;
             info.Width = M.Read16(pbmi + 4);

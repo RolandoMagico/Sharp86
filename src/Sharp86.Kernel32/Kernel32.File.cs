@@ -153,8 +153,9 @@ public static partial class Kernel32
         }
 
         M.Fill(info, 0, size);
-        if (cls == 1 && f.Stream != null) // FileStandardInfo
+        if (cls == 1 && f.Stream != null)
         {
+            // FileStandardInfo
             M.Write64(info, (ulong)f.Stream.Length);
             M.Write64(info + 8, (ulong)f.Stream.Length);
             M.Write32(info + 16, 1);

@@ -707,8 +707,9 @@ public sealed partial class X86Cpu
             else
             {
                 uint src = this.R[ESI] + this.seg, dst = this.R[EDI];
-                if (dst > src && dst < src + bytes) // overlapping: element by element like the CPU
+                if (dst > src && dst < src + bytes)
                 {
+                    // overlapping: element by element like the CPU
                     for (uint i = 0; i < count; i++)
                     {
                         this.WriteMem(dst + (i * (uint)s), s, this.ReadMem(src + (i * (uint)s), s));

@@ -132,8 +132,9 @@ public static partial class Winmm
         ushort tag = M.Read16(p);
         int channels = M.Read16(p + 2), rate = (int)M.Read32(p + 4), bits = M.Read16(p + 14);
         bool isFloat = tag == 3;
-        if (tag == 0xFFFE && M.Read16(p + 16) >= 22) // WAVE_FORMAT_EXTENSIBLE: first DWORD of the sub-format GUID
+        if (tag == 0xFFFE && M.Read16(p + 16) >= 22)
         {
+            // WAVE_FORMAT_EXTENSIBLE: first DWORD of the sub-format GUID
             uint sub = M.Read32(p + 24);
             if (sub == 3)
             {

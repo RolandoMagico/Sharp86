@@ -102,8 +102,9 @@ public static partial class Gdi32
             int dy = this.S.WinExtY != 0
                 ? (int)Math.Round(((wy - this.S.WinOrgY) * this.S.VpExtY / this.S.WinExtY) + this.S.VpOrgY)
                 : (int)Math.Round(wy - this.S.WinOrgY + this.S.VpOrgY);
-            if ((this.S.Layout & 1) != 0) // LAYOUT_RTL
+            if ((this.S.Layout & 1) != 0)
             {
+                // LAYOUT_RTL
                 dx = this.Surface.Width - 1 - dx;
             }
 

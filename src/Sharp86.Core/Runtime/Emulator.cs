@@ -778,8 +778,9 @@ public sealed class Emulator
         try
         {
             uint esp = this.Cpu.R[X86Cpu.ESP];
-            if (esp - this.StackLimit < 0x4000 && esp > this.StackLimit) // stack almost full
+            if (esp - this.StackLimit < 0x4000 && esp > this.StackLimit)
             {
+                // stack almost full
                 throw new UnhandledGuestException("Stack overflow: " + message, GuestException.StackOverflow);
             }
 
@@ -814,8 +815,9 @@ public sealed class Emulator
 
                 uint handler = this.Mem.Read32(frame + 4);
                 uint disp = this.CallGuest(handler, rec, frame, ctx, scratch);
-                if (disp == 0) // ExceptionContinueExecution
+                if (disp == 0)
                 {
+                    // ExceptionContinueExecution
                     if ((flags & 1) != 0)
                     {
                         throw new UnhandledGuestException("Non-continuable exception was continued: " + message, 0xC0000025);

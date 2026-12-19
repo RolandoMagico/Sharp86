@@ -79,16 +79,18 @@ public static partial class User32
                 }
 
             case "BUTTON":
-                if (type == 7) // BS_GROUPBOX
+                if (type == 7)
                 {
+                    // BS_GROUPBOX
                     FillRectCore(hdc, r, brush);
                     Frame3D(hdc, new(r.Left, r.Top + 8, r.Right, r.Bottom), COLOR_BTNSHADOW, COLOR_BTNHIGHLIGHT);
                     var (tw, _) = Gdi32.MeasureText(dc, StripPrefix(text));
                     FillRectCore(hdc, new(8, 0, 12 + tw, 16), brush);
                     DrawTextIn(hdc, text, new(10, 0, r.Right, 16), DT_SINGLELINE);
                 }
-                else if (type is 2 or 3 or 4 or 5 or 6 or 9) // check boxes and radio buttons
+                else if (type is 2 or 3 or 4 or 5 or 6 or 9)
                 {
+                    // check boxes and radio buttons
                     FillRectCore(hdc, r, brush);
                     int top = (r.Height - 13) / 2;
                     var box = new Gdi32.GdiRect(0, top, 13, top + 13);
@@ -101,8 +103,9 @@ public static partial class User32
 
                     DrawTextIn(hdc, text, new(17, 0, r.Right, r.Bottom), DT_SINGLELINE | DT_VCENTER);
                 }
-                else // push buttons
+                else
                 {
+                    // push buttons
                     FillColor(hdc, r, COLOR_BTNFACE);
                     Frame3D(hdc, r, COLOR_BTNHIGHLIGHT, COLOR_3DDKSHADOW);
                     Frame3D(hdc, new(r.Left + 1, r.Top + 1, r.Right - 1, r.Bottom - 1), COLOR_BTNFACE, COLOR_BTNSHADOW);

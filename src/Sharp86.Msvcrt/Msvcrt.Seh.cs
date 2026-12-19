@@ -36,8 +36,9 @@ public static partial class Msvcrt
                         return ContinueExecution; // EXCEPTION_CONTINUE_EXECUTION
                     }
 
-                    if (result > 0) // EXCEPTION_EXECUTE_HANDLER
+                    if (result > 0)
                     {
+                        // EXCEPTION_EXECUTE_HANDLER
                         E.Unwind(frame, rec);
                         LocalUnwind(frame, level, scope.Records, framePtr);
                         M.Write32(frame + 12, enclosing);

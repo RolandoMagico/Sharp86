@@ -177,8 +177,9 @@ public static partial class Ddraw
             return DDERR_NOAGGREGATION;
         }
 
-        if (guid > 2) // DDCREATE_HARDWAREONLY = 2, DDCREATE_EMULATIONONLY = 1; otherwise a device GUID
+        if (guid > 2)
         {
+            // DDCREATE_HARDWAREONLY = 2, DDCREATE_EMULATIONONLY = 1; otherwise a device GUID
             var g = ComRegistry.ReadGuid(guid);
             if (g != Guid.Empty && g != DeviceGuid)
             {

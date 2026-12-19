@@ -221,8 +221,9 @@ public static partial class Gdi32
                     }
                 }
             }
-            else // WINDING
+            else
             {
+                // WINDING
                 int w = 0;
                 for (int i = 0; i + 1 < edges.Count; i++)
                 {

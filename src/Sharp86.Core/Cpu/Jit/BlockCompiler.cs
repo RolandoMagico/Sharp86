@@ -1100,8 +1100,9 @@ internal sealed unsafe class BlockCompiler
         int bits = size * 8;
         uint m = size == 1 ? 0xFFu : 0xFFFFFFFFu, sb = size == 1 ? 0x80u : 0x80000000u;
         il.Emit(OpCodes.Stloc, this.pa);
-        if (op is 4 or 6) // SHL: CF = last bit out, OF = MSB(result) ^ CF
+        if (op is 4 or 6)
         {
+            // SHL: CF = last bit out, OF = MSB(result) ^ CF
             il.Emit(OpCodes.Ldloc, this.pa);
             this.Ld(count);
             il.Emit(OpCodes.Shl);
@@ -1124,8 +1125,9 @@ internal sealed unsafe class BlockCompiler
             il.Emit(OpCodes.Ldloc, this.t1);
             il.Emit(OpCodes.Xor);
         }
-        else if (op == 5) // SHR: OF = MSB(operand)
+        else if (op == 5)
         {
+            // SHR: OF = MSB(operand)
             il.Emit(OpCodes.Ldloc, this.pa);
             this.Ld(count);
             il.Emit(OpCodes.Shr_Un);
@@ -1140,8 +1142,9 @@ internal sealed unsafe class BlockCompiler
             this.Ld(bits - 1);
             il.Emit(OpCodes.Shr_Un);
         }
-        else // SAR: OF = 0
+        else
         {
+            // SAR: OF = 0
             void Signed()
             {
                 il.Emit(OpCodes.Ldloc, this.pa);

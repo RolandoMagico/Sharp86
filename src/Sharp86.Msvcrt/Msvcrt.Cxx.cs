@@ -249,8 +249,9 @@ public static partial class Msvcrt
         }
 
         uint obj = M.Read32(rec + 24), throwInfo = M.Read32(rec + 28);
-        if (throwInfo == 0) // "throw;" – rethrow the current exception
+        if (throwInfo == 0)
         {
+            // "throw;" – rethrow the current exception
             if (CurrentExceptions.Count == 0)
             {
                 return ContinueSearch;

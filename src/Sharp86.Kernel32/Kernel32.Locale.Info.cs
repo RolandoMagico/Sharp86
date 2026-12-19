@@ -110,8 +110,9 @@ public static partial class Kernel32
             return 0;
         } // ERROR_INVALID_FLAGS
 
-        if ((type & 0x20000000) != 0) // LOCALE_RETURN_NUMBER
+        if ((type & 0x20000000) != 0)
         {
+            // LOCALE_RETURN_NUMBER
             uint num = uint.TryParse(v, NumberStyles.HexNumber, null, out var hx) && (type & 0xFF) == 1 ? hx : uint.TryParse(v, out var n) ? n : 0;
             if (size == 0)
             {

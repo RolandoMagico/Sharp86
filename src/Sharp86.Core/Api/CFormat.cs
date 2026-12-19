@@ -237,8 +237,9 @@ public static class CFormat
                     {
                         uint p = va.U32();
                         bool wideStr = len == 3 || len == 6 || (len != 1 && (conv == 'S' ? !wideOut : wideOut));
-                        if (conv == 'Z') // ANSI_STRING / UNICODE_STRING
+                        if (conv == 'Z')
                         {
+                            // ANSI_STRING / UNICODE_STRING
                             if (p == 0)
                             {
                                 body = "(null)";

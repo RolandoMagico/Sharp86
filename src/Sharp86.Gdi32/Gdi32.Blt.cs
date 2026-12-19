@@ -87,8 +87,9 @@ public static partial class Gdi32
             return false;
         }
 
-        if (ulMode is 0 or 1) // GRADIENT_FILL_RECT_H or GRADIENT_FILL_RECT_V
+        if (ulMode is 0 or 1)
         {
+            // GRADIENT_FILL_RECT_H or GRADIENT_FILL_RECT_V
             for (uint i = 0; i < nMesh; i++)
             {
                 uint u = M.Read32(pMesh + (i * 8)), l = M.Read32(pMesh + (i * 8) + 4);

@@ -43,8 +43,9 @@ public static partial class Kernel32
     public static bool ModuleHandleEx(uint flags, uint name, uint ph, bool wide)
     {
         uint h;
-        if ((flags & 4) != 0) // GET_MODULE_HANDLE_EX_FLAG_FROM_ADDRESS
+        if ((flags & 4) != 0)
         {
+            // GET_MODULE_HANDLE_EX_FLAG_FROM_ADDRESS
             var m = E.Modules.FirstOrDefault(x => x.Image != null && name >= x.Base && name < x.Base + x.Image.SizeOfImage);
             h = m?.Base ?? (name >= ApiRegistry.ThunkBase ? E.Modules.FirstOrDefault(x => x.Image == null)?.Base ?? 0 : 0);
         }

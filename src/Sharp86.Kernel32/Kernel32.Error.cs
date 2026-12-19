@@ -19,8 +19,9 @@ public static partial class Kernel32
             text = SystemMessage(msgId) + "\r\n";
         }
 
-        if ((flags & 0x100) != 0) // ALLOCATE_BUFFER
+        if ((flags & 0x100) != 0)
         {
+            // ALLOCATE_BUFFER
             uint p = wide ? E.AllocUtf16(text) : AllocAnsiCp(text);
             M.Write32(buf, p);
             return (uint)text.Length;

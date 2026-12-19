@@ -76,8 +76,9 @@ public static partial class Kernel32
     public static int LCMapW(uint flags, uint src, int len, uint dst, int dstLen)
     {
         string s = len < 0 ? M.ReadUtf16(src) + "\0" : M.ReadUtf16(src, len).PadRight(len, '\0');
-        if ((flags & 0x400) != 0) // LCMAP_SORTKEY: simple byte sequence
+        if ((flags & 0x400) != 0)
         {
+            // LCMAP_SORTKEY: simple byte sequence
             var key = Encoding.BigEndianUnicode.GetBytes(s.ToUpperInvariant().TrimEnd('\0')).Concat(new byte[] { 0 }).ToArray();
             if (dstLen == 0)
             {
