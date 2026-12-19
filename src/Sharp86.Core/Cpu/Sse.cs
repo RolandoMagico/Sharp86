@@ -7,7 +7,7 @@ public sealed partial class X86Cpu
 {
     readonly byte[] _xmm = new byte[8 * 16];
 
-    public Span<byte> Xmm(int r) => _xmm.AsSpan(r * 16, 16);
+    public Span<byte> Xmm(int r) => this._xmm.AsSpan(r * 16, 16);
 
     static Span<float> F(Span<byte> b) => MemoryMarshal.Cast<byte, float>(b);
     static Span<double> D(Span<byte> b) => MemoryMarshal.Cast<byte, double>(b);
@@ -22,25 +22,25 @@ public sealed partial class X86Cpu
     void LoadSrc(Span<byte> buf, int bytes)
     {
         buf.Clear();
-        if (_eIsReg)
+        if (this._eIsReg)
         {
-            Xmm(_rm).CopyTo(buf);
+            this.Xmm(this._rm).CopyTo(buf);
         }
         else
         {
-            Mem.Read(_ea, buf[..bytes]);
+            this.Mem.Read(this._ea, buf[..bytes]);
         }
     }
 
     void StoreDst(ReadOnlySpan<byte> v, int bytes)
     {
-        if (_eIsReg)
+        if (this._eIsReg)
         {
-            v.CopyTo(Xmm(_rm));
+            v.CopyTo(this.Xmm(this._rm));
         }
         else
         {
-            Mem.Write(_ea, v[..bytes]);
+            this.Mem.Write(this._ea, v[..bytes]);
         }
     }
 
@@ -51,7 +51,7 @@ public sealed partial class X86Cpu
             return int.MinValue;
         }
 
-        double r = truncate ? Math.Truncate(v) : ((Mxcsr >> 13) & 3) switch
+        double r = truncate ? Math.Truncate(v) : ((this.Mxcsr >> 13) & 3) switch
         {
             0 => Math.Round(v, MidpointRounding.ToEven),
             1 => Math.Floor(v),
@@ -92,116 +92,116 @@ public sealed partial class X86Cpu
     [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.AggressiveOptimization)]
     bool TryExecuteSse(byte op)
     {
-        bool p66 = _opSize, pF3 = _rep == 0xF3, pF2 = _rep == 0xF2;
+        bool p66 = this._opSize, pF3 = this._rep == 0xF3, pF2 = this._rep == 0xF2;
         Span<byte> s = stackalloc byte[16];
         Span<byte> t = stackalloc byte[16];
 
         switch (op)
         {
             case 0x10: // MOVUPS/MOVUPD/MOVSS/MOVSD load
-                DecodeModRM();
+                this.DecodeModRM();
                 if (pF3)
                 {
-                    if (_eIsReg)
+                    if (this._eIsReg)
                     {
-                        Xmm(_rm)[..4].CopyTo(Xmm(_reg));
+                        this.Xmm(this._rm)[..4].CopyTo(this.Xmm(this._reg));
                     }
                     else
                     {
-                        LoadSrc(s, 4);
-                        s.CopyTo(Xmm(_reg));
+                        this.LoadSrc(s, 4);
+                        s.CopyTo(this.Xmm(this._reg));
                     }
                 }
                 else if (pF2)
                 {
-                    if (_eIsReg)
+                    if (this._eIsReg)
                     {
-                        Xmm(_rm)[..8].CopyTo(Xmm(_reg));
+                        this.Xmm(this._rm)[..8].CopyTo(this.Xmm(this._reg));
                     }
                     else
                     {
-                        LoadSrc(s, 8);
-                        s.CopyTo(Xmm(_reg));
+                        this.LoadSrc(s, 8);
+                        s.CopyTo(this.Xmm(this._reg));
                     }
                 }
                 else
                 {
-                    LoadSrc(s, 16);
-                    s.CopyTo(Xmm(_reg));
+                    this.LoadSrc(s, 16);
+                    s.CopyTo(this.Xmm(this._reg));
                 }
                 return true;
             case 0x11:
-                DecodeModRM();
+                this.DecodeModRM();
                 if (pF3)
                 {
-                    if (_eIsReg)
+                    if (this._eIsReg)
                     {
-                        Xmm(_reg)[..4].CopyTo(Xmm(_rm));
+                        this.Xmm(this._reg)[..4].CopyTo(this.Xmm(this._rm));
                     }
                     else
                     {
-                        Mem.Write(_ea, Xmm(_reg)[..4]);
+                        this.Mem.Write(this._ea, this.Xmm(this._reg)[..4]);
                     }
                 }
                 else if (pF2)
                 {
-                    if (_eIsReg)
+                    if (this._eIsReg)
                     {
-                        Xmm(_reg)[..8].CopyTo(Xmm(_rm));
+                        this.Xmm(this._reg)[..8].CopyTo(this.Xmm(this._rm));
                     }
                     else
                     {
-                        Mem.Write(_ea, Xmm(_reg)[..8]);
+                        this.Mem.Write(this._ea, this.Xmm(this._reg)[..8]);
                     }
                 }
                 else
                 {
-                    StoreDst(Xmm(_reg), 16);
+                    this.StoreDst(this.Xmm(this._reg), 16);
                 }
 
                 return true;
             case 0x12: // MOVLPS/MOVLPD/MOVHLPS
-                DecodeModRM();
+                this.DecodeModRM();
                 if (pF2 || pF3)
                 {
                     return false;
                 }
 
-                if (_eIsReg)
+                if (this._eIsReg)
                 {
-                    Xmm(_rm).Slice(8, 8).CopyTo(Xmm(_reg)[..8]);
+                    this.Xmm(this._rm).Slice(8, 8).CopyTo(this.Xmm(this._reg)[..8]);
                 }
                 else
                 {
-                    Mem.Read(_ea, Xmm(_reg)[..8]);
+                    this.Mem.Read(this._ea, this.Xmm(this._reg)[..8]);
                 }
 
                 return true;
-            case 0x13: DecodeModRM(); RequireMem(); Mem.Write(_ea, Xmm(_reg)[..8]); return true;
+            case 0x13: this.DecodeModRM(); this.RequireMem(); this.Mem.Write(this._ea, this.Xmm(this._reg)[..8]); return true;
             case 0x16: // MOVHPS/MOVHPD/MOVLHPS
-                DecodeModRM();
+                this.DecodeModRM();
                 if (pF2 || pF3)
                 {
                     return false;
                 }
 
-                if (_eIsReg)
+                if (this._eIsReg)
                 {
-                    Xmm(_rm)[..8].CopyTo(Xmm(_reg).Slice(8, 8));
+                    this.Xmm(this._rm)[..8].CopyTo(this.Xmm(this._reg).Slice(8, 8));
                 }
                 else
                 {
-                    Mem.Read(_ea, Xmm(_reg).Slice(8, 8));
+                    this.Mem.Read(this._ea, this.Xmm(this._reg).Slice(8, 8));
                 }
 
                 return true;
-            case 0x17: DecodeModRM(); RequireMem(); Mem.Write(_ea, Xmm(_reg).Slice(8, 8)); return true;
+            case 0x17: this.DecodeModRM(); this.RequireMem(); this.Mem.Write(this._ea, this.Xmm(this._reg).Slice(8, 8)); return true;
             case 0x14:
             case 0x15: // UNPCKL/H PS/PD
                 {
-                    DecodeModRM();
-                    LoadSrc(s, 16);
-                    var d = Xmm(_reg);
+                    this.DecodeModRM();
+                    this.LoadSrc(s, 16);
+                    var d = this.Xmm(this._reg);
                     d.CopyTo(t);
                     if (p66)
                     {
@@ -232,24 +232,24 @@ public sealed partial class X86Cpu
                     }
                     return true;
                 }
-            case 0x28: DecodeModRM(); LoadSrc(s, 16); s.CopyTo(Xmm(_reg)); return true;
-            case 0x29: case 0x2B: DecodeModRM(); StoreDst(Xmm(_reg), 16); return true;
+            case 0x28: this.DecodeModRM(); this.LoadSrc(s, 16); s.CopyTo(this.Xmm(this._reg)); return true;
+            case 0x29: case 0x2B: this.DecodeModRM(); this.StoreDst(this.Xmm(this._reg), 16); return true;
             case 0x2A: // CVTSI2SS / CVTSI2SD
                 {
-                    DecodeModRM();
+                    this.DecodeModRM();
                     if (!pF3 && !pF2)
                     {
                         return false;
                     }
 
-                    int v = (int)ReadE(4);
+                    int v = (int)this.ReadE(4);
                     if (pF3)
                     {
-                        F(Xmm(_reg))[0] = v;
+                        F(this.Xmm(this._reg))[0] = v;
                     }
                     else
                     {
-                        D(Xmm(_reg))[0] = v;
+                        D(this.Xmm(this._reg))[0] = v;
                     }
 
                     return true;
@@ -257,31 +257,31 @@ public sealed partial class X86Cpu
             case 0x2C:
             case 0x2D: // CVT(T)SS2SI / CVT(T)SD2SI
                 {
-                    DecodeModRM();
+                    this.DecodeModRM();
                     if (!pF3 && !pF2)
                     {
                         return false;
                     }
 
-                    LoadSrc(s, pF3 ? 4 : 8);
+                    this.LoadSrc(s, pF3 ? 4 : 8);
                     double v = pF3 ? F(s)[0] : D(s)[0];
-                    R[_reg] = (uint)CvtRound(v, op == 0x2C);
+                    this.R[this._reg] = (uint)this.CvtRound(v, op == 0x2C);
                     return true;
                 }
             case 0x2E:
             case 0x2F: // (U)COMISS / (U)COMISD
                 {
-                    DecodeModRM();
-                    LoadSrc(s, p66 ? 8 : 4);
-                    double a = p66 ? D(Xmm(_reg))[0] : F(Xmm(_reg))[0];
+                    this.DecodeModRM();
+                    this.LoadSrc(s, p66 ? 8 : 4);
+                    double a = p66 ? D(this.Xmm(this._reg))[0] : F(this.Xmm(this._reg))[0];
                     double b = p66 ? D(s)[0] : F(s)[0];
-                    FCompareEflags(a, b);
+                    this.FCompareEflags(a, b);
                     return true;
                 }
             case 0x50: // MOVMSKPS/PD
                 {
-                    DecodeModRM();
-                    var x = Xmm(_rm);
+                    this.DecodeModRM();
+                    var x = this.Xmm(this._rm);
                     uint m = 0;
                     if (p66)
                     {
@@ -296,19 +296,19 @@ public sealed partial class X86Cpu
                             m |= (u[i] >> 31) << i;
                         }
                     }
-                    R[_reg] = m;
+                    this.R[this._reg] = m;
                     return true;
                 }
             case 0x51:
             case 0x52:
             case 0x53:
                 {
-                    DecodeModRM();
+                    this.DecodeModRM();
                     Func<double, double> fn = op == 0x51 ? Math.Sqrt : op == 0x52 ? v => 1 / Math.Sqrt(v) : v => 1 / v;
                     bool dbl = p66 || pF2;
                     bool scalar = pF2 || pF3;
-                    LoadSrc(s, scalar ? (dbl ? 8 : 4) : 16);
-                    var d = Xmm(_reg);
+                    this.LoadSrc(s, scalar ? (dbl ? 8 : 4) : 16);
+                    var d = this.Xmm(this._reg);
                     if (dbl)
                     {
                         int n = scalar ? 1 : 2;
@@ -332,9 +332,9 @@ public sealed partial class X86Cpu
             case 0x56:
             case 0x57:
                 {
-                    DecodeModRM();
-                    LoadSrc(s, 16);
-                    var d = U64(Xmm(_reg));
+                    this.DecodeModRM();
+                    this.LoadSrc(s, 16);
+                    var d = U64(this.Xmm(this._reg));
                     var sv = U64(s);
                     for (int i = 0; i < 2; i++)
                     {
@@ -350,10 +350,10 @@ public sealed partial class X86Cpu
             case 0x5E:
             case 0x5F:
                 {
-                    DecodeModRM();
+                    this.DecodeModRM();
                     bool dbl = p66 || pF2, scalar = pF2 || pF3;
-                    LoadSrc(s, scalar ? (dbl ? 8 : 4) : 16);
-                    var d = Xmm(_reg);
+                    this.LoadSrc(s, scalar ? (dbl ? 8 : 4) : 16);
+                    var d = this.Xmm(this._reg);
                     if (dbl)
                     {
                         var dd = D(d);
@@ -378,21 +378,21 @@ public sealed partial class X86Cpu
                 }
             case 0x5A:
                 {
-                    DecodeModRM();
-                    var d = Xmm(_reg);
+                    this.DecodeModRM();
+                    var d = this.Xmm(this._reg);
                     if (pF3)
                     {
-                        LoadSrc(s, 4);
+                        this.LoadSrc(s, 4);
                         D(d)[0] = F(s)[0];
                     }
                     else if (pF2)
                     {
-                        LoadSrc(s, 8);
+                        this.LoadSrc(s, 8);
                         F(d)[0] = (float)D(s)[0];
                     }
                     else if (p66)
                     {
-                        LoadSrc(s, 16);
+                        this.LoadSrc(s, 16);
                         var sd = D(s);
                         var df = F(d);
                         df[0] = (float)sd[0];
@@ -401,7 +401,7 @@ public sealed partial class X86Cpu
                     }
                     else
                     {
-                        LoadSrc(s, 8);
+                        this.LoadSrc(s, 8);
                         var sf = F(s);
                         var dd = D(d);
                         dd[0] = sf[0];
@@ -411,9 +411,9 @@ public sealed partial class X86Cpu
                 }
             case 0x5B:
                 {
-                    DecodeModRM();
-                    LoadSrc(s, 16);
-                    var d = Xmm(_reg);
+                    this.DecodeModRM();
+                    this.LoadSrc(s, 16);
+                    var d = this.Xmm(this._reg);
                     if (!p66 && !pF3)
                     {
                         var si = I32(s);
@@ -429,7 +429,7 @@ public sealed partial class X86Cpu
                         var di = I32(d);
                         for (int i = 0; i < 4; i++)
                         {
-                            di[i] = CvtRound(sf[i], pF3);
+                            di[i] = this.CvtRound(sf[i], pF3);
                         }
                     }
                     return true;
@@ -440,25 +440,25 @@ public sealed partial class X86Cpu
                     return false;
                 }
 
-                DecodeModRM();
+                this.DecodeModRM();
                 {
-                    var d = Xmm(_reg);
+                    var d = this.Xmm(this._reg);
                     d.Clear();
-                    U32(d)[0] = ReadE(4);
+                    U32(d)[0] = this.ReadE(4);
                 }
                 return true;
             case 0x7E:
-                DecodeModRM();
+                this.DecodeModRM();
                 if (p66)
                 {
-                    WriteE(4, U32(Xmm(_reg))[0]);
+                    this.WriteE(4, U32(this.Xmm(this._reg))[0]);
                     return true;
                 }      // MOVD r/m32, xmm
                 if (pF3)
                 {
-                    LoadSrc(s, 8);
+                    this.LoadSrc(s, 8);
                     U64(s)[1] = 0;
-                    s.CopyTo(Xmm(_reg));
+                    s.CopyTo(this.Xmm(this._reg));
                     return true;
                 } // MOVQ xmm, xmm/m64
                 return false;
@@ -468,16 +468,16 @@ public sealed partial class X86Cpu
                     return false;
                 }
 
-                DecodeModRM();
-                if (_eIsReg)
+                this.DecodeModRM();
+                if (this._eIsReg)
                 {
-                    var d = Xmm(_rm);
-                    Xmm(_reg)[..8].CopyTo(d);
+                    var d = this.Xmm(this._rm);
+                    this.Xmm(this._reg)[..8].CopyTo(d);
                     U64(d)[1] = 0;
                 }
                 else
                 {
-                    Mem.Write(_ea, Xmm(_reg)[..8]);
+                    this.Mem.Write(this._ea, this.Xmm(this._reg)[..8]);
                 }
 
                 return true;
@@ -487,9 +487,9 @@ public sealed partial class X86Cpu
                     return false;
                 }
 
-                DecodeModRM();
-                LoadSrc(s, 16);
-                s.CopyTo(Xmm(_reg));
+                this.DecodeModRM();
+                this.LoadSrc(s, 16);
+                s.CopyTo(this.Xmm(this._reg));
                 return true;
             case 0x7F:
             case 0xE7:
@@ -498,8 +498,8 @@ public sealed partial class X86Cpu
                     return false;
                 }
 
-                DecodeModRM();
-                StoreDst(Xmm(_reg), 16);
+                this.DecodeModRM();
+                this.StoreDst(this.Xmm(this._reg), 16);
                 return true;
             case 0x70: // PSHUFD / PSHUFLW / PSHUFHW
                 {
@@ -508,10 +508,10 @@ public sealed partial class X86Cpu
                         return false;
                     }
 
-                    DecodeModRM();
-                    LoadSrc(s, 16);
-                    byte imm = Fetch8();
-                    var d = Xmm(_reg);
+                    this.DecodeModRM();
+                    this.LoadSrc(s, 16);
+                    byte imm = this.Fetch8();
+                    var d = this.Xmm(this._reg);
                     if (p66)
                     {
                         var si = U32(s);
@@ -543,19 +543,19 @@ public sealed partial class X86Cpu
                         return false;
                     }
 
-                    DecodeModRM();
-                    int cnt = Fetch8();
-                    var d = Xmm(_rm);
-                    ShiftPacked(op, _reg, d, cnt);
+                    this.DecodeModRM();
+                    int cnt = this.Fetch8();
+                    var d = this.Xmm(this._rm);
+                    ShiftPacked(op, this._reg, d, cnt);
                     return true;
                 }
             case 0xC2: // CMPPS/PD/SS/SD
                 {
-                    DecodeModRM();
+                    this.DecodeModRM();
                     bool dbl = p66 || pF2, scalar = pF2 || pF3;
-                    LoadSrc(s, scalar ? (dbl ? 8 : 4) : 16);
-                    int pred = Fetch8();
-                    var d = Xmm(_reg);
+                    this.LoadSrc(s, scalar ? (dbl ? 8 : 4) : 16);
+                    int pred = this.Fetch8();
+                    var d = this.Xmm(this._reg);
                     if (dbl)
                     {
                         var dd = D(d);
@@ -585,10 +585,10 @@ public sealed partial class X86Cpu
                         return false;
                     }
 
-                    DecodeModRM();
-                    uint v = ReadE(2);
-                    int idx = Fetch8() & 7;
-                    U16(Xmm(_reg))[idx] = (ushort)v;
+                    this.DecodeModRM();
+                    uint v = this.ReadE(2);
+                    int idx = this.Fetch8() & 7;
+                    U16(this.Xmm(this._reg))[idx] = (ushort)v;
                     return true;
                 }
             case 0xC5: // PEXTRW
@@ -598,17 +598,17 @@ public sealed partial class X86Cpu
                         return false;
                     }
 
-                    DecodeModRM();
-                    int idx = Fetch8() & 7;
-                    R[_reg] = U16(Xmm(_rm))[idx];
+                    this.DecodeModRM();
+                    int idx = this.Fetch8() & 7;
+                    this.R[this._reg] = U16(this.Xmm(this._rm))[idx];
                     return true;
                 }
             case 0xC6: // SHUFPS / SHUFPD
                 {
-                    DecodeModRM();
-                    LoadSrc(s, 16);
-                    byte imm = Fetch8();
-                    var d = Xmm(_reg);
+                    this.DecodeModRM();
+                    this.LoadSrc(s, 16);
+                    byte imm = this.Fetch8();
+                    var d = this.Xmm(this._reg);
                     d.CopyTo(t);
                     if (p66)
                     {
@@ -635,22 +635,22 @@ public sealed partial class X86Cpu
                         return false;
                     }
 
-                    DecodeModRM();
-                    var x = Xmm(_rm);
+                    this.DecodeModRM();
+                    var x = this.Xmm(this._rm);
                     uint m = 0;
                     for (int i = 0; i < 16; i++)
                     {
                         m |= (uint)(x[i] >> 7) << i;
                     }
 
-                    R[_reg] = m;
+                    this.R[this._reg] = m;
                     return true;
                 }
             case 0xE6:
                 {
-                    DecodeModRM();
-                    LoadSrc(s, 16);
-                    var d = Xmm(_reg);
+                    this.DecodeModRM();
+                    this.LoadSrc(s, 16);
+                    var d = this.Xmm(this._reg);
                     if (pF3)
                     {
                         var si = I32(s);
@@ -663,7 +663,7 @@ public sealed partial class X86Cpu
                     if (p66 || pF2)
                     {
                         var sd = D(s);
-                        int a = CvtRound(sd[0], p66), b = CvtRound(sd[1], p66);
+                        int a = this.CvtRound(sd[0], p66), b = this.CvtRound(sd[1], p66);
                         var di = I32(d);
                         di[0] = a;
                         di[1] = b;
@@ -679,14 +679,14 @@ public sealed partial class X86Cpu
                         return false;
                     }
 
-                    DecodeModRM();
-                    var v = Xmm(_reg);
-                    var m = Xmm(_rm);
+                    this.DecodeModRM();
+                    var v = this.Xmm(this._reg);
+                    var m = this.Xmm(this._rm);
                     for (int i = 0; i < 16; i++)
                     {
                         if ((m[i] & 0x80) != 0)
                         {
-                            Mem.Write8(R[EDI] + (uint)i + _seg, v[i]);
+                            this.Mem.Write8(this.R[EDI] + (uint)i + this._seg, v[i]);
                         }
                     }
 
@@ -702,11 +702,11 @@ public sealed partial class X86Cpu
                 return false;
             }
 
-            DecodeModRM();
-            LoadSrc(s, 16);
-            var d = Xmm(_reg);
+            this.DecodeModRM();
+            this.LoadSrc(s, 16);
+            var d = this.Xmm(this._reg);
             d.CopyTo(t);
-            return PackedInt(op, d, t, s);
+            return this.PackedInt(op, d, t, s);
         }
         return false;
     }

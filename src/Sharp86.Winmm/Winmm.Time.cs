@@ -14,7 +14,7 @@ public static partial class Winmm
         public uint User;
         public uint Flags;
         public long NextDue;
-        public bool Periodic => (Flags & 1) != 0;
+        public bool Periodic => (this.Flags & 1) != 0;
     }
 
     /// <summary>All active timeSetEvent timers; delivered by the emulator's async scheduler.</summary>
@@ -29,7 +29,7 @@ public static partial class Winmm
             get
             {
                 long now = Now;
-                foreach (var t in Timers.Values)
+                foreach (var t in this.Timers.Values)
                 {
                     if (t.NextDue <= now)
                     {
@@ -44,9 +44,9 @@ public static partial class Winmm
         public void Poll()
         {
             long now = Now;
-            foreach (var t in Timers.Values.Where(t => t.NextDue <= now).ToList())
+            foreach (var t in this.Timers.Values.Where(t => t.NextDue <= now).ToList())
             {
-                if (!Timers.ContainsKey(t.Id))
+                if (!this.Timers.ContainsKey(t.Id))
                 {
                     continue;
                 }
@@ -57,7 +57,7 @@ public static partial class Winmm
                 }
                 else
                 {
-                    Timers.Remove(t.Id);
+                    this.Timers.Remove(t.Id);
                 }
 
                 const uint TIME_CALLBACK_EVENT_SET = 0x10, TIME_CALLBACK_EVENT_PULSE = 0x20;
@@ -73,7 +73,7 @@ public static partial class Winmm
                     E.CallGuest(t.Callback, t.Id, 0, t.User, 0, 0);
                 }
             }
-            if (Timers.Count == 0)
+            if (this.Timers.Count == 0)
             {
                 E.Async.Unregister(this);
             }

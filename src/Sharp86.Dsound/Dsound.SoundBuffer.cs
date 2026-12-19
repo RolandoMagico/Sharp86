@@ -26,8 +26,8 @@ public static partial class Dsound
         public int Generation;
         public double Position;          // read position in frames (fractional while resampling)
         public List<(uint offset, uint ev)> Notifications = [];
-        public bool IsPrimary => (Flags & DSBCAPS_PRIMARYBUFFER) != 0;
-        public uint Frames => Size / (uint)Math.Max(Format.BlockAlign, 1);
+        public bool IsPrimary => (this.Flags & DSBCAPS_PRIMARYBUFFER) != 0;
+        public uint Frames => this.Size / (uint)Math.Max(this.Format.BlockAlign, 1);
 
         // 3D parameters (stored and returned, not used for mixing)
         public float[] Position3D = [0, 0, 0];
@@ -53,22 +53,22 @@ public static partial class Dsound
                 return "IDirectSoundBuffer";
             }
 
-            if (iid == IDirectSoundBuffer8.Iid && Device.Is8 && !IsPrimary)
+            if (iid == IDirectSoundBuffer8.Iid && this.Device.Is8 && !this.IsPrimary)
             {
                 return "IDirectSoundBuffer8";
             }
 
-            if (iid == IDirectSoundNotify.Iid && (Flags & DSBCAPS_CTRLPOSITIONNOTIFY) != 0)
+            if (iid == IDirectSoundNotify.Iid && (this.Flags & DSBCAPS_CTRLPOSITIONNOTIFY) != 0)
             {
                 return "IDirectSoundNotify";
             }
 
-            if (iid == IDirectSound3DListener.Iid && IsPrimary && (Flags & DSBCAPS_CTRL3D) != 0)
+            if (iid == IDirectSound3DListener.Iid && this.IsPrimary && (this.Flags & DSBCAPS_CTRL3D) != 0)
             {
                 return "IDirectSound3DListener";
             }
 
-            if (iid == IDirectSound3DBuffer.Iid && !IsPrimary && (Flags & DSBCAPS_CTRL3D) != 0)
+            if (iid == IDirectSound3DBuffer.Iid && !this.IsPrimary && (this.Flags & DSBCAPS_CTRL3D) != 0)
             {
                 return "IDirectSound3DBuffer";
             }
@@ -78,15 +78,15 @@ public static partial class Dsound
 
         public override void OnFinalRelease()
         {
-            Playing = false;
+            this.Playing = false;
             Mixer.Instance.Remove(this);
-            if (IsPrimary)
+            if (this.IsPrimary)
             {
-                Device.Primary = null;
+                this.Device.Primary = null;
             }
-            else if (!SharedMemory)
+            else if (!this.SharedMemory)
             {
-                E.ProcessHeap.Free(Memory);
+                E.ProcessHeap.Free(this.Memory);
             }
         }
 
@@ -94,51 +94,51 @@ public static partial class Dsound
         public bool SharedMemory;
 
         /// <summary>Byte offset of the mixer's read position (= DirectSound's write cursor).</summary>
-        public uint WriteCursor => (uint)((long)Position * Format.BlockAlign % Math.Max(Size, 1));
+        public uint WriteCursor => (uint)((long)this.Position * this.Format.BlockAlign % Math.Max(this.Size, 1));
 
         /// <summary>Byte offset of the audible position: the read position minus what is still queued at the host.</summary>
         public uint PlayCursor
         {
             get
             {
-                if (!Playing)
+                if (!this.Playing)
                 {
-                    return WriteCursor;
+                    return this.WriteCursor;
                 }
 
-                if (Draining)
+                if (this.Draining)
                 {
-                    return Size == 0 ? 0 : (uint)Math.Max(0, (long)Size - (long)(Mixer.Instance.QueuedSeconds * Frequency) * Format.BlockAlign) % Size;
+                    return this.Size == 0 ? 0 : (uint)Math.Max(0, (long)this.Size - (long)(Mixer.Instance.QueuedSeconds * this.Frequency) * this.Format.BlockAlign) % this.Size;
                 }
 
                 double queuedSeconds = Mixer.Instance.QueuedSeconds;
-                long back = (long)(queuedSeconds * Frequency) * Format.BlockAlign;
-                long play = (long)Position * Format.BlockAlign - back;
+                long back = (long)(queuedSeconds * this.Frequency) * this.Format.BlockAlign;
+                long play = (long)this.Position * this.Format.BlockAlign - back;
                 if (play < 0)
                 {
-                    play = Looping ? (play % Size + Size) % Size : 0;
+                    play = this.Looping ? (play % this.Size + this.Size) % this.Size : 0;
                 }
 
-                return (uint)(play % Math.Max(Size, 1));
+                return (uint)(play % Math.Max(this.Size, 1));
             }
         }
 
         public void Stop()
         {
-            Generation++;
-            Draining = false;
-            if (!Playing)
+            this.Generation++;
+            this.Draining = false;
+            if (!this.Playing)
             {
                 return;
             }
 
-            Playing = false;
-            Signal(DSBPN_OFFSETSTOP);
+            this.Playing = false;
+            this.Signal(DSBPN_OFFSETSTOP);
         }
 
         public void Signal(uint offset)
         {
-            foreach (var (o, ev) in Notifications)
+            foreach (var (o, ev) in this.Notifications)
                 if (o == offset && E.Handles.Get(ev) is EventObject e)
                 {
                     e.Signaled = true;
@@ -151,12 +151,12 @@ public static partial class Dsound
         /// </summary>
         public void SignalRange(long from, long to, double baseDelay, double bytesPerSecond)
         {
-            if (Notifications.Count == 0)
+            if (this.Notifications.Count == 0)
             {
                 return;
             }
 
-            foreach (var (o, ev) in Notifications)
+            foreach (var (o, ev) in this.Notifications)
             {
                 if (o == DSBPN_OFFSETSTOP)
                 {
@@ -169,11 +169,11 @@ public static partial class Dsound
                     continue;
                 }
 
-                long distance = o >= from ? o - from : Size - from + o;
-                int gen = Generation;
+                long distance = o >= from ? o - from : this.Size - from + o;
+                int gen = this.Generation;
                 Mixer.Instance.Schedule(baseDelay + distance / bytesPerSecond, () =>
                 {
-                    if (gen == Generation && E.Handles.Get(ev) is EventObject e)
+                    if (gen == this.Generation && E.Handles.Get(ev) is EventObject e)
                     {
                         e.Signaled = true;
                     }
@@ -184,15 +184,15 @@ public static partial class Dsound
         /// <summary>Reads one frame (left/right as -1…1) at the given frame index.</summary>
         public (float l, float r) ReadFrame(uint frame)
         {
-            uint p = Memory + frame * (uint)Format.BlockAlign;
-            float Sample(uint a) => Format.IsFloat ? BitConverter.UInt32BitsToSingle(M.Read32(a))
-                : Format.BitsPerSample == 8 ? (M.Read8(a) - 128) / 128f : (short)M.Read16(a) / 32768f;
-            if (Format.Channels == 1)
+            uint p = this.Memory + frame * (uint)this.Format.BlockAlign;
+            float Sample(uint a) => this.Format.IsFloat ? BitConverter.UInt32BitsToSingle(M.Read32(a))
+                : this.Format.BitsPerSample == 8 ? (M.Read8(a) - 128) / 128f : (short)M.Read16(a) / 32768f;
+            if (this.Format.Channels == 1)
             {
                 float v = Sample(p);
                 return (v, v);
             }
-            int bytes = Format.BitsPerSample / 8;
+            int bytes = this.Format.BitsPerSample / 8;
             return (Sample(p), Sample(p + (uint)bytes));
         }
     }

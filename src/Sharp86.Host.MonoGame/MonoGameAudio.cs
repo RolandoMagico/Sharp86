@@ -23,7 +23,7 @@ public sealed class MonoGameAudio : IHostAudio
         try
         {
             using var probe = new DynamicSoundEffectInstance(44100, AudioChannels.Stereo);
-            _available = true;
+            this._available = true;
         }
         catch (Exception ex)
         {
@@ -35,7 +35,7 @@ public sealed class MonoGameAudio : IHostAudio
 
     public IAudioStream? OpenStream(AudioFormat format)
     {
-        if (!_available || format.SampleRate is < 8000 or > 48000 || format.Channels < 1)
+        if (!this._available || format.SampleRate is < 8000 or > 48000 || format.Channels < 1)
         {
             return new TimedNullStream(format);
         }
@@ -52,18 +52,18 @@ public sealed class MonoGameAudio : IHostAudio
 
     public bool PlayWave(byte[] wav, bool loop, bool wait)
     {
-        if (!_available)
+        if (!this._available)
         {
-            return _fallback.PlayWave(wav, loop, wait);
+            return this._fallback.PlayWave(wav, loop, wait);
         }
 
         try
         {
-            StopSound();
+            this.StopSound();
             var effect = SoundEffect.FromStream(new MemoryStream(wav));
-            _sound = effect.CreateInstance();
-            _sound.IsLooped = loop;
-            _sound.Play();
+            this._sound = effect.CreateInstance();
+            this._sound.IsLooped = loop;
+            this._sound.Play();
             if (wait && !loop)
             {
                 Thread.Sleep(effect.Duration);
@@ -73,18 +73,18 @@ public sealed class MonoGameAudio : IHostAudio
         }
         catch (Exception)
         {
-            return _fallback.PlayWave(wav, loop, wait);
+            return this._fallback.PlayWave(wav, loop, wait);
         }
     }
 
-    public bool PlaySystemSound(string alias, bool wait) => _fallback.PlaySystemSound(alias, wait);
+    public bool PlaySystemSound(string alias, bool wait) => this._fallback.PlaySystemSound(alias, wait);
 
     public void StopSound()
     {
-        _sound?.Stop();
-        _sound?.Dispose();
-        _sound = null;
-        _fallback.StopSound();
+        this._sound?.Stop();
+        this._sound?.Dispose();
+        this._sound = null;
+        this._fallback.StopSound();
     }
 
     /// <summary>Lets MonoGame recycle played buffers when no window runs (console programs with sound).</summary>
@@ -117,21 +117,21 @@ sealed class MonoGameStream : IAudioStream
 
     public MonoGameStream(AudioFormat format)
     {
-        Format = format;
-        _timing = new TimedNullStream(format);
-        _outChannels = format.Channels >= 2 ? 2 : 1;
-        _instance = new DynamicSoundEffectInstance(format.SampleRate, _outChannels == 2 ? AudioChannels.Stereo : AudioChannels.Mono);
+        this.Format = format;
+        this._timing = new TimedNullStream(format);
+        this._outChannels = format.Channels >= 2 ? 2 : 1;
+        this._instance = new DynamicSoundEffectInstance(format.SampleRate, this._outChannels == 2 ? AudioChannels.Stereo : AudioChannels.Mono);
     }
 
     public AudioFormat Format { get; }
-    public long SubmittedBytes => _timing.SubmittedBytes;
+    public long SubmittedBytes => this._timing.SubmittedBytes;
 
     public long PlayedBytes
     {
         get
         {
             MonoGameAudio.Dispatch();
-            return _timing.PlayedBytes;
+            return this._timing.PlayedBytes;
         }
     }
 
@@ -139,49 +139,49 @@ sealed class MonoGameStream : IAudioStream
     {
         get
         {
-            return _volume;
+            return this._volume;
         }
 
         set
         {
-            _volume = value;
+            this._volume = value;
             float max = Math.Max(value.Left, value.Right);
-            _instance.Volume = Math.Clamp(max, 0f, 1f);
-            _instance.Pan = max <= 0 ? 0 : Math.Clamp((value.Right - value.Left) / max, -1f, 1f);
+            this._instance.Volume = Math.Clamp(max, 0f, 1f);
+            this._instance.Pan = max <= 0 ? 0 : Math.Clamp((value.Right - value.Left) / max, -1f, 1f);
         }
     }
 
     public void Submit(ReadOnlySpan<byte> pcm)
     {
-        _timing.Submit(pcm);
-        byte[] data = Convert(pcm);
+        this._timing.Submit(pcm);
+        byte[] data = this.Convert(pcm);
         if (data.Length == 0)
         {
             return;
         }
 
-        _instance.SubmitBuffer(data);
-        if (!_paused && _instance.State != SoundState.Playing)
+        this._instance.SubmitBuffer(data);
+        if (!this._paused && this._instance.State != SoundState.Playing)
         {
-            _instance.Play();
+            this._instance.Play();
         }
     }
 
     /// <summary>Converts any PCM format to 16-bit little-endian with one or two channels.</summary>
     byte[] Convert(ReadOnlySpan<byte> pcm)
     {
-        var f = Format;
+        var f = this.Format;
         int frames = pcm.Length / f.BlockAlign;
-        if (f.BitsPerSample == 16 && !f.IsFloat && f.Channels == _outChannels)
+        if (f.BitsPerSample == 16 && !f.IsFloat && f.Channels == this._outChannels)
         {
             return pcm[..(frames * f.BlockAlign)].ToArray();
         }
 
-        var output = new byte[frames * _outChannels * 2];
+        var output = new byte[frames * this._outChannels * 2];
         int bytesPerSample = f.BitsPerSample / 8;
         for (int i = 0; i < frames; i++)
         {
-            for (int ch = 0; ch < _outChannels; ch++)
+            for (int ch = 0; ch < this._outChannels; ch++)
             {
                 int o = i * f.BlockAlign + ch * bytesPerSample;
                 short s = f.IsFloat && bytesPerSample == 4
@@ -193,7 +193,7 @@ sealed class MonoGameStream : IAudioStream
                         3 => (short)(pcm[o + 1] | pcm[o + 2] << 8),
                         _ => (short)(pcm[o + 2] | pcm[o + 3] << 8),
                     };
-                BitConverter.TryWriteBytes(output.AsSpan((i * _outChannels + ch) * 2), s);
+                BitConverter.TryWriteBytes(output.AsSpan((i * this._outChannels + ch) * 2), s);
             }
         }
 
@@ -202,31 +202,31 @@ sealed class MonoGameStream : IAudioStream
 
     public void Pause()
     {
-        _paused = true;
-        _timing.Pause();
-        _instance.Pause();
+        this._paused = true;
+        this._timing.Pause();
+        this._instance.Pause();
     }
 
     public void Resume()
     {
-        _paused = false;
-        _timing.Resume();
-        if (_instance.PendingBufferCount > 0)
+        this._paused = false;
+        this._timing.Resume();
+        if (this._instance.PendingBufferCount > 0)
         {
-            _instance.Resume();
+            this._instance.Resume();
         }
     }
 
     public void Reset()
     {
-        _timing.Reset();
-        _instance.Stop();
+        this._timing.Reset();
+        this._instance.Stop();
     }
 
     public void Dispose()
     {
-        _instance.Stop();
-        _instance.Dispose();
-        _timing.Dispose();
+        this._instance.Stop();
+        this._instance.Dispose();
+        this._timing.Dispose();
     }
 }

@@ -53,15 +53,15 @@ public sealed class UnimplementedApiException(string api, uint caller)
 public sealed class ApiCall(Emulator emu, uint argBase, uint returnAddress, string name)
 {
     public Emulator Emu { get; } = emu;
-    public Memory Mem => Emu.Mem;
-    public X86Cpu Cpu => Emu.Cpu;
+    public Memory Mem => this.Emu.Mem;
+    public X86Cpu Cpu => this.Emu.Cpu;
     public uint ArgBase { get; } = argBase;
     public uint ReturnAddress { get; } = returnAddress;
     public string Name { get; } = name;
     /// <summary>The handler has set EIP/ESP itself (e.g. longjmp) – no normal return.</summary>
     public bool ControlTransferred { get; set; }
-    public uint Arg(int slot) => Mem.Read32(ArgBase + (uint)slot * 4);
-    public VaList Args(int fromSlot) => new(Mem, ArgBase + (uint)fromSlot * 4);
+    public uint Arg(int slot) => this.Mem.Read32(this.ArgBase + (uint)slot * 4);
+    public VaList Args(int fromSlot) => new(this.Mem, this.ArgBase + (uint)fromSlot * 4);
 }
 
 /// <summary>va_list on x86: simply a pointer into the stack.</summary>
@@ -70,17 +70,17 @@ public sealed class VaList(Memory mem, uint ptr)
     public uint Ptr { get; private set; } = ptr;
     public uint U32()
     {
-        uint v = mem.Read32(Ptr);
-        Ptr += 4;
+        uint v = mem.Read32(this.Ptr);
+        this.Ptr += 4;
         return v;
     }
     public ulong U64()
     {
-        ulong v = mem.Read64(Ptr);
-        Ptr += 8;
+        ulong v = mem.Read64(this.Ptr);
+        this.Ptr += 8;
         return v;
     }
-    public double F64() => BitConverter.UInt64BitsToDouble(U64());
+    public double F64() => BitConverter.UInt64BitsToDouble(this.U64());
 }
 
 public sealed class ApiEntry
@@ -93,7 +93,7 @@ public sealed class ApiEntry
     public ParamKind[] Params = [];
     public uint Address;
     public bool IsData;
-    public string FullName => $"{Dll}!{Name}";
+    public string FullName => $"{this.Dll}!{this.Name}";
 }
 
 public enum ParamKind
@@ -124,8 +124,8 @@ public sealed class ApiRegistry
 
     public ApiRegistry(Emulator emu, IEnumerable<Assembly> apiAssemblies)
     {
-        _emu = emu;
-        _thunks.Add(new ApiEntry { Dll = "<emu>", Name = "<return-gate>", Address = ThunkBase });
+        this._emu = emu;
+        this._thunks.Add(new ApiEntry { Dll = "<emu>", Name = "<return-gate>", Address = ThunkBase });
         // The core itself contributes the generic COM methods (IUnknown)
         foreach (var type in apiAssemblies.Append(typeof(ApiRegistry).Assembly).Distinct().SelectMany(a => a.GetTypes()))
         {
@@ -135,10 +135,10 @@ public sealed class ApiRegistry
             }
 
             string dll = NormalizeDll(d.Name);
-            BuiltinDlls.Add(dll);
+            this.BuiltinDlls.Add(dll);
             foreach (var m in type.GetMethods(BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Static | BindingFlags.DeclaredOnly))
             {
-                Register(dll, d.Cdecl, m);
+                this.Register(dll, d.Cdecl, m);
             }
         }
     }
@@ -172,20 +172,20 @@ public sealed class ApiRegistry
         bool cdecl = m.GetCustomAttribute<CdeclAttribute>() != null || (cdeclDefault && m.GetCustomAttribute<StdcallAttribute>() == null);
         foreach (var n in names)
         {
-            if (!_methods.TryAdd((dll, n), m))
+            if (!this._methods.TryAdd((dll, n), m))
             {
                 throw new InvalidOperationException($"{dll}!{n} is exported more than once");
             }
 
-            _cdecl[(dll, n)] = cdecl;
+            this._cdecl[(dll, n)] = cdecl;
             if (n.StartsWith('#'))
             {
                 continue;
             }
 
-            if (!_byName.TryGetValue(n, out var l))
+            if (!this._byName.TryGetValue(n, out var l))
             {
-                _byName[n] = l = [];
+                this._byName[n] = l = [];
             }
 
             if (!l.Contains(dll))
@@ -195,10 +195,10 @@ public sealed class ApiRegistry
         }
     }
 
-    public int ImplementedCount => _methods.Where(kv => !kv.Key.Item2.Contains("::")).Select(kv => kv.Value).Distinct().Count();
+    public int ImplementedCount => this._methods.Where(kv => !kv.Key.Item2.Contains("::")).Select(kv => kv.Value).Distinct().Count();
 
     /// <summary>Number of implemented COM interface methods.</summary>
-    public int ComMethodCount => _methods.Where(kv => kv.Key.Item2.Contains("::")).Select(kv => kv.Value).Distinct().Count();
+    public int ComMethodCount => this._methods.Where(kv => kv.Key.Item2.Contains("::")).Select(kv => kv.Value).Distinct().Count();
 
     /// <summary>Folds the many names of the C runtime and the Windows API sets together.</summary>
     public static string NormalizeDll(string dll)
@@ -225,24 +225,24 @@ public sealed class ApiRegistry
 
     /// <summary>Export name behind an ordinal of a built-in DLL (for display), or null.</summary>
     public string? NameForOrdinal(string dll, ushort ordinal) =>
-        _methods.TryGetValue((NormalizeDll(dll), "#" + ordinal), out var m) ? m.Name : null;
+        this._methods.TryGetValue((NormalizeDll(dll), "#" + ordinal), out var m) ? m.Name : null;
 
-    public bool IsBuiltinDll(string dll) => BuiltinDlls.Contains(NormalizeDll(dll));
+    public bool IsBuiltinDll(string dll) => this.BuiltinDlls.Contains(NormalizeDll(dll));
 
-    public bool IsImplemented(string dll, string name) => FindMethod(NormalizeDll(dll), name, out _, out _);
+    public bool IsImplemented(string dll, string name) => this.FindMethod(NormalizeDll(dll), name, out _, out _);
 
     bool FindMethod(string dll, string name, out MethodInfo m, out string actualDll)
     {
         actualDll = dll;
-        if (_methods.TryGetValue((dll, name), out m!))
+        if (this._methods.TryGetValue((dll, name), out m!))
         {
             return true;
         }
         // Common forwardings (kernel32 -> ntdll etc.) and functions of the same name in other DLLs
-        if (!name.StartsWith('#') && _byName.TryGetValue(name, out var dlls))
+        if (!name.StartsWith('#') && this._byName.TryGetValue(name, out var dlls))
         {
             actualDll = dlls[0];
-            m = _methods[(actualDll, name)];
+            m = this._methods[(actualDll, name)];
             return true;
         }
         return false;
@@ -252,33 +252,33 @@ public sealed class ApiRegistry
     public uint Resolve(string dll, string name, bool allowStub)
     {
         string nd = NormalizeDll(dll);
-        if (_resolved.TryGetValue((nd, name), out var e))
+        if (this._resolved.TryGetValue((nd, name), out var e))
         {
             return e.Address;
         }
 
-        if (!FindMethod(nd, name, out var m, out var actual))
+        if (!this.FindMethod(nd, name, out var m, out var actual))
         {
             if (!allowStub)
             {
                 return 0;
             }
 
-            e = NewThunk(dll, name);
-            _resolved[(nd, name)] = e;
+            e = this.NewThunk(dll, name);
+            this._resolved[(nd, name)] = e;
             return e.Address;
         }
         if (m.GetCustomAttribute<DataExportAttribute>() != null)
         {
-            var call = new ApiCall(_emu, 0, 0, name);
+            var call = new ApiCall(this._emu, 0, 0, name);
             uint addr = Convert.ToUInt32(m.Invoke(null, [call]));
             e = new ApiEntry { Dll = dll, Name = name, Address = addr, IsData = true };
-            _resolved[(nd, name)] = e;
+            this._resolved[(nd, name)] = e;
             return addr;
         }
-        e = NewThunk(dll, name);
+        e = this.NewThunk(dll, name);
         e.Method = m;
-        e.Cdecl = _cdecl[(actual, name)];
+        e.Cdecl = this._cdecl[(actual, name)];
         var ps = m.GetParameters();
         e.Params = new ParamKind[ps.Length];
         int bytes = 0;
@@ -293,14 +293,14 @@ public sealed class ApiRegistry
             bytes += e.Params[i] switch { ParamKind.Call => 0, ParamKind.F64 or ParamKind.I64 or ParamKind.U64 => 8, _ => 4 };
         }
         e.ArgBytes = bytes;
-        _resolved[(nd, name)] = e;
+        this._resolved[(nd, name)] = e;
         return e.Address;
     }
 
     ApiEntry NewThunk(string dll, string name)
     {
-        var e = new ApiEntry { Dll = dll, Name = name, Address = ThunkBase + (uint)_thunks.Count * ThunkStride };
-        _thunks.Add(e);
+        var e = new ApiEntry { Dll = dll, Name = name, Address = ThunkBase + (uint)this._thunks.Count * ThunkStride };
+        this._thunks.Add(e);
         return e;
     }
 
@@ -312,22 +312,22 @@ public sealed class ApiRegistry
         }
 
         uint id = (addr - ThunkBase) / ThunkStride;
-        return id < _thunks.Count ? _thunks[(int)id] : null;
+        return id < this._thunks.Count ? this._thunks[(int)id] : null;
     }
 
     /// <summary>Runs the .NET implementation for the thunk at EIP and returns like "ret".</summary>
     public void Dispatch(uint eip)
     {
         // Deliver due asynchronous callbacks (timers, audio) before the call, like a thread switch
-        if (_emu.Async.Active)
+        if (this._emu.Async.Active)
         {
-            _emu.Async.Service();
+            this._emu.Async.Service();
         }
 
-        var cpu = _emu.Cpu;
-        var e = EntryAt(eip);
+        var cpu = this._emu.Cpu;
+        var e = this.EntryAt(eip);
         uint esp = cpu.R[X86Cpu.ESP];
-        uint ret = _emu.Mem.Read32(esp);
+        uint ret = this._emu.Mem.Read32(esp);
         if (e == null || (eip - ThunkBase) % ThunkStride != 0)
         {
             throw new GuestException(GuestException.AccessViolation, $"Jump to invalid address 0x{eip:X8} (caller 0x{ret:X8})", 8, eip);
@@ -338,12 +338,12 @@ public sealed class ApiRegistry
             throw new UnimplementedApiException(e.FullName, ret);
         }
 
-        CallCount++;
+        this.CallCount++;
         uint argBase = esp + 4;
-        var call = new ApiCall(_emu, argBase, ret, e.Name);
+        var call = new ApiCall(this._emu, argBase, ret, e.Name);
         var args = new object?[e.Params.Length];
         uint p = argBase;
-        var mem = _emu.Mem;
+        var mem = this._emu.Mem;
         for (int i = 0; i < args.Length; i++)
         {
             switch (e.Params[i])
@@ -383,9 +383,9 @@ public sealed class ApiRegistry
             default: throw new InvalidOperationException($"Return type {result.GetType()} not supported");
         }
 
-        if (Trace)
+        if (this.Trace)
         {
-            TraceCall(e, args, result, ret);
+            this.TraceCall(e, args, result, ret);
         }
 
         if (call.ControlTransferred)
@@ -407,6 +407,6 @@ public sealed class ApiRegistry
             _ => a?.ToString() ?? "null",
         });
         string r = result switch { null => "", uint u => " = 0x" + u.ToString("X"), bool b => " = " + (b ? "TRUE" : "FALSE"), _ => " = " + result };
-        _emu.Log($"[api] {e.FullName}({string.Join(", ", parts)}){r}   <- 0x{ret:X8}");
+        this._emu.Log($"[api] {e.FullName}({string.Join(", ", parts)}){r}   <- 0x{ret:X8}");
     }
 }

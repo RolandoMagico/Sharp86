@@ -18,14 +18,14 @@ public static partial class Kernel32
                 return id;
             }
 
-            foreach (var (a, e) in Atoms)
+            foreach (var (a, e) in this.Atoms)
                 if (string.Equals(e.name, name, StringComparison.OrdinalIgnoreCase))
                 {
-                    Atoms[a] = (e.name, e.refs + 1);
+                    this.Atoms[a] = (e.name, e.refs + 1);
                     return a;
                 }
-            ushort atom = Next++;
-            Atoms[atom] = (name, 1);
+            ushort atom = this.Next++;
+            this.Atoms[atom] = (name, 1);
             return atom;
         }
 
@@ -36,7 +36,7 @@ public static partial class Kernel32
                 return id;
             }
 
-            foreach (var (a, e) in Atoms) if (string.Equals(e.name, name, StringComparison.OrdinalIgnoreCase))
+            foreach (var (a, e) in this.Atoms) if (string.Equals(e.name, name, StringComparison.OrdinalIgnoreCase))
             {
                 return a;
             }
@@ -44,7 +44,7 @@ public static partial class Kernel32
             return 0;
         }
 
-        public string? Name(ushort atom) => atom < 0xC000 ? (atom == 0 ? null : "#" + atom) : Atoms.TryGetValue(atom, out var e) ? e.name : null;
+        public string? Name(ushort atom) => atom < 0xC000 ? (atom == 0 ? null : "#" + atom) : this.Atoms.TryGetValue(atom, out var e) ? e.name : null;
 
         public bool Delete(ushort atom)
         {
@@ -53,18 +53,18 @@ public static partial class Kernel32
                 return atom != 0;
             }
 
-            if (!Atoms.TryGetValue(atom, out var e))
+            if (!this.Atoms.TryGetValue(atom, out var e))
             {
                 return false;
             }
 
             if (e.refs <= 1)
             {
-                Atoms.Remove(atom);
+                this.Atoms.Remove(atom);
             }
             else
             {
-                Atoms[atom] = (e.name, e.refs - 1);
+                this.Atoms[atom] = (e.name, e.refs - 1);
             }
 
             return true;

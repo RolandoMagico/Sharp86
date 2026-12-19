@@ -15,14 +15,14 @@ public static partial class Gdi32
 
     public sealed class GdiPen : GdiObject
     {
-        public override uint ObjectType => IsExt ? OBJ_EXTPEN : OBJ_PEN;
+        public override uint ObjectType => this.IsExt ? OBJ_EXTPEN : OBJ_PEN;
         public uint Style;
         public int Width;
         public uint Color; // COLORREF
         public bool IsExt;
         public uint BrushStyle;
         public uint Hatch;
-        public bool IsNull => (Style & PS_STYLE_MASK) == PS_NULL;
+        public bool IsNull => (this.Style & PS_STYLE_MASK) == PS_NULL;
     }
 
     public sealed class GdiBrush : GdiObject
@@ -32,7 +32,7 @@ public static partial class Gdi32
         public uint Color; // COLORREF
         public uint Hatch;
         public GdiBitmap? Pattern;
-        public bool IsNull => Style == BS_NULL;
+        public bool IsNull => this.Style == BS_NULL;
     }
 
     public sealed class GdiFont : GdiObject
@@ -53,9 +53,9 @@ public static partial class Gdi32
         public byte PitchAndFamily = 0x30; // FF_MODERN
         public string FaceName = "System";
 
-        public int PixelHeight => Height == 0 ? 16 : Math.Max(1, Math.Abs(Height));
-        public int CharWidth => Width != 0 ? Math.Max(1, Math.Abs(Width)) : Math.Max(1, (int)Math.Round(PixelHeight * 0.5));
-        public bool IsBold => Weight >= 700;
+        public int PixelHeight => this.Height == 0 ? 16 : Math.Max(1, Math.Abs(this.Height));
+        public int CharWidth => this.Width != 0 ? Math.Max(1, Math.Abs(this.Width)) : Math.Max(1, (int)Math.Round(this.PixelHeight * 0.5));
+        public bool IsBold => this.Weight >= 700;
     }
 
     public sealed class GdiPalette : GdiObject
@@ -72,21 +72,21 @@ public static partial class Gdi32
         public GdiRegion()
         {
         }
-        public GdiRegion(IEnumerable<GdiRect> rects) => Rects = rects.Where(r => !r.IsEmpty).ToList();
+        public GdiRegion(IEnumerable<GdiRect> rects) => this.Rects = rects.Where(r => !r.IsEmpty).ToList();
 
-        public int Complexity => Rects.Count switch { 0 => NULLREGION, 1 => SIMPLEREGION, _ => COMPLEXREGION };
+        public int Complexity => this.Rects.Count switch { 0 => NULLREGION, 1 => SIMPLEREGION, _ => COMPLEXREGION };
 
         public GdiRect Bounds
         {
             get
             {
-                if (Rects.Count == 0)
+                if (this.Rects.Count == 0)
                 {
                     return new(0, 0, 0, 0);
                 }
 
                 int l = int.MaxValue, t = int.MaxValue, r = int.MinValue, b = int.MinValue;
-                foreach (var x in Rects)
+                foreach (var x in this.Rects)
                 {
                     if (x.Left < l)
                     {
@@ -114,9 +114,9 @@ public static partial class Gdi32
 
         public bool ContainsPoint(int x, int y)
         {
-            for (int i = 0; i < Rects.Count; i++)
+            for (int i = 0; i < this.Rects.Count; i++)
             {
-                if (Rects[i].Contains(x, y))
+                if (this.Rects[i].Contains(x, y))
                 {
                     return true;
                 }
@@ -127,9 +127,9 @@ public static partial class Gdi32
 
         public bool IntersectsRect(GdiRect r)
         {
-            for (int i = 0; i < Rects.Count; i++)
+            for (int i = 0; i < this.Rects.Count; i++)
             {
-                if (!Rects[i].Intersect(r).IsEmpty)
+                if (!this.Rects[i].Intersect(r).IsEmpty)
                 {
                     return true;
                 }
@@ -138,7 +138,7 @@ public static partial class Gdi32
             return false;
         }
 
-        public GdiRegion Clone() => new(Rects);
+        public GdiRegion Clone() => new(this.Rects);
     }
 
     public sealed class GdiEnhMetaFile : GdiObject

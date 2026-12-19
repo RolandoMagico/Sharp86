@@ -38,22 +38,22 @@ public sealed unsafe class Memory : IDisposable
     public event Action<uint>? CodeWritten;
 
     /// <summary>Host address of the page state table (one byte per 4 KB page).</summary>
-    public byte* PageTable => _present;
+    public byte* PageTable => this._present;
 
     /// <summary>Marks a mapped page as holding compiled code: writes to it raise <see cref="CodeWritten"/>.</summary>
     public void MarkCode(uint page)
     {
-        if (_present[page] != 0)
+        if (this._present[page] != 0)
         {
-            _present[page] = PageCode;
+            this._present[page] = PageCode;
         }
     }
     /// <summary>Back to a plain mapped page (its compiled code was dropped).</summary>
     public void UnmarkCode(uint page)
     {
-        if (_present[page] == PageCode)
+        if (this._present[page] == PageCode)
         {
-            _present[page] = PageMapped;
+            this._present[page] = PageMapped;
         }
     }
 
@@ -69,7 +69,7 @@ public sealed unsafe class Memory : IDisposable
 
         for (ulong p = a >> 12; p <= last; p++)
         {
-            byte st = _present[p];
+            byte st = this._present[p];
             if (st == 0)
             {
                 throw Fault(Math.Max(a, (uint)(p << 12)), true);
@@ -77,40 +77,40 @@ public sealed unsafe class Memory : IDisposable
 
             if (st == PageCode)
             {
-                CodeWritten?.Invoke((uint)p);
-                _present[p] = PageMapped;
+                this.CodeWritten?.Invoke((uint)p);
+                this._present[p] = PageMapped;
             }
         }
     }
 
     /// <summary>Host address of guest address 0.</summary>
-    public byte* Base => _base;
+    public byte* Base => this._base;
 
     public Memory()
     {
-        _base = (byte*)HostVm.Reserve(Size);
+        this._base = (byte*)HostVm.Reserve(Size);
     }
 
-    ~Memory() => Free();
+    ~Memory() => this.Free();
     public void Dispose()
     {
-        Free();
+        this.Free();
         GC.SuppressFinalize(this);
     }
 
     void Free()
     {
-        if (_base == null)
+        if (this._base == null)
         {
             return;
         }
 
-        HostVm.Release(_base, Size);
-        NativeMemory.Free(_present);
-        _base = null;
+        HostVm.Release(this._base, Size);
+        NativeMemory.Free(this._present);
+        this._base = null;
     }
 
-    public bool IsMapped(uint addr) => _present[addr >> 12] != 0;
+    public bool IsMapped(uint addr) => this._present[addr >> 12] != 0;
 
     public bool IsRangeMapped(uint addr, uint size)
     {
@@ -122,7 +122,7 @@ public sealed unsafe class Memory : IDisposable
         ulong last = ((ulong)addr + size - 1) >> 12;
         for (ulong p = addr >> 12; p <= last; p++)
         {
-            if (_present[p] == 0)
+            if (this._present[p] == 0)
             {
                 return false;
             }
@@ -140,18 +140,18 @@ public sealed unsafe class Memory : IDisposable
 
         ulong first = addr >> 12, last = ((ulong)addr + size - 1) >> 12;
         // Commit whole host pages (16 KB on Apple silicon); pages that were never unmapped are zero.
-        ulong hFirst = (first << 12) & ~((ulong)_hostPage - 1);
-        ulong hEnd = Math.Min(Size, ((last + 1) << 12) + _hostPage - 1 & ~((ulong)_hostPage - 1));
-        HostVm.Commit(_base + hFirst, hEnd - hFirst);
+        ulong hFirst = (first << 12) & ~((ulong)this._hostPage - 1);
+        ulong hEnd = Math.Min(Size, ((last + 1) << 12) + this._hostPage - 1 & ~((ulong)this._hostPage - 1));
+        HostVm.Commit(this._base + hFirst, hEnd - hFirst);
         for (ulong p = first; p <= last; p++)
         {
-            if (_present[p] == 0)
+            if (this._present[p] == 0)
             {
-                _present[p] = PageMapped;
+                this._present[p] = PageMapped;
             }
         }
 
-        Version++;
+        this.Version++;
     }
 
     public void Unmap(uint addr, uint size)
@@ -164,29 +164,29 @@ public sealed unsafe class Memory : IDisposable
         ulong first = addr >> 12, last = ((ulong)addr + size - 1) >> 12;
         // The content must read as zero when a page is mapped again: whole host pages are given back to the
         // host (cheap, fresh pages are zero), partly covered ones are cleared.
-        ulong hFirst = ((first << 12) + _hostPage - 1) & ~((ulong)_hostPage - 1);
-        ulong hEnd = ((last + 1) << 12) & ~((ulong)_hostPage - 1);
+        ulong hFirst = ((first << 12) + this._hostPage - 1) & ~((ulong)this._hostPage - 1);
+        ulong hEnd = ((last + 1) << 12) & ~((ulong)this._hostPage - 1);
         if (hEnd > hFirst)
         {
-            HostVm.Decommit(_base + hFirst, hEnd - hFirst);
+            HostVm.Decommit(this._base + hFirst, hEnd - hFirst);
         }
 
         for (ulong p = first; p <= last; p++)
         {
-            if (_present[p] == 0)
+            if (this._present[p] == 0)
             {
                 continue;
             }
 
-            _present[p] = 0;
+            this._present[p] = 0;
             ulong o = p << 12;
             if (o < hFirst || o >= hEnd)
             {
-                NativeMemory.Clear(_base + o, PageSize);
+                NativeMemory.Clear(this._base + o, PageSize);
             }
         }
-        Version++;
-        Unmapped?.Invoke((uint)first, (uint)last);
+        this.Version++;
+        this.Unmapped?.Invoke((uint)first, (uint)last);
     }
 
     [MethodImpl(MethodImplOptions.NoInlining)]
@@ -195,77 +195,77 @@ public sealed unsafe class Memory : IDisposable
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public byte Read8(uint a)
     {
-        if (_present[a >> 12] == 0)
+        if (this._present[a >> 12] == 0)
         {
             throw Fault(a, false);
         }
 
-        return _base[a];
+        return this._base[a];
     }
 
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public ushort Read16(uint a)
     {
-        if ((a & 0xFFF) <= 0xFFE && _present[a >> 12] != 0)
+        if ((a & 0xFFF) <= 0xFFE && this._present[a >> 12] != 0)
         {
-            return *(ushort*)(_base + a);
+            return *(ushort*)(this._base + a);
         }
 
-        return (ushort)(Read8(a) | Read8(a + 1) << 8);
+        return (ushort)(this.Read8(a) | this.Read8(a + 1) << 8);
     }
 
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public uint Read32(uint a)
     {
-        if ((a & 0xFFF) <= 0xFFC && _present[a >> 12] != 0)
+        if ((a & 0xFFF) <= 0xFFC && this._present[a >> 12] != 0)
         {
-            return *(uint*)(_base + a);
+            return *(uint*)(this._base + a);
         }
 
-        return Read32Slow(a);
+        return this.Read32Slow(a);
     }
 
-    uint Read32Slow(uint a) => Read16(a) | (uint)Read16(a + 2) << 16;
+    uint Read32Slow(uint a) => this.Read16(a) | (uint)this.Read16(a + 2) << 16;
 
-    public ulong Read64(uint a) => Read32(a) | (ulong)Read32(a + 4) << 32;
+    public ulong Read64(uint a) => this.Read32(a) | (ulong)this.Read32(a + 4) << 32;
 
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public void Write8(uint a, byte v)
     {
-        if (_present[a >> 12] != PageMapped)
+        if (this._present[a >> 12] != PageMapped)
         {
-            PrepareWrite(a, 1);
+            this.PrepareWrite(a, 1);
         }
 
-        _base[a] = v;
+        this._base[a] = v;
     }
 
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public void Write16(uint a, ushort v)
     {
-        if ((a & 0xFFF) > 0xFFE || _present[a >> 12] != PageMapped)
+        if ((a & 0xFFF) > 0xFFE || this._present[a >> 12] != PageMapped)
         {
-            PrepareWrite(a, 2);
+            this.PrepareWrite(a, 2);
         }
 
-        *(ushort*)(_base + a) = v;
+        *(ushort*)(this._base + a) = v;
     }
 
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public void Write32(uint a, uint v)
     {
-        if ((a & 0xFFF) > 0xFFC || _present[a >> 12] != PageMapped)
+        if ((a & 0xFFF) > 0xFFC || this._present[a >> 12] != PageMapped)
         {
-            PrepareWrite(a, 4);
+            this.PrepareWrite(a, 4);
         }
 
-        *(uint*)(_base + a) = v;
+        *(uint*)(this._base + a) = v;
     }
 
     public void Write64(uint a, ulong v)
     {
-        Write32(a, (uint)v);
-        Write32(a + 4, (uint)(v >> 32));
+        this.Write32(a, (uint)v);
+        this.Write32(a + 4, (uint)(v >> 32));
     }
 
     /// <summary>Checks that a range is mapped and raises the fault for its first unmapped byte otherwise.</summary>
@@ -278,7 +278,7 @@ public sealed unsafe class Memory : IDisposable
 
         if (write)
         {
-            PrepareWrite(a, (uint)count);
+            this.PrepareWrite(a, (uint)count);
             return;
         }
         ulong last = (a + count - 1) >> 12;
@@ -289,7 +289,7 @@ public sealed unsafe class Memory : IDisposable
 
         for (ulong p = a >> 12; p <= last; p++)
         {
-            if (_present[p] == 0)
+            if (this._present[p] == 0)
             {
                 throw Fault(Math.Max(a, (uint)(p << 12)), write);
             }
@@ -298,20 +298,20 @@ public sealed unsafe class Memory : IDisposable
 
     public void Read(uint a, Span<byte> dst)
     {
-        Check(a, (ulong)dst.Length, false);
-        new ReadOnlySpan<byte>(_base + a, dst.Length).CopyTo(dst);
+        this.Check(a, (ulong)dst.Length, false);
+        new ReadOnlySpan<byte>(this._base + a, dst.Length).CopyTo(dst);
     }
 
     public void Write(uint a, ReadOnlySpan<byte> src)
     {
-        Check(a, (ulong)src.Length, true);
-        src.CopyTo(new Span<byte>(_base + a, src.Length));
+        this.Check(a, (ulong)src.Length, true);
+        src.CopyTo(new Span<byte>(this._base + a, src.Length));
     }
 
     public void Fill(uint a, byte value, uint count)
     {
-        Check(a, count, true);
-        NativeMemory.Fill(_base + a, count, value);
+        this.Check(a, count, true);
+        NativeMemory.Fill(this._base + a, count, value);
     }
 
     public void Copy(uint dst, uint src, uint count)
@@ -321,29 +321,29 @@ public sealed unsafe class Memory : IDisposable
             return;
         }
 
-        Check(src, count, false);
-        Check(dst, count, true);
-        Buffer.MemoryCopy(_base + src, _base + dst, count, count); // handles overlap like memmove
+        this.Check(src, count, false);
+        this.Check(dst, count, true);
+        Buffer.MemoryCopy(this._base + src, this._base + dst, count, count); // handles overlap like memmove
     }
 
     /// <summary>Direct read access to mapped guest memory (raises a fault if any page is unmapped).</summary>
     public ReadOnlySpan<byte> ReadSpan(uint a, int count)
     {
-        Check(a, (ulong)count, false);
-        return new ReadOnlySpan<byte>(_base + a, count);
+        this.Check(a, (ulong)count, false);
+        return new ReadOnlySpan<byte>(this._base + a, count);
     }
 
     /// <summary>Direct access to mapped guest memory for writing (raises a fault if any page is unmapped).</summary>
     public Span<byte> Span(uint a, int count)
     {
-        Check(a, (ulong)count, true);
-        return new Span<byte>(_base + a, count);
+        this.Check(a, (ulong)count, true);
+        return new Span<byte>(this._base + a, count);
     }
 
     public byte[] ReadBytes(uint a, int count)
     {
         var b = new byte[count];
-        Read(a, b);
+        this.Read(a, b);
         return b;
     }
 
@@ -352,7 +352,7 @@ public sealed unsafe class Memory : IDisposable
     public int StrLen(uint a)
     {
         int n = 0;
-        while (Read8(a + (uint)n) != 0)
+        while (this.Read8(a + (uint)n) != 0)
         {
             n++;
         }
@@ -362,7 +362,7 @@ public sealed unsafe class Memory : IDisposable
     public int WcsLen(uint a)
     {
         int n = 0;
-        while (Read16(a + (uint)(n * 2)) != 0)
+        while (this.Read16(a + (uint)(n * 2)) != 0)
         {
             n++;
         }
@@ -380,7 +380,7 @@ public sealed unsafe class Memory : IDisposable
         var sb = new StringBuilder();
         for (int i = 0; i < max; i++)
         {
-            byte b = Read8(a + (uint)i);
+            byte b = this.Read8(a + (uint)i);
             if (b == 0)
             {
                 break;
@@ -401,7 +401,7 @@ public sealed unsafe class Memory : IDisposable
         var sb = new StringBuilder();
         for (int i = 0; i < max; i++)
         {
-            ushort c = Read16(a + (uint)(i * 2));
+            ushort c = this.Read16(a + (uint)(i * 2));
             if (c == 0)
             {
                 break;
@@ -416,12 +416,12 @@ public sealed unsafe class Memory : IDisposable
     {
         for (int i = 0; i < s.Length; i++)
         {
-            Write8(a + (uint)i, (byte)(s[i] > 0xFF ? '?' : s[i]));
+            this.Write8(a + (uint)i, (byte)(s[i] > 0xFF ? '?' : s[i]));
         }
 
         if (terminate)
         {
-            Write8(a + (uint)s.Length, 0);
+            this.Write8(a + (uint)s.Length, 0);
         }
     }
 
@@ -429,12 +429,12 @@ public sealed unsafe class Memory : IDisposable
     {
         for (int i = 0; i < s.Length; i++)
         {
-            Write16(a + (uint)(i * 2), s[i]);
+            this.Write16(a + (uint)(i * 2), s[i]);
         }
 
         if (terminate)
         {
-            Write16(a + (uint)(s.Length * 2), 0);
+            this.Write16(a + (uint)(s.Length * 2), 0);
         }
     }
 }
@@ -447,7 +447,7 @@ public sealed class MemRegion
     public uint AllocProtect;
     public uint Type;
     public string Name = "";
-    public uint End => Base + Size;
+    public uint End => this.Base + this.Size;
 }
 
 /// <summary>Manages reserved ranges (VirtualAlloc semantics) on top of the flat memory.</summary>
@@ -463,13 +463,13 @@ public sealed class AddressSpace(Memory mem)
 
     public Memory Mem { get; } = mem;
     readonly List<MemRegion> _regions = [];
-    public IReadOnlyList<MemRegion> Regions => _regions;
+    public IReadOnlyList<MemRegion> Regions => this._regions;
 
     public static uint AlignUp(uint v, uint a) => (uint)(((ulong)v + a - 1) & ~((ulong)a - 1));
 
     public MemRegion? Find(uint addr)
     {
-        foreach (var r in _regions)
+        foreach (var r in this._regions)
         {
             if (addr >= r.Base && (ulong)addr < (ulong)r.Base + r.Size)
             {
@@ -488,7 +488,7 @@ public sealed class AddressSpace(Memory mem)
             return false;
         }
 
-        foreach (var r in _regions)
+        foreach (var r in this._regions)
         {
             if (b < (ulong)r.Base + r.Size && e > r.Base)
             {
@@ -506,7 +506,7 @@ public sealed class AddressSpace(Memory mem)
         while ((ulong)cand + size <= 0x7FFF0000UL)
         {
             MemRegion? hit = null;
-            foreach (var r in _regions)
+            foreach (var r in this._regions)
             {
                 if (cand < (ulong)r.Base + r.Size && (ulong)cand + size > r.Base)
                 {
@@ -531,12 +531,12 @@ public sealed class AddressSpace(Memory mem)
         size = AlignUp(size, Memory.PageSize);
         if (addr == 0)
         {
-            addr = FindFree(size);
+            addr = this.FindFree(size);
         }
         else
         {
             addr &= ~(Memory.PageSize - 1);
-            if (!IsFree(addr, size))
+            if (!this.IsFree(addr, size))
             {
                 return 0;
             }
@@ -546,29 +546,29 @@ public sealed class AddressSpace(Memory mem)
             return 0;
         }
 
-        _regions.Add(new MemRegion { Base = addr, Size = size, Protect = protect, AllocProtect = protect, Type = type, Name = name });
-        _regions.Sort((a, b) => a.Base.CompareTo(b.Base));
+        this._regions.Add(new MemRegion { Base = addr, Size = size, Protect = protect, AllocProtect = protect, Type = type, Name = name });
+        this._regions.Sort((a, b) => a.Base.CompareTo(b.Base));
         if (commit)
         {
-            Mem.Map(addr, size);
+            this.Mem.Map(addr, size);
         }
 
         return addr;
     }
 
-    public void Commit(uint addr, uint size) => Mem.Map(addr & ~(Memory.PageSize - 1), AlignUp(size + (addr & 0xFFF), Memory.PageSize));
-    public void Decommit(uint addr, uint size) => Mem.Unmap(addr & ~(Memory.PageSize - 1), AlignUp(size + (addr & 0xFFF), Memory.PageSize));
+    public void Commit(uint addr, uint size) => this.Mem.Map(addr & ~(Memory.PageSize - 1), AlignUp(size + (addr & 0xFFF), Memory.PageSize));
+    public void Decommit(uint addr, uint size) => this.Mem.Unmap(addr & ~(Memory.PageSize - 1), AlignUp(size + (addr & 0xFFF), Memory.PageSize));
 
     public bool Release(uint addr)
     {
-        var r = _regions.FirstOrDefault(x => x.Base == addr);
+        var r = this._regions.FirstOrDefault(x => x.Base == addr);
         if (r == null)
         {
             return false;
         }
 
-        Mem.Unmap(r.Base, r.Size);
-        _regions.Remove(r);
+        this.Mem.Unmap(r.Base, r.Size);
+        this._regions.Remove(r);
         return true;
     }
 }
@@ -585,7 +585,7 @@ public sealed class Heap(AddressSpace space, string name)
     {
         uint need = Math.Max(16u, AddressSpace.AlignUp(size, 16));
         uint found = 0, foundSize = 0;
-        foreach (var kv in _free)
+        foreach (var kv in this._free)
         {
             if (kv.Value >= need)
             {
@@ -598,27 +598,27 @@ public sealed class Heap(AddressSpace space, string name)
         if (found == 0)
         {
             uint segSize = AddressSpace.AlignUp(Math.Max(need + 64, 1u << 20), AddressSpace.Granularity);
-            uint seg = space.Allocate(0, segSize, true, 0x04, AddressSpace.MEM_PRIVATE, "heap:" + Name);
+            uint seg = space.Allocate(0, segSize, true, 0x04, AddressSpace.MEM_PRIVATE, "heap:" + this.Name);
             if (seg == 0)
             {
                 return 0;
             }
             // keep the first 16 bytes free so that no block starts at a segment boundary
-            AddFree(seg + 16, segSize - 16);
-            return Alloc(size, zero);
+            this.AddFree(seg + 16, segSize - 16);
+            return this.Alloc(size, zero);
         }
-        _free.Remove(found);
+        this._free.Remove(found);
         if (foundSize - need >= 32)
         {
-            _free[found + need] = foundSize - need;
+            this._free[found + need] = foundSize - need;
         }
         else
         {
             need = foundSize;
         }
 
-        _used[found] = need;
-        _requested[found] = size;
+        this._used[found] = need;
+        this._requested[found] = size;
         if (zero)
         {
             space.Mem.Fill(found, 0, need);
@@ -631,16 +631,16 @@ public sealed class Heap(AddressSpace space, string name)
     {
         // merge with neighbours
         uint end = addr + size;
-        if (_free.TryGetValue(end, out uint nextSize))
+        if (this._free.TryGetValue(end, out uint nextSize))
         {
-            _free.Remove(end);
+            this._free.Remove(end);
             size += nextSize;
         }
-        foreach (var kv in _free)
+        foreach (var kv in this._free)
         {
             if (kv.Key + kv.Value == addr)
             {
-                _free[kv.Key] = kv.Value + size;
+                this._free[kv.Key] = kv.Value + size;
                 return;
             }
             if (kv.Key > addr)
@@ -648,10 +648,10 @@ public sealed class Heap(AddressSpace space, string name)
                 break;
             }
         }
-        _free[addr] = size;
+        this._free[addr] = size;
     }
 
-    public bool Owns(uint addr) => _used.ContainsKey(addr);
+    public bool Owns(uint addr) => this._used.ContainsKey(addr);
 
     public bool Free(uint addr)
     {
@@ -660,34 +660,34 @@ public sealed class Heap(AddressSpace space, string name)
             return true;
         }
 
-        if (!_used.Remove(addr, out uint size))
+        if (!this._used.Remove(addr, out uint size))
         {
             return false;
         }
 
-        _requested.Remove(addr);
-        AddFree(addr, size);
+        this._requested.Remove(addr);
+        this.AddFree(addr, size);
         return true;
     }
 
-    public uint Size(uint addr) => _requested.TryGetValue(addr, out var s) ? s : 0xFFFFFFFF;
+    public uint Size(uint addr) => this._requested.TryGetValue(addr, out var s) ? s : 0xFFFFFFFF;
 
     public uint ReAlloc(uint addr, uint size, bool zero = false)
     {
         if (addr == 0)
         {
-            return Alloc(size, zero);
+            return this.Alloc(size, zero);
         }
 
-        if (!_used.TryGetValue(addr, out uint cap))
+        if (!this._used.TryGetValue(addr, out uint cap))
         {
             return 0;
         }
 
-        uint old = _requested[addr];
+        uint old = this._requested[addr];
         if (size <= cap)
         {
-            _requested[addr] = size;
+            this._requested[addr] = size;
             if (zero && size > old)
             {
                 space.Mem.Fill(addr + old, 0, size - old);
@@ -695,14 +695,14 @@ public sealed class Heap(AddressSpace space, string name)
 
             return addr;
         }
-        uint n = Alloc(size, zero);
+        uint n = this.Alloc(size, zero);
         if (n == 0)
         {
             return 0;
         }
 
         space.Mem.Copy(n, addr, Math.Min(old, size));
-        Free(addr);
+        this.Free(addr);
         return n;
     }
 }

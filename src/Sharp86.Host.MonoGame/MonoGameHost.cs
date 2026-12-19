@@ -15,14 +15,14 @@ public sealed class MonoGameHost : IHost
     /// <param name="windowed">stay in a window even when the program asks for fullscreen (Alt+Enter still toggles)</param>
     public MonoGameHost(bool sound, bool windowed = false)
     {
-        Audio = sound ? new MonoGameAudio() : new HeadlessAudio(false);
-        _windowed = windowed;
-        _display = new MonoGameDisplay { DesktopSize = SdlDisplay.DesktopSize() };
+        this.Audio = sound ? new MonoGameAudio() : new HeadlessAudio(false);
+        this._windowed = windowed;
+        this._display = new MonoGameDisplay { DesktopSize = SdlDisplay.DesktopSize() };
     }
 
     public string Name => "MonoGame (DesktopGL)";
     public IHostAudio Audio { get; }
-    public IHostDisplay Display => _display;
+    public IHostDisplay Display => this._display;
 
     /// <summary>
     /// Runs <paramref name="emulator"/> on a worker thread and the window loop on the calling (main) thread.
@@ -45,19 +45,19 @@ public sealed class MonoGameHost : IHost
             }
             finally
             {
-                _finished.Set();
+                this._finished.Set();
             }
         }, 256 * 1024 * 1024)
         { Name = "Sharp86 emulator", IsBackground = true };
         thread.Start();
 
         // wait until the program shows something or ends
-        WaitHandle.WaitAny([_display.FrameArrived.WaitHandle, _finished.WaitHandle]);
-        if (!_finished.IsSet)
+        WaitHandle.WaitAny([this._display.FrameArrived.WaitHandle, this._finished.WaitHandle]);
+        if (!this._finished.IsSet)
         {
             try
             {
-                using var game = new Sharp86Game(_display, _finished, _windowed);
+                using var game = new Sharp86Game(this._display, this._finished, this._windowed);
                 MonoGameAudio.GameLoopRunning = true;
                 try
                 {
@@ -71,20 +71,20 @@ public sealed class MonoGameHost : IHost
             catch (Exception ex)
             {
                 Console.Error.WriteLine($"sharp86: the window could not be opened ({ex.Message}) – continuing without display.");
-                _display.Available = false;
+                this._display.Available = false;
             }
-            if (!_finished.IsSet)
+            if (!this._finished.IsSet)
             {
                 // window closed by the user: the program got WM_CLOSE; give it a moment to end
-                _display.Enqueue(new InputEvent(InputKind.Close));
-                if (!_finished.Wait(_display.Available ? 6000 : Timeout.Infinite))
+                this._display.Enqueue(new InputEvent(InputKind.Close));
+                if (!this._finished.Wait(this._display.Available ? 6000 : Timeout.Infinite))
                 {
                     Console.Error.WriteLine("sharp86: the program did not end after its window was closed – terminating it.");
                     return 0;
                 }
             }
         }
-        _finished.Wait();
+        this._finished.Wait();
         if (failure != null)
         {
             System.Runtime.ExceptionServices.ExceptionDispatchInfo.Capture(failure).Throw();

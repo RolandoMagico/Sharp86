@@ -12,13 +12,13 @@ public static partial class Ddraw
         public uint CoopFlags;
         public Surface? Primary;
         public bool ModeChanged;
-        public bool Exclusive => (CoopFlags & DDSCL_EXCLUSIVE) != 0;
+        public bool Exclusive => (this.CoopFlags & DDSCL_EXCLUSIVE) != 0;
 
         public override string? InterfaceFor(Guid iid) => DrawInterfaces.FirstOrDefault(i => i.Iid == iid)?.Name;
 
         public override void OnFinalRelease()
         {
-            if (ModeChanged)
+            if (this.ModeChanged)
             {
                 User32.SetScreenMode(1920, 1080, 32);
             }
@@ -61,43 +61,43 @@ public static partial class Ddraw
         public int LockCount;
         public uint Dc;
         public uint Uniqueness = 1;
-        public bool IsPrimary => (Caps & DDSCAPS_PRIMARYSURFACE) != 0;
-        public bool IsVisible => IsPrimary || (Caps & DDSCAPS_FRONTBUFFER) != 0 && ChainFront == this;
+        public bool IsPrimary => (this.Caps & DDSCAPS_PRIMARYSURFACE) != 0;
+        public bool IsVisible => this.IsPrimary || (this.Caps & DDSCAPS_FRONTBUFFER) != 0 && this.ChainFront == this;
 
         public override string? InterfaceFor(Guid iid) => SurfaceInterfaces.FirstOrDefault(i => i.Iid == iid)?.Name;
 
         public override void OnFinalRelease()
         {
-            if (Owner.Primary == this)
+            if (this.Owner.Primary == this)
             {
-                Owner.Primary = null;
+                this.Owner.Primary = null;
             }
 
-            for (var s = Next; s != null && s != this; s = s.Next)
+            for (var s = this.Next; s != null && s != this; s = s.Next)
             {
                 s.FreeMemory();
             }
 
-            FreeMemory();
-            Trace($"surface {Width}x{Height}x{Bpp} released");
+            this.FreeMemory();
+            Trace($"surface {this.Width}x{this.Height}x{this.Bpp} released");
         }
 
         public void FreeMemory()
         {
-            if (Dc != 0)
+            if (this.Dc != 0)
             {
-                E.Handles.Close(Dc);
-                Dc = 0;
+                E.Handles.Close(this.Dc);
+                this.Dc = 0;
             }
-            if (OwnsMemory && Memory != 0)
+            if (this.OwnsMemory && this.Memory != 0)
             {
-                E.Space.Release(Memory);
+                E.Space.Release(this.Memory);
             }
 
-            Memory = 0;
+            this.Memory = 0;
         }
 
-        public uint Address(int x, int y) => Memory + (uint)(y * Pitch + x * (Bpp / 8));
+        public uint Address(int x, int y) => this.Memory + (uint)(y * this.Pitch + x * (this.Bpp / 8));
     }
 
     public sealed class Palette : ComObject

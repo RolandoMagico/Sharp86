@@ -205,13 +205,13 @@ public static partial class Gdi32
     public readonly record struct GdiPoint(int X, int Y);
     public readonly record struct GdiRect(int Left, int Top, int Right, int Bottom)
     {
-        public int Width => Right - Left;
-        public int Height => Bottom - Top;
-        public bool IsEmpty => Right <= Left || Bottom <= Top;
-        public bool Contains(int x, int y) => x >= Left && x < Right && y >= Top && y < Bottom;
-        public GdiRect Normalized() => new(Math.Min(Left, Right), Math.Min(Top, Bottom), Math.Max(Left, Right), Math.Max(Top, Bottom));
-        public GdiRect Offset(int dx, int dy) => new(Left + dx, Top + dy, Right + dx, Bottom + dy);
-        public GdiRect Intersect(GdiRect o) => new(Math.Max(Left, o.Left), Math.Max(Top, o.Top), Math.Min(Right, o.Right), Math.Min(Bottom, o.Bottom));
+        public int Width => this.Right - this.Left;
+        public int Height => this.Bottom - this.Top;
+        public bool IsEmpty => this.Right <= this.Left || this.Bottom <= this.Top;
+        public bool Contains(int x, int y) => x >= this.Left && x < this.Right && y >= this.Top && y < this.Bottom;
+        public GdiRect Normalized() => new(Math.Min(this.Left, this.Right), Math.Min(this.Top, this.Bottom), Math.Max(this.Left, this.Right), Math.Max(this.Top, this.Bottom));
+        public GdiRect Offset(int dx, int dy) => new(this.Left + dx, this.Top + dy, this.Right + dx, this.Bottom + dy);
+        public GdiRect Intersect(GdiRect o) => new(Math.Max(this.Left, o.Left), Math.Max(this.Top, o.Top), Math.Min(this.Right, o.Right), Math.Min(this.Bottom, o.Bottom));
     }
 
     public static GdiRect ReadRect(uint p) => new((int)M.Read32(p), (int)M.Read32(p + 4), (int)M.Read32(p + 8), (int)M.Read32(p + 12));
@@ -253,43 +253,43 @@ public static partial class Gdi32
                 return o.Handle;
             }
 
-            Stock[WHITE_BRUSH] = Reg(new GdiBrush { Style = BS_SOLID, Color = 0xFFFFFF });
-            Stock[LTGRAY_BRUSH] = Reg(new GdiBrush { Style = BS_SOLID, Color = 0xC0C0C0 });
-            Stock[GRAY_BRUSH] = Reg(new GdiBrush { Style = BS_SOLID, Color = 0x808080 });
-            Stock[DKGRAY_BRUSH] = Reg(new GdiBrush { Style = BS_SOLID, Color = 0x404040 });
-            Stock[BLACK_BRUSH] = Reg(new GdiBrush { Style = BS_SOLID, Color = 0x000000 });
-            Stock[NULL_BRUSH] = Reg(new GdiBrush { Style = BS_NULL });
+            this.Stock[WHITE_BRUSH] = Reg(new GdiBrush { Style = BS_SOLID, Color = 0xFFFFFF });
+            this.Stock[LTGRAY_BRUSH] = Reg(new GdiBrush { Style = BS_SOLID, Color = 0xC0C0C0 });
+            this.Stock[GRAY_BRUSH] = Reg(new GdiBrush { Style = BS_SOLID, Color = 0x808080 });
+            this.Stock[DKGRAY_BRUSH] = Reg(new GdiBrush { Style = BS_SOLID, Color = 0x404040 });
+            this.Stock[BLACK_BRUSH] = Reg(new GdiBrush { Style = BS_SOLID, Color = 0x000000 });
+            this.Stock[NULL_BRUSH] = Reg(new GdiBrush { Style = BS_NULL });
 
-            Stock[WHITE_PEN] = Reg(new GdiPen { Style = PS_SOLID, Width = 1, Color = 0xFFFFFF });
-            Stock[BLACK_PEN] = Reg(new GdiPen { Style = PS_SOLID, Width = 1, Color = 0x000000 });
-            Stock[NULL_PEN] = Reg(new GdiPen { Style = PS_NULL });
+            this.Stock[WHITE_PEN] = Reg(new GdiPen { Style = PS_SOLID, Width = 1, Color = 0xFFFFFF });
+            this.Stock[BLACK_PEN] = Reg(new GdiPen { Style = PS_SOLID, Width = 1, Color = 0x000000 });
+            this.Stock[NULL_PEN] = Reg(new GdiPen { Style = PS_NULL });
 
-            Stock[OEM_FIXED_FONT] = Reg(new GdiFont { Height = 16, Width = 8, FaceName = "Terminal", PitchAndFamily = 0x31 });
-            Stock[ANSI_FIXED_FONT] = Reg(new GdiFont { Height = 16, Width = 8, FaceName = "Courier", PitchAndFamily = 0x31 });
-            Stock[ANSI_VAR_FONT] = Reg(new GdiFont { Height = 16, Width = 8, FaceName = "MS Sans Serif", PitchAndFamily = 0x22 });
-            Stock[SYSTEM_FONT] = Reg(new GdiFont { Height = 16, Width = 8, Weight = 700, FaceName = "System", PitchAndFamily = 0x22 });
-            Stock[DEVICE_DEFAULT_FONT] = Reg(new GdiFont { Height = 16, Width = 8, FaceName = "System", PitchAndFamily = 0x22 });
-            Stock[SYSTEM_FIXED_FONT] = Reg(new GdiFont { Height = 16, Width = 8, FaceName = "Fixedsys", PitchAndFamily = 0x31 });
-            Stock[DEFAULT_GUI_FONT] = Reg(new GdiFont { Height = 16, Width = 8, FaceName = "MS Shell Dlg", PitchAndFamily = 0x22 });
+            this.Stock[OEM_FIXED_FONT] = Reg(new GdiFont { Height = 16, Width = 8, FaceName = "Terminal", PitchAndFamily = 0x31 });
+            this.Stock[ANSI_FIXED_FONT] = Reg(new GdiFont { Height = 16, Width = 8, FaceName = "Courier", PitchAndFamily = 0x31 });
+            this.Stock[ANSI_VAR_FONT] = Reg(new GdiFont { Height = 16, Width = 8, FaceName = "MS Sans Serif", PitchAndFamily = 0x22 });
+            this.Stock[SYSTEM_FONT] = Reg(new GdiFont { Height = 16, Width = 8, Weight = 700, FaceName = "System", PitchAndFamily = 0x22 });
+            this.Stock[DEVICE_DEFAULT_FONT] = Reg(new GdiFont { Height = 16, Width = 8, FaceName = "System", PitchAndFamily = 0x22 });
+            this.Stock[SYSTEM_FIXED_FONT] = Reg(new GdiFont { Height = 16, Width = 8, FaceName = "Fixedsys", PitchAndFamily = 0x31 });
+            this.Stock[DEFAULT_GUI_FONT] = Reg(new GdiFont { Height = 16, Width = 8, FaceName = "MS Shell Dlg", PitchAndFamily = 0x22 });
 
-            Stock[DEFAULT_PALETTE] = Reg(new GdiPalette { Entries = CreateDefault20Palette() });
-            Stock[DC_BRUSH] = Reg(new GdiBrush { Style = BS_SOLID, Color = 0xFFFFFF });
-            Stock[DC_PEN] = Reg(new GdiPen { Style = PS_SOLID, Width = 1, Color = 0x000000 });
+            this.Stock[DEFAULT_PALETTE] = Reg(new GdiPalette { Entries = CreateDefault20Palette() });
+            this.Stock[DC_BRUSH] = Reg(new GdiBrush { Style = BS_SOLID, Color = 0xFFFFFF });
+            this.Stock[DC_PEN] = Reg(new GdiPen { Style = PS_SOLID, Width = 1, Color = 0x000000 });
 
-            DefaultMonoBitmap = new GdiBitmap { Width = 1, Height = 1, Planes = 1, BitsPerPixel = 1, IsStock = true };
-            DefaultMonoBitmap.Handle = E.Handles.Add(DefaultMonoBitmap);
+            this.DefaultMonoBitmap = new GdiBitmap { Width = 1, Height = 1, Planes = 1, BitsPerPixel = 1, IsStock = true };
+            this.DefaultMonoBitmap.Handle = E.Handles.Add(this.DefaultMonoBitmap);
 
             var screenBmp = new GdiBitmap { Width = ScreenWidth, Height = ScreenHeight, Planes = 1, BitsPerPixel = 32, IsStock = true };
-            ScreenDc = new GdiDc { Handle = ScreenDcHandle, IsScreen = true, IsStock = true };
-            InitDcDefaults(ScreenDc, screenBmp);
+            this.ScreenDc = new GdiDc { Handle = ScreenDcHandle, IsScreen = true, IsStock = true };
+            this.InitDcDefaults(this.ScreenDc, screenBmp);
         }
 
         public void InitDcDefaults(GdiDc dc, GdiBitmap bmp)
         {
-            dc.S.Pen = (GdiPen)E.Handles.Get(Stock[BLACK_PEN])!;
-            dc.S.Brush = (GdiBrush)E.Handles.Get(Stock[WHITE_BRUSH])!;
-            dc.S.Font = (GdiFont)E.Handles.Get(Stock[SYSTEM_FONT])!;
-            dc.S.Palette = (GdiPalette)E.Handles.Get(Stock[DEFAULT_PALETTE])!;
+            dc.S.Pen = (GdiPen)E.Handles.Get(this.Stock[BLACK_PEN])!;
+            dc.S.Brush = (GdiBrush)E.Handles.Get(this.Stock[WHITE_BRUSH])!;
+            dc.S.Font = (GdiFont)E.Handles.Get(this.Stock[SYSTEM_FONT])!;
+            dc.S.Palette = (GdiPalette)E.Handles.Get(this.Stock[DEFAULT_PALETTE])!;
             dc.S.Bitmap = bmp;
         }
 

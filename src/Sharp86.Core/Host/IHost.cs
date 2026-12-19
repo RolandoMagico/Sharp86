@@ -87,9 +87,9 @@ public sealed class NullDisplay : IHostDisplay
 /// <summary>PCM format of an audio stream (integer PCM, or 32-bit IEEE float).</summary>
 public readonly record struct AudioFormat(int SampleRate, int Channels, int BitsPerSample, bool IsFloat = false)
 {
-    public int BlockAlign => Channels * BitsPerSample / 8;
-    public int BytesPerSecond => SampleRate * BlockAlign;
-    public override string ToString() => $"{SampleRate} Hz, {BitsPerSample} bit{(IsFloat ? " float" : "")}, {Channels} ch";
+    public int BlockAlign => this.Channels * this.BitsPerSample / 8;
+    public int BytesPerSecond => this.SampleRate * this.BlockAlign;
+    public override string ToString() => $"{this.SampleRate} Hz, {this.BitsPerSample} bit{(this.IsFloat ? " float" : "")}, {this.Channels} ch";
 }
 
 public interface IHostAudio

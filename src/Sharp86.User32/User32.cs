@@ -204,23 +204,23 @@ public static partial class User32
         public Gdi32.GdiBitmap Surface = null!;
         public readonly Dictionary<string, uint> Props = new(StringComparer.OrdinalIgnoreCase);
         public readonly ScrollInfo[] Scroll = [new(), new(), new()];
-        public bool Visible => (Style & WS_VISIBLE) != 0;
-        public bool IsChildWindow => (Style & WS_CHILD) != 0 && Parent != null;
-        public (int l, int t, int r, int b) Insets => NcInsets(Style, ExStyle, !IsChildWindow && Menu != 0);
+        public bool Visible => (this.Style & WS_VISIBLE) != 0;
+        public bool IsChildWindow => (this.Style & WS_CHILD) != 0 && this.Parent != null;
+        public (int l, int t, int r, int b) Insets => NcInsets(this.Style, this.ExStyle, !this.IsChildWindow && this.Menu != 0);
         public int ClientWidth
         {
             get
             {
-                var i = Insets;
-                return Math.Max(0, Width - i.l - i.r);
+                var i = this.Insets;
+                return Math.Max(0, this.Width - i.l - i.r);
             }
         }
         public int ClientHeight
         {
             get
             {
-                var i = Insets;
-                return Math.Max(0, Height - i.t - i.b);
+                var i = this.Insets;
+                return Math.Max(0, this.Height - i.t - i.b);
             }
         }
     }
@@ -284,17 +284,17 @@ public static partial class User32
 
         public UiState()
         {
-            DefProcA = E.Api.Resolve("user32.dll", "DefWindowProcA", false);
-            DefProcW = E.Api.Resolve("user32.dll", "DefWindowProcW", false);
-            DefDlgA = E.Api.Resolve("user32.dll", "DefDlgProcA", false);
-            DefDlgW = E.Api.Resolve("user32.dll", "DefDlgProcW", false);
-            ControlProc = E.Api.Resolve(PseudoDll, "ControlWindowProc", false);
+            this.DefProcA = E.Api.Resolve("user32.dll", "DefWindowProcA", false);
+            this.DefProcW = E.Api.Resolve("user32.dll", "DefWindowProcW", false);
+            this.DefDlgA = E.Api.Resolve("user32.dll", "DefDlgProcA", false);
+            this.DefDlgW = E.Api.Resolve("user32.dll", "DefDlgProcW", false);
+            this.ControlProc = E.Api.Resolve(PseudoDll, "ControlWindowProc", false);
             foreach (var name in new[] { "BUTTON", "EDIT", "STATIC", "LISTBOX", "COMBOBOX", "SCROLLBAR", "MDICLIENT", "ComboLBox" })
             {
-                Classes[name] = new WndClass { Name = name, Atom = NextAtom++, WndProc = ControlProc, Wide = true, System = true, Style = CS_PARENTDC, Cursor = 1 };
+                this.Classes[name] = new WndClass { Name = name, Atom = this.NextAtom++, WndProc = this.ControlProc, Wide = true, System = true, Style = CS_PARENTDC, Cursor = 1 };
             }
 
-            Classes["#32770"] = new WndClass { Name = "#32770", Atom = 0x8002, WndProc = DefDlgW, Wide = true, System = true, WndExtra = 30, Background = 16 };
+            this.Classes["#32770"] = new WndClass { Name = "#32770", Atom = 0x8002, WndProc = this.DefDlgW, Wide = true, System = true, WndExtra = 30, Background = 16 };
         }
     }
 

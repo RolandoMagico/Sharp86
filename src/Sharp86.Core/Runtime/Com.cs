@@ -12,7 +12,7 @@ public sealed class ComMethodAttribute(string iface, string method) : Attribute
 {
     public string Interface { get; } = iface;
     public string Method { get; } = method;
-    public string ExportName => Interface + "::" + Method;
+    public string ExportName => this.Interface + "::" + this.Method;
 }
 
 /// <summary>
@@ -52,8 +52,8 @@ public sealed class ComRegistry(Emulator emu)
     readonly Dictionary<string, uint> _vtables = new();
     readonly Dictionary<uint, (ComObject obj, string iface)> _objects = new();
 
-    public void Define(ComInterface iface) => _interfaces.TryAdd(iface.Name, iface);
-    public ComInterface? Interface(string name) => _interfaces.GetValueOrDefault(name);
+    public void Define(ComInterface iface) => this._interfaces.TryAdd(iface.Name, iface);
+    public ComInterface? Interface(string name) => this._interfaces.GetValueOrDefault(name);
 
     /// <summary>Returns a guest pointer for the object exposed as the given interface (creating it on first use).</summary>
     public uint Expose(ComObject obj, string iface)
@@ -63,25 +63,25 @@ public sealed class ComRegistry(Emulator emu)
             return p;
         }
 
-        uint vtbl = VTable(iface);
+        uint vtbl = this.VTable(iface);
         p = emu.ProcessHeap.Alloc(16, true);
         emu.Mem.Write32(p, vtbl);
         obj.Pointers[iface] = p;
-        _objects[p] = (obj, iface);
+        this._objects[p] = (obj, iface);
         return p;
     }
 
-    public T? Get<T>(uint self) where T : ComObject => _objects.TryGetValue(self, out var e) ? e.obj as T : null;
-    public ComObject? Get(uint self) => _objects.TryGetValue(self, out var e) ? e.obj : null;
+    public T? Get<T>(uint self) where T : ComObject => this._objects.TryGetValue(self, out var e) ? e.obj as T : null;
+    public ComObject? Get(uint self) => this._objects.TryGetValue(self, out var e) ? e.obj : null;
     /// <summary>The interface name through which a guest pointer exposes its object (e.g. "IDirectDrawSurface7").</summary>
-    public string? InterfaceOf(uint self) => _objects.TryGetValue(self, out var e) ? e.iface : null;
+    public string? InterfaceOf(uint self) => this._objects.TryGetValue(self, out var e) ? e.iface : null;
 
     /// <summary>Releases all guest objects of a COM object (after its last Release).</summary>
     public void Destroy(ComObject obj)
     {
         foreach (var p in obj.Pointers.Values)
         {
-            _objects.Remove(p);
+            this._objects.Remove(p);
             emu.ProcessHeap.Free(p);
         }
         obj.Pointers.Clear();
@@ -89,12 +89,12 @@ public sealed class ComRegistry(Emulator emu)
 
     uint VTable(string name)
     {
-        if (_vtables.TryGetValue(name, out uint vt))
+        if (this._vtables.TryGetValue(name, out uint vt))
         {
             return vt;
         }
 
-        var iface = _interfaces.GetValueOrDefault(name) ?? throw new InvalidOperationException($"COM interface {name} is not defined");
+        var iface = this._interfaces.GetValueOrDefault(name) ?? throw new InvalidOperationException($"COM interface {name} is not defined");
         vt = emu.ProcessHeap.Alloc((uint)iface.Methods.Length * 4, true);
         for (int i = 0; i < iface.Methods.Length; i++)
         {
@@ -113,7 +113,7 @@ public sealed class ComRegistry(Emulator emu)
 
             emu.Mem.Write32(vt + (uint)i * 4, addr);
         }
-        _vtables[name] = vt;
+        this._vtables[name] = vt;
         return vt;
     }
 

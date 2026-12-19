@@ -39,7 +39,7 @@ public sealed class HeadlessAudio(bool useAfplay) : IHostAudio
 
         string file = Path.Combine(Path.GetTempPath(), $"sharp86-sound-{Environment.ProcessId}-{Guid.NewGuid():N}.wav");
         File.WriteAllBytes(file, wav);
-        return PlayFile(file, loop, wait, deleteAfterwards: true);
+        return this.PlayFile(file, loop, wait, deleteAfterwards: true);
     }
 
     public bool PlaySystemSound(string alias, bool wait)
@@ -65,16 +65,16 @@ public sealed class HeadlessAudio(bool useAfplay) : IHostAudio
         }
 
         string file = $"/System/Library/Sounds/{name}.aiff";
-        return File.Exists(file) && PlayFile(file, false, wait, deleteAfterwards: false);
+        return File.Exists(file) && this.PlayFile(file, false, wait, deleteAfterwards: false);
     }
 
     bool PlayFile(string file, bool loop, bool wait, bool deleteAfterwards)
     {
-        StopSound();
+        this.StopSound();
         var cts = new CancellationTokenSource();
-        lock (_lock)
+        lock (this._lock)
         {
-            _loop = cts;
+            this._loop = cts;
         }
 
         void Cleanup()
@@ -95,9 +95,9 @@ public sealed class HeadlessAudio(bool useAfplay) : IHostAudio
                 var psi = new ProcessStartInfo("afplay") { UseShellExecute = false, RedirectStandardError = true };
                 psi.ArgumentList.Add(file);
                 var p = Process.Start(psi);
-                lock (_lock)
+                lock (this._lock)
                 {
-                    _current = p;
+                    this._current = p;
                 }
 
                 return p;
@@ -141,18 +141,18 @@ public sealed class HeadlessAudio(bool useAfplay) : IHostAudio
 
     public void StopSound()
     {
-        lock (_lock)
+        lock (this._lock)
         {
-            _loop?.Cancel();
+            this._loop?.Cancel();
             try
             {
-                if (_current is { HasExited: false })
+                if (this._current is { HasExited: false })
                 {
-                    _current.Kill();
+                    this._current.Kill();
                 }
             }
             catch { }
-            _current = null;
+            this._current = null;
         }
     }
 }
@@ -167,61 +167,61 @@ public sealed class TimedNullStream(AudioFormat format) : IAudioStream
 
     public AudioFormat Format { get; } = format;
     public (float Left, float Right) Volume { get; set; } = (1, 1);
-    public long SubmittedBytes => _submitted;
+    public long SubmittedBytes => this._submitted;
 
     public long PlayedBytes
     {
         get
         {
-            if (!_clock.IsRunning)
+            if (!this._clock.IsRunning)
             {
-                return _playedBase;
+                return this._playedBase;
             }
 
-            long played = _playedBase + (long)(_clock.Elapsed.TotalSeconds * Format.BytesPerSecond);
-            if (played < _submitted)
+            long played = this._playedBase + (long)(this._clock.Elapsed.TotalSeconds * this.Format.BytesPerSecond);
+            if (played < this._submitted)
             {
                 return played;
             }
             // Underrun: everything has been played, the clock stops until new data arrives
-            _clock.Reset();
-            _playedBase = _submitted;
-            return _submitted;
+            this._clock.Reset();
+            this._playedBase = this._submitted;
+            return this._submitted;
         }
     }
 
     public void Submit(ReadOnlySpan<byte> pcm)
     {
-        long now = PlayedBytes;
-        _submitted += pcm.Length;
-        if (!_clock.IsRunning && !_paused)
+        long now = this.PlayedBytes;
+        this._submitted += pcm.Length;
+        if (!this._clock.IsRunning && !this._paused)
         {
-            _playedBase = now;
-            _clock.Restart();
+            this._playedBase = now;
+            this._clock.Restart();
         }
     }
 
     public void Pause()
     {
-        _playedBase = PlayedBytes;
-        _clock.Reset();
-        _paused = true;
+        this._playedBase = this.PlayedBytes;
+        this._clock.Reset();
+        this._paused = true;
     }
 
     public void Resume()
     {
-        _paused = false;
-        if (_submitted > _playedBase)
+        this._paused = false;
+        if (this._submitted > this._playedBase)
         {
-            _clock.Restart();
+            this._clock.Restart();
         }
     }
 
     public void Reset()
     {
-        _clock.Reset();
-        _playedBase = _submitted;
+        this._clock.Reset();
+        this._playedBase = this._submitted;
     }
 
-    public void Dispose() => _clock.Stop();
+    public void Dispose() => this._clock.Stop();
 }

@@ -12,7 +12,7 @@ public sealed class PeImport
     public uint IatAddress;    // absolute address of the IAT entry
     /// <summary>True for delay-load imports: resolved at the first call by the program's own helper (LoadLibrary + GetProcAddress).</summary>
     public bool Delay;
-    public override string ToString() => Name != null ? $"{Dll}!{Name}" : $"{Dll}!#{Ordinal}";
+    public override string ToString() => this.Name != null ? $"{this.Dll}!{this.Name}" : $"{this.Dll}!#{this.Ordinal}";
 }
 
 public sealed class PeSection
@@ -42,7 +42,7 @@ public sealed class PeImage
     public List<PeImport> DelayImports { get; } = [];
     public uint TlsDirRva { get; private set; }
     public uint ExportDirRva { get; private set; }
-    public bool IsDll => (Characteristics & 0x2000) != 0;
+    public bool IsDll => (this.Characteristics & 0x2000) != 0;
 
     readonly byte[] _file;
     readonly uint[] _dirRva = new uint[16];
@@ -51,7 +51,7 @@ public sealed class PeImage
 
     public PeImage(byte[] file)
     {
-        _file = file;
+        this._file = file;
         if (file.Length < 0x40 || file[0] != 'M' || file[1] != 'Z')
         {
             throw new BadImageFormatException("No MZ signature – not a Windows EXE.");
@@ -63,7 +63,7 @@ public sealed class PeImage
             throw new BadImageFormatException("No PE signature (possibly a plain DOS program).");
         }
 
-        ushort machine = U16(pe + 4);
+        ushort machine = this.U16(pe + 4);
         if (machine == 0x8664)
         {
             throw new BadImageFormatException("This is a 64-bit EXE (x64). Only 32-bit x86 programs are supported.");
@@ -74,87 +74,87 @@ public sealed class PeImage
             throw new BadImageFormatException($"Unsupported architecture 0x{machine:X4} (expected i386 = 0x014C).");
         }
 
-        int nSections = U16(pe + 6);
-        int optSize = U16(pe + 20);
-        Characteristics = U16(pe + 22);
+        int nSections = this.U16(pe + 6);
+        int optSize = this.U16(pe + 20);
+        this.Characteristics = this.U16(pe + 22);
         int opt = pe + 24;
-        if (U16(opt) != 0x10B)
+        if (this.U16(opt) != 0x10B)
         {
             throw new BadImageFormatException("Optional header is not PE32.");
         }
 
-        EntryPointRva = U32(opt + 16);
-        PreferredBase = ImageBase = U32(opt + 28);
-        SizeOfImage = U32(opt + 56);
-        _sizeOfHeaders = U32(opt + 60);
-        Subsystem = U16(opt + 68);
-        StackReserve = U32(opt + 72);
-        StackCommit = U32(opt + 76);
-        uint nDirs = Math.Min(U32(opt + 92), 16);
+        this.EntryPointRva = this.U32(opt + 16);
+        this.PreferredBase = this.ImageBase = this.U32(opt + 28);
+        this.SizeOfImage = this.U32(opt + 56);
+        this._sizeOfHeaders = this.U32(opt + 60);
+        this.Subsystem = this.U16(opt + 68);
+        this.StackReserve = this.U32(opt + 72);
+        this.StackCommit = this.U32(opt + 76);
+        uint nDirs = Math.Min(this.U32(opt + 92), 16);
         for (int i = 0; i < nDirs; i++)
         {
-            _dirRva[i] = U32(opt + 96 + i * 8);
-            _dirSize[i] = U32(opt + 100 + i * 8);
+            this._dirRva[i] = this.U32(opt + 96 + i * 8);
+            this._dirSize[i] = this.U32(opt + 100 + i * 8);
         }
-        ExportDirRva = _dirRva[0];
-        TlsDirRva = _dirRva[9];
+        this.ExportDirRva = this._dirRva[0];
+        this.TlsDirRva = this._dirRva[9];
 
         int sec = opt + optSize;
         for (int i = 0; i < nSections; i++, sec += 40)
         {
-            var name = Encoding.ASCII.GetString(_file, sec, 8).TrimEnd('\0');
-            Sections.Add(new PeSection
+            var name = Encoding.ASCII.GetString(this._file, sec, 8).TrimEnd('\0');
+            this.Sections.Add(new PeSection
             {
                 Name = name,
-                VirtualSize = U32(sec + 8),
-                VirtualAddress = U32(sec + 12),
-                RawSize = U32(sec + 16),
-                RawOffset = U32(sec + 20),
-                Characteristics = U32(sec + 36),
+                VirtualSize = this.U32(sec + 8),
+                VirtualAddress = this.U32(sec + 12),
+                RawSize = this.U32(sec + 16),
+                RawOffset = this.U32(sec + 20),
+                Characteristics = this.U32(sec + 36),
             });
         }
     }
 
-    ushort U16(int off) => BinaryPrimitives.ReadUInt16LittleEndian(_file.AsSpan(off));
-    uint U32(int off) => BinaryPrimitives.ReadUInt32LittleEndian(_file.AsSpan(off));
+    ushort U16(int off) => BinaryPrimitives.ReadUInt16LittleEndian(this._file.AsSpan(off));
+    uint U32(int off) => BinaryPrimitives.ReadUInt32LittleEndian(this._file.AsSpan(off));
 
     /// <summary>Maps headers and sections, relocates if necessary and collects the imports.</summary>
     public void Map(AddressSpace space, string name)
     {
-        uint size = AddressSpace.AlignUp(SizeOfImage, Memory.PageSize);
-        uint b = space.Allocate(PreferredBase, size, true, 0x40, AddressSpace.MEM_IMAGE, name);
+        uint size = AddressSpace.AlignUp(this.SizeOfImage, Memory.PageSize);
+        uint b = space.Allocate(this.PreferredBase, size, true, 0x40, AddressSpace.MEM_IMAGE, name);
         if (b == 0)
         {
-            if (_dirRva[5] == 0 || (Characteristics & 0x0001) != 0)
+            if (this._dirRva[5] == 0 || (this.Characteristics & 0x0001) != 0)
             {
-                throw new BadImageFormatException($"Image cannot be loaded at 0x{PreferredBase:X8} and has no relocations.");
+                throw new BadImageFormatException($"Image cannot be loaded at 0x{this.PreferredBase:X8} and has no relocations.");
             }
 
             b = space.Allocate(0, size, true, 0x40, AddressSpace.MEM_IMAGE, name);
         }
-        ImageBase = b;
+        this.ImageBase = b;
         var mem = space.Mem;
-        mem.Write(b, _file.AsSpan(0, (int)Math.Min(_sizeOfHeaders, (uint)_file.Length)));
-        foreach (var s in Sections)
+        mem.Write(b, this._file.AsSpan(0, (int)Math.Min(this._sizeOfHeaders, (uint)this._file.Length)));
+        foreach (var s in this.Sections)
         {
             uint n = s.VirtualSize == 0 ? s.RawSize : Math.Min(s.RawSize, s.VirtualSize);
-            if (s.RawOffset != 0 && n > 0 && s.RawOffset < _file.Length)
+            if (s.RawOffset != 0 && n > 0 && s.RawOffset < this._file.Length)
             {
-                mem.Write(b + s.VirtualAddress, _file.AsSpan((int)s.RawOffset, (int)Math.Min(n, (uint)_file.Length - s.RawOffset)));
+                mem.Write(b + s.VirtualAddress, this._file.AsSpan((int)s.RawOffset, (int)Math.Min(n, (uint)this._file.Length - s.RawOffset)));
             }
         }
-        if (ImageBase != PreferredBase)
+        if (this.ImageBase != this.PreferredBase)
         {
-            ApplyRelocations(mem, ImageBase - PreferredBase);
+            this.ApplyRelocations(mem, this.ImageBase - this.PreferredBase);
         }
 
-        ReadImports(mem);
-        ReadDelayImports(mem);
+        this.ReadImports(mem);
+        this.ReadDelayImports(mem);
     }
 
     void ApplyRelocations(Memory mem, uint delta)
     {
-        uint p = ImageBase + _dirRva[5], end = p + _dirSize[5];
+        uint p = this.ImageBase + this._dirRva[5], end = p + this._dirSize[5];
         while (p < end)
         {
             uint pageRva = mem.Read32(p), blockSize = mem.Read32(p + 4);
@@ -167,7 +167,7 @@ public sealed class PeImage
             {
                 ushort entry = mem.Read16(e);
                 int type = entry >> 12;
-                uint addr = ImageBase + pageRva + (uint)(entry & 0xFFF);
+                uint addr = this.ImageBase + pageRva + (uint)(entry & 0xFFF);
                 switch (type)
                 {
                     case 0: break;
@@ -187,14 +187,14 @@ public sealed class PeImage
     /// </summary>
     void ReadDelayImports(Memory mem)
     {
-        if (_dirRva[13] == 0)
+        if (this._dirRva[13] == 0)
         {
             return;
         }
 
         try
         {
-            for (uint d = ImageBase + _dirRva[13]; ; d += 32)
+            for (uint d = this.ImageBase + this._dirRva[13]; ; d += 32)
             {
                 uint attrs = mem.Read32(d), nameRef = mem.Read32(d + 4), iatRef = mem.Read32(d + 12), intRef = mem.Read32(d + 16);
                 if (nameRef == 0)
@@ -202,7 +202,7 @@ public sealed class PeImage
                     break;
                 }
 
-                uint Va(uint v) => (attrs & 1) != 0 ? ImageBase + v : v;
+                uint Va(uint v) => (attrs & 1) != 0 ? this.ImageBase + v : v;
                 string dll = mem.ReadAnsi(Va(nameRef));
                 for (uint i = 0; ; i++)
                 {
@@ -223,7 +223,7 @@ public sealed class PeImage
                         imp.Ordinal = mem.Read16(hint);
                         imp.Name = mem.ReadAnsi(hint + 2);
                     }
-                    DelayImports.Add(imp);
+                    this.DelayImports.Add(imp);
                 }
             }
         }
@@ -232,12 +232,12 @@ public sealed class PeImage
 
     void ReadImports(Memory mem)
     {
-        if (_dirRva[1] == 0)
+        if (this._dirRva[1] == 0)
         {
             return;
         }
 
-        for (uint d = ImageBase + _dirRva[1]; ; d += 20)
+        for (uint d = this.ImageBase + this._dirRva[1]; ; d += 20)
         {
             uint ilt = mem.Read32(d), nameRva = mem.Read32(d + 12), iat = mem.Read32(d + 16);
             if (nameRva == 0 && iat == 0)
@@ -245,8 +245,8 @@ public sealed class PeImage
                 break;
             }
 
-            string dll = mem.ReadAnsi(ImageBase + nameRva);
-            uint lookup = ImageBase + (ilt != 0 ? ilt : iat);
+            string dll = mem.ReadAnsi(this.ImageBase + nameRva);
+            uint lookup = this.ImageBase + (ilt != 0 ? ilt : iat);
             for (uint i = 0; ; i++)
             {
                 uint entry = mem.Read32(lookup + i * 4);
@@ -255,17 +255,17 @@ public sealed class PeImage
                     break;
                 }
 
-                var imp = new PeImport { Dll = dll, IatAddress = ImageBase + iat + i * 4 };
+                var imp = new PeImport { Dll = dll, IatAddress = this.ImageBase + iat + i * 4 };
                 if ((entry & 0x80000000) != 0)
                 {
                     imp.Ordinal = (ushort)entry;
                 }
                 else
                 {
-                    imp.Ordinal = mem.Read16(ImageBase + entry);
-                    imp.Name = mem.ReadAnsi(ImageBase + entry + 2);
+                    imp.Ordinal = mem.Read16(this.ImageBase + entry);
+                    imp.Name = mem.ReadAnsi(this.ImageBase + entry + 2);
                 }
-                Imports.Add(imp);
+                this.Imports.Add(imp);
             }
         }
     }

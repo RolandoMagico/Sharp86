@@ -18,14 +18,14 @@ public static partial class Winmm
         public uint Instance { get; } = instance;
         public readonly Queue<(uint header, long end)> Pending = new();
 
-        public bool HasDueWork => Pending.Count > 0 && Pending.Peek().end <= Stream.PlayedBytes;
+        public bool HasDueWork => this.Pending.Count > 0 && this.Pending.Peek().end <= this.Stream.PlayedBytes;
 
         public void Poll()
         {
-            long played = Stream.PlayedBytes;
-            while (Pending.Count > 0 && Pending.Peek().end <= played)
+            long played = this.Stream.PlayedBytes;
+            while (this.Pending.Count > 0 && this.Pending.Peek().end <= played)
             {
-                Complete(Pending.Dequeue().header);
+                this.Complete(this.Pending.Dequeue().header);
             }
         }
 
@@ -33,7 +33,7 @@ public static partial class Winmm
         public void Complete(uint header)
         {
             M.Write32(header + 16, (M.Read32(header + 16) & ~WHDR_INQUEUE) | WHDR_DONE);
-            Notify(Flags, Callback, Handle, WOM_DONE, Instance, header, 0);
+            Notify(this.Flags, this.Callback, this.Handle, WOM_DONE, this.Instance, header, 0);
         }
     }
 

@@ -12,11 +12,11 @@ public sealed record LocaleData(
     string Days, string Months)
 {
     /// <summary>Day names Monday..Sunday (as Windows LOCALE_SDAYNAME1..7).</summary>
-    public string[] DayNames => Days.Split('|');
+    public string[] DayNames => this.Days.Split('|');
     /// <summary>Month names January..December.</summary>
-    public string[] MonthNames => Months.Split('|');
-    public string LanguageCode => Name[..2];
-    public string CountryIso => Name[3..];
+    public string[] MonthNames => this.Months.Split('|');
+    public string LanguageCode => this.Name[..2];
+    public string CountryIso => this.Name[3..];
 }
 
 /// <summary>The locales Sharp86 can report, and detection of the host's language.</summary>

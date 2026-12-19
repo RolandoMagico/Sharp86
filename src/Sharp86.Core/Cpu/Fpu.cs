@@ -19,49 +19,49 @@ public sealed partial class X86Cpu
     const ushort C2 = 0x400;
     const ushort C3 = 0x4000;
 
-    public ushort FpuStatus => (ushort)((_fswFlags & ~0x3800) | (_top << 11));
+    public ushort FpuStatus => (ushort)((this._fswFlags & ~0x3800) | (this._top << 11));
 
-    ref double ST(int i) => ref _st[(_top + i) & 7];
+    ref double ST(int i) => ref this._st[(this._top + i) & 7];
 
     public void FpuPush(double v)
     {
-        _top = (_top - 1) & 7;
-        _st[_top] = v;
-        _stEmpty[_top] = false;
+        this._top = (this._top - 1) & 7;
+        this._st[this._top] = v;
+        this._stEmpty[this._top] = false;
     }
 
     public double FpuPop()
     {
-        double v = _st[_top];
-        _stEmpty[_top] = true;
-        _top = (_top + 1) & 7;
+        double v = this._st[this._top];
+        this._stEmpty[this._top] = true;
+        this._top = (this._top + 1) & 7;
         return v;
     }
 
-    public double FpuTop => ST(0);
-    public int FpuDepth => _stEmpty.Count(e => !e);
+    public double FpuTop => this.ST(0);
+    public int FpuDepth => this._stEmpty.Count(e => !e);
 
     void SetCC(bool c0, bool c1, bool c2, bool c3)
     {
-        _fswFlags = (ushort)(_fswFlags & ~(C0 | C1 | C2 | C3));
+        this._fswFlags = (ushort)(this._fswFlags & ~(C0 | C1 | C2 | C3));
         if (c0)
         {
-            _fswFlags |= C0;
+            this._fswFlags |= C0;
         }
 
         if (c1)
         {
-            _fswFlags |= C1;
+            this._fswFlags |= C1;
         }
 
         if (c2)
         {
-            _fswFlags |= C2;
+            this._fswFlags |= C2;
         }
 
         if (c3)
         {
-            _fswFlags |= C3;
+            this._fswFlags |= C3;
         }
     }
 
@@ -69,46 +69,46 @@ public sealed partial class X86Cpu
     {
         if (double.IsNaN(a) || double.IsNaN(b))
         {
-            SetCC(true, false, true, true);
+            this.SetCC(true, false, true, true);
         }
         else if (a > b)
         {
-            SetCC(false, false, false, false);
+            this.SetCC(false, false, false, false);
         }
         else if (a < b)
         {
-            SetCC(true, false, false, false);
+            this.SetCC(true, false, false, false);
         }
         else
         {
-            SetCC(false, false, false, true);
+            this.SetCC(false, false, false, true);
         }
     }
 
     void FCompareEflags(double a, double b)
     {
-        OF = SF = AF = false;
+        this.OF = this.SF = this.AF = false;
         if (double.IsNaN(a) || double.IsNaN(b))
         {
-            ZF = PF = CF = true;
+            this.ZF = this.PF = this.CF = true;
         }
         else if (a > b)
         {
-            ZF = PF = CF = false;
+            this.ZF = this.PF = this.CF = false;
         }
         else if (a < b)
         {
-            ZF = PF = false;
-            CF = true;
+            this.ZF = this.PF = false;
+            this.CF = true;
         }
         else
         {
-            ZF = true;
-            PF = CF = false;
+            this.ZF = true;
+            this.PF = this.CF = false;
         }
     }
 
-    double RoundByControl(double v) => ((FpuControl >> 10) & 3) switch
+    double RoundByControl(double v) => ((this.FpuControl >> 10) & 3) switch
     {
         0 => Math.Round(v, MidpointRounding.ToEven),
         1 => Math.Floor(v),
@@ -123,7 +123,7 @@ public sealed partial class X86Cpu
             return indefinite;
         }
 
-        double r = truncate ? Math.Truncate(v) : RoundByControl(v);
+        double r = truncate ? Math.Truncate(v) : this.RoundByControl(v);
         if (r < min || r > max)
         {
             return indefinite;
@@ -191,18 +191,18 @@ public sealed partial class X86Cpu
         return (0x8000000000000000 | (frac << 11), (ushort)(sign | (exp - 1023 + 16383)));
     }
 
-    double ReadExtended(uint a) => FromExtended(Mem.Read64(a), Mem.Read16(a + 8));
+    double ReadExtended(uint a) => FromExtended(this.Mem.Read64(a), this.Mem.Read16(a + 8));
     void WriteExtended(uint a, double v)
     {
         var (m, e) = ToExtended(v);
-        Mem.Write64(a, m);
-        Mem.Write16(a + 8, e);
+        this.Mem.Write64(a, m);
+        this.Mem.Write16(a + 8, e);
     }
 
-    double ReadF32(uint a) => BitConverter.UInt32BitsToSingle(Mem.Read32(a));
-    double ReadF64(uint a) => BitConverter.UInt64BitsToDouble(Mem.Read64(a));
-    void WriteF32(uint a, double v) => Mem.Write32(a, BitConverter.SingleToUInt32Bits((float)v));
-    void WriteF64(uint a, double v) => Mem.Write64(a, BitConverter.DoubleToUInt64Bits(v));
+    double ReadF32(uint a) => BitConverter.UInt32BitsToSingle(this.Mem.Read32(a));
+    double ReadF64(uint a) => BitConverter.UInt64BitsToDouble(this.Mem.Read64(a));
+    void WriteF32(uint a, double v) => this.Mem.Write32(a, BitConverter.SingleToUInt32Bits((float)v));
+    void WriteF64(uint a, double v) => this.Mem.Write64(a, BitConverter.DoubleToUInt64Bits(v));
 
     ushort TagWord()
     {
@@ -210,15 +210,15 @@ public sealed partial class X86Cpu
         for (int i = 0; i < 8; i++)
         {
             int tag;
-            if (_stEmpty[i])
+            if (this._stEmpty[i])
             {
                 tag = 3;
             }
-            else if (_st[i] == 0)
+            else if (this._st[i] == 0)
             {
                 tag = 1;
             }
-            else if (double.IsNaN(_st[i]) || double.IsInfinity(_st[i]))
+            else if (double.IsNaN(this._st[i]) || double.IsInfinity(this._st[i]))
             {
                 tag = 2;
             }
@@ -236,193 +236,193 @@ public sealed partial class X86Cpu
     {
         for (int i = 0; i < 8; i++)
         {
-            _stEmpty[i] = ((tw >> (i * 2)) & 3) == 3;
+            this._stEmpty[i] = ((tw >> (i * 2)) & 3) == 3;
         }
     }
 
     void FInit()
     {
-        FpuControl = 0x037F;
-        _fswFlags = 0;
-        _top = 0;
+        this.FpuControl = 0x037F;
+        this._fswFlags = 0;
+        this._top = 0;
         for (int i = 0; i < 8; i++)
         {
-            _stEmpty[i] = true;
-            _st[i] = 0;
+            this._stEmpty[i] = true;
+            this._st[i] = 0;
         }
     }
 
     void FStoreEnv(uint a)
     {
-        Mem.Write32(a, FpuControl);
-        Mem.Write32(a + 4, FpuStatus);
-        Mem.Write32(a + 8, TagWord());
+        this.Mem.Write32(a, this.FpuControl);
+        this.Mem.Write32(a + 4, this.FpuStatus);
+        this.Mem.Write32(a + 8, this.TagWord());
         for (uint i = 12; i < 28; i += 4)
         {
-            Mem.Write32(a + i, 0);
+            this.Mem.Write32(a + i, 0);
         }
     }
 
     void FLoadEnv(uint a)
     {
-        FpuControl = Mem.Read16(a);
-        ushort sw = Mem.Read16(a + 4);
-        _top = (sw >> 11) & 7;
-        _fswFlags = (ushort)(sw & ~0x3800);
-        SetTagWord(Mem.Read16(a + 8));
+        this.FpuControl = this.Mem.Read16(a);
+        ushort sw = this.Mem.Read16(a + 4);
+        this._top = (sw >> 11) & 7;
+        this._fswFlags = (ushort)(sw & ~0x3800);
+        this.SetTagWord(this.Mem.Read16(a + 8));
     }
 
     void FxSave(uint a)
     {
-        Mem.Fill(a, 0, 512);
-        Mem.Write16(a, FpuControl);
-        Mem.Write16(a + 2, FpuStatus);
+        this.Mem.Fill(a, 0, 512);
+        this.Mem.Write16(a, this.FpuControl);
+        this.Mem.Write16(a + 2, this.FpuStatus);
         byte ftw = 0;
         for (int i = 0; i < 8; i++)
         {
-            if (!_stEmpty[i])
+            if (!this._stEmpty[i])
             {
                 ftw |= (byte)(1 << i);
             }
         }
 
-        Mem.Write8(a + 4, ftw);
-        Mem.Write32(a + 24, Mxcsr);
-        Mem.Write32(a + 28, 0xFFFF);
+        this.Mem.Write8(a + 4, ftw);
+        this.Mem.Write32(a + 24, this.Mxcsr);
+        this.Mem.Write32(a + 28, 0xFFFF);
         for (int i = 0; i < 8; i++)
         {
-            WriteExtended(a + 32 + (uint)i * 16, ST(i));
+            this.WriteExtended(a + 32 + (uint)i * 16, this.ST(i));
         }
 
         for (int i = 0; i < 8; i++)
         {
-            Mem.Write(a + 160 + (uint)i * 16, Xmm(i));
+            this.Mem.Write(a + 160 + (uint)i * 16, this.Xmm(i));
         }
     }
 
     void FxRstor(uint a)
     {
-        FpuControl = Mem.Read16(a);
-        ushort sw = Mem.Read16(a + 2);
-        _top = (sw >> 11) & 7;
-        _fswFlags = (ushort)(sw & ~0x3800);
-        byte ftw = Mem.Read8(a + 4);
-        Mxcsr = Mem.Read32(a + 24);
+        this.FpuControl = this.Mem.Read16(a);
+        ushort sw = this.Mem.Read16(a + 2);
+        this._top = (sw >> 11) & 7;
+        this._fswFlags = (ushort)(sw & ~0x3800);
+        byte ftw = this.Mem.Read8(a + 4);
+        this.Mxcsr = this.Mem.Read32(a + 24);
         for (int i = 0; i < 8; i++)
         {
-            ST(i) = ReadExtended(a + 32 + (uint)i * 16);
+            this.ST(i) = this.ReadExtended(a + 32 + (uint)i * 16);
         }
 
         for (int i = 0; i < 8; i++)
         {
-            _stEmpty[i] = (ftw & (1 << i)) == 0;
+            this._stEmpty[i] = (ftw & (1 << i)) == 0;
         }
 
         for (int i = 0; i < 8; i++)
         {
-            Mem.Read(a + 160 + (uint)i * 16, Xmm(i));
+            this.Mem.Read(a + 160 + (uint)i * 16, this.Xmm(i));
         }
     }
 
     [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.AggressiveOptimization)]
     void ExecuteFpu(byte op)
     {
-        DecodeModRM();
-        int reg = _reg;
-        if (!_eIsReg)
+        this.DecodeModRM();
+        int reg = this._reg;
+        if (!this._eIsReg)
         {
-            uint a = _ea;
+            uint a = this._ea;
             switch (op)
             {
-                case 0xD8: FMemArith(reg, ReadF32(a)); return;
-                case 0xDC: FMemArith(reg, ReadF64(a)); return;
-                case 0xDA: FMemArith(reg, (int)Mem.Read32(a)); return;
-                case 0xDE: FMemArith(reg, (short)Mem.Read16(a)); return;
+                case 0xD8: this.FMemArith(reg, this.ReadF32(a)); return;
+                case 0xDC: this.FMemArith(reg, this.ReadF64(a)); return;
+                case 0xDA: this.FMemArith(reg, (int)this.Mem.Read32(a)); return;
+                case 0xDE: this.FMemArith(reg, (short)this.Mem.Read16(a)); return;
                 case 0xD9:
                     switch (reg)
                     {
-                        case 0: FpuPush(ReadF32(a)); return;
-                        case 2: WriteF32(a, ST(0)); return;
-                        case 3: WriteF32(a, FpuPop()); return;
-                        case 4: FLoadEnv(a); return;
-                        case 5: FpuControl = Mem.Read16(a); return;
-                        case 6: FStoreEnv(a); return;
-                        case 7: Mem.Write16(a, FpuControl); return;
+                        case 0: this.FpuPush(this.ReadF32(a)); return;
+                        case 2: this.WriteF32(a, this.ST(0)); return;
+                        case 3: this.WriteF32(a, this.FpuPop()); return;
+                        case 4: this.FLoadEnv(a); return;
+                        case 5: this.FpuControl = this.Mem.Read16(a); return;
+                        case 6: this.FStoreEnv(a); return;
+                        case 7: this.Mem.Write16(a, this.FpuControl); return;
                     }
                     break;
                 case 0xDB:
                     switch (reg)
                     {
-                        case 0: FpuPush((int)Mem.Read32(a)); return;
-                        case 1: Mem.Write32(a, (uint)ToInt(FpuPop(), true, int.MinValue, int.MaxValue, int.MinValue)); return;
-                        case 2: Mem.Write32(a, (uint)ToInt(ST(0), false, int.MinValue, int.MaxValue, int.MinValue)); return;
-                        case 3: Mem.Write32(a, (uint)ToInt(FpuPop(), false, int.MinValue, int.MaxValue, int.MinValue)); return;
-                        case 5: FpuPush(ReadExtended(a)); return;
-                        case 7: WriteExtended(a, FpuPop()); return;
+                        case 0: this.FpuPush((int)this.Mem.Read32(a)); return;
+                        case 1: this.Mem.Write32(a, (uint)this.ToInt(this.FpuPop(), true, int.MinValue, int.MaxValue, int.MinValue)); return;
+                        case 2: this.Mem.Write32(a, (uint)this.ToInt(this.ST(0), false, int.MinValue, int.MaxValue, int.MinValue)); return;
+                        case 3: this.Mem.Write32(a, (uint)this.ToInt(this.FpuPop(), false, int.MinValue, int.MaxValue, int.MinValue)); return;
+                        case 5: this.FpuPush(this.ReadExtended(a)); return;
+                        case 7: this.WriteExtended(a, this.FpuPop()); return;
                     }
                     break;
                 case 0xDD:
                     switch (reg)
                     {
-                        case 0: FpuPush(ReadF64(a)); return;
-                        case 1: Mem.Write64(a, (ulong)ToInt(FpuPop(), true, long.MinValue, long.MaxValue, long.MinValue)); return;
-                        case 2: WriteF64(a, ST(0)); return;
-                        case 3: WriteF64(a, FpuPop()); return;
+                        case 0: this.FpuPush(this.ReadF64(a)); return;
+                        case 1: this.Mem.Write64(a, (ulong)this.ToInt(this.FpuPop(), true, long.MinValue, long.MaxValue, long.MinValue)); return;
+                        case 2: this.WriteF64(a, this.ST(0)); return;
+                        case 3: this.WriteF64(a, this.FpuPop()); return;
                         case 4:
                             {
-                                FLoadEnv(a);
+                                this.FLoadEnv(a);
                                 for (int k = 0; k < 8; k++)
                                 {
-                                    ST(k) = ReadExtended(a + 28 + (uint)k * 10);
+                                    this.ST(k) = this.ReadExtended(a + 28 + (uint)k * 10);
                                 }
 
                                 return;
                             }
                         case 6:
                             {
-                                FStoreEnv(a);
+                                this.FStoreEnv(a);
                                 for (int k = 0; k < 8; k++)
                                 {
-                                    WriteExtended(a + 28 + (uint)k * 10, ST(k));
+                                    this.WriteExtended(a + 28 + (uint)k * 10, this.ST(k));
                                 }
 
-                                FInit();
+                                this.FInit();
                                 return;
                             }
-                        case 7: Mem.Write16(a, FpuStatus); return;
+                        case 7: this.Mem.Write16(a, this.FpuStatus); return;
                     }
                     break;
                 case 0xDF:
                     switch (reg)
                     {
-                        case 0: FpuPush((short)Mem.Read16(a)); return;
-                        case 1: Mem.Write16(a, (ushort)ToInt(FpuPop(), true, short.MinValue, short.MaxValue, short.MinValue)); return;
-                        case 2: Mem.Write16(a, (ushort)ToInt(ST(0), false, short.MinValue, short.MaxValue, short.MinValue)); return;
-                        case 3: Mem.Write16(a, (ushort)ToInt(FpuPop(), false, short.MinValue, short.MaxValue, short.MinValue)); return;
-                        case 5: FpuPush((long)Mem.Read64(a)); return;
-                        case 7: Mem.Write64(a, (ulong)ToInt(FpuPop(), false, long.MinValue, long.MaxValue, long.MinValue)); return;
+                        case 0: this.FpuPush((short)this.Mem.Read16(a)); return;
+                        case 1: this.Mem.Write16(a, (ushort)this.ToInt(this.FpuPop(), true, short.MinValue, short.MaxValue, short.MinValue)); return;
+                        case 2: this.Mem.Write16(a, (ushort)this.ToInt(this.ST(0), false, short.MinValue, short.MaxValue, short.MinValue)); return;
+                        case 3: this.Mem.Write16(a, (ushort)this.ToInt(this.FpuPop(), false, short.MinValue, short.MaxValue, short.MinValue)); return;
+                        case 5: this.FpuPush((long)this.Mem.Read64(a)); return;
+                        case 7: this.Mem.Write64(a, (ulong)this.ToInt(this.FpuPop(), false, long.MinValue, long.MaxValue, long.MinValue)); return;
                     }
                     break;
             }
-            throw Illegal("x87");
+            throw this.Illegal("x87");
         }
 
-        int i = _rm;
+        int i = this._rm;
         switch (op)
         {
             case 0xD8:
                 if (reg == 2)
                 {
-                    FCompare(ST(0), ST(i));
+                    this.FCompare(this.ST(0), this.ST(i));
                     return;
                 }
                 if (reg == 3)
                 {
-                    FCompare(ST(0), ST(i));
-                    FpuPop();
+                    this.FCompare(this.ST(0), this.ST(i));
+                    this.FpuPop();
                     return;
                 }
-                ST(0) = Arith(reg, ST(0), ST(i));
+                this.ST(0) = Arith(reg, this.ST(0), this.ST(i));
                 return;
             case 0xDC:
             case 0xDE:
@@ -431,24 +431,24 @@ public sealed partial class X86Cpu
                     {
                         if (op == 0xDE && reg == 3 && i == 1)
                         {
-                            FCompare(ST(0), ST(1));
-                            FpuPop();
-                            FpuPop();
+                            this.FCompare(this.ST(0), this.ST(1));
+                            this.FpuPop();
+                            this.FpuPop();
                             return;
                         } // FCOMPP
-                        FCompare(ST(0), ST(i));
+                        this.FCompare(this.ST(0), this.ST(i));
                         if (reg == 3)
                         {
-                            FpuPop();
+                            this.FpuPop();
                         }
 
                         return;
                     }
                     int r2 = reg switch { 4 => 5, 5 => 4, 6 => 7, 7 => 6, _ => reg };
-                    ST(i) = Arith(r2, ST(i), ST(0));
+                    this.ST(i) = Arith(r2, this.ST(i), this.ST(0));
                     if (op == 0xDE)
                     {
-                        FpuPop();
+                        this.FpuPop();
                     }
 
                     return;
@@ -458,127 +458,127 @@ public sealed partial class X86Cpu
                 {
                     case 0:
                         {
-                            double v = ST(i);
-                            FpuPush(v);
+                            double v = this.ST(i);
+                            this.FpuPush(v);
                             return;
                         }
-                    case 1: (ST(0), ST(i)) = (ST(i), ST(0)); return;
+                    case 1: (this.ST(0), this.ST(i)) = (this.ST(i), this.ST(0)); return;
                     case 2: return; // FNOP
                     case 3:
                         {
-                            double v = ST(0);
-                            ST(i) = v;
-                            FpuPop();
+                            double v = this.ST(0);
+                            this.ST(i) = v;
+                            this.FpuPop();
                             return;
                         }
                 }
                 switch (0xC0 | (reg << 3) | i)
                 {
-                    case 0xE0: ST(0) = -ST(0); return;
-                    case 0xE1: ST(0) = Math.Abs(ST(0)); return;
-                    case 0xE4: FCompare(ST(0), 0.0); return;
-                    case 0xE5: Fxam(); return;
-                    case 0xE8: FpuPush(1.0); return;
-                    case 0xE9: FpuPush(Math.Log2(10)); return;
-                    case 0xEA: FpuPush(Math.Log2(Math.E)); return;
-                    case 0xEB: FpuPush(Math.PI); return;
-                    case 0xEC: FpuPush(Math.Log10(2)); return;
-                    case 0xED: FpuPush(Math.Log(2)); return;
-                    case 0xEE: FpuPush(0.0); return;
-                    case 0xF0: ST(0) = Math.Pow(2, ST(0)) - 1; return;
+                    case 0xE0: this.ST(0) = -this.ST(0); return;
+                    case 0xE1: this.ST(0) = Math.Abs(this.ST(0)); return;
+                    case 0xE4: this.FCompare(this.ST(0), 0.0); return;
+                    case 0xE5: this.Fxam(); return;
+                    case 0xE8: this.FpuPush(1.0); return;
+                    case 0xE9: this.FpuPush(Math.Log2(10)); return;
+                    case 0xEA: this.FpuPush(Math.Log2(Math.E)); return;
+                    case 0xEB: this.FpuPush(Math.PI); return;
+                    case 0xEC: this.FpuPush(Math.Log10(2)); return;
+                    case 0xED: this.FpuPush(Math.Log(2)); return;
+                    case 0xEE: this.FpuPush(0.0); return;
+                    case 0xF0: this.ST(0) = Math.Pow(2, this.ST(0)) - 1; return;
                     case 0xF1:
                         {
-                            double x = FpuPop();
-                            ST(0) = ST(0) * Math.Log2(x);
+                            double x = this.FpuPop();
+                            this.ST(0) = this.ST(0) * Math.Log2(x);
                             return;
                         }
-                    case 0xF2: ST(0) = Math.Tan(ST(0)); FpuPush(1.0); SetCC(false, false, false, false); return;
+                    case 0xF2: this.ST(0) = Math.Tan(this.ST(0)); this.FpuPush(1.0); this.SetCC(false, false, false, false); return;
                     case 0xF3:
                         {
-                            double x = FpuPop();
-                            ST(0) = Math.Atan2(ST(0), x);
+                            double x = this.FpuPop();
+                            this.ST(0) = Math.Atan2(this.ST(0), x);
                             return;
                         }
                     case 0xF4:
                         {
-                            double v = ST(0);
+                            double v = this.ST(0);
                             if (v == 0)
                             {
-                                ST(0) = double.NegativeInfinity;
-                                FpuPush(v);
+                                this.ST(0) = double.NegativeInfinity;
+                                this.FpuPush(v);
                                 return;
                             }
                             int e = Math.ILogB(v);
-                            ST(0) = e;
-                            FpuPush(Math.ScaleB(v, -e));
+                            this.ST(0) = e;
+                            this.FpuPush(Math.ScaleB(v, -e));
                             return;
                         }
                     case 0xF5:
                     case 0xF8:
                         {
-                            double a = ST(0), b = ST(1);
+                            double a = this.ST(0), b = this.ST(1);
                             double q = Math.Truncate(a / b);
-                            ST(0) = (reg << 3 | i) == 0x35 ? Math.IEEERemainder(a, b) : a % b;
+                            this.ST(0) = (reg << 3 | i) == 0x35 ? Math.IEEERemainder(a, b) : a % b;
                             long qi = double.IsFinite(q) ? (long)Math.Abs(q) : 0;
-                            SetCC((qi & 4) != 0, (qi & 1) != 0, false, (qi & 2) != 0);
+                            this.SetCC((qi & 4) != 0, (qi & 1) != 0, false, (qi & 2) != 0);
                             return;
                         }
-                    case 0xF6: _top = (_top - 1) & 7; return;
-                    case 0xF7: _top = (_top + 1) & 7; return;
+                    case 0xF6: this._top = (this._top - 1) & 7; return;
+                    case 0xF7: this._top = (this._top + 1) & 7; return;
                     case 0xF9:
                         {
-                            double x = FpuPop();
-                            ST(0) = ST(0) * Math.Log2(x + 1);
+                            double x = this.FpuPop();
+                            this.ST(0) = this.ST(0) * Math.Log2(x + 1);
                             return;
                         }
-                    case 0xFA: ST(0) = Math.Sqrt(ST(0)); return;
+                    case 0xFA: this.ST(0) = Math.Sqrt(this.ST(0)); return;
                     case 0xFB:
                         {
-                            double v = ST(0);
-                            ST(0) = Math.Sin(v);
-                            FpuPush(Math.Cos(v));
-                            SetCC(false, false, false, false);
+                            double v = this.ST(0);
+                            this.ST(0) = Math.Sin(v);
+                            this.FpuPush(Math.Cos(v));
+                            this.SetCC(false, false, false, false);
                             return;
                         }
-                    case 0xFC: ST(0) = RoundByControl(ST(0)); return;
-                    case 0xFD: ST(0) = Math.ScaleB(ST(0), (int)Math.Truncate(ST(1))); return;
-                    case 0xFE: ST(0) = Math.Sin(ST(0)); SetCC(false, false, false, false); return;
-                    case 0xFF: ST(0) = Math.Cos(ST(0)); SetCC(false, false, false, false); return;
+                    case 0xFC: this.ST(0) = this.RoundByControl(this.ST(0)); return;
+                    case 0xFD: this.ST(0) = Math.ScaleB(this.ST(0), (int)Math.Truncate(this.ST(1))); return;
+                    case 0xFE: this.ST(0) = Math.Sin(this.ST(0)); this.SetCC(false, false, false, false); return;
+                    case 0xFF: this.ST(0) = Math.Cos(this.ST(0)); this.SetCC(false, false, false, false); return;
                 }
                 break;
             case 0xDA:
                 switch (reg)
                 {
                     case 0:
-                        if (CF)
+                        if (this.CF)
                         {
-                            ST(0) = ST(i);
+                            this.ST(0) = this.ST(i);
                         }
                         return;
                     case 1:
-                        if (ZF)
+                        if (this.ZF)
                         {
-                            ST(0) = ST(i);
+                            this.ST(0) = this.ST(i);
                         }
                         return;
                     case 2:
-                        if (CF || ZF)
+                        if (this.CF || this.ZF)
                         {
-                            ST(0) = ST(i);
+                            this.ST(0) = this.ST(i);
                         }
                         return;
                     case 3:
-                        if (PF)
+                        if (this.PF)
                         {
-                            ST(0) = ST(i);
+                            this.ST(0) = this.ST(i);
                         }
                         return;
                     case 5:
                         if (i == 1)
                         {
-                            FCompare(ST(0), ST(1));
-                            FpuPop();
-                            FpuPop();
+                            this.FCompare(this.ST(0), this.ST(1));
+                            this.FpuPop();
+                            this.FpuPop();
                             return;
                         }
                         break;
@@ -588,52 +588,52 @@ public sealed partial class X86Cpu
                 switch (reg)
                 {
                     case 0:
-                        if (!CF)
+                        if (!this.CF)
                         {
-                            ST(0) = ST(i);
+                            this.ST(0) = this.ST(i);
                         }
                         return;
                     case 1:
-                        if (!ZF)
+                        if (!this.ZF)
                         {
-                            ST(0) = ST(i);
+                            this.ST(0) = this.ST(i);
                         }
                         return;
                     case 2:
-                        if (!CF && !ZF)
+                        if (!this.CF && !this.ZF)
                         {
-                            ST(0) = ST(i);
+                            this.ST(0) = this.ST(i);
                         }
                         return;
                     case 3:
-                        if (!PF)
+                        if (!this.PF)
                         {
-                            ST(0) = ST(i);
+                            this.ST(0) = this.ST(i);
                         }
                         return;
                     case 4:
                         if (i == 2)
                         {
-                            _fswFlags &= 0x7F00;
+                            this._fswFlags &= 0x7F00;
                             return;
                         } // FNCLEX
                         if (i == 3)
                         {
-                            FInit();
+                            this.FInit();
                             return;
                         }
                         return; // FENI/FDISI/FSETPM: NOP
-                    case 5: case 6: FCompareEflags(ST(0), ST(i)); return; // FUCOMI / FCOMI
+                    case 5: case 6: this.FCompareEflags(this.ST(0), this.ST(i)); return; // FUCOMI / FCOMI
                 }
                 break;
             case 0xDD:
                 switch (reg)
                 {
-                    case 0: _stEmpty[(_top + i) & 7] = true; return; // FFREE
-                    case 2: ST(i) = ST(0); return;
-                    case 3: ST(i) = ST(0); FpuPop(); return;
-                    case 4: FCompare(ST(0), ST(i)); return;
-                    case 5: FCompare(ST(0), ST(i)); FpuPop(); return;
+                    case 0: this._stEmpty[(this._top + i) & 7] = true; return; // FFREE
+                    case 2: this.ST(i) = this.ST(0); return;
+                    case 3: this.ST(i) = this.ST(0); this.FpuPop(); return;
+                    case 4: this.FCompare(this.ST(0), this.ST(i)); return;
+                    case 5: this.FCompare(this.ST(0), this.ST(i)); this.FpuPop(); return;
                 }
                 break;
             case 0xDF:
@@ -642,61 +642,61 @@ public sealed partial class X86Cpu
                     case 4:
                         if (i == 0)
                         {
-                            SetReg(EAX, 2, FpuStatus);
+                            this.SetReg(EAX, 2, this.FpuStatus);
                             return;
                         }
                         break;
-                    case 5: case 6: FCompareEflags(ST(0), ST(i)); FpuPop(); return; // FUCOMIP / FCOMIP
-                    case 0: _stEmpty[(_top + i) & 7] = true; FpuPop(); return; // FFREEP
+                    case 5: case 6: this.FCompareEflags(this.ST(0), this.ST(i)); this.FpuPop(); return; // FUCOMIP / FCOMIP
+                    case 0: this._stEmpty[(this._top + i) & 7] = true; this.FpuPop(); return; // FFREEP
                 }
                 break;
         }
-        throw Illegal("x87");
+        throw this.Illegal("x87");
     }
 
     void FMemArith(int reg, double m)
     {
         if (reg == 2)
         {
-            FCompare(ST(0), m);
+            this.FCompare(this.ST(0), m);
             return;
         }
         if (reg == 3)
         {
-            FCompare(ST(0), m);
-            FpuPop();
+            this.FCompare(this.ST(0), m);
+            this.FpuPop();
             return;
         }
-        ST(0) = Arith(reg, ST(0), m);
+        this.ST(0) = Arith(reg, this.ST(0), m);
     }
 
     void Fxam()
     {
-        double v = ST(0);
+        double v = this.ST(0);
         bool neg = double.IsNegative(v);
-        if (_stEmpty[_top])
+        if (this._stEmpty[this._top])
         {
-            SetCC(true, neg, false, true);
+            this.SetCC(true, neg, false, true);
         }
         else if (double.IsNaN(v))
         {
-            SetCC(true, neg, false, false);
+            this.SetCC(true, neg, false, false);
         }
         else if (double.IsInfinity(v))
         {
-            SetCC(true, neg, true, false);
+            this.SetCC(true, neg, true, false);
         }
         else if (v == 0)
         {
-            SetCC(false, neg, false, true);
+            this.SetCC(false, neg, false, true);
         }
         else if (double.IsSubnormal(v))
         {
-            SetCC(false, neg, true, true);
+            this.SetCC(false, neg, true, true);
         }
         else
         {
-            SetCC(false, neg, true, false);
+            this.SetCC(false, neg, true, false);
         }
     }
 }

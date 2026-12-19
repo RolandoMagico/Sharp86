@@ -479,7 +479,7 @@ public static class CFormat
             int c = get();
             if (c >= 0)
             {
-                Consumed++;
+                this.Consumed++;
             }
 
             return c;
@@ -489,7 +489,7 @@ public static class CFormat
             if (c >= 0)
             {
                 unget(c);
-                Consumed--;
+                this.Consumed--;
             }
         }
         public int Peek()

@@ -10,16 +10,16 @@ public sealed class HandleTable
 
     public uint Add(object o)
     {
-        uint h = _next;
-        _next += 4;
-        _map[h] = o;
+        uint h = this._next;
+        this._next += 4;
+        this._map[h] = o;
         return h;
     }
-    public object? Get(uint h) => _map.TryGetValue(h, out var o) ? o : null;
-    public T? Get<T>(uint h) where T : class => Get(h) as T;
+    public object? Get(uint h) => this._map.TryGetValue(h, out var o) ? o : null;
+    public T? Get<T>(uint h) where T : class => this.Get(h) as T;
     public bool Close(uint h)
     {
-        if (!_map.Remove(h, out var o))
+        if (!this._map.Remove(h, out var o))
         {
             return false;
         }
@@ -99,8 +99,8 @@ public sealed class ConsoleIO
 
     public ConsoleIO()
     {
-        _decOut = Enc(_outputCp).GetDecoder();
-        _decErr = Enc(_outputCp).GetDecoder();
+        this._decOut = Enc(this._outputCp).GetDecoder();
+        this._decErr = Enc(this._outputCp).GetDecoder();
     }
 
     public static Encoding Enc(uint cp)
@@ -119,25 +119,25 @@ public sealed class ConsoleIO
     {
         get
         {
-            return _outputCp;
+            return this._outputCp;
         }
 
         set
         {
-            _outputCp = value;
-            _decOut = Enc(value).GetDecoder();
-            _decErr = Enc(value).GetDecoder();
+            this._outputCp = value;
+            this._decOut = Enc(value).GetDecoder();
+            this._decErr = Enc(value).GetDecoder();
         }
     }
 
-    public uint InputCodePage { get => _inputCp; set => _inputCp = value; }
+    public uint InputCodePage { get => this._inputCp; set => this._inputCp = value; }
 
     public void Write(bool err, ReadOnlySpan<byte> data)
     {
-        var dec = err ? _decErr : _decOut;
+        var dec = err ? this._decErr : this._decOut;
         var chars = new char[dec.GetCharCount(data, false)];
         dec.GetChars(data, chars, false);
-        WriteText(err, new string(chars));
+        this.WriteText(err, new string(chars));
     }
 
     public void WriteText(bool err, string s)
@@ -146,39 +146,39 @@ public sealed class ConsoleIO
         var bytes = Encoding.UTF8.GetBytes(s);
         if (err)
         {
-            Flush();
-            _err.Write(bytes);
-            _err.Flush();
+            this.Flush();
+            this._err.Write(bytes);
+            this._err.Flush();
             return;
         }
-        _outBuf.Write(bytes);
-        if (s.Contains('\n') || _outBuf.Length > 8192)
+        this._outBuf.Write(bytes);
+        if (s.Contains('\n') || this._outBuf.Length > 8192)
         {
-            Flush();
+            this.Flush();
         }
     }
 
     public void Flush()
     {
-        if (_outBuf.Length == 0)
+        if (this._outBuf.Length == 0)
         {
             return;
         }
 
-        _out.Write(_outBuf.GetBuffer(), 0, (int)_outBuf.Length);
-        _out.Flush();
-        _outBuf.SetLength(0);
+        this._out.Write(this._outBuf.GetBuffer(), 0, (int)this._outBuf.Length);
+        this._out.Flush();
+        this._outBuf.SetLength(0);
     }
 
     /// <summary>Reads up to count bytes (line by line, in the input code page, line end as \r\n as on Windows).</summary>
     public int Read(Span<byte> buffer, bool crlf = true)
     {
-        Flush();
-        if (_pendingInput.Count == 0 && !InputEof)
+        this.Flush();
+        if (this._pendingInput.Count == 0 && !this.InputEof)
         {
             var line = new List<byte>();
             int b;
-            while ((b = _in.ReadByte()) >= 0)
+            while ((b = this._in.ReadByte()) >= 0)
             {
                 line.Add((byte)b);
                 if (b == '\n')
@@ -188,7 +188,7 @@ public sealed class ConsoleIO
             }
             if (b < 0 && line.Count == 0)
             {
-                InputEof = true;
+                this.InputEof = true;
             }
             else
             {
@@ -198,16 +198,16 @@ public sealed class ConsoleIO
                     text = text[..^1] + "\r\n";
                 }
 
-                foreach (var x in Enc(_inputCp).GetBytes(text))
+                foreach (var x in Enc(this._inputCp).GetBytes(text))
                 {
-                    _pendingInput.Enqueue(x);
+                    this._pendingInput.Enqueue(x);
                 }
             }
         }
         int n = 0;
-        while (n < buffer.Length && _pendingInput.Count > 0)
+        while (n < buffer.Length && this._pendingInput.Count > 0)
         {
-            buffer[n++] = _pendingInput.Dequeue();
+            buffer[n++] = this._pendingInput.Dequeue();
         }
 
         return n;
@@ -215,7 +215,7 @@ public sealed class ConsoleIO
 
     public void SetAttributes(ushort attr)
     {
-        Attributes = attr;
+        this.Attributes = attr;
         if (Console.IsOutputRedirected)
         {
             return;
@@ -224,10 +224,10 @@ public sealed class ConsoleIO
         int[] map = [0, 4, 2, 6, 1, 5, 3, 7]; // Windows BGR -> ANSI RGB
         int fg = map[attr & 7], bg = map[(attr >> 4) & 7];
         bool bright = (attr & 8) != 0, bgBright = (attr & 0x80) != 0;
-        WriteText(false, $"\u001b[0;{(bright ? 90 : 30) + fg};{(bgBright ? 100 : 40) + bg}m");
+        this.WriteText(false, $"\u001b[0;{(bright ? 90 : 30) + fg};{(bgBright ? 100 : 40) + bg}m");
         if (attr == 0x07)
         {
-            WriteText(false, "\u001b[0m");
+            this.WriteText(false, "\u001b[0m");
         }
     }
 }
@@ -242,11 +242,11 @@ public sealed class PathMapper
 
     public PathMapper(string cDrive)
     {
-        CDrive = Path.GetFullPath(cDrive);
-        Directory.CreateDirectory(CDrive);
+        this.CDrive = Path.GetFullPath(cDrive);
+        Directory.CreateDirectory(this.CDrive);
         foreach (var d in new[] { "windows/system32", "windows/temp", "users/public", "Program Files" })
         {
-            Directory.CreateDirectory(Path.Combine(CDrive, d));
+            Directory.CreateDirectory(Path.Combine(this.CDrive, d));
         }
     }
 
@@ -273,14 +273,14 @@ public sealed class PathMapper
         {
             char drive = char.ToUpperInvariant(s[0]);
             string rest = s[2..].TrimStart('/');
-            string root = drive == 'Z' ? "/" : CDrive;
+            string root = drive == 'Z' ? "/" : this.CDrive;
             return FixCase(Path.Combine(root, rest));
         }
         if (s.StartsWith('/'))
         {
             // "\foo" = root of the current drive
-            string cwdWin = ToWin(Directory.GetCurrentDirectory());
-            return ToHost(cwdWin[..2] + s);
+            string cwdWin = this.ToWin(Directory.GetCurrentDirectory());
+            return this.ToHost(cwdWin[..2] + s);
         }
         return FixCase(s);
     }
@@ -328,9 +328,9 @@ public sealed class PathMapper
     public string ToWin(string host)
     {
         string full = Path.GetFullPath(host);
-        if (full.StartsWith(CDrive, StringComparison.Ordinal))
+        if (full.StartsWith(this.CDrive, StringComparison.Ordinal))
         {
-            string rel = full[CDrive.Length..].TrimStart('/');
+            string rel = full[this.CDrive.Length..].TrimStart('/');
             return "C:\\" + rel.Replace('/', '\\');
         }
         return "Z:" + full.Replace('/', '\\');

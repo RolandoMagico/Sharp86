@@ -17,8 +17,8 @@ public readonly record struct ResId(ushort Id, string? Name)
     public static ResId Read(Memory mem, uint p, bool wide, Func<uint, string> readAnsi) =>
         (p >> 16) == 0 ? FromId((ushort)p) : FromString(wide ? mem.ReadUtf16(p) : readAnsi(p));
 
-    public bool IsId => Name == null;
-    public override string ToString() => Name ?? "#" + Id;
+    public bool IsId => this.Name == null;
+    public override string ToString() => this.Name ?? "#" + this.Id;
 }
 
 /// <summary>

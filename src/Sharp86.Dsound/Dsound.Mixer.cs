@@ -29,65 +29,65 @@ public static partial class Dsound
 
         public bool Open()
         {
-            if (_out != null)
+            if (this._out != null)
             {
                 return true;
             }
 
-            _out = E.Host.Audio.OpenStream(MixFormat);
-            return _out != null;
+            this._out = E.Host.Audio.OpenStream(MixFormat);
+            return this._out != null;
         }
 
         public void Add(SoundBuffer b)
         {
-            if (!_buffers.Contains(b))
+            if (!this._buffers.Contains(b))
             {
-                _buffers.Add(b);
+                this._buffers.Add(b);
             }
 
             E.Async.Register(this);
         }
-        public void Remove(SoundBuffer b) => _buffers.Remove(b);
+        public void Remove(SoundBuffer b) => this._buffers.Remove(b);
         public void StopAll()
         {
-            foreach (var b in _buffers)
+            foreach (var b in this._buffers)
             {
                 b.Playing = false;
             }
 
-            _buffers.Clear();
+            this._buffers.Clear();
         }
 
-        public double QueuedSeconds => _out == null ? 0 : (_out.SubmittedBytes - _out.PlayedBytes) / (double)MixFormat.BytesPerSecond;
+        public double QueuedSeconds => this._out == null ? 0 : (this._out.SubmittedBytes - this._out.PlayedBytes) / (double)MixFormat.BytesPerSecond;
 
         // Events that must happen when audio becomes audible (notifications, end of a one-shot buffer)
         readonly List<(long due, Action action)> _scheduled = [];
         static long NowMs => Environment.TickCount64;
 
         public void Schedule(double delaySeconds, Action action) =>
-            _scheduled.Add((NowMs + (long)Math.Round(delaySeconds * 1000), action));
+            this._scheduled.Add((NowMs + (long)Math.Round(delaySeconds * 1000), action));
 
-        bool Mixing => _buffers.Any(b => b.Playing && !b.Draining);
+        bool Mixing => this._buffers.Any(b => b.Playing && !b.Draining);
 
         public bool HasDueWork =>
-            _out != null && ((Mixing && QueuedSeconds < TargetLatency) || _scheduled.Any(s => s.due <= NowMs));
+            this._out != null && ((this.Mixing && this.QueuedSeconds < TargetLatency) || this._scheduled.Any(s => s.due <= NowMs));
 
         public void Poll()
         {
-            if (_out == null)
+            if (this._out == null)
             {
                 return;
             }
 
             int guard = 0;
-            while (QueuedSeconds < TargetLatency && Mixing && guard++ < 50)
+            while (this.QueuedSeconds < TargetLatency && this.Mixing && guard++ < 50)
             {
-                MixChunk();
+                this.MixChunk();
             }
 
             long now = NowMs;
-            var due = _scheduled.Where(s => s.due <= now).OrderBy(s => s.due).ToList();
-            _scheduled.RemoveAll(s => s.due <= now);
+            var due = this._scheduled.Where(s => s.due <= now).OrderBy(s => s.due).ToList();
+            this._scheduled.RemoveAll(s => s.due <= now);
             foreach (var (_, action) in due) action();
         }
 
@@ -95,9 +95,9 @@ public static partial class Dsound
         {
             var left = new float[ChunkFrames];
             var right = new float[ChunkFrames];
-            float masterGain = DbToGain(MasterVolume);
-            double queued = QueuedSeconds;
-            foreach (var b in _buffers.ToArray())
+            float masterGain = DbToGain(this.MasterVolume);
+            double queued = this.QueuedSeconds;
+            foreach (var b in this._buffers.ToArray())
             {
                 if (!b.Playing || b.Draining || b.IsPrimary || b.Frames == 0)
                 {
@@ -143,7 +143,7 @@ public static partial class Dsound
                     // The buffer stays "playing" until its last sample is audible
                     b.Draining = true;
                     int gen = b.Generation;
-                    Schedule(queued + (b.Size - startByte) / bytesPerSecond, () =>
+                    this.Schedule(queued + (b.Size - startByte) / bytesPerSecond, () =>
                     {
                         if (gen != b.Generation)
                         {
@@ -161,7 +161,7 @@ public static partial class Dsound
                 BitConverter.TryWriteBytes(pcm.AsSpan(i * 4), (short)Math.Clamp(left[i] * 32767f, -32768f, 32767f));
                 BitConverter.TryWriteBytes(pcm.AsSpan(i * 4 + 2), (short)Math.Clamp(right[i] * 32767f, -32768f, 32767f));
             }
-            _out!.Submit(pcm);
+            this._out!.Submit(pcm);
         }
     }
 }

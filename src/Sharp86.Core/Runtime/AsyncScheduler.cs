@@ -27,26 +27,26 @@ public sealed class AsyncScheduler(Emulator emu)
     bool _inService;
 
     /// <summary>True if at least one source is registered.</summary>
-    public bool Active => _sources.Count > 0;
+    public bool Active => this._sources.Count > 0;
 
     public void Register(IAsyncSource source)
     {
-        if (!_sources.Contains(source))
+        if (!this._sources.Contains(source))
         {
-            _sources.Add(source);
+            this._sources.Add(source);
         }
     }
-    public void Unregister(IAsyncSource source) => _sources.Remove(source);
+    public void Unregister(IAsyncSource source) => this._sources.Remove(source);
 
     public void Service()
     {
-        if (_inService || _sources.Count == 0)
+        if (this._inService || this._sources.Count == 0)
         {
             return;
         }
 
         IAsyncSource? due = null;
-        foreach (var s in _sources)
+        foreach (var s in this._sources)
         {
             if (s.HasDueWork)
             {
@@ -63,10 +63,10 @@ public sealed class AsyncScheduler(Emulator emu)
         var cpu = emu.Cpu;
         var regs = (uint[])cpu.R.Clone();
         uint eip = cpu.Eip, flags = cpu.Eflags, lastError = emu.LastError;
-        _inService = true;
+        this._inService = true;
         try
         {
-            foreach (var s in _sources.ToArray())
+            foreach (var s in this._sources.ToArray())
             {
                 if (s.HasDueWork)
                 {
@@ -76,7 +76,7 @@ public sealed class AsyncScheduler(Emulator emu)
         }
         finally
         {
-            _inService = false;
+            this._inService = false;
             Array.Copy(regs, cpu.R, 8);
             cpu.Eip = eip;
             cpu.Eflags = flags;
@@ -88,7 +88,7 @@ public sealed class AsyncScheduler(Emulator emu)
     public void Sleep(uint ms)
     {
         emu.Console.Flush();
-        if (!Active)
+        if (!this.Active)
         {
             if (ms > 0 && ms != uint.MaxValue)
             {
@@ -97,7 +97,7 @@ public sealed class AsyncScheduler(Emulator emu)
 
             return;
         }
-        WaitUntil(() => false, ms);
+        this.WaitUntil(() => false, ms);
     }
 
     /// <summary>
@@ -109,7 +109,7 @@ public sealed class AsyncScheduler(Emulator emu)
         long deadline = ms == uint.MaxValue ? long.MaxValue : Environment.TickCount64 + ms;
         while (true)
         {
-            Service();
+            this.Service();
             if (condition())
             {
                 return true;

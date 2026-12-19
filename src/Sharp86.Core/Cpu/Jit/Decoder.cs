@@ -7,7 +7,7 @@ sealed class Insn
 {
     public uint Addr;
     public int Len;
-    public uint Next => Addr + (uint)Len;
+    public uint Next => this.Addr + (uint)this.Len;
 
     public byte Op;          // first opcode byte (0x0F for two-byte opcodes)
     public byte Op2;         // second opcode byte after 0x0F
@@ -23,7 +23,7 @@ sealed class Insn
     public int Index = -1;
     public int Scale;
     public uint Disp;
-    public bool IsRegOperand => Mod == 3;
+    public bool IsRegOperand => this.Mod == 3;
 
     public uint Imm;         // first immediate (zero-extended raw value)
     public int ImmSize;
