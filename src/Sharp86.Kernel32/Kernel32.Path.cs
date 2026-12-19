@@ -23,7 +23,7 @@ public static partial class Kernel32
         var dirs = path != null ? path.Split(';', StringSplitOptions.RemoveEmptyEntries).ToList() : [E.Paths.ToWin(Path.GetDirectoryName(E.MainModule.HostPath)!), E.Paths.ToWin(Directory.GetCurrentDirectory()), @"C:\windows\system32", @"C:\windows"];
         var names = new List<string>
         {
-            file
+            file,
         };
         if (ext != null && !Path.HasExtension(file))
         {

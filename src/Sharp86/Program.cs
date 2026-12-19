@@ -183,7 +183,7 @@ public static class Program
             WindowsVersion = winver,
             Locale = locale,
             ApiAssemblies = ApiModules.All,
-            Host = host
+            Host = host,
         });
 
         if (imports)

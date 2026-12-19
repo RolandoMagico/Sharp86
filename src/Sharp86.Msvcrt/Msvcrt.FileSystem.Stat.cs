@@ -52,7 +52,7 @@ public static partial class Msvcrt
         {
             0 => 36,
             3 => 56,
-            _ => 48
+            _ => 48,
         };
         M.Fill(buf, 0, (uint)total);
         M.Write32(buf, 2); // st_dev (C:)
@@ -122,7 +122,7 @@ public static partial class Msvcrt
         {
             MatchCasing = MatchCasing.CaseInsensitive,
             MatchType = MatchType.Win32,
-            AttributesToSkip = 0
+            AttributesToSkip = 0,
         };
         list.AddRange(Directory.EnumerateFileSystemEntries(dir, pat == "*.*" ? "*" : pat, opts).Select(x => Path.GetFileName(x)));
         if (list.Count == 0)
@@ -135,7 +135,7 @@ public static partial class Msvcrt
         Finds[h] = new CrtFind
         {
             Entries = list,
-            Dir = dir
+            Dir = dir,
         };
         FillCrtFind(Finds[h], data, kind);
         return h;

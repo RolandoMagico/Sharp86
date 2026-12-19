@@ -17,7 +17,7 @@ public static partial class Kernel32
     {
         < 0 => -1,
         > 0 => 1,
-        _ => 0
+        _ => 0,
     };
 
     [Export]

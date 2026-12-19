@@ -239,7 +239,7 @@ public static partial class Kernel32
             {
                 ConsoleKind.In => Console.IsInputRedirected,
                 ConsoleKind.Out => Console.IsOutputRedirected,
-                _ => Console.IsErrorRedirected
+                _ => Console.IsErrorRedirected,
             };
             return redirected ? 3u : 2u; // FILE_TYPE_PIPE / FILE_TYPE_CHAR
         }

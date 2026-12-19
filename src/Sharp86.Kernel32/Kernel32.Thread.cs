@@ -24,7 +24,7 @@ public static partial class Kernel32
     {
         var t = new ThreadObject
         {
-            Id = NextThreadId += 4
+            Id = NextThreadId += 4,
         };
         uint h = E.Handles.Add(t);
         if (pId != 0)

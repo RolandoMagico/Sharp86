@@ -49,7 +49,7 @@ public static partial class Msvcrt
         {
             return new CrtFd
             {
-                Stream = Stream.Null
+                Stream = Stream.Null,
             };
         }
 
@@ -57,7 +57,7 @@ public static partial class Msvcrt
         {
             return new CrtFd
             {
-                Console = mode.StartsWith('r') ? ConsoleKind.In : ConsoleKind.Out
+                Console = mode.StartsWith('r') ? ConsoleKind.In : ConsoleKind.Out,
             };
         }
 
@@ -81,7 +81,7 @@ public static partial class Msvcrt
                 Stream = fs,
                 HostPath = host,
                 Text = !mode.Contains('b'),
-                Append = mode[0] == 'a'
+                Append = mode[0] == 'a',
             };
         }
         catch (Exception ex)

@@ -31,15 +31,15 @@ public static partial class Msvcrt
         IobBase = E.ProcessHeap.Alloc(FileSize * 20, true);
         Fds[0] = new CrtFd
         {
-            Console = ConsoleKind.In
+            Console = ConsoleKind.In,
         };
         Fds[1] = new CrtFd
         {
-            Console = ConsoleKind.Out
+            Console = ConsoleKind.Out,
         };
         Fds[2] = new CrtFd
         {
-            Console = ConsoleKind.Err
+            Console = ConsoleKind.Err,
         };
         for (int i = 0; i < 3; i++)
         {
@@ -364,7 +364,7 @@ public static partial class Msvcrt
         var fd = new CrtFd
         {
             Stream = new FileStream(path, FileMode.Create, FileAccess.ReadWrite, FileShare.None, 4096, FileOptions.DeleteOnClose),
-            Text = false
+            Text = false,
         };
         return NewFile(NewFd(fd), IOREAD | IOWRT | IORW);
     }

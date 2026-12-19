@@ -96,7 +96,7 @@ public static partial class Ntdll
         0xC0000034 => 2,
         0xC0000022 => 5,
         0xC0000017 => 8,
-        _ => 317
+        _ => 317,
     };
 
     [Export]

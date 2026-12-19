@@ -27,7 +27,7 @@ public static partial class Kernel32
         {
             MatchCasing = MatchCasing.CaseInsensitive,
             MatchType = MatchType.Win32,
-            AttributesToSkip = 0
+            AttributesToSkip = 0,
         };
         try
         {
@@ -47,7 +47,7 @@ public static partial class Kernel32
         var fo = new FindObject
         {
             Entries = en,
-            Dir = dir
+            Dir = dir,
         };
         FillFindData(fo, data, wide);
         return E.Handles.Add(fo);

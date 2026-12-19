@@ -191,7 +191,7 @@ public static partial class Advapi32
             v,
             mvn,
             mvd,
-            sd
+            sd,
         }
 
         )

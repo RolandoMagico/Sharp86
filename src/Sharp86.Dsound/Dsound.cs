@@ -62,13 +62,13 @@ public static partial class Dsound
 
     private static readonly string[] IDirectSoundMethods = [
         "QueryInterface", "AddRef", "Release", "CreateSoundBuffer", "GetCaps",
-        "DuplicateSoundBuffer", "SetCooperativeLevel", "Compact", "GetSpeakerConfig", "SetSpeakerConfig", "Initialize"
+        "DuplicateSoundBuffer", "SetCooperativeLevel", "Compact", "GetSpeakerConfig", "SetSpeakerConfig", "Initialize",
     ];
 
     private static readonly string[] IDirectSoundBufferMethods = [
         "QueryInterface", "AddRef", "Release", "GetCaps", "GetCurrentPosition",
         "GetFormat", "GetVolume", "GetPan", "GetFrequency", "GetStatus", "Initialize", "Lock", "Play", "SetCurrentPosition",
-        "SetFormat", "SetVolume", "SetPan", "SetFrequency", "Stop", "Unlock", "Restore"
+        "SetFormat", "SetVolume", "SetPan", "SetFrequency", "Stop", "Unlock", "Restore",
     ];
 
     public static readonly ComInterface IDirectSound = new("IDirectSound", Dll, new("279AFA83-4981-11CE-A521-0020AF0BE560"), IDirectSoundMethods);
@@ -80,14 +80,14 @@ public static partial class Dsound
         [
             "QueryInterface", "AddRef", "Release", "GetAllParameters", "GetDistanceFactor", "GetDopplerFactor", "GetOrientation", "GetPosition",
             "GetRolloffFactor", "GetVelocity", "SetAllParameters", "SetDistanceFactor", "SetDopplerFactor", "SetOrientation", "SetPosition",
-            "SetRolloffFactor", "SetVelocity", "CommitDeferredSettings"
+            "SetRolloffFactor", "SetVelocity", "CommitDeferredSettings",
         ]);
 
     public static readonly ComInterface IDirectSound3DBuffer = new("IDirectSound3DBuffer", Dll, new("279AFA86-4981-11CE-A521-0020AF0BE560"),
         [
             "QueryInterface", "AddRef", "Release", "GetAllParameters", "GetConeAngles", "GetConeOrientation", "GetConeOutsideVolume",
             "GetMaxDistance", "GetMinDistance", "GetMode", "GetPosition", "GetVelocity", "SetAllParameters", "SetConeAngles",
-            "SetConeOrientation", "SetConeOutsideVolume", "SetMaxDistance", "SetMinDistance", "SetMode", "SetPosition", "SetVelocity"
+            "SetConeOrientation", "SetConeOutsideVolume", "SetMaxDistance", "SetMinDistance", "SetMode", "SetPosition", "SetVelocity",
         ]);
 
     private static readonly ComInterface[] All = [IDirectSound, IDirectSound8, IDirectSoundBuffer, IDirectSoundBuffer8, IDirectSoundNotify, IDirectSound3DListener, IDirectSound3DBuffer];

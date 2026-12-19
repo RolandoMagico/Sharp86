@@ -38,7 +38,7 @@ public sealed class HandleTable
 
 public enum ConsoleKind
 {
-    In, Out, Err
+    In, Out, Err,
 }
 
 public sealed class FileObject

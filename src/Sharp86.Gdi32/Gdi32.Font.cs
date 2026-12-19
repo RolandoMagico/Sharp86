@@ -9,7 +9,7 @@ public static partial class Gdi32
     private static readonly (string name, byte pitch)[] SystemFonts =
     [
         ("System", 0x22), ("Fixedsys", 0x31), ("Courier New", 0x31),
-        ("Arial", 0x22), ("Times New Roman", 0x12), ("MS Sans Serif", 0x22), ("Terminal", 0x31)
+        ("Arial", 0x22), ("Times New Roman", 0x12), ("MS Sans Serif", 0x22), ("Terminal", 0x31),
     ];
 
     public static int EnumImpl(uint hdc, string? filter, uint lpProc, uint lParam, bool wide)

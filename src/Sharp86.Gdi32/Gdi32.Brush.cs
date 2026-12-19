@@ -164,7 +164,7 @@ public static partial class Gdi32
             Color = lbColor & 0x00FFFFFFu,
             IsExt = true,
             BrushStyle = lbStyle,
-            Hatch = lbHatch
+            Hatch = lbHatch,
         };
         pen.Handle = E.Handles.Add(pen);
         return pen.Handle;

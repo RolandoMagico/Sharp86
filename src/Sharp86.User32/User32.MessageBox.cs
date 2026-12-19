@@ -32,7 +32,7 @@ public static partial class User32
             0x10 => "stop",
             0x30 => "caution",
             0x20 or 0x40 => "note",
-            _ => "note"
+            _ => "note",
         };
         if (OperatingSystem.IsMacOS() && !E.Options.NoGui)
         {
@@ -44,7 +44,7 @@ public static partial class User32
                 var psi = new ProcessStartInfo("osascript")
                 {
                     RedirectStandardOutput = true,
-                    RedirectStandardError = true
+                    RedirectStandardError = true,
                 };
                 psi.ArgumentList.Add("-e");
                 psi.ArgumentList.Add(script);

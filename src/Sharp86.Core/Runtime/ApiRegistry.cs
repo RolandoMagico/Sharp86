@@ -108,7 +108,7 @@ public sealed class ApiEntry
 
 public enum ParamKind
 {
-    Call, U32, I32, Bool, F64, F32, I64, U64
+    Call, U32, I32, Bool, F64, F32, I64, U64,
 }
 
 /// <summary>
