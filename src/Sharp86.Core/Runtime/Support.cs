@@ -9,6 +9,7 @@ public sealed class HandleTable
     private uint next = 0x100;
 
     /// <summary>Stores an object and returns its new handle.</summary>
+    /// <param name="o">The object.</param>
     public uint Add(object o)
     {
         uint h = this.next;
@@ -18,15 +19,18 @@ public sealed class HandleTable
     }
 
     /// <summary>Returns the object behind a handle, or null.</summary>
+    /// <param name="h">The handle.</param>
     public object? Get(uint h) => this.map.TryGetValue(h, out var o) ? o : null;
 
     /// <summary>Returns the object behind a handle, or null if it is unknown or of another type.</summary>
     /// <typeparam name="T">Expected class of the object.</typeparam>
+    /// <param name="h">The handle.</param>
     public T? Get<T>(uint h)
         where T : class
         => this.Get(h) as T;
 
     /// <summary>Closes a handle (and the stream of a file); false if it is unknown.</summary>
+    /// <param name="h">The handle.</param>
     public bool Close(uint h)
     {
         if (!this.map.Remove(h, out var o))
@@ -163,6 +167,7 @@ public sealed class ConsoleIO
     }
 
     /// <summary>Returns the encoding for a Windows code page (Latin-1 if it is unknown).</summary>
+    /// <param name="cp">Number of the code page.</param>
     public static Encoding Enc(uint cp)
     {
         try
@@ -195,6 +200,8 @@ public sealed class ConsoleIO
     public uint InputCodePage { get => this.inputCp; set => this.inputCp = value; }
 
     /// <summary>Writes bytes in the output code page to the standard output or error output.</summary>
+    /// <param name="err">Write to the standard error output.</param>
+    /// <param name="data">The bytes to write.</param>
     public void Write(bool err, ReadOnlySpan<byte> data)
     {
         var dec = err ? this.decErr : this.decOut;
@@ -204,6 +211,8 @@ public sealed class ConsoleIO
     }
 
     /// <summary>Writes text to the standard output (buffered up to the end of a line) or error output.</summary>
+    /// <param name="err">Write to the standard error output.</param>
+    /// <param name="s">The text to write.</param>
     public void WriteText(bool err, string s)
     {
         s = s.Replace("\r\n", "\n");
@@ -237,6 +246,8 @@ public sealed class ConsoleIO
     }
 
     /// <summary>Reads up to count bytes (line by line, in the input code page, line end as \r\n as on Windows).</summary>
+    /// <param name="buffer">Receives the bytes.</param>
+    /// <param name="crlf">Convert the line end to \r\n.</param>
     public int Read(Span<byte> buffer, bool crlf = true)
     {
         this.Flush();
@@ -282,6 +293,7 @@ public sealed class ConsoleIO
     }
 
     /// <summary>Sets the text attributes; on a terminal this changes the colours.</summary>
+    /// <param name="attr">Windows attributes: text colour in the low four bits, background colour in the next four.</param>
     public void SetAttributes(ushort attr)
     {
         this.Attributes = attr;
@@ -311,6 +323,7 @@ public sealed class PathMapper
     public string CDrive { get; }
 
     /// <summary>Initializes a new instance of the <see cref="PathMapper"/> class and creates the usual Windows directories on drive C:\.</summary>
+    /// <param name="cDrive">Host directory for drive C:\; it is created if necessary.</param>
     public PathMapper(string cDrive)
     {
         this.CDrive = Path.GetFullPath(cDrive);
@@ -322,6 +335,7 @@ public sealed class PathMapper
     }
 
     /// <summary>Converts a Windows path to a host path; device names such as CON and NUL are returned in upper case.</summary>
+    /// <param name="win">Windows path, absolute or relative.</param>
     public string ToHost(string win)
     {
         if (string.IsNullOrEmpty(win))
@@ -402,6 +416,7 @@ public sealed class PathMapper
     }
 
     /// <summary>Converts a host path to a Windows path on drive C:\ or Z:\.</summary>
+    /// <param name="host">Host path.</param>
     public string ToWin(string host)
     {
         string full = Path.GetFullPath(host);

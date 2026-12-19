@@ -36,6 +36,7 @@ internal static unsafe partial class HostVm
     private static partial bool VirtualFree(void* addr, nuint size, uint type);
 
     /// <summary>Reserves an inaccessible range.</summary>
+    /// <param name="size">Size in bytes.</param>
     public static void* Reserve(ulong size)
     {
         void* p;
@@ -61,6 +62,8 @@ internal static unsafe partial class HostVm
     }
 
     /// <summary>Makes a page-aligned part of a reserved range readable and writable.</summary>
+    /// <param name="addr">Host address, at the start of a page.</param>
+    /// <param name="size">Size in bytes.</param>
     public static void Commit(void* addr, ulong size)
     {
         bool ok = OperatingSystem.IsWindows()
@@ -73,6 +76,8 @@ internal static unsafe partial class HostVm
     }
 
     /// <summary>Gives a page-aligned part back to the host; it reads as zero after the next <see cref="Commit"/>.</summary>
+    /// <param name="addr">Host address, at the start of a page.</param>
+    /// <param name="size">Size in bytes.</param>
     public static void Decommit(void* addr, ulong size)
     {
         if (OperatingSystem.IsWindows())
@@ -86,6 +91,8 @@ internal static unsafe partial class HostVm
     }
 
     /// <summary>Gives a complete reserved range back to the host.</summary>
+    /// <param name="addr">Host address returned by <see cref="Reserve"/>.</param>
+    /// <param name="size">Size of the reserved range in bytes.</param>
     public static void Release(void* addr, ulong size)
     {
         if (OperatingSystem.IsWindows())

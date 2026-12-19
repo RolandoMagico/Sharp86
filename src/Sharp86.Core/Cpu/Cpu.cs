@@ -6,6 +6,9 @@ using Sharp86.Core;
 namespace Sharp86.Cpu;
 
 /// <summary>A CPU exception raised by guest code (translated into a Windows SEH exception).</summary>
+/// <param name="code">Exception code (NTSTATUS).</param>
+/// <param name="message">Description for the log.</param>
+/// <param name="info">Additional parameters of the exception.</param>
 public sealed class GuestException(uint code, string message, params uint[] info) : Exception(message)
 {
     /// <summary>Gets the exception code (an NTSTATUS value such as <see cref="AccessViolation"/>).</summary>
@@ -43,6 +46,7 @@ public sealed class GuestException(uint code, string message, params uint[] info
 public sealed partial class X86Cpu
 {
     /// <summary>Initializes a new instance of the <see cref="X86Cpu"/> class that runs code from the given memory.</summary>
+    /// <param name="mem">The guest memory.</param>
     public unsafe X86Cpu(Memory mem)
     {
         this.Mem = mem;
@@ -484,6 +488,7 @@ public sealed partial class X86Cpu
     private static int SignExtend(uint v, int s) => s == 4 ? (int)v : s == 2 ? (short)v : (sbyte)v;
 
     /// <summary>Pushes a 32-bit value onto the stack.</summary>
+    /// <param name="v">The value.</param>
     public void Push32(uint v)
     {
         this.R[ESP] -= 4;
@@ -526,6 +531,8 @@ public sealed partial class X86Cpu
     private uint PopOS() => this.opSize ? this.Pop16() : this.Pop32();
 
     /// <summary>Reads a register with 1, 2 or 4 bytes; for one byte the indexes 4..7 are AH, CH, DH and BH.</summary>
+    /// <param name="r">Index of the register.</param>
+    /// <param name="size">Operand size in bytes (1, 2 or 4).</param>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public uint GetReg(int r, int size) => size switch
     {
@@ -535,6 +542,9 @@ public sealed partial class X86Cpu
     };
 
     /// <summary>Writes a register with 1, 2 or 4 bytes and leaves its other bits unchanged (byte registers as in <see cref="GetReg"/>).</summary>
+    /// <param name="r">Index of the register.</param>
+    /// <param name="size">Operand size in bytes (1, 2 or 4).</param>
+    /// <param name="v">Value to write.</param>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public void SetReg(int r, int size, uint v)
     {
@@ -921,6 +931,8 @@ public sealed partial class X86Cpu
     }
 
     /// <summary>Runs at most <paramref name="count"/> instructions while EIP stays below <paramref name="limit"/>.</summary>
+    /// <param name="limit">Address at which to stop (the start of the API thunks).</param>
+    /// <param name="count">Maximum number of instructions.</param>
     [MethodImpl(MethodImplOptions.NoInlining)] // keeps the hot loop out of the caller's (OSR) code
     public void Run(uint limit, int count)
     {
@@ -951,6 +963,8 @@ public sealed partial class X86Cpu
     internal bool SmcHit;
 
     /// <summary>Reads a byte for the instruction at <paramref name="at"/>.</summary>
+    /// <param name="a">Guest address.</param>
+    /// <param name="at">Address of the instruction.</param>
     internal uint JitRead8(uint a, uint at)
     {
         this.InstrStart = this.Eip = at;
@@ -958,6 +972,8 @@ public sealed partial class X86Cpu
     }
 
     /// <summary>Reads a 16-bit value for the instruction at <paramref name="at"/>.</summary>
+    /// <param name="a">Guest address.</param>
+    /// <param name="at">Address of the instruction.</param>
     internal uint JitRead16(uint a, uint at)
     {
         this.InstrStart = this.Eip = at;
@@ -965,6 +981,8 @@ public sealed partial class X86Cpu
     }
 
     /// <summary>Reads a 32-bit value for the instruction at <paramref name="at"/>.</summary>
+    /// <param name="a">Guest address.</param>
+    /// <param name="at">Address of the instruction.</param>
     internal uint JitRead32(uint a, uint at)
     {
         this.InstrStart = this.Eip = at;
@@ -972,6 +990,9 @@ public sealed partial class X86Cpu
     }
 
     /// <summary>Writes a byte; returns true if the write hit compiled code, so the block must be left.</summary>
+    /// <param name="a">Guest address.</param>
+    /// <param name="v">Value to write.</param>
+    /// <param name="at">Address of the instruction.</param>
     internal bool JitWrite8(uint a, uint v, uint at)
     {
         this.InstrStart = this.Eip = at;
@@ -981,6 +1002,9 @@ public sealed partial class X86Cpu
     }
 
     /// <summary>Writes a 16-bit value; returns true if the write hit compiled code, so the block must be left.</summary>
+    /// <param name="a">Guest address.</param>
+    /// <param name="v">Value to write.</param>
+    /// <param name="at">Address of the instruction.</param>
     internal bool JitWrite16(uint a, uint v, uint at)
     {
         this.InstrStart = this.Eip = at;
@@ -990,6 +1014,9 @@ public sealed partial class X86Cpu
     }
 
     /// <summary>Writes a 32-bit value; returns true if the write hit compiled code, so the block must be left.</summary>
+    /// <param name="a">Guest address.</param>
+    /// <param name="v">Value to write.</param>
+    /// <param name="at">Address of the instruction.</param>
     internal bool JitWrite32(uint a, uint v, uint at)
     {
         this.InstrStart = this.Eip = at;
@@ -999,24 +1026,40 @@ public sealed partial class X86Cpu
     }
 
     /// <summary>Executes a shift or rotate instruction including its flags.</summary>
+    /// <param name="op">The operation as encoded in the reg field of the ModRM byte (0 = ROL … 7 = SAR).</param>
+    /// <param name="v">Value to shift.</param>
+    /// <param name="count">Number of bits.</param>
+    /// <param name="size">Operand size in bytes (1, 2 or 4).</param>
     internal uint JitShift(int op, uint v, int count, int size) => this.Shift(op, v, count, size);
 
     /// <summary>Multiplies two signed 32-bit values (IMUL) including the flags.</summary>
+    /// <param name="a">First factor.</param>
+    /// <param name="b">Second factor.</param>
     internal uint JitIMul(uint a, uint b) => this.IMul2((int)a, (int)b, 4);
 
     /// <summary>Executes INC including its flags.</summary>
+    /// <param name="v">The value.</param>
+    /// <param name="size">Operand size in bytes (1, 2 or 4).</param>
     internal uint JitInc(uint v, int size) => this.Inc(v, size);
 
     /// <summary>Executes DEC including its flags.</summary>
+    /// <param name="v">The value.</param>
+    /// <param name="size">Operand size in bytes (1, 2 or 4).</param>
     internal uint JitDec(uint v, int size) => this.Dec(v, size);
 
     /// <summary>Evaluates a condition code (the low four bits of Jcc, SETcc and CMOVcc).</summary>
+    /// <param name="cc">The condition code (0..15).</param>
     internal bool JitCond(int cc) => this.Cond(cc);
 
     /// <summary>Copies one XMM register to another.</summary>
+    /// <param name="dst">Index of the target register.</param>
+    /// <param name="src">Index of the source register.</param>
     internal void JitXmmMove(int dst, int src) => this.Xmm(src).CopyTo(this.Xmm(dst));
 
     /// <summary>Loads an XMM register from memory.</summary>
+    /// <param name="a">Guest address.</param>
+    /// <param name="reg">Index of the XMM register.</param>
+    /// <param name="at">Address of the instruction.</param>
     internal void JitXmmLoad(uint a, int reg, uint at)
     {
         this.InstrStart = this.Eip = at;
@@ -1024,6 +1067,9 @@ public sealed partial class X86Cpu
     }
 
     /// <summary>Stores an XMM register; returns true if the write hit compiled code, so the block must be left.</summary>
+    /// <param name="a">Guest address.</param>
+    /// <param name="reg">Index of the XMM register.</param>
+    /// <param name="at">Address of the instruction.</param>
     internal bool JitXmmStore(uint a, int reg, uint at)
     {
         this.InstrStart = this.Eip = at;
@@ -1036,6 +1082,7 @@ public sealed partial class X86Cpu
     internal uint JitCarry() => this.CF ? 1u : 0u;
 
     /// <summary>Executes the instruction at <paramref name="at"/> with the interpreter.</summary>
+    /// <param name="at">Address of the instruction.</param>
     [MethodImpl(MethodImplOptions.AggressiveOptimization)] // called from compiled code: no slow warm-up phase
     internal void JitStep(uint at)
     {

@@ -64,6 +64,7 @@ public static class Program
         """;
 
     /// <summary>Runs the program given on the command line and returns its exit code.</summary>
+    /// <param name="args">The options, the EXE and the arguments of the program.</param>
     public static int Main(string[] args)
     {
         bool trace = false, imports = false, noGui = false, stats = false, noSound = false, noJit = false, windowed = false;

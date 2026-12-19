@@ -56,18 +56,24 @@ public interface IHostDisplay
     bool Available { get; }
 
     /// <summary>Shows a frame. The host copies the pixels; it may skip frames.</summary>
+    /// <param name="argb">The pixels, row by row from the top.</param>
+    /// <param name="width">Width in pixels.</param>
+    /// <param name="height">Height in pixels.</param>
+    /// <param name="title">Title for the window.</param>
     void Present(ReadOnlySpan<uint> argb, int width, int height, string title);
 
     /// <summary>True if input events are waiting.</summary>
     bool HasInput { get; }
 
     /// <summary>Takes the oldest waiting input event; false if there is none.</summary>
+    /// <param name="e">Receives the event.</param>
     bool TryGetInput(out InputEvent e);
 
     /// <summary>
     /// Fullscreen request of the program (DirectDraw exclusive mode). The host may ignore it (window mode chosen by
     /// the user).
     /// </summary>
+    /// <param name="fullscreen">The program wants fullscreen; false = back to a window.</param>
     void SetFullscreen(bool fullscreen)
     {
     }
@@ -80,6 +86,7 @@ public interface IHostDisplay
     /// steering with the mouse). The host then hides its cursor, keeps it inside the window and reports movements
     /// (<see cref="InputEvent.DX"/>, <see cref="InputEvent.DY"/>) instead of positions.
     /// </summary>
+    /// <param name="relative">Switch relative mouse mode on or off.</param>
     void SetRelativeMouse(bool relative)
     {
     }
@@ -134,12 +141,18 @@ public interface IHostAudio
     bool HasOutputDevice { get; }
 
     /// <summary>Opens a streaming output (used by waveOut*, later DirectSound). Null if the format is not supported.</summary>
+    /// <param name="format">PCM format of the data.</param>
     IAudioStream? OpenStream(AudioFormat format);
 
     /// <summary>Plays a complete RIFF/WAVE image (PlaySound). Returns false if it cannot be played.</summary>
+    /// <param name="wav">Content of the WAV file.</param>
+    /// <param name="loop">Repeat the sound until it is stopped.</param>
+    /// <param name="wait">Return only after the sound has ended (ignored for a repeated sound).</param>
     bool PlayWave(byte[] wav, bool loop, bool wait);
 
     /// <summary>Plays a Windows system sound alias such as "SystemAsterisk" (PlaySound with SND_ALIAS).</summary>
+    /// <param name="alias">Name of the system sound.</param>
+    /// <param name="wait">Return only after the sound has ended.</param>
     bool PlaySystemSound(string alias, bool wait);
 
     /// <summary>Stops the sound started with PlayWave/PlaySystemSound.</summary>
@@ -156,6 +169,7 @@ public interface IAudioStream : IDisposable
     AudioFormat Format { get; }
 
     /// <summary>Queues PCM data for playback.</summary>
+    /// <param name="pcm">The data in the format of the stream.</param>
     void Submit(ReadOnlySpan<byte> pcm);
 
     /// <summary>Total number of bytes submitted so far.</summary>

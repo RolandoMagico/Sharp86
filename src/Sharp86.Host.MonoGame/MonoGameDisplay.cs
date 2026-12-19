@@ -77,6 +77,11 @@ public sealed class MonoGameDisplay : IHostDisplay
     /// Hands out the latest frame if it is newer than <paramref name="version"/>, in exchange for the caller's previous
     /// buffer (no copy).
     /// </summary>
+    /// <param name="version">Number of the caller's frame; receives the number of the new one.</param>
+    /// <param name="buffer">The caller's buffer; exchanged for the pixels of the new frame.</param>
+    /// <param name="width">Receives the width of the latest frame in pixels.</param>
+    /// <param name="height">Receives the height of the latest frame in pixels.</param>
+    /// <param name="title">Receives the title for the window.</param>
     public bool TryTakeFrame(ref int version, ref uint[] buffer, out int width, out int height, out string title)
     {
         lock (this.@lock)
@@ -111,6 +116,7 @@ public sealed class MonoGameDisplay : IHostDisplay
     public void SetRelativeMouse(bool relative) => this.WantRelativeMouse = relative;
 
     /// <summary>Queues an input event for the emulator (called by the window thread).</summary>
+    /// <param name="e">The event.</param>
     public void Enqueue(InputEvent e) => this.input.Enqueue(e);
 
     /// <inheritdoc/>

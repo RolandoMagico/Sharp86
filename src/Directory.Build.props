@@ -15,9 +15,9 @@
          SA1401: public fields are allowed (data holders, CPU registers).
          SA1512: a blank line follows the comment lines that divide a file into sections -->
     <NoWarn>$(NoWarn);SA1633;SA1300;SA1310;SA1401;SA1512</NoWarn>
-    <!-- SA1600: only the core, the host and the program are documented completely. The DLL projects contain functions and
+    <!-- SA1600, SA1611: only the core, the host and the program are documented completely. The DLL projects contain functions and
          constants of the Windows API, which Microsoft documents -->
-    <NoWarn Condition="'$(MSBuildProjectName)' != 'Sharp86' And '$(MSBuildProjectName)' != 'Sharp86.Core' And '$(MSBuildProjectName)' != 'Sharp86.Host.MonoGame'">$(NoWarn);SA1600</NoWarn>
+    <NoWarn Condition="'$(MSBuildProjectName)' != 'Sharp86' And '$(MSBuildProjectName)' != 'Sharp86.Core' And '$(MSBuildProjectName)' != 'Sharp86.Host.MonoGame'">$(NoWarn);SA1600;SA1611</NoWarn>
     <Authors>Sharp86</Authors>
   </PropertyGroup>
   <ItemGroup>

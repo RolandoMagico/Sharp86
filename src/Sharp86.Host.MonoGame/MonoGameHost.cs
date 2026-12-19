@@ -33,6 +33,7 @@ public sealed class MonoGameHost : IHost
     /// Runs <paramref name="emulator"/> on a worker thread and the window loop on the calling (main) thread.
     /// Returns the emulator's exit code.
     /// </summary>
+    /// <param name="emulator">Runs the program and returns its exit code.</param>
     public int Run(Func<int> emulator)
     {
         int code = 0;

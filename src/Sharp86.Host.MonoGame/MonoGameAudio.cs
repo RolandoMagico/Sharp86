@@ -122,6 +122,7 @@ internal sealed class MonoGameStream : IAudioStream
     private (float Left, float Right) volume = (1, 1);
 
     /// <summary>Initializes a new instance of the <see cref="MonoGameStream"/> class for the given format.</summary>
+    /// <param name="format">PCM format of the stream.</param>
     public MonoGameStream(AudioFormat format)
     {
         this.Format = format;

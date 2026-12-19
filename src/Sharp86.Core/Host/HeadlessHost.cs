@@ -7,6 +7,7 @@ namespace Sharp86.Host;
 /// Streams are consumed in real time but not audible (so programs that wait for WOM_DONE keep
 /// their timing). PlaySound is played on macOS with the built-in "afplay" tool, unless disabled.
 /// </summary>
+/// <param name="sound">Play PlaySound sounds (macOS only).</param>
 public sealed class HeadlessHost(bool sound = true) : IHost
 {
     /// <inheritdoc/>
@@ -20,6 +21,7 @@ public sealed class HeadlessHost(bool sound = true) : IHost
 }
 
 /// <summary>Audio without a device: silent real-time streams; PlaySound via macOS "afplay" (if enabled).</summary>
+/// <param name="useAfplay">Play sounds with "afplay"; otherwise they are silent.</param>
 public sealed class HeadlessAudio(bool useAfplay) : IHostAudio
 {
     private Process? current;
@@ -173,6 +175,7 @@ public sealed class HeadlessAudio(bool useAfplay) : IHostAudio
 }
 
 /// <summary>Silent stream that consumes its data in real time.</summary>
+/// <param name="format">PCM format of the stream.</param>
 public sealed class TimedNullStream(AudioFormat format) : IAudioStream
 {
     private readonly Stopwatch clock = new();

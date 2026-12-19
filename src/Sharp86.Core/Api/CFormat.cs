@@ -14,6 +14,10 @@ public static class CFormat
     /// Formats like printf. wideOut=true: the result is UTF-16 text (wprintf); otherwise each char is one ANSI byte.
     /// In wprintf, %s means a wchar_t* string (Microsoft semantics) and %S a char* string.
     /// </summary>
+    /// <param name="mem">Guest memory.</param>
+    /// <param name="fmt">Format string.</param>
+    /// <param name="va">Arguments of the format string.</param>
+    /// <param name="wideOut">The result is UTF-16 text instead of ANSI bytes.</param>
     public static string Printf(Memory mem, string fmt, VaList va, bool wideOut)
     {
         var sb = new StringBuilder();
@@ -389,6 +393,10 @@ public static class CFormat
     }
 
     /// <summary>Formats a number like printf's %f, %e or %g (<paramref name="conv"/>); <paramref name="alt"/> is the '#' flag.</summary>
+    /// <param name="v">Number to format.</param>
+    /// <param name="conv">Conversion character: f, e or g; an upper-case E or G gives an upper-case exponent.</param>
+    /// <param name="prec">Precision; negative = 6, the default.</param>
+    /// <param name="alt">The '#' flag: keep the decimal point and trailing zeros.</param>
     public static string FormatDouble(double v, char conv, int prec, bool alt)
     {
         if (prec < 0)
@@ -491,6 +499,8 @@ public static class CFormat
     // ------------------------------------------------------------------ scanf
 
     /// <summary>Character source for scanf that counts the consumed characters and can take characters back.</summary>
+    /// <param name="get">Returns the next character, or a negative value at the end of the input.</param>
+    /// <param name="unget">Puts a character back.</param>
     public sealed class ScanInput(Func<int> get, Action<int> unget)
     {
         /// <summary>Number of characters consumed so far (the value stored by %n).</summary>
@@ -509,6 +519,7 @@ public static class CFormat
         }
 
         /// <summary>Puts the last character back (ignored for the negative end marker).</summary>
+        /// <param name="c">The character returned by <see cref="Get"/>.</param>
         public void Unget(int c)
         {
             if (c >= 0)
@@ -532,6 +543,7 @@ public static class CFormat
     }
 
     /// <summary>Creates an input that reads from a string (sscanf).</summary>
+    /// <param name="s">Text to read.</param>
     public static ScanInput FromString(string s)
     {
         int pos = 0;
@@ -539,6 +551,11 @@ public static class CFormat
     }
 
     /// <summary>scanf. Input characters are ANSI bytes (0..255) when !wide, otherwise UTF-16.</summary>
+    /// <param name="mem">Guest memory.</param>
+    /// <param name="input">Source of the characters.</param>
+    /// <param name="fmt">Format string.</param>
+    /// <param name="va">Pointers to the variables that receive the values.</param>
+    /// <param name="wide">The input is UTF-16 text instead of ANSI bytes.</param>
     public static int Scanf(Memory mem, ScanInput input, string fmt, VaList va, bool wide)
     {
         int assigned = 0;
@@ -1052,6 +1069,8 @@ public static class CFormat
     private static int HexVal(char c) => c <= '9' ? c - '0' : (char.ToLowerInvariant(c) - 'a' + 10);
 
     /// <summary>Parses a complete number as the C runtime does, including "inf" and "nan" with an optional sign.</summary>
+    /// <param name="s">Text of the number; white space around it is ignored.</param>
+    /// <param name="v">Receives the number.</param>
     public static bool TryParseDouble(string s, out double v)
     {
         string t = s.Trim().ToLowerInvariant();
@@ -1073,6 +1092,7 @@ public static class CFormat
     }
 
     /// <summary>strtod prefix parser: returns the value and the number of characters consumed.</summary>
+    /// <param name="s">Text that starts with a number, possibly after white space.</param>
     public static (double value, int consumed) ParseDoublePrefix(string s)
     {
         int i = 0;

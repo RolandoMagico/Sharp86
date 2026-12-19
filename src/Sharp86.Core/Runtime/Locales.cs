@@ -727,6 +727,7 @@ public static class Locales
     ];
 
     /// <summary>Finds a locale by LCID (a neutral language ID such as 0x07 picks the default country).</summary>
+    /// <param name="lcid">The locale ID.</param>
     public static LocaleData? ByLcid(uint lcid)
     {
         lcid &= 0xFFFF;
@@ -753,6 +754,7 @@ public static class Locales
     /// Finds a locale by name: "de-DE", "de_DE.UTF-8", "de" (language only picks its first country; "no" and "nn"
     /// are treated as Norwegian Bokmål). Returns null for languages that need another code page than 1252.
     /// </summary>
+    /// <param name="name">The name; null gives null.</param>
     public static LocaleData? ByName(string? name)
     {
         if (string.IsNullOrWhiteSpace(name))

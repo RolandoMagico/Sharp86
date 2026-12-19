@@ -21,6 +21,7 @@ public interface IAsyncSource
 /// call and while the guest sleeps or waits. The interrupted guest context (registers, flags,
 /// last error) is saved and restored around the callbacks, like a thread switch.
 /// </summary>
+/// <param name="emu">The emulator.</param>
 public sealed class AsyncScheduler(Emulator emu)
 {
     private readonly List<IAsyncSource> sources = [];
@@ -30,6 +31,7 @@ public sealed class AsyncScheduler(Emulator emu)
     public bool Active => this.sources.Count > 0;
 
     /// <summary>Adds a source; nothing happens if it is already registered.</summary>
+    /// <param name="source">Source to add.</param>
     public void Register(IAsyncSource source)
     {
         if (!this.sources.Contains(source))
@@ -39,6 +41,7 @@ public sealed class AsyncScheduler(Emulator emu)
     }
 
     /// <summary>Removes a source.</summary>
+    /// <param name="source">Source to remove.</param>
     public void Unregister(IAsyncSource source) => this.sources.Remove(source);
 
     /// <summary>Runs all due callbacks, unless this is already happening.</summary>
@@ -89,6 +92,7 @@ public sealed class AsyncScheduler(Emulator emu)
     }
 
     /// <summary>Sleeps for the given time while still delivering asynchronous callbacks.</summary>
+    /// <param name="ms">Time in milliseconds (uint.MaxValue = infinite).</param>
     public void Sleep(uint ms)
     {
         emu.Console.Flush();
@@ -109,6 +113,8 @@ public sealed class AsyncScheduler(Emulator emu)
     /// Waits until <paramref name="condition"/> becomes true or the timeout (ms, uint.MaxValue = infinite)
     /// expires, delivering asynchronous callbacks meanwhile. Returns the final value of the condition.
     /// </summary>
+    /// <param name="condition">Checked again after every delivery of callbacks.</param>
+    /// <param name="ms">Timeout in milliseconds.</param>
     public bool WaitUntil(Func<bool> condition, uint ms)
     {
         long deadline = ms == uint.MaxValue ? long.MaxValue : Environment.TickCount64 + ms;

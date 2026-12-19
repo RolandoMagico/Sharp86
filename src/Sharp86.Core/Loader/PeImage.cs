@@ -99,6 +99,7 @@ public sealed class PeImage
     private uint sizeOfHeaders;
 
     /// <summary>Initializes a new instance of the <see cref="PeImage"/> class and reads the headers of the file.</summary>
+    /// <param name="file">Content of the file.</param>
     public PeImage(byte[] file)
     {
         this.file = file;
@@ -171,6 +172,8 @@ public sealed class PeImage
     private uint U32(int off) => BinaryPrimitives.ReadUInt32LittleEndian(this.file.AsSpan(off));
 
     /// <summary>Maps headers and sections, relocates if necessary and collects the imports.</summary>
+    /// <param name="space">Address space in which to load the image.</param>
+    /// <param name="name">File name, used to describe the memory range.</param>
     public void Map(AddressSpace space, string name)
     {
         uint size = AddressSpace.AlignUp(this.SizeOfImage, Memory.PageSize);

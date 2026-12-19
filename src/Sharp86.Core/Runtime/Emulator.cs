@@ -49,6 +49,7 @@ public sealed class EmulatorOptions
 }
 
 /// <summary>Ends the program (ExitProcess); thrown by the API function and caught by <see cref="Emulator.Run"/>.</summary>
+/// <param name="code">Exit code of the program.</param>
 public sealed class ProcessExitException(int code) : Exception($"ExitProcess({code})")
 {
     /// <summary>Gets the exit code.</summary>
@@ -56,6 +57,8 @@ public sealed class ProcessExitException(int code) : Exception($"ExitProcess({co
 }
 
 /// <summary>A guest exception that no handler took; it ends the program.</summary>
+/// <param name="message">Description for the log.</param>
+/// <param name="code">Exception code (NTSTATUS).</param>
 public sealed class UnhandledGuestException(string message, uint code) : Exception(message)
 {
     /// <summary>Gets the exception code (NTSTATUS), which becomes the exit code.</summary>
@@ -192,6 +195,7 @@ public sealed class Emulator
     private readonly List<(uint low, uint high)> frames = [];
 
     /// <summary>Initializes a new instance of the <see cref="Emulator"/> class; the program is loaded by <see cref="Load"/>.</summary>
+    /// <param name="options">Settings of this run.</param>
     public Emulator(EmulatorOptions options)
     {
         this.Options = options;
@@ -227,6 +231,7 @@ public sealed class Emulator
     public uint TickCount => (uint)(System.Environment.TickCount64 - StartTicks + 3_600_000);
 
     /// <summary>Writes a line to the log, after any pending console output.</summary>
+    /// <param name="s">The text.</param>
     public void Log(string s)
     {
         this.Console.Flush();
@@ -453,6 +458,7 @@ public sealed class Emulator
     private static bool IsForwarderString(string s) => s.All(c => c >= 0x20 && c < 0x7F) && s.IndexOf('.') > 0;
 
     /// <summary>Finds a module; loads real DLLs from the EXE folder, otherwise built-in .NET DLLs.</summary>
+    /// <param name="name">File name or Windows path; the extension ".dll" may be missing.</param>
     public Module? LoadModule(string name)
     {
         string file = Path.GetFileName(name.Replace('\\', '/'));
@@ -571,6 +577,8 @@ public sealed class Emulator
     }
 
     /// <summary>Returns the address of a function exported by name (following forwarders); 0 = not found.</summary>
+    /// <param name="m">The module.</param>
+    /// <param name="name">Export name.</param>
     public uint GetExport(Module m, string name)
     {
         if (m.Image == null)
@@ -589,6 +597,8 @@ public sealed class Emulator
     }
 
     /// <summary>Returns the address of a function exported by ordinal; 0 = not found.</summary>
+    /// <param name="m">The module.</param>
+    /// <param name="ord">The export ordinal.</param>
     public uint GetExportByOrdinal(Module m, ushort ord)
     {
         if (m.Image == null)
@@ -600,6 +610,7 @@ public sealed class Emulator
     }
 
     /// <summary>Returns the module with the given handle (0 = the EXE), or null.</summary>
+    /// <param name="h">Module handle (the load address).</param>
     public Module? ModuleByHandle(uint h) => h == 0 ? this.MainModule : this.Modules.FirstOrDefault(m => m.Base == h);
 
     private void ResolveImports(Module mod)
@@ -713,9 +724,14 @@ public sealed class Emulator
     }
 
     /// <summary>Calls guest code (cdecl or stdcall) and returns as soon as it returns via "ret".</summary>
+    /// <param name="addr">Guest address of the function.</param>
+    /// <param name="args">The 32-bit arguments, the first one first.</param>
     public uint CallGuest(uint addr, params uint[] args) => this.CallGuestOnStack(addr, 0, args);
 
     /// <summary>Like <see cref="CallGuest"/>, but on another stack; <paramref name="stackTop"/> 0 = the current one.</summary>
+    /// <param name="addr">Guest address of the function.</param>
+    /// <param name="stackTop">Address from which the stack grows down; 0 = the current ESP.</param>
+    /// <param name="args">The 32-bit arguments, the first one first.</param>
     public uint CallGuestOnStack(uint addr, uint stackTop, params uint[] args)
     {
         var cpu = this.Cpu;
@@ -823,6 +839,7 @@ public sealed class Emulator
     public const int ContextSize = 0x2CC;
 
     /// <summary>Writes the integer registers, EIP and flags to a CONTEXT structure.</summary>
+    /// <param name="ctx">Guest address of the structure.</param>
     public void SaveContext(uint ctx)
     {
         this.Mem.Fill(ctx, 0, ContextSize);
@@ -846,6 +863,7 @@ public sealed class Emulator
     }
 
     /// <summary>Sets the integer registers, EIP and flags from a CONTEXT structure.</summary>
+    /// <param name="ctx">Guest address of the structure.</param>
     public void LoadContext(uint ctx)
     {
         this.Cpu.R[X86Cpu.EDI] = this.Mem.Read32(ctx + 0x9C);
@@ -867,6 +885,11 @@ public sealed class Emulator
     /// SEH handlers of the fs:[0] chain. Returns when execution is to continue
     /// (CPU state taken from the CONTEXT); otherwise the process is terminated.
     /// </summary>
+    /// <param name="code">Exception code (NTSTATUS).</param>
+    /// <param name="flags">Exception flags (1 = execution cannot continue).</param>
+    /// <param name="address">Guest address at which the exception occurred.</param>
+    /// <param name="info">Additional parameters (ExceptionInformation, at most 15).</param>
+    /// <param name="message">Description for the log.</param>
     public void RaiseException(uint code, uint flags, uint address, uint[] info, string message)
     {
         if (this.Options.Trace)
@@ -953,6 +976,8 @@ public sealed class Emulator
     }
 
     /// <summary>RtlUnwind: calls the handlers up to the target frame with EXCEPTION_UNWINDING and removes them.</summary>
+    /// <param name="targetFrame">SEH frame at which to stop; 0 = unwind all frames.</param>
+    /// <param name="excRecord">Guest address of the EXCEPTION_RECORD; 0 = create one with STATUS_UNWIND.</param>
     public void Unwind(uint targetFrame, uint excRecord)
     {
         uint rec = excRecord;
@@ -987,6 +1012,7 @@ public sealed class Emulator
     // ------------------------------------------------------------------ Helpers for API implementations
 
     /// <summary>Allocates a byte string (Latin-1, NUL-terminated) on the process heap and returns its address.</summary>
+    /// <param name="s">The string.</param>
     public uint AllocAnsi(string s)
     {
         uint a = this.ProcessHeap.Alloc((uint)s.Length + 1);
@@ -995,6 +1021,7 @@ public sealed class Emulator
     }
 
     /// <summary>Allocates a UTF-16 string (NUL-terminated) on the process heap and returns its address.</summary>
+    /// <param name="s">The string.</param>
     public uint AllocUtf16(string s)
     {
         uint a = this.ProcessHeap.Alloc((uint)(s.Length + 1) * 2);
@@ -1012,9 +1039,13 @@ public sealed class Emulator
     }
 
     /// <summary>Reads a NUL-terminated string in the ANSI code page (1252); address 0 gives an empty string.</summary>
+    /// <param name="a">Guest address of the string.</param>
     public string ReadAnsiString(uint a) => a == 0 ? string.Empty : Ansi.GetString(this.Mem.ReadBytes(a, this.Mem.StrLen(a)));
 
     /// <summary>Writes a string in the ANSI code page (1252), with a NUL at the end if <paramref name="terminate"/> is set.</summary>
+    /// <param name="a">Guest address that receives the string.</param>
+    /// <param name="s">String to write.</param>
+    /// <param name="terminate">Write a NUL after the string.</param>
     public void WriteAnsiString(uint a, string s, bool terminate = true)
     {
         var b = Ansi.GetBytes(s);

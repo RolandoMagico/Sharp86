@@ -52,6 +52,7 @@ public sealed class BlockJit
     public TimeSpan CompileTime => this.compileTime.Elapsed;
 
     /// <summary>Initializes a new instance of the <see cref="BlockJit"/> class for the given CPU.</summary>
+    /// <param name="cpu">The CPU that runs the compiled blocks.</param>
     public BlockJit(X86Cpu cpu)
     {
         this.cpu = cpu;
@@ -68,6 +69,8 @@ public sealed class BlockJit
     private static int Slot(uint eip) => (int)((eip ^ (eip >> CacheBits)) & ((1 << CacheBits) - 1));
 
     /// <summary>Runs at most about <paramref name="count"/> instructions while EIP stays below <paramref name="limit"/>.</summary>
+    /// <param name="limit">Address at which to stop (the start of the API thunks).</param>
+    /// <param name="count">Number of instructions after which to return; a block may exceed it.</param>
     public void Run(uint limit, int count)
     {
         var cpu = this.cpu;

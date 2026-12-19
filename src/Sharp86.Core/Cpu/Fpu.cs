@@ -27,6 +27,7 @@ public sealed partial class X86Cpu
     private ref double ST(int i) => ref this.st[(this.top + i) & 7];
 
     /// <summary>Pushes a value onto the FPU stack.</summary>
+    /// <param name="v">The value.</param>
     public void FpuPush(double v)
     {
         this.top = (this.top - 1) & 7;
@@ -154,6 +155,8 @@ public sealed partial class X86Cpu
     // ---- 80-bit conversion
 
     /// <summary>Converts an 80-bit value (64-bit mantissa, sign and exponent) to double.</summary>
+    /// <param name="mant">The mantissa with explicit integer bit.</param>
+    /// <param name="sexp">Sign (bit 15) and biased exponent.</param>
     public static double FromExtended(ulong mant, ushort sexp)
     {
         bool neg = (sexp & 0x8000) != 0;
@@ -176,6 +179,7 @@ public sealed partial class X86Cpu
     }
 
     /// <summary>Converts a double to an 80-bit value (64-bit mantissa, sign and exponent).</summary>
+    /// <param name="d">Number to convert.</param>
     public static (ulong mant, ushort sexp) ToExtended(double d)
     {
         ulong bits = BitConverter.DoubleToUInt64Bits(d);

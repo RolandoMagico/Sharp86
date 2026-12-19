@@ -7,6 +7,8 @@ namespace Sharp86.Runtime;
 /// The method is called through the object's vtable with the interface pointer ("this") as first argument
 /// (stdcall). One C# method may implement the same method for several interfaces (IDirectSound and IDirectSound8).
 /// </summary>
+/// <param name="iface">Name of the interface.</param>
+/// <param name="method">Name of the interface method.</param>
 [AttributeUsage(AttributeTargets.Method, AllowMultiple = true)]
 public sealed class ComMethodAttribute(string iface, string method) : Attribute
 {
@@ -34,6 +36,7 @@ public abstract class ComObject
     public readonly Dictionary<string, uint> Pointers = new();
 
     /// <summary>Returns the interface name for an IID, or null if the object does not support it.</summary>
+    /// <param name="iid">The interface ID.</param>
     public abstract string? InterfaceFor(Guid iid);
 
     /// <summary>Called when the last reference is released.</summary>
@@ -50,6 +53,7 @@ public abstract class ComObject
 public sealed record ComInterface(string Name, string Dll, Guid Iid, string[] Methods);
 
 /// <summary>Creates guest-visible COM objects whose vtables point to thunks of .NET methods.</summary>
+/// <param name="emu">The emulator.</param>
 public sealed class ComRegistry(Emulator emu)
 {
     /// <summary>IID of IUnknown.</summary>
@@ -72,12 +76,16 @@ public sealed class ComRegistry(Emulator emu)
     private readonly Dictionary<uint, (ComObject obj, string iface)> objects = new();
 
     /// <summary>Registers an interface definition; an existing one of the same name is kept.</summary>
+    /// <param name="iface">The definition.</param>
     public void Define(ComInterface iface) => this.interfaces.TryAdd(iface.Name, iface);
 
     /// <summary>Returns the definition of an interface, or null.</summary>
+    /// <param name="name">Name of the interface.</param>
     public ComInterface? Interface(string name) => this.interfaces.GetValueOrDefault(name);
 
     /// <summary>Returns a guest pointer for the object exposed as the given interface (creating it on first use).</summary>
+    /// <param name="obj">The object.</param>
+    /// <param name="iface">Name of the interface; it must be defined.</param>
     public uint Expose(ComObject obj, string iface)
     {
         if (obj.Pointers.TryGetValue(iface, out uint p))
@@ -95,17 +103,21 @@ public sealed class ComRegistry(Emulator emu)
 
     /// <summary>Returns the object behind a guest interface pointer, or null if it is unknown or of another type.</summary>
     /// <typeparam name="T">Expected class of the object.</typeparam>
+    /// <param name="self">Guest interface pointer.</param>
     public T? Get<T>(uint self)
         where T : ComObject
         => this.objects.TryGetValue(self, out var e) ? e.obj as T : null;
 
     /// <summary>Returns the object behind a guest interface pointer, or null.</summary>
+    /// <param name="self">Guest interface pointer.</param>
     public ComObject? Get(uint self) => this.objects.TryGetValue(self, out var e) ? e.obj : null;
 
     /// <summary>The interface name through which a guest pointer exposes its object (e.g. "IDirectDrawSurface7").</summary>
+    /// <param name="self">Guest interface pointer.</param>
     public string? InterfaceOf(uint self) => this.objects.TryGetValue(self, out var e) ? e.iface : null;
 
     /// <summary>Releases all guest objects of a COM object (after its last Release).</summary>
+    /// <param name="obj">The object.</param>
     public void Destroy(ComObject obj)
     {
         foreach (var p in obj.Pointers.Values)
@@ -153,9 +165,12 @@ public sealed class ComRegistry(Emulator emu)
     public const string ComDll = "sharp86-com.dll";
 
     /// <summary>Reads a GUID from guest memory.</summary>
+    /// <param name="p">Guest address of the GUID.</param>
     public static Guid ReadGuid(uint p) => new(M.ReadBytes(p, 16));
 
     /// <summary>Writes a GUID to guest memory.</summary>
+    /// <param name="p">Guest address that receives the GUID.</param>
+    /// <param name="g">The GUID.</param>
     public static void WriteGuid(uint p, Guid g) => M.Write(p, g.ToByteArray());
 }
 
@@ -164,6 +179,9 @@ public sealed class ComRegistry(Emulator emu)
 public static class ComUnknown
 {
     /// <summary>Returns another interface of the same object and adds a reference.</summary>
+    /// <param name="self">Guest interface pointer.</param>
+    /// <param name="riid">Guest address of the requested interface ID.</param>
+    /// <param name="ppv">Guest address that receives the interface pointer.</param>
     [ComMethod("IUnknown", "QueryInterface")]
     public static uint QueryInterface(uint self, uint riid, uint ppv)
     {
@@ -192,6 +210,7 @@ public static class ComUnknown
     }
 
     /// <summary>Adds a reference and returns the new count.</summary>
+    /// <param name="self">Guest interface pointer.</param>
     [ComMethod("IUnknown", "AddRef")]
     public static uint AddRef(uint self)
     {
@@ -200,6 +219,7 @@ public static class ComUnknown
     }
 
     /// <summary>Removes a reference and returns the new count; the object is destroyed when it reaches 0.</summary>
+    /// <param name="self">Guest interface pointer.</param>
     [ComMethod("IUnknown", "Release")]
     public static uint Release(uint self)
     {

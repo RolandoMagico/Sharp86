@@ -5,6 +5,7 @@ using Sharp86.Core;
 namespace Sharp86.Cpu.Jit;
 
 /// <summary>A compiled block: runs from its start address and returns the number of x86 instructions executed.</summary>
+/// <param name="cpu">The CPU whose state the block uses.</param>
 internal delegate int BlockFn(X86Cpu cpu);
 
 /// <summary>
@@ -106,6 +107,7 @@ internal sealed unsafe class BlockCompiler
     private int cur;                      // index of the instruction being emitted
 
     /// <summary>Initializes a new instance of the <see cref="BlockCompiler"/> class for code in the given memory.</summary>
+    /// <param name="mem">The guest memory.</param>
     public BlockCompiler(Memory mem) => this.mem = mem;
 
     /// <summary>The instructions of the last compiled block.</summary>
@@ -299,6 +301,8 @@ internal sealed unsafe class BlockCompiler
     /// Compiles the block at <paramref name="start"/>; null if it is not worth compiling. <paramref name="allowed"/>
     /// says which code may be compiled.
     /// </summary>
+    /// <param name="start">Address of the first instruction.</param>
+    /// <param name="allowed">Returns whether the code at an address may be compiled.</param>
     public BlockFn? Compile(uint start, Func<uint, bool> allowed)
     {
         var list = this.Plan(start, allowed);

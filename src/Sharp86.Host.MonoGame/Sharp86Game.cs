@@ -35,6 +35,9 @@ internal sealed class Sharp86Game : Game
     private static readonly bool MouseLog = Environment.GetEnvironmentVariable("SHARP86_MOUSELOG") == "1"; // window/mouse geometry
 
     /// <summary>Initializes a new instance of the <see cref="Sharp86Game"/> class and sets up the window.</summary>
+    /// <param name="display">Source of the frames and target of the input events.</param>
+    /// <param name="finished">Set when the program has ended; the window then closes.</param>
+    /// <param name="windowed">Ignore fullscreen requests of the program.</param>
     public Sharp86Game(MonoGameDisplay display, ManualResetEventSlim finished, bool windowed)
     {
         this.display = display;
@@ -274,6 +277,7 @@ internal sealed class Sharp86Game : Game
     /// shrinking (frame larger than the window, e.g. 1920x1080 in fullscreen on a smaller display): linear filtering,
     /// so no pixel rows or columns are dropped.
     /// </summary>
+    /// <param name="gameTime">Timing information of MonoGame (not used).</param>
     protected override void Draw(GameTime gameTime)
     {
         if (this.texture != null && this.batch != null)
