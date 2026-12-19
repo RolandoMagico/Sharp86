@@ -18,6 +18,7 @@ public static partial class User32
 
         var it = at.Value.menu.Items[at.Value.index];
         uint mask = M.Read32(mii + 4);
+
         // MENUITEMINFO: cbSize, fMask, fType, fState, wID, hSubMenu, hbmpChecked, hbmpUnchecked, dwItemData, dwTypeData, cch, hbmpItem
         if ((mask & 0x110) != 0)
         {
@@ -65,6 +66,7 @@ public static partial class User32
 
         var it = at.Value.menu.Items[at.Value.index];
         uint mask = M.Read32(mii + 4);
+
         // MENUITEMINFO: cbSize, fMask, fType, fState, wID, hSubMenu, hbmpChecked, hbmpUnchecked, dwItemData, dwTypeData, cch, hbmpItem
         if ((mask & 0x110) != 0)
         {

@@ -336,6 +336,7 @@ public static partial class User32
         }
 
         w.Parent = np;
+
         // as on Windows, the window goes to the top of the new parent's z-order
         if (np != null)
         {

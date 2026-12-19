@@ -21,6 +21,7 @@ public static partial class Msvcrt
         Inited = true;
         Data = E.ProcessHeap.Alloc(0x1000, true);
         InitStdio();
+
         // argv / environ
         Argv.Add(E.ExeWinPath);
         Argv.AddRange(E.Options.Args);
@@ -39,6 +40,7 @@ public static partial class Msvcrt
         M.Write32(Data + O_winver, 0x0A00);
         M.Write32(Data + O_winmajor, 10);
         M.Write32(Data + O_winminor, 0);
+
         // ctype tables ("C" locale); _ctype[0] is EOF, _pctype points to _ctype+1
         uint ct = Data + O_ctype;
         for (int c = 0; c < 256; c++)
@@ -55,6 +57,7 @@ public static partial class Msvcrt
         }
 
         M.Write32(Data + O_pwctype, wct);
+
         // Time zone
         var tz = TimeZoneInfo.Local;
         M.Write32(Data + O_timezone, (uint)(int)-tz.BaseUtcOffset.TotalSeconds);
@@ -65,6 +68,7 @@ public static partial class Msvcrt
         E.WriteAnsiString(s + 0x20, Abbrev(tz.DaylightName));
         M.Write32(Data + O_tzname, s);
         M.Write32(Data + O_tzname + 4, s + 0x20);
+
         // lconv: decimal_point ".", everything else empty
         uint dot = s + 0x40, empty = s + 0x44, chmax = s + 0x48;
         E.WriteAnsiString(dot, ".");

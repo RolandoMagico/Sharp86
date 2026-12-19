@@ -192,6 +192,7 @@ public static partial class User32
     {
         uint old = Ui.Capture;
         Ui.Capture = hwnd;
+
         // the window that loses the capture is told (MFC controls reset their "pressed" state here)
         if (old != 0 && old != hwnd && Win(old) is { } w)
         {

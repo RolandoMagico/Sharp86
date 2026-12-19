@@ -377,6 +377,7 @@ public static partial class Winmm
         }
 
         var data = M.ReadBytes(M.Read32(hdr), (int)M.Read32(hdr + 4));
+
         // A single block with BEGINLOOP|ENDLOOP is repeated dwLoops times
         uint loops = (flags & (WHDR_BEGINLOOP | WHDR_ENDLOOP)) == (WHDR_BEGINLOOP | WHDR_ENDLOOP) ? Math.Clamp(M.Read32(hdr + 20), 1u, 1000u) : 1u;
         for (uint i = 0; i < loops; i++)

@@ -299,6 +299,7 @@ public static partial class Gdi32
         double rx = Math.Max(0.5, (x1 - x0 - 1) * 0.5), ry = Math.Max(0.5, (y1 - y0 - 1) * 0.5);
         double aStart = Math.Atan2((sy - cy) / ry, (sx - cx) / rx);
         double aEnd = Math.Atan2((ey - cy) / ry, (ex - cx) / rx);
+
         // In screen coordinates (+Y down), standard CCW on screen decreases angle
         double span = ccw ? (aStart - aEnd) : (aEnd - aStart);
         while (span <= 0)

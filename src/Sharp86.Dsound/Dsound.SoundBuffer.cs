@@ -40,6 +40,7 @@ public static partial class Dsound
         public uint OutsideCone = 360;
         public uint Mode;
         public int ConeOutsideVolume;
+
         // listener (primary buffer only)
         public float[] Front = [0, 0, 1];
         public float[] Top = [0, 1, 0];

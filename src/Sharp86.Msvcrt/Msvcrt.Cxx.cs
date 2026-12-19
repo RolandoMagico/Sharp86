@@ -54,6 +54,7 @@ public static partial class Msvcrt
         uint adjectives = M.Read32(handler);
         uint hType = M.Read32(handler + 4);
         int disp = (int)M.Read32(handler + 8);
+
         // 1. Copy the exception object into the catch variable
         if (hType != 0 && M.Read8(hType + 8) != 0 && disp != 0)
         {
@@ -87,6 +88,7 @@ public static partial class Msvcrt
         E.Unwind(rn, rec);
         FrameUnwindToState(rn, unwindMap, (int)M.Read32(tryEntry));
         M.Write32(rn + 8, M.Read32(tryEntry + 4) + 1);
+
         // 4. Call the catch funclet (returns the continuation address in EAX).
         //    Funclets (e.g. from Clang) overwrite the saved ESP [rn-4]; remember the original value.
         uint parentEsp = ParentEsp.TryGetValue(rn, out var saved) ? saved : M.Read32(rn - 4);

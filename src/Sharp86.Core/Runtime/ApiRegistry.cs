@@ -134,6 +134,7 @@ public sealed class ApiRegistry
     {
         this.emu = emu;
         this.thunks.Add(new ApiEntry { Dll = "<emu>", Name = "<return-gate>", Address = ThunkBase });
+
         // The core itself contributes the generic COM methods (IUnknown)
         foreach (var type in apiAssemblies.Append(typeof(ApiRegistry).Assembly).Distinct().SelectMany(a => a.GetTypes()))
         {
@@ -155,6 +156,7 @@ public sealed class ApiRegistry
     private void Register(string dll, bool cdeclDefault, MethodInfo m)
     {
         var exports = m.GetCustomAttributes<ExportAttribute>().ToArray();
+
         // COM methods are only reachable through vtables, under the name "Interface::Method"
         var names = m.GetCustomAttributes<ComMethodAttribute>().Select(c => c.ExportName).ToList();
         if (exports.Length == 0 && names.Count == 0)

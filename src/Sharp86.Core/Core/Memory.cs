@@ -24,6 +24,7 @@ public sealed unsafe class Memory : IDisposable
     private const ulong Size = 0x1_0000_0000;
 
     private byte* @base;
+
     // Page states: 0 = unmapped, 1 = mapped, 2 = mapped and holds compiled code (writes go through CodeWritten).
     private readonly byte* present = (byte*)NativeMemory.AllocZeroed(0x100000);
     public const byte PageMapped = 1;
@@ -141,6 +142,7 @@ public sealed unsafe class Memory : IDisposable
         }
 
         ulong first = addr >> 12, last = ((ulong)addr + size - 1) >> 12;
+
         // Commit whole host pages (16 KB on Apple silicon); pages that were never unmapped are zero.
         ulong hFirst = (first << 12) & ~((ulong)this.hostPage - 1);
         ulong hEnd = Math.Min(Size, ((last + 1) << 12) + this.hostPage - 1 & ~((ulong)this.hostPage - 1));
@@ -164,6 +166,7 @@ public sealed unsafe class Memory : IDisposable
         }
 
         ulong first = addr >> 12, last = ((ulong)addr + size - 1) >> 12;
+
         // The content must read as zero when a page is mapped again: whole host pages are given back to the
         // host (cheap, fresh pages are zero), partly covered ones are cleared.
         ulong hFirst = ((first << 12) + this.hostPage - 1) & ~((ulong)this.hostPage - 1);

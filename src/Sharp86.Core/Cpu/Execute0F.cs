@@ -351,6 +351,7 @@ public sealed partial class X86Cpu
                 this.R[EAX] = 0x000006F6; // Family 6
                 this.R[EBX] = 0x00010800;
                 this.R[ECX] = 0;          // no SSE3/SSSE3/SSE4/AVX
+
                 // FPU, TSC, CX8, CMOV, FXSR, SSE, SSE2
                 this.R[EDX] = (1u << 0) | (1u << 4) | (1u << 8) | (1u << 15) | (1u << 24) | (1u << 25) | (1u << 26);
                 break;

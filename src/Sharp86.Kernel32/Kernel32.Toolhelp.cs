@@ -71,6 +71,7 @@ public static partial class Kernel32
 
         var (pid, parent, exe, threads) = s.Processes[s.ProcessIndex++];
         uint size = M.Read32(pe);
+
         // dwSize, cntUsage, th32ProcessID, th32DefaultHeapID, th32ModuleID, cntThreads, th32ParentProcessID, pcPriClassBase, dwFlags, szExeFile[260]
         M.Fill(pe + 4, 0, Math.Min(size, wide ? 556u : 296u) - 4);
         M.Write32(pe + 8, pid);
@@ -109,6 +110,7 @@ public static partial class Kernel32
 
         var (name, path, baseAddr, size) = s.Modules[s.ModuleIndex++];
         uint cs = wide ? 2u : 1u;
+
         // dwSize, th32ModuleID, th32ProcessID, GlblcntUsage, ProccntUsage, modBaseAddr, modBaseSize, hModule, szModule[256], szExePath[260]
         M.Fill(me + 4, 0, Math.Min(M.Read32(me), wide ? 1064u : 548u) - 4);
         M.Write32(me + 4, 1);
@@ -151,6 +153,7 @@ public static partial class Kernel32
         }
 
         var (tid, pid) = s.Threads[s.ThreadIndex++];
+
         // dwSize, cntUsage, th32ThreadID, th32OwnerProcessID, tpBasePri, tpDeltaPri, dwFlags
         M.Fill(te + 4, 0, 24);
         M.Write32(te + 8, tid);

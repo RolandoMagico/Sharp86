@@ -102,6 +102,7 @@ public sealed class ComRegistry(Emulator emu)
         for (int i = 0; i < iface.Methods.Length; i++)
         {
             string method = iface.Methods[i];
+
             // Own implementation, otherwise the generic IUnknown methods, otherwise a stub that reports the missing method
             uint addr = emu.Api.Resolve(iface.Dll, $"{name}::{method}", false);
             if (addr == 0 && i < 3)

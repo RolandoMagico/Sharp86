@@ -110,6 +110,7 @@ public sealed class Emulator
         this.Async = new AsyncScheduler(this);
         this.Com = new ComRegistry(this);
         this.Paths = new PathMapper(options.CDrive ?? Path.Combine(System.Environment.GetFolderPath(System.Environment.SpecialFolder.UserProfile), ".sharp86", "drive_c"));
+
         // Map the thunk range (filled with INT3) so that reads of function addresses do not crash
         this.Mem.Map(ApiRegistry.ThunkBase, 0x100000);
         this.Mem.Fill(ApiRegistry.ThunkBase, 0xCC, 0x100000);
@@ -231,6 +232,7 @@ public sealed class Emulator
         }
 
         this.Mem.Write32(this.PebAddr + 0x0C, ldr);
+
         // RTL_USER_PROCESS_PARAMETERS with ImagePathName and CommandLine
         uint pp = this.ProcessHeap.Alloc(0x300, true);
         uint img = this.ProcessHeap.Alloc((uint)(this.ExeWinPath.Length + 1) * 2);
@@ -317,6 +319,7 @@ public sealed class Emulator
         uint d = m.Base + img.ExportDirRva;
         uint ordBase = this.Mem.Read32(d + 16), nFuncs = this.Mem.Read32(d + 20), nNames = this.Mem.Read32(d + 24);
         uint funcs = m.Base + this.Mem.Read32(d + 28), names = m.Base + this.Mem.Read32(d + 32), ords = m.Base + this.Mem.Read32(d + 36);
+
         // export directory bounds for forwarders
         uint expStart = img.ExportDirRva;
         uint expEnd = expStart + 0x10000;

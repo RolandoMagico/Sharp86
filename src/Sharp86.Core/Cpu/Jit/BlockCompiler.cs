@@ -62,6 +62,7 @@ internal sealed unsafe class BlockCompiler
     private static readonly int LAdd = C("LAdd");
     private static readonly int LSub = C("LSub");
     private static readonly int LLogic = C("LLogic");
+
     // Producer kinds of the recompiler only (mapped to the CPU's record by Record):
     // INC/DEC (CF kept from before, in pc as 0/1) and "SZP" producers (shifts, IMUL): ZF/SF/PF from the result,
     // CF/OF already computed in pc (as EFLAGS bits), AF cleared.
@@ -96,6 +97,7 @@ internal sealed unsafe class BlockCompiler
     private LocalBuilder pres = null!;
     private LocalBuilder smc = null!;
     private LocalBuilder l = null!;
+
     // last flag producer whose operands are in pa/pb/pres (-1 = unknown)
     private int prodKind = -1;
     private int prodSize;
@@ -1192,6 +1194,7 @@ internal sealed unsafe class BlockCompiler
         il.Emit(OpCodes.Ldloc, this.l);
         il.Emit(OpCodes.Conv_U4);
         il.Emit(OpCodes.Stloc, this.pres);
+
         // overflow if the product does not fit into 32 signed bits
         il.Emit(OpCodes.Ldloc, this.l);
         il.Emit(OpCodes.Ldloc, this.l);
@@ -1808,6 +1811,7 @@ internal sealed unsafe class BlockCompiler
         il.Emit(OpCodes.Stloc, this.addr);
         var slow = il.DefineLabel();
         var done = il.DefineLabel();
+
         // fast path: all 16 bytes on one mapped page (written pages must not hold compiled code)
         il.Emit(OpCodes.Ldloc, this.addr);
         this.Ld(0xFFF);

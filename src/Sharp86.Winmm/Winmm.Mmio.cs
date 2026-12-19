@@ -69,6 +69,7 @@ public static partial class Winmm
 
         uint mode = flags & MMIO_RWMODE;
         bool write = mode is MMIO_WRITE or MMIO_READWRITE;
+
         // Memory file: MMIOINFO.fccIOProc = 'MEM ', pchBuffer/cchBuffer describe the data
         if (info != 0 && M.Read32(info + 4) == FOURCC_MEM && M.Read32(info + 24) != 0)
         {

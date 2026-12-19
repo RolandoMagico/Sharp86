@@ -80,6 +80,7 @@ public static partial class User32
         }
 
         var s = w.Scroll[bar];
+
         // SCROLLINFO: cbSize, fMask, nMin, nMax, nPage, nPos, nTrackPos
         uint mask = M.Read32(info + 4);
         if ((mask & 0x1) != 0)

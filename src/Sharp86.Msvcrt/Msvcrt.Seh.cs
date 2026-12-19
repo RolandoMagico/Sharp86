@@ -41,6 +41,7 @@ public static partial class Msvcrt
                         E.Unwind(frame, rec);
                         LocalUnwind(frame, level, scope.Records, framePtr);
                         M.Write32(frame + 12, enclosing);
+
                         // Jump into the __except block; it reloads ESP itself from [ebp-18h]
                         CPU.R[X86Cpu.EBP] = framePtr;
                         CPU.R[X86Cpu.ESP] = M.Read32(frame - 8);

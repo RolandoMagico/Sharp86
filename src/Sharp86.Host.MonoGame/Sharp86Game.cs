@@ -28,6 +28,7 @@ internal sealed class Sharp86Game : Game
     private bool? userFullscreen;       // set by Alt+Enter; overrides the program's request
     private bool programFullscreen;
     private bool relative;
+
     // sub-pixel rest of relative movements (frame pixels)
     private float fracX;
     private float fracY;

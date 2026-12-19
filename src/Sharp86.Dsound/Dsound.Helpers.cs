@@ -150,6 +150,7 @@ public static partial class Dsound
         if (guid != 0)
         {
             var g = ComRegistry.ReadGuid(guid);
+
             // DSDEVID_DefaultPlayback / DefaultVoicePlayback, or our own device
             if (g != DeviceGuid && g != new Guid("DEF00000-9C6D-47ED-AAF1-4DDA8F2B5C03") && g != new Guid("DEF00002-9C6D-47ED-AAF1-4DDA8F2B5C03"))
             {

@@ -152,6 +152,7 @@ public static class Program
         // With a display, the window runs on the main thread (required by macOS) and the emulator on a worker thread;
         // the window opens only when the program shows one.
         Sharp86.Host.IHost host = noGui || imports ? new Sharp86.Host.HeadlessHost(sound: !noSound) : new Sharp86.Host.MonoGame.MonoGameHost(sound: !noSound, windowed: windowed);
+
         // the virtual monitor: --screen, else the size of the Mac's display, else 1920x1080
         if ((screen ?? host.Display.DesktopSize) is var (dw, dh))
         {
