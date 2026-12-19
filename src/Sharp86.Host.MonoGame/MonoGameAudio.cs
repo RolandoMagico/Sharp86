@@ -137,7 +137,11 @@ sealed class MonoGameStream : IAudioStream
 
     public (float Left, float Right) Volume
     {
-        get => _volume;
+        get
+        {
+            return _volume;
+        }
+
         set
         {
             _volume = value;

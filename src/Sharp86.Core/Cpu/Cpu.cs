@@ -56,7 +56,11 @@ public sealed partial class X86Cpu
 
     public bool CF
     {
-        get => (_lazy & FC) != 0 ? LazyCF() : (_fv & FC) != 0;
+        get
+        {
+            return (_lazy & FC) != 0 ? LazyCF() : (_fv & FC) != 0;
+        }
+
         set
         {
             _lazy &= ~FC;
@@ -65,7 +69,11 @@ public sealed partial class X86Cpu
     }
     public bool PF
     {
-        get => (_lazy & FP) != 0 ? Parity[_lr & 0xFF] : (_fv & FP) != 0;
+        get
+        {
+            return (_lazy & FP) != 0 ? Parity[_lr & 0xFF] : (_fv & FP) != 0;
+        }
+
         set
         {
             _lazy &= ~FP;
@@ -74,7 +82,11 @@ public sealed partial class X86Cpu
     }
     public bool AF
     {
-        get => (_lazy & FA) != 0 ? LazyAF() : (_fv & FA) != 0;
+        get
+        {
+            return (_lazy & FA) != 0 ? LazyAF() : (_fv & FA) != 0;
+        }
+
         set
         {
             _lazy &= ~FA;
@@ -83,7 +95,11 @@ public sealed partial class X86Cpu
     }
     public bool ZF
     {
-        get => (_lazy & FZ) != 0 ? _lr == 0 : (_fv & FZ) != 0;
+        get
+        {
+            return (_lazy & FZ) != 0 ? _lr == 0 : (_fv & FZ) != 0;
+        }
+
         set
         {
             _lazy &= ~FZ;
@@ -92,7 +108,11 @@ public sealed partial class X86Cpu
     }
     public bool SF
     {
-        get => (_lazy & FS) != 0 ? (_lr & _lsign) != 0 : (_fv & FS) != 0;
+        get
+        {
+            return (_lazy & FS) != 0 ? (_lr & _lsign) != 0 : (_fv & FS) != 0;
+        }
+
         set
         {
             _lazy &= ~FS;
@@ -101,7 +121,11 @@ public sealed partial class X86Cpu
     }
     public bool OF
     {
-        get => (_lazy & FO) != 0 ? LazyOF() : (_fv & FO) != 0;
+        get
+        {
+            return (_lazy & FO) != 0 ? LazyOF() : (_fv & FO) != 0;
+        }
+
         set
         {
             _lazy &= ~FO;

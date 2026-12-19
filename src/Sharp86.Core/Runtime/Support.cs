@@ -108,7 +108,11 @@ public sealed class ConsoleIO
 
     public uint OutputCodePage
     {
-        get => _outputCp;
+        get
+        {
+            return _outputCp;
+        }
+
         set
         {
             _outputCp = value;
