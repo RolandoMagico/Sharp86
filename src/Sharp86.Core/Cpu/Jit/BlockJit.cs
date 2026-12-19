@@ -86,7 +86,8 @@ public sealed class BlockJit
                 {
                     cpu.Step();
                     n++;
-                } while (n < count && cpu.Eip - cpu.InstrStart < 16 && cpu.Eip < limit);
+                }
+                while (n < count && cpu.Eip - cpu.InstrStart < 16 && cpu.Eip < limit);
             }
         }
         finally

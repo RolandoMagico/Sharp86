@@ -717,7 +717,8 @@ public sealed partial class X86Cpu
                     return;
                 }
             }
-        } while (true);
+        }
+        while (true);
     }
 
     void Daa()
