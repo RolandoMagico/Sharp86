@@ -6,29 +6,33 @@ using Sharp86.Cpu;
 namespace Sharp86.Runtime;
 
 /// <summary>
-/// Marks a class as the implementation of a Windows API function of the given DLL.
-/// The class is named after the export and contains a method <c>public static … Call(…)</c>.
+/// Marks a static class as the simulation of the given DLL. Its exported functions are the public static
+/// methods marked with <see cref="ExportAttribute"/> (or <see cref="ComMethodAttribute"/>); everything else in the
+/// class is state and helpers. Large DLLs are split into partial classes by topic.
 /// </summary>
-[AttributeUsage(AttributeTargets.Class, AllowMultiple = true)]
+[AttributeUsage(AttributeTargets.Class)]
 public sealed class DllAttribute(string name) : Attribute
 {
     public string Name { get; } = name;
-    /// <summary>Default calling convention of the class: cdecl (C runtime) instead of stdcall (WINAPI).</summary>
+    /// <summary>Default calling convention of the functions: cdecl (C runtime) instead of stdcall (WINAPI).</summary>
     public bool Cdecl { get; init; }
 }
 
-/// <summary>Export name(s) if different from the class name (e.g. C++ names).</summary>
-[AttributeUsage(AttributeTargets.Class, AllowMultiple = true)]
-public sealed class ExportAttribute(string name) : Attribute { public string Name { get; } = name; }
+/// <summary>
+/// Marks a method of a <see cref="DllAttribute"/> class as an exported function. The export is named after the method
+/// unless other name(s) are given (e.g. C++ names).
+/// </summary>
+[AttributeUsage(AttributeTargets.Method, AllowMultiple = true)]
+public sealed class ExportAttribute(string? name = null) : Attribute { public string? Name { get; } = name; }
 
 /// <summary>Export ordinal, for DLLs whose functions are often imported by number only (e.g. wsock32.dll).</summary>
-[AttributeUsage(AttributeTargets.Class)]
+[AttributeUsage(AttributeTargets.Method)]
 public sealed class OrdinalAttribute(ushort ordinal) : Attribute { public ushort Ordinal { get; } = ordinal; }
 
-[AttributeUsage(AttributeTargets.Class)] public sealed class CdeclAttribute : Attribute;
-[AttributeUsage(AttributeTargets.Class)] public sealed class StdcallAttribute : Attribute;
-/// <summary>Data export: Call(ApiCall) returns the guest address of the variable (e.g. msvcrt!_iob).</summary>
-[AttributeUsage(AttributeTargets.Class)] public sealed class DataExportAttribute : Attribute;
+[AttributeUsage(AttributeTargets.Method)] public sealed class CdeclAttribute : Attribute;
+[AttributeUsage(AttributeTargets.Method)] public sealed class StdcallAttribute : Attribute;
+/// <summary>Data export: the method (with one ApiCall parameter) returns the guest address of the variable (e.g. msvcrt!_iob).</summary>
+[AttributeUsage(AttributeTargets.Method)] public sealed class DataExportAttribute : Attribute;
 
 public sealed class UnimplementedApiException(string api, uint caller)
     : Exception($"Unimplemented Windows API called: {api} (caller 0x{caller:X8})")
@@ -103,32 +107,33 @@ public sealed class ApiRegistry
         // The core itself contributes the generic COM methods (IUnknown)
         foreach (var type in apiAssemblies.Append(typeof(ApiRegistry).Assembly).Distinct().SelectMany(a => a.GetTypes()))
         {
-            var dlls = type.GetCustomAttributes<DllAttribute>().ToArray();
-            if (dlls.Length == 0) continue;
-            var m = type.GetMethod("Call", BindingFlags.Public | BindingFlags.Static)
-                ?? throw new InvalidOperationException($"API class {type.FullName} has no public static method Call");
-            var names = type.GetCustomAttributes<ExportAttribute>().Select(e => e.Name).ToList();
-            // COM methods are only reachable through vtables, under the name "Interface::Method"
-            var com = type.GetCustomAttributes<ComMethodAttribute>().Select(c => c.ExportName).ToList();
-            if (com.Count > 0) names = com;
-            if (names.Count == 0) names.Add(type.Name);
-            // Imports by ordinal arrive as "#<n>"; they are only valid for the DLL that defines them
-            var ordinal = type.GetCustomAttribute<OrdinalAttribute>();
-            if (ordinal != null) names.Add("#" + ordinal.Ordinal);
-            foreach (var d in dlls)
-            {
-                string dll = NormalizeDll(d.Name);
-                BuiltinDlls.Add(dll);
-                bool cdecl = type.GetCustomAttribute<CdeclAttribute>() != null || (d.Cdecl && type.GetCustomAttribute<StdcallAttribute>() == null);
-                foreach (var n in names)
-                {
-                    _methods[(dll, n)] = m;
-                    _cdecl[(dll, n)] = cdecl;
-                    if (n.StartsWith('#')) continue;
-                    if (!_byName.TryGetValue(n, out var l)) _byName[n] = l = [];
-                    if (!l.Contains(dll)) l.Add(dll);
-                }
-            }
+            if (type.GetCustomAttribute<DllAttribute>() is not { } d) continue;
+            string dll = NormalizeDll(d.Name);
+            BuiltinDlls.Add(dll);
+            foreach (var m in type.GetMethods(BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Static | BindingFlags.DeclaredOnly))
+                Register(dll, d.Cdecl, m);
+        }
+    }
+
+    /// <summary>Registers a method under all its export names; methods without an export attribute are helpers.</summary>
+    void Register(string dll, bool cdeclDefault, MethodInfo m)
+    {
+        var exports = m.GetCustomAttributes<ExportAttribute>().ToArray();
+        // COM methods are only reachable through vtables, under the name "Interface::Method"
+        var names = m.GetCustomAttributes<ComMethodAttribute>().Select(c => c.ExportName).ToList();
+        if (exports.Length == 0 && names.Count == 0) return;
+        if (!m.IsPublic) throw new InvalidOperationException($"Exported function {m.DeclaringType!.Name}.{m.Name} is not public");
+        if (names.Count == 0) names.AddRange(exports.Select(e => e.Name ?? m.Name));
+        // Imports by ordinal arrive as "#<n>"; they are only valid for the DLL that defines them
+        if (m.GetCustomAttribute<OrdinalAttribute>() is { } ordinal) names.Add("#" + ordinal.Ordinal);
+        bool cdecl = m.GetCustomAttribute<CdeclAttribute>() != null || (cdeclDefault && m.GetCustomAttribute<StdcallAttribute>() == null);
+        foreach (var n in names)
+        {
+            if (!_methods.TryAdd((dll, n), m)) throw new InvalidOperationException($"{dll}!{n} is exported more than once");
+            _cdecl[(dll, n)] = cdecl;
+            if (n.StartsWith('#')) continue;
+            if (!_byName.TryGetValue(n, out var l)) _byName[n] = l = [];
+            if (!l.Contains(dll)) l.Add(dll);
         }
     }
 
@@ -151,7 +156,7 @@ public sealed class ApiRegistry
 
     /// <summary>Export name behind an ordinal of a built-in DLL (for display), or null.</summary>
     public string? NameForOrdinal(string dll, ushort ordinal) =>
-        _methods.TryGetValue((NormalizeDll(dll), "#" + ordinal), out var m) ? m.DeclaringType!.Name : null;
+        _methods.TryGetValue((NormalizeDll(dll), "#" + ordinal), out var m) ? m.Name : null;
 
     public bool IsBuiltinDll(string dll) => BuiltinDlls.Contains(NormalizeDll(dll));
 
@@ -183,7 +188,7 @@ public sealed class ApiRegistry
             _resolved[(nd, name)] = e;
             return e.Address;
         }
-        if (m.DeclaringType!.GetCustomAttribute<DataExportAttribute>() != null)
+        if (m.GetCustomAttribute<DataExportAttribute>() != null)
         {
             var call = new ApiCall(_emu, 0, 0, name);
             uint addr = Convert.ToUInt32(m.Invoke(null, [call]));

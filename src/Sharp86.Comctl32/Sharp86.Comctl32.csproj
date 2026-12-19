@@ -1,7 +1,7 @@
 <Project Sdk="Microsoft.NET.Sdk">
-  <!-- Simulation of comctl32.dll (common controls): every exported function is a class of its own. The control classes are registered as headless system classes; image lists keep their size and count. -->
+  <!-- Simulation of comctl32.dll (common controls): all exported functions are methods of one class. The control classes are registered as headless system classes; image lists keep their size and count. -->
   <PropertyGroup>
-    <RootNamespace>Sharp86.Comctl32</RootNamespace>
+    <RootNamespace>Sharp86.Dlls</RootNamespace>
   </PropertyGroup>
   <ItemGroup>
     <ProjectReference Include="../Sharp86.Core/Sharp86.Core.csproj" />

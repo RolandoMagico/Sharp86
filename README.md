@@ -110,25 +110,31 @@ tests/
 Dependencies: every DLL project references `Sharp86.Core`. `Msvcrt`, `Advapi32`, `Ntdll` and
 `Shlwapi` additionally reference `Sharp86.Kernel32`, just as the real DLLs import kernel32.
 
-### One class per API
+### One class per DLL
 
-Every simulated Windows function is a class of its own, named after the export, with a static
-method `Call`. The files are grouped into topic folders
-(e.g. `Sharp86.Kernel32/File/WriteFile.cs`):
+Every simulated DLL is one static class in the namespace `Sharp86.Dlls`, e.g. `Kernel32`. Its exported functions are
+public static methods marked with `[Export]` and named after the export. Larger DLLs are split into partial classes,
+one file per topic (`Kernel32.File.cs`, `Kernel32.Sync.cs`, `Kernel32.Locale.Info.cs` …):
 
 ```csharp
-namespace Sharp86.Kernel32;
+namespace Sharp86.Dlls;
 
-[Dll("kernel32.dll")]                    // stdcall is the default
-public static class WriteFile
+/// <summary>kernel32.dll: opening, reading and writing files and pipes.</summary>
+public static partial class Kernel32
 {
-    public static bool Call(uint h, uint buf, uint n, uint pWritten, uint overlapped) { ... }
+    [Export]
+    public static bool WriteFile(uint h, uint buf, uint n, uint pWritten, uint overlapped) { ... }
 }
 ```
 
-State and helpers shared by several APIs of one DLL (C runtime handles, FILE table, SEH helpers …)
-live in `<Dll>Shared.cs` (e.g. `MsvcrtShared`). An API that calls another API does so through that
-API's class, e.g. `Sleep.Call(ms)` or `Kernel32.SetCurrentDirectoryA.Call(p)`.
+* `<Dll>.cs` is the main file. It carries the attribute `[Dll("kernel32.dll")]` (stdcall is the default).
+* State and helpers (C runtime handles, FILE table, SEH helpers …) are members of the same class without `[Export]`.
+  They are in the file of the topic that uses them, above the exported functions.
+* An API calls another API of the same DLL directly (`Sleep(ms)`), one of another DLL through its class
+  (`Kernel32.SetCurrentDirectoryA(p)`).
+* File length: aim for 200 to 400 lines and split a file by topic before it passes about 500. Small DLLs stay in one file.
+* Static fields whose initializers depend on each other must be in the same file, because C# does not define the
+  initialization order across the parts of a partial class.
 
 ### Host interface and asynchronous callbacks
 
@@ -156,8 +162,8 @@ through COM vtables (`ds->lpVtbl->CreateSoundBuffer(ds, …)`). `ComRegistry`
 
 * An interface is defined once with its methods in vtable order:
   `new ComInterface("IDirectSoundBuffer", "dsound.dll", iid, ["QueryInterface", "AddRef", "Release", "GetCaps", …])`.
-* Each method is a class of its own with `[ComMethod("IDirectSoundBuffer", "Play")]`; its `Call` gets the
-  interface pointer (`self`) as first argument. One class can serve several interfaces
+* Each COM method is a method of the DLL class with `[ComMethod("IDirectSoundBuffer", "Play")]`; it gets the
+  interface pointer (`self`) as first argument. One method can serve several interfaces
   (`IDirectSoundBuffer` and `IDirectSoundBuffer8`).
 * The .NET state derives from `ComObject`. One object can be exposed through several interfaces
   (a buffer as `IDirectSoundBuffer`, `IDirectSoundNotify`, `IDirectSound3DBuffer`); they share the
@@ -267,7 +273,7 @@ slower.
 
 ### Windows, messages and dialogs (headless)
 
-`Sharp86.User32` contains a complete window manager without a screen (`User32Shared.Windows.cs`):
+`Sharp86.User32` contains a complete window manager without a screen (`User32.cs` and the `User32.Window*.cs`, `User32.Message*.cs` files):
 window classes, windows with parent/owner/z-order, the message queue (posted messages, `WM_QUIT`,
 `WM_PAINT`, `WM_TIMER` in Windows priority order), `SendMessage` with ANSI/UTF-16 conversion,
 subclassing, `DefWindowProc`, timers, focus and activation, hooks (`SetWindowsHookEx`), menus, scroll bar state, the clipboard and
@@ -303,11 +309,12 @@ is converted into the window's off-screen bitmap, so `--screenshot` shows the pi
 
 ### How an API call is intercepted
 
-1. At start-up the `ApiRegistry` scans the DLL projects for classes marked with `[Dll(...)]`.
+1. At start-up the `ApiRegistry` scans the DLL projects for classes marked with `[Dll(...)]` and
+   registers their methods marked with `[Export]` or `[ComMethod]`.
 2. The loader reads the EXE's import table. Every function gets a thunk address
    (starting at `0xF0000000`) that is written into the IAT.
 3. When guest code executes e.g. `call [__imp__WriteFile@20]`, EIP lands in the thunk range and the
-   runtime calls `WriteFile.Call(...)`. The parameters of `Call` define what is read from the guest
+   runtime calls `Kernel32.WriteFile(...)`. The parameters of the method define what is read from the guest
    stack (`uint`/`int`/`bool` = 4 bytes, `double`/`long`/`ulong` = 8 bytes). The return value goes to
    EAX (or EDX:EAX or ST0). For stdcall the arguments are popped, for cdecl they are not.
 4. Unimplemented functions terminate the process with a clear message
@@ -318,27 +325,21 @@ is converted into the window's off-screen bitmap, so `--screenshot` shows the pi
 
 ### Adding a new API
 
-Create a new file in the matching project, e.g. `src/Sharp86.User32/MessageBeep.cs`:
+Add a method to the matching topic file of the DLL class, e.g. in `src/Sharp86.User32/User32.MessageBox.cs`:
 
 ```csharp
-using static Sharp86.Api.W;
-
-namespace Sharp86.User32;
-
-[Dll("user32.dll")]
-public static class MessageBeep
-{
-    public static bool Call(uint type) { E.Console.WriteText(false, "\a"); return true; }
-}
+    [Export]
+    public static bool MessageBeep(uint type) { E.Console.WriteText(false, "\a"); return true; }
 ```
 
 * `using static Sharp86.Api.W;` provides `E` (emulator), `M` (memory), `CPU`, `A(p)`/`U(p)`
   (read an ANSI/UTF-16 string) and error helpers such as `FailB(ERROR_FILE_NOT_FOUND)`.
-* C runtime functions are cdecl: `[Dll("msvcrt.dll", Cdecl = true)]`.
-* Different or additional export names: `[Export("??2@YAPAXI@Z")]` on the class.
-* Functions that programs import by number: `[Ordinal(23)]` on the class (see `Sharp86.Wsock32`).
+* C runtime functions are cdecl: `[Dll("msvcrt.dll", Cdecl = true)]` on the class; single methods can deviate with
+  `[Cdecl]` or `[Stdcall]`.
+* Different or additional export names: `[Export("??2@YAPAXI@Z")]` on the method.
+* Functions that programs import by number: `[Export, Ordinal(23)]` on the method (see `Sharp86.Wsock32`).
 * Variadic functions take a first parameter `ApiCall c` and read arguments with `c.Args(n)`.
-* For a new DLL: create the project `src/Sharp86.<Dll>`, add it to the solution, reference it from the
+* For a new DLL: create the project `src/Sharp86.<Dll>` with the class `<Dll>`, add it to the solution, reference it from the
   main project and register it in `ApiModules.All` (`src/Sharp86/Program.cs`).
 
 `--imports` immediately shows which functions a program is still missing.
@@ -427,7 +428,7 @@ To add a test: put the source into `tests/src`, add a build line to `build-tests
   and name resolution for numeric addresses, `localhost` and the own host name (`getaddrinfo`,
   `gethostbyname`, …) plus built-in protocol and service tables (`getservbyname("http")`). `socket`/`WSASocket`
   return `INVALID_SOCKET` with `WSAENETDOWN`, other host names fail with `WSAHOST_NOT_FOUND`, and all calls on
-  sockets fail with `WSAENOTSOCK`. As on Windows, `wsock32.dll` is a thin compatibility layer: its classes
+  sockets fail with `WSAENOTSOCK`. As on Windows, `wsock32.dll` is a thin compatibility layer: its functions
   forward to the implementation in `Sharp86.Ws2_32`.
 * **Audio** plays through MonoGame/OpenAL; with `--no-sound` or `--no-gui` streams stay silent (but keep their timing).
   DirectSound 3D parameters are stored but not applied, effects (`SetFX`) and capture are not supported,

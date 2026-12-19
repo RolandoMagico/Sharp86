@@ -1,7 +1,7 @@
 <Project Sdk="Microsoft.NET.Sdk">
-  <!-- Simulation of msvcrt.dll (incl. ucrtbase.dll, api-ms-win-crt-*, vcruntime140.dll, msvcr*.dll): every exported function is a class of its own -->
+  <!-- Simulation of msvcrt.dll (incl. ucrtbase.dll, api-ms-win-crt-*, vcruntime140.dll, msvcr*.dll): all exported functions are methods of one class -->
   <PropertyGroup>
-    <RootNamespace>Sharp86.Msvcrt</RootNamespace>
+    <RootNamespace>Sharp86.Dlls</RootNamespace>
   </PropertyGroup>
   <ItemGroup>
     <ProjectReference Include="../Sharp86.Core/Sharp86.Core.csproj" />

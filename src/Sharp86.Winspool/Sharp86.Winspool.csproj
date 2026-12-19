@@ -1,7 +1,7 @@
 <Project Sdk="Microsoft.NET.Sdk">
-  <!-- Simulation of winspool.drv (printing): every exported function is a class of its own. There are no printers. -->
+  <!-- Simulation of winspool.drv (printing): all exported functions are methods of one class. There are no printers. -->
   <PropertyGroup>
-    <RootNamespace>Sharp86.Winspool</RootNamespace>
+    <RootNamespace>Sharp86.Dlls</RootNamespace>
   </PropertyGroup>
   <ItemGroup>
     <ProjectReference Include="../Sharp86.Core/Sharp86.Core.csproj" />

@@ -1,7 +1,7 @@
 <Project Sdk="Microsoft.NET.Sdk">
-  <!-- Simulation of oleacc.dll (Active Accessibility): every exported function is a class of its own. No accessibility clients exist headless. -->
+  <!-- Simulation of oleacc.dll (Active Accessibility): all exported functions are methods of one class. No accessibility clients exist headless. -->
   <PropertyGroup>
-    <RootNamespace>Sharp86.Oleacc</RootNamespace>
+    <RootNamespace>Sharp86.Dlls</RootNamespace>
   </PropertyGroup>
   <ItemGroup>
     <ProjectReference Include="../Sharp86.Core/Sharp86.Core.csproj" />

@@ -1,36 +1,37 @@
+using Sharp86.Dlls;
 using Sharp86.Loader;
 using Sharp86.Runtime;
 
 namespace Sharp86;
 
-/// <summary>All projects with simulated Windows DLLs (one class per API function).</summary>
+/// <summary>All projects with simulated Windows DLLs (one class per DLL).</summary>
 static class ApiModules
 {
     public static readonly System.Reflection.Assembly[] All =
     [
-        typeof(Sharp86.Kernel32.ExitProcess).Assembly,
-        typeof(Sharp86.Msvcrt.printf).Assembly,
-        typeof(Sharp86.User32.MessageBoxA).Assembly,
-        typeof(Sharp86.Advapi32.RegOpenKeyExA).Assembly,
-        typeof(Sharp86.Ntdll.RtlGetVersion).Assembly,
-        typeof(Sharp86.Shell32.SHGetFolderPathA).Assembly,
-        typeof(Sharp86.Shlwapi.PathCombineA).Assembly,
-        typeof(Sharp86.Ws2_32.WSAStartup).Assembly,
-        typeof(Sharp86.Wsock32.WSAStartup).Assembly,
-        typeof(Sharp86.Winmm.timeGetTime).Assembly,
-        typeof(Sharp86.Dsound.DirectSoundCreate).Assembly,
-        typeof(Sharp86.Version.GetFileVersionInfoA).Assembly,
-        typeof(Sharp86.Comctl32.InitCommonControlsEx).Assembly,
-        typeof(Sharp86.Comdlg32.GetFileTitleA).Assembly,
-        typeof(Sharp86.Winspool.ClosePrinter).Assembly,
-        typeof(Sharp86.Ole32.CoInitialize).Assembly,
-        typeof(Sharp86.Oleaut32.SysAllocString).Assembly,
-        typeof(Sharp86.Oledlg.OleUIBusyA).Assembly,
-        typeof(Sharp86.Wininet.InternetOpenA).Assembly,
-        typeof(Sharp86.Oleacc.CreateStdAccessibleObject).Assembly,
-        typeof(Sharp86.Ddraw.DirectDrawCreate).Assembly,
-        typeof(Sharp86.Opengl32.glFlush).Assembly,
-        typeof(Sharp86.Gdi32.BitBlt).Assembly,
+        typeof(Kernel32).Assembly,
+        typeof(Msvcrt).Assembly,
+        typeof(User32).Assembly,
+        typeof(Advapi32).Assembly,
+        typeof(Ntdll).Assembly,
+        typeof(Shell32).Assembly,
+        typeof(Shlwapi).Assembly,
+        typeof(Ws2_32).Assembly,
+        typeof(Wsock32).Assembly,
+        typeof(Winmm).Assembly,
+        typeof(Dsound).Assembly,
+        typeof(Dlls.Version).Assembly,
+        typeof(Comctl32).Assembly,
+        typeof(Comdlg32).Assembly,
+        typeof(Winspool).Assembly,
+        typeof(Ole32).Assembly,
+        typeof(Oleaut32).Assembly,
+        typeof(Oledlg).Assembly,
+        typeof(Wininet).Assembly,
+        typeof(Oleacc).Assembly,
+        typeof(Ddraw).Assembly,
+        typeof(Opengl32).Assembly,
+        typeof(Gdi32).Assembly,
     ];
 }
 
@@ -126,10 +127,10 @@ public static class Program
         // the window opens only when the program shows one.
         Sharp86.Host.IHost host = noGui || imports ? new Sharp86.Host.HeadlessHost(sound: !noSound) : new Sharp86.Host.MonoGame.MonoGameHost(sound: !noSound, windowed: windowed);
         // the virtual monitor: --screen, else the size of the Mac's display, else 1920x1080
-        if ((screen ?? host.Display.DesktopSize) is var (dw, dh)) Sharp86.User32.User32Shared.SetDesktopSize(dw, dh);
+        if ((screen ?? host.Display.DesktopSize) is var (dw, dh)) User32.SetDesktopSize(dw, dh);
         locale ??= Sharp86.Runtime.Locales.DetectHost();
         if (trace) Console.Error.WriteLine($"sharp86: language {locale.Name}");
-        if (trace) Console.Error.WriteLine($"sharp86: virtual monitor {Sharp86.User32.User32Shared.DesktopWidth}x{Sharp86.User32.User32Shared.DesktopHeight}");
+        if (trace) Console.Error.WriteLine($"sharp86: virtual monitor {User32.DesktopWidth}x{User32.DesktopHeight}");
         var emu = new Emulator(new EmulatorOptions { ExePath = exe, Args = args[(i + 1)..], Trace = trace, NoGui = noGui, CDrive = cDrive, ScreenshotPath = screenshot, CloseAfterMs = closeAfter, Jit = !noJit, WindowsVersion = winver, Locale = locale, ApiAssemblies = ApiModules.All,
             Host = host });
 
@@ -138,7 +139,7 @@ public static class Program
         foreach (var reg in regFiles)
         {
             if (!File.Exists(reg)) { Console.Error.WriteLine($"sharp86: file not found: {reg}"); return 2; }
-            int n = Sharp86.Advapi32.Advapi32Shared.ImportFile(reg);
+            int n = Advapi32.ImportFile(reg);
             Console.Error.WriteLine($"sharp86: imported {n} registry value(s) from {Path.GetFileName(reg)}");
         }
 

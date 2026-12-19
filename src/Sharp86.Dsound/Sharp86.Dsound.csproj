@@ -2,7 +2,7 @@
   <!-- Simulation of dsound.dll (DirectSound): exports and COM interface methods are classes of their own.
        Sound buffers are mixed in software into a host audio stream (Sharp86.Host.IHostAudio). -->
   <PropertyGroup>
-    <RootNamespace>Sharp86.Dsound</RootNamespace>
+    <RootNamespace>Sharp86.Dlls</RootNamespace>
   </PropertyGroup>
   <ItemGroup>
     <ProjectReference Include="../Sharp86.Core/Sharp86.Core.csproj" />

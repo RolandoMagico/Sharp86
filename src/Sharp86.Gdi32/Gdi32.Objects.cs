@@ -1,0 +1,127 @@
+namespace Sharp86.Dlls;
+
+/// <summary>gdi32.dll: GDI objects: pens, brushes, fonts, palettes, regions, metafiles.</summary>
+public static partial class Gdi32
+{
+    public abstract class GdiObject
+    {
+        public uint Handle;
+        public bool IsStock;
+        public abstract uint ObjectType { get; }
+        public virtual void OnDelete() { }
+    }
+
+    public sealed class GdiPen : GdiObject
+    {
+        public override uint ObjectType => IsExt ? OBJ_EXTPEN : OBJ_PEN;
+        public uint Style;
+        public int Width;
+        public uint Color; // COLORREF
+        public bool IsExt;
+        public uint BrushStyle;
+        public uint Hatch;
+        public bool IsNull => (Style & PS_STYLE_MASK) == PS_NULL;
+    }
+
+    public sealed class GdiBrush : GdiObject
+    {
+        public override uint ObjectType => OBJ_BRUSH;
+        public uint Style;
+        public uint Color; // COLORREF
+        public uint Hatch;
+        public GdiBitmap? Pattern;
+        public bool IsNull => Style == BS_NULL;
+    }
+
+    public sealed class GdiFont : GdiObject
+    {
+        public override uint ObjectType => OBJ_FONT;
+        public int Height = 16;
+        public int Width;
+        public int Escapement;
+        public int Orientation;
+        public int Weight = 400;
+        public byte Italic;
+        public byte Underline;
+        public byte StrikeOut;
+        public byte CharSet = 1; // DEFAULT_CHARSET
+        public byte OutPrecision;
+        public byte ClipPrecision;
+        public byte Quality;
+        public byte PitchAndFamily = 0x30; // FF_MODERN
+        public string FaceName = "System";
+
+        public int PixelHeight => Height == 0 ? 16 : Math.Max(1, Math.Abs(Height));
+        public int CharWidth => Width != 0 ? Math.Max(1, Math.Abs(Width)) : Math.Max(1, (int)Math.Round(PixelHeight * 0.5));
+        public bool IsBold => Weight >= 700;
+    }
+
+    public sealed class GdiPalette : GdiObject
+    {
+        public override uint ObjectType => OBJ_PAL;
+        public uint[] Entries = []; // COLORREF (0x00BBGGRR)
+    }
+
+    public sealed class GdiRegion : GdiObject
+    {
+        public override uint ObjectType => OBJ_REGION;
+        public List<GdiRect> Rects = [];
+
+        public GdiRegion() { }
+        public GdiRegion(IEnumerable<GdiRect> rects) => Rects = rects.Where(r => !r.IsEmpty).ToList();
+
+        public int Complexity => Rects.Count switch { 0 => NULLREGION, 1 => SIMPLEREGION, _ => COMPLEXREGION };
+
+        public GdiRect Bounds
+        {
+            get
+            {
+                if (Rects.Count == 0) return new(0, 0, 0, 0);
+                int l = int.MaxValue, t = int.MaxValue, r = int.MinValue, b = int.MinValue;
+                foreach (var x in Rects)
+                {
+                    if (x.Left < l) l = x.Left;
+                    if (x.Top < t) t = x.Top;
+                    if (x.Right > r) r = x.Right;
+                    if (x.Bottom > b) b = x.Bottom;
+                }
+                return new(l, t, r, b);
+            }
+        }
+
+        public bool ContainsPoint(int x, int y)
+        {
+            for (int i = 0; i < Rects.Count; i++)
+                if (Rects[i].Contains(x, y)) return true;
+            return false;
+        }
+
+        public bool IntersectsRect(GdiRect r)
+        {
+            for (int i = 0; i < Rects.Count; i++)
+                if (!Rects[i].Intersect(r).IsEmpty) return true;
+            return false;
+        }
+
+        public GdiRegion Clone() => new(Rects);
+    }
+
+    public sealed class GdiEnhMetaFile : GdiObject
+    {
+        public override uint ObjectType => OBJ_ENHMETAFILE;
+        public GdiRect Bounds;
+        public byte[] Data = [];
+    }
+
+    public sealed class GdiMetaFile : GdiObject
+    {
+        public override uint ObjectType => OBJ_METAFILE;
+        public byte[] Data = [];
+    }
+
+    public struct PathPoint
+    {
+        public int X, Y;
+        public byte Type; // PT_MOVETO, PT_LINETO, PT_BEZIERTO, optionally | PT_CLOSEFIGURE
+    }
+}

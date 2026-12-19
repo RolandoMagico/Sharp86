@@ -1,7 +1,7 @@
 <Project Sdk="Microsoft.NET.Sdk">
-  <!-- Simulation of ole32.dll (COM runtime): every exported function is a class of its own. No COM servers are registered. -->
+  <!-- Simulation of ole32.dll (COM runtime): all exported functions are methods of one class. No COM servers are registered. -->
   <PropertyGroup>
-    <RootNamespace>Sharp86.Ole32</RootNamespace>
+    <RootNamespace>Sharp86.Dlls</RootNamespace>
   </PropertyGroup>
   <ItemGroup>
     <ProjectReference Include="../Sharp86.Core/Sharp86.Core.csproj" />

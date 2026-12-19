@@ -10,7 +10,7 @@ public sealed class EmulatorOptions
     public required string ExePath;
     public string[] Args = [];
     public bool Trace;
-    /// <summary>Assemblies containing the API classes (Sharp86.Kernel32, Sharp86.Msvcrt, …).</summary>
+    /// <summary>Assemblies containing the DLL classes (Kernel32, Msvcrt, …).</summary>
     public IReadOnlyList<System.Reflection.Assembly> ApiAssemblies = [];
     public bool NoGui;
     /// <summary>Windows version reported to the program (GetVersion, GetVersionEx, PEB).</summary>

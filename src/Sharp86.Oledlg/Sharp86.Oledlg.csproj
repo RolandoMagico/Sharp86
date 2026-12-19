@@ -1,7 +1,7 @@
 <Project Sdk="Microsoft.NET.Sdk">
-  <!-- Simulation of oledlg.dll (OLE user interface dialogs): every exported function is a class of its own. Dialogs report "cancelled" headless. -->
+  <!-- Simulation of oledlg.dll (OLE user interface dialogs): all exported functions are methods of one class. Dialogs report "cancelled" headless. -->
   <PropertyGroup>
-    <RootNamespace>Sharp86.Oledlg</RootNamespace>
+    <RootNamespace>Sharp86.Dlls</RootNamespace>
   </PropertyGroup>
   <ItemGroup>
     <ProjectReference Include="../Sharp86.Core/Sharp86.Core.csproj" />
