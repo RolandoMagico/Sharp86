@@ -18,7 +18,9 @@ public sealed class HandleTable
 
     public object? Get(uint h) => this.map.TryGetValue(h, out var o) ? o : null;
 
-    public T? Get<T>(uint h) where T : class => this.Get(h) as T;
+    public T? Get<T>(uint h)
+        where T : class
+        => this.Get(h) as T;
 
     public bool Close(uint h)
     {

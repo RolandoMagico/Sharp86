@@ -72,7 +72,9 @@ public sealed class ComRegistry(Emulator emu)
         return p;
     }
 
-    public T? Get<T>(uint self) where T : ComObject => this.objects.TryGetValue(self, out var e) ? e.obj as T : null;
+    public T? Get<T>(uint self)
+        where T : ComObject
+        => this.objects.TryGetValue(self, out var e) ? e.obj as T : null;
 
     public ComObject? Get(uint self) => this.objects.TryGetValue(self, out var e) ? e.obj : null;
 
