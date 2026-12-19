@@ -45,7 +45,7 @@ public static partial class Winmm
 
     public static uint EncodeVolume((float l, float r) v) => (uint)(v.l * 0xFFFF) | ((uint)(v.r * 0xFFFF) << 16);
 
-    public static (float, float) DecodeVolume(uint v) => ((v & 0xFFFF) / 65535f, (v >> 16) / 65535f);
+    public static (float Left, float Right) DecodeVolume(uint v) => ((v & 0xFFFF) / 65535f, (v >> 16) / 65535f);
 
     /// <summary>Writes an MMTIME structure for a byte position.</summary>
     public static void WriteTime(uint pmmt, long bytes, AudioFormat fmt)

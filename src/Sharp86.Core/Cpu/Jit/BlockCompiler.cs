@@ -138,7 +138,7 @@ internal sealed unsafe class BlockCompiler
         return native == 0 || native * 3 < list.Count * 2 ? null : list;
     }
 
-    private static (InsnKind, FlagUse) Classify(Insn d)
+    private static (InsnKind Kind, FlagUse Flags) Classify(Insn d)
     {
         var fb = (d.ControlFlow ? InsnKind.FallbackEnd : InsnKind.Fallback, FlagUse.ReadWrite);
         if (IsXmmMove(d))
