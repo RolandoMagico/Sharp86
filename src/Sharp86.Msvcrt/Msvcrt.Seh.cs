@@ -74,9 +74,8 @@ public static partial class Msvcrt
         }
     }
 
-    public
     /// <summary>Runs the __finally blocks down to the target level.</summary>
-    static void LocalUnwind(uint frame, uint targetLevel, uint records, uint framePtr)
+    public static void LocalUnwind(uint frame, uint targetLevel, uint records, uint framePtr)
     {
         int guard = 0;
         while (guard++ < 1000)
