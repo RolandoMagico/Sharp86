@@ -8,9 +8,19 @@
     <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
     <InvariantGlobalization>true</InvariantGlobalization>
     <NoWarn>$(NoWarn);CS8981;IDE1006</NoWarn>
+    <!-- StyleCop needs the documentation file for its XML comment rules; CS1591 only repeats SA1600 -->
+    <GenerateDocumentationFile>true</GenerateDocumentationFile>
+    <NoWarn>$(NoWarn);CS1591</NoWarn>
+    <!-- SA1633: no file headers. SA1300, SA1310: names follow the Windows API (strlen, WM_PAINT) -->
+    <NoWarn>$(NoWarn);SA1633;SA1300;SA1310</NoWarn>
     <Authors>Sharp86</Authors>
   </PropertyGroup>
   <ItemGroup>
     <Using Include="Sharp86.Api" />
+  </ItemGroup>
+  <!-- Code style: StyleCop.Analyzers with one settings file for all projects -->
+  <ItemGroup>
+    <PackageReference Include="StyleCop.Analyzers" Version="1.3.180" PrivateAssets="all" />
+    <AdditionalFiles Include="$(MSBuildThisFileDirectory)stylecop.json" Link="stylecop.json" />
   </ItemGroup>
 </Project>
