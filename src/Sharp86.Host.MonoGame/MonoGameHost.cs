@@ -11,8 +11,8 @@ public sealed class MonoGameHost : IHost
 
     private readonly bool windowed;
 
-    /// <param name="sound">play sound</param>
-    /// <param name="windowed">stay in a window even when the program asks for fullscreen (Alt+Enter still toggles)</param>
+    /// <param name="sound">Play sound.</param>
+    /// <param name="windowed">Stay in a window even when the program asks for fullscreen (Alt+Enter still toggles).</param>
     public MonoGameHost(bool sound, bool windowed = false)
     {
         this.Audio = sound ? new MonoGameAudio() : new HeadlessAudio(false);
