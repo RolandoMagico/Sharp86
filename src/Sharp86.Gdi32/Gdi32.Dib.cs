@@ -202,8 +202,8 @@ public static partial class Gdi32
                 switch (info.BitCount)
                 {
                     case 32:
-                        M.Write32(dstRow + ((uint)x * 4), info.Compression == BI_BITFIELDS
-                            ? PackBitfields(c, info.MaskR, info.MaskG, info.MaskB) : c);
+                        uint pixel = info.Compression == BI_BITFIELDS ? PackBitfields(c, info.MaskR, info.MaskG, info.MaskB) : c;
+                        M.Write32(dstRow + ((uint)x * 4), pixel);
                         break;
                     case 24:
                         M.Write8(dstRow + ((uint)x * 3), (byte)c);

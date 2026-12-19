@@ -150,9 +150,8 @@ public static partial class Gdi32
             switch (this.BitsPerPixel)
             {
                 case 32:
-                    M.Write32(row + ((uint)x * 4), this.DibCompression == BI_BITFIELDS
-                        ? PackBitfields(bgra, this.MaskR, this.MaskG, this.MaskB)
-                        : bgra);
+                    uint pixel = this.DibCompression == BI_BITFIELDS ? PackBitfields(bgra, this.MaskR, this.MaskG, this.MaskB) : bgra;
+                    M.Write32(row + ((uint)x * 4), pixel);
                     break;
                 case 24:
                     {
