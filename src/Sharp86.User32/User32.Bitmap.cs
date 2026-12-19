@@ -127,8 +127,11 @@ public static partial class User32
                 return fromFile ? BitmapFromFile(ReadText(name, false), dib) : LoadBitmapCore(hInstance, name, false, dib);
             case 1 or 2: // IMAGE_ICON, IMAGE_CURSOR
                 if (fromFile)
+                {
                     return File.Exists(E.Paths.ToHost(ReadText(name, false)))
                         ? E.Handles.Add(new IconObject { Cursor = type == 2, Name = ReadText(name, false) }) : Fail(2);
+                }
+
                 return LoadIconCore(hInstance, name, false, cursor: type == 2);
             default:
                 return Fail(87);
@@ -148,8 +151,11 @@ public static partial class User32
                 return fromFile ? BitmapFromFile(ReadText(name, true), dib) : LoadBitmapCore(hInstance, name, true, dib);
             case 1 or 2: // IMAGE_ICON, IMAGE_CURSOR
                 if (fromFile)
+                {
                     return File.Exists(E.Paths.ToHost(ReadText(name, true)))
                         ? E.Handles.Add(new IconObject { Cursor = type == 2, Name = ReadText(name, true) }) : Fail(2);
+                }
+
                 return LoadIconCore(hInstance, name, true, cursor: type == 2);
             default:
                 return Fail(87);

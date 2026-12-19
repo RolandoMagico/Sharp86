@@ -193,10 +193,12 @@ public static partial class Advapi32
         }
 
         )
+        {
             if (p != 0)
             {
                 M.Write32(p, 0);
             }
+        }
 
         return 0;
     }

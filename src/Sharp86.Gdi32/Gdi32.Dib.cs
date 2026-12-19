@@ -303,6 +303,7 @@ public static partial class Gdi32
         int cw = (int)Math.Min(w, (uint)Math.Max(0, info.Width - xSrc));
         int ch = (int)Math.Min(h, (uint)Math.Max(0, info.Height - ySrc));
         for (int py = 0; py < ch; py++)
+        {
             for (int px = 0; px < cw; px++)
             {
                 int dx = dp.X + px, dy = dp.Y + py;
@@ -311,6 +312,8 @@ public static partial class Gdi32
                     dc.Surface.SetPixelBgra(dx, dy, pixels[(ySrc + py) * info.Width + (xSrc + px)]);
                 }
             }
+        }
+
         return ch;
     }
 

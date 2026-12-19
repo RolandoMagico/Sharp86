@@ -706,6 +706,7 @@ public sealed partial class X86Cpu
                     var w = U16(d);
                     var sw = I16(d);
                     for (int i = 0; i < 8; i++)
+                    {
                         if (kind == 2)
                         {
                             w[i] = cnt > 15 ? (ushort)0 : (ushort)(w[i] >> cnt);
@@ -718,6 +719,7 @@ public sealed partial class X86Cpu
                         {
                             w[i] = cnt > 15 ? (ushort)0 : (ushort)(w[i] << cnt);
                         }
+                    }
 
                     break;
                 }
@@ -726,6 +728,7 @@ public sealed partial class X86Cpu
                     var u = U32(d);
                     var si = I32(d);
                     for (int i = 0; i < 4; i++)
+                    {
                         if (kind == 2)
                         {
                             u[i] = cnt > 31 ? 0 : u[i] >> cnt;
@@ -738,19 +741,26 @@ public sealed partial class X86Cpu
                         {
                             u[i] = cnt > 31 ? 0 : u[i] << cnt;
                         }
+                    }
 
                     break;
                 }
             default:
                 {
                     var q = U64(d);
-                    if (kind == 2) for (int i = 0; i < 2; i++)
+                    if (kind == 2)
                     {
-                        q[i] = cnt > 63 ? 0 : q[i] >> cnt;
+                        for (int i = 0; i < 2; i++)
+                        {
+                            q[i] = cnt > 63 ? 0 : q[i] >> cnt;
+                        }
                     }
-                    else if (kind == 6) for (int i = 0; i < 2; i++)
+                    else if (kind == 6)
                     {
-                        q[i] = cnt > 63 ? 0 : q[i] << cnt;
+                        for (int i = 0; i < 2; i++)
+                        {
+                            q[i] = cnt > 63 ? 0 : q[i] << cnt;
+                        }
                     }
                     else if (kind == 3 || kind == 7)
                     {

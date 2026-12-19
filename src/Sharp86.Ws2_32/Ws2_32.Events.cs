@@ -71,11 +71,15 @@ public static partial class Ws2_32
                 }
                 return false;
             }
-            for (int i = 0; i < hs.Length; i++) if (IsSignaled(hs[i]))
+            for (int i = 0; i < hs.Length; i++)
             {
-                hit = i;
-                return true;
+                if (IsSignaled(hs[i]))
+                {
+                    hit = i;
+                    return true;
+                }
             }
+
             return false;
         }
         if (Check())

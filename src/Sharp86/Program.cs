@@ -208,10 +208,13 @@ public static class Program
         var sw = System.Diagnostics.Stopwatch.StartNew();
         int code = host is Sharp86.Host.MonoGame.MonoGameHost mg ? mg.Run(emu.Run) : emu.Run();
         if (stats)
+        {
             Console.Error.WriteLine($"sharp86: exit code {code}, {emu.Cpu.InstructionCount:N0} x86 instructions, {emu.Api.CallCount:N0} API calls, {sw.Elapsed.TotalSeconds:F2} s " +
                                     $"({emu.Cpu.InstructionCount / Math.Max(sw.Elapsed.TotalSeconds, 0.001) / 1e6:F1} MIPS)" +
                                     (emu.Cpu.Jit is { } jit ? $", {jit.BlocksCompiled:N0} blocks compiled in {jit.CompileTime.TotalSeconds:F2} s ({jit.BlocksDropped:N0} dropped), " +
                                                                   $"{100.0 * jit.CompiledInstructions / Math.Max(1, emu.Cpu.InstructionCount):F1} % of the instructions in compiled code, {jit.BlockRuns:N0} block runs" : ""));
+        }
+
         return code;
     }
 

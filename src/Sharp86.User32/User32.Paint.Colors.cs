@@ -197,10 +197,12 @@ public static partial class User32
         var a = dc.LpToDp(r.Left, r.Top);
         var b = dc.LpToDp(r.Right, r.Bottom);
         for (int y = Math.Max(0, a.Y); y < Math.Min(dc.Surface.Height, b.Y); y++)
+        {
             for (int x = Math.Max(0, a.X); x < Math.Min(dc.Surface.Width, b.X); x++)
             {
                 dc.Surface.SetPixelBgra(x, y, dc.Surface.GetPixelBgra(x, y) ^ 0x00FFFFFFu);
             }
+        }
 
         return true;
     }

@@ -79,11 +79,14 @@ public sealed class HeadlessAudio(bool useAfplay) : IHostAudio
 
         void Cleanup()
         {
-            if (deleteAfterwards) try
+            if (deleteAfterwards)
+            {
+                try
                 {
                     File.Delete(file);
                 }
                 catch { }
+            }
         }
         Process? Start()
         {

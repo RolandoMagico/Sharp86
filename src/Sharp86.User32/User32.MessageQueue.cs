@@ -42,6 +42,7 @@ public static partial class User32
         bool HwndOk(uint h) => hwnd == 0 || (hwnd == 0xFFFFFFFF ? h == 0 : h == hwnd || (Win(h) is { } c && IsDescendant(c, hwnd)));
 
         for (var n = ui.Posted.First; n != null; n = n.Next)
+        {
             if (HwndOk(n.Value.Hwnd) && InRange(n.Value.Message))
             {
                 m = n.Value;
@@ -56,6 +57,8 @@ public static partial class User32
                 ui.Last = m;
                 return true;
             }
+        }
+
         if (ui.QuitPosted)
         {
             m = new Msg(0, WM_QUIT, ui.QuitCode, 0, E.TickCount, ui.CursorX, ui.CursorY);
@@ -68,17 +71,23 @@ public static partial class User32
             return true;
         }
         if (InRange(WM_PAINT))
+        {
             foreach (var w in AllWindows())
+            {
                 if (w.NeedsPaint && ReallyVisible(w) && HwndOk(w.Handle))
                 {
                     m = new Msg(w.Handle, WM_PAINT, 0, 0, E.TickCount, ui.CursorX, ui.CursorY);
                     ui.Last = m;
                     return true;
                 }
+            }
+        }
+
         if (InRange(WM_TIMER))
         {
             long now = Environment.TickCount64;
             foreach (var t in ui.Timers.OrderBy(t => t.Due))
+            {
                 if (t.Due <= now && HwndOk(t.Hwnd))
                 {
                     m = new Msg(t.Hwnd, WM_TIMER, t.Id, t.Proc, E.TickCount, ui.CursorX, ui.CursorY);
@@ -90,6 +99,7 @@ public static partial class User32
                     ui.Last = m;
                     return true;
                 }
+            }
         }
         m = default;
         return false;

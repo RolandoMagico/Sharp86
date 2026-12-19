@@ -105,6 +105,7 @@ public static partial class Gdi32
                 uint bk = ColorRefToBgra(dc.S.BkColor);
                 var clamped = devR.Intersect(new(0, 0, dc.Surface.Width, dc.Surface.Height));
                 for (int ry = clamped.Top; ry < clamped.Bottom; ry++)
+                {
                     for (int rx = clamped.Left; rx < clamped.Right; rx++)
                     {
                         if (IsPointVisible(dc, rx, ry))
@@ -112,6 +113,7 @@ public static partial class Gdi32
                             dc.Surface.SetPixelBgra(rx, ry, bk);
                         }
                     }
+                }
             }
             if ((options & ETO_CLIPPED) != 0)
             {
@@ -174,19 +176,23 @@ public static partial class Gdi32
             {
                 int uy = drawY + Math.Min(chH - 1, (int)Math.Round(chH * 14.0 / 16.0));
                 for (int px = 0; px < adv; px++)
+                {
                     if ((clipRect == null || clipRect.Value.Contains(curX + px, uy)) && IsPointVisible(dc, curX + px, uy))
                     {
                         dc.Surface.SetPixelBgra(curX + px, uy, fg);
                     }
+                }
             }
             if (dc.S.Font.StrikeOut != 0)
             {
                 int sy = drawY + chH / 2;
                 for (int px = 0; px < adv; px++)
+                {
                     if ((clipRect == null || clipRect.Value.Contains(curX + px, sy)) && IsPointVisible(dc, curX + px, sy))
                     {
                         dc.Surface.SetPixelBgra(curX + px, sy, fg);
                     }
+                }
             }
             curX += adv;
         }

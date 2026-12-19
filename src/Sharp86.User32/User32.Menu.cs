@@ -46,11 +46,14 @@ public static partial class User32
         }
 
         for (uint i = first; i <= last; i++)
+        {
             if (FindItem(m, i, flags) is { } at)
             {
                 var it = at.menu.Items[at.index];
                 it.Flags = i == check ? it.Flags | MF_CHECKED : it.Flags & ~MF_CHECKED;
             }
+        }
+
         return true;
     }
 

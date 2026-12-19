@@ -39,6 +39,7 @@ public static partial class User32
             lines.Add(text.Replace("\r", "").Replace("\n", " "));
         }
         else
+        {
             foreach (var raw in text.Replace("\r\n", "\n").Split('\n'))
             {
                 if ((format & DT_WORDBREAK) == 0 || r.Width <= 0)
@@ -59,6 +60,7 @@ public static partial class User32
                 }
                 lines.Add(line);
             }
+        }
 
         int height = lines.Count * ch;
         if ((format & DT_CALCRECT) != 0)

@@ -208,10 +208,12 @@ public static partial class Msvcrt
     {
         int i = 0, c;
         while ((c = FileGetc(Iob)) >= 0 && c != '\n')
+        {
             if (i < size - 1)
             {
                 M.Write8(buf + (uint)i++, (byte)c);
             }
+        }
 
         if (c < 0 && i == 0)
         {

@@ -498,11 +498,14 @@ public sealed class AddressSpace(Memory mem)
         {
             MemRegion? hit = null;
             foreach (var r in _regions)
+            {
                 if (cand < (ulong)r.Base + r.Size && (ulong)cand + size > r.Base)
                 {
                     hit = r;
                     break;
                 }
+            }
+
             if (hit == null)
             {
                 return cand;
@@ -570,12 +573,16 @@ public sealed class Heap(AddressSpace space, string name)
     {
         uint need = Math.Max(16u, AddressSpace.AlignUp(size, 16));
         uint found = 0, foundSize = 0;
-        foreach (var kv in _free) if (kv.Value >= need)
+        foreach (var kv in _free)
         {
-            found = kv.Key;
-            foundSize = kv.Value;
-            break;
+            if (kv.Value >= need)
+            {
+                found = kv.Key;
+                foundSize = kv.Value;
+                break;
+            }
         }
+
         if (found == 0)
         {
             uint segSize = AddressSpace.AlignUp(Math.Max(need + 64, 1u << 20), AddressSpace.Granularity);

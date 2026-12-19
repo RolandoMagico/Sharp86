@@ -101,11 +101,13 @@ public static partial class Ddraw
         if (p.Bpp == 8)
         {
             if (p.Palette != null)
+            {
                 for (int i = 0; i < 256; i++)
                 {
                     uint e = p.Palette.Entries[i];
                     palette[i] = 0xFF000000u | ((e & 0xFF) << 16) | (e & 0xFF00) | ((e >> 16) & 0xFF);
                 }
+            }
             else
             {
                 for (int i = 0; i < 256; i++)

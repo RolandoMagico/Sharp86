@@ -10,10 +10,12 @@ public static partial class Msvcrt
     public static uint memchr(uint p, int c, uint n)
     {
         for (uint i = 0; i < n; i++)
+        {
             if (M.Read8(p + i) == (byte)c)
             {
                 return p + i;
             }
+        }
 
         return 0;
     }

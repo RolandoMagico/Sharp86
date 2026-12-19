@@ -60,11 +60,15 @@ public static partial class Ddraw
             MarkDirty();
         }
 
-        foreach (var s in new[] { Current?.Primary }) if (s?.Dc != 0 && s?.Palette == p)
+        foreach (var s in new[] { Current?.Primary })
         {
-            E.Handles.Close(s!.Dc);
-            s.Dc = 0;
+            if (s?.Dc != 0 && s?.Palette == p)
+            {
+                E.Handles.Close(s!.Dc);
+                s.Dc = 0;
+            }
         }
+
         return DD_OK;
     }
 }

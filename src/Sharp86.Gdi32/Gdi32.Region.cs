@@ -53,16 +53,24 @@ public static partial class Gdi32
             }
 
             var xs = new SortedSet<int>();
-            foreach (var r in r1) if (r.Top <= y0 && r.Bottom >= y1)
+            foreach (var r in r1)
             {
-                xs.Add(r.Left);
-                xs.Add(r.Right);
+                if (r.Top <= y0 && r.Bottom >= y1)
+                {
+                    xs.Add(r.Left);
+                    xs.Add(r.Right);
+                }
             }
-            foreach (var r in r2) if (r.Top <= y0 && r.Bottom >= y1)
+
+            foreach (var r in r2)
             {
-                xs.Add(r.Left);
-                xs.Add(r.Right);
+                if (r.Top <= y0 && r.Bottom >= y1)
+                {
+                    xs.Add(r.Left);
+                    xs.Add(r.Right);
+                }
             }
+
             int[] xArr = [.. xs];
             for (int xi = 0; xi + 1 < xArr.Length; xi++)
             {
@@ -74,17 +82,23 @@ public static partial class Gdi32
 
                 bool in1 = false, in2 = false;
                 for (int k = 0; k < r1.Count; k++)
+                {
                     if (r1[k].Top <= y0 && r1[k].Bottom >= y1 && r1[k].Left <= x0 && r1[k].Right >= x1)
                     {
                         in1 = true;
                         break;
                     }
+                }
+
                 for (int k = 0; k < r2.Count; k++)
+                {
                     if (r2[k].Top <= y0 && r2[k].Bottom >= y1 && r2[k].Left <= x0 && r2[k].Right >= x1)
                     {
                         in2 = true;
                         break;
                     }
+                }
+
                 bool take = mode switch
                 {
                     RGN_AND => in1 && in2,
@@ -219,6 +233,7 @@ public static partial class Gdi32
         dc.S.Brush = br;
         var b = rgn.Bounds;
         for (int y = b.Top; y < b.Bottom; y++)
+        {
             for (int x = b.Left; x < b.Right; x++)
             {
                 if (!rgn.ContainsPoint(x, y))
@@ -233,6 +248,8 @@ public static partial class Gdi32
                     PutPixelRaw(dc, x, y, col, useRop2: true);
                 }
             }
+        }
+
         dc.S.Brush = oldBrush;
         return true;
     }
@@ -301,11 +318,15 @@ public static partial class Gdi32
         {
             var clamped = r.Intersect(new(0, 0, dc.Surface.Width, dc.Surface.Height));
             for (int y = clamped.Top; y < clamped.Bottom; y++)
+            {
                 for (int x = clamped.Left; x < clamped.Right; x++)
+                {
                     if (IsPointVisible(dc, x, y))
                     {
                         dc.Surface.SetPixelBgra(x, y, 0xFF000000u | (~dc.Surface.GetPixelBgra(x, y) & 0x00FFFFFFu));
                     }
+                }
+            }
         }
         return true;
     }

@@ -271,23 +271,27 @@ public static partial class User32
                 {
                     bool cb = cls == "COMBOBOX";
                     uint m = msg;
-                    if (cb) m = msg switch
+                    if (cb)
                     {
-                        CB_ADDSTRING => LB_ADDSTRING,
-                        CB_INSERTSTRING => LB_INSERTSTRING,
-                        CB_DELETESTRING => LB_DELETESTRING,
-                        CB_RESETCONTENT => LB_RESETCONTENT,
-                        CB_SETCURSEL => LB_SETCURSEL,
-                        CB_GETCURSEL => LB_GETCURSEL,
-                        CB_GETLBTEXT => LB_GETTEXT,
-                        CB_GETLBTEXTLEN => LB_GETTEXTLEN,
-                        CB_GETCOUNT => LB_GETCOUNT,
-                        CB_FINDSTRING => LB_FINDSTRING,
-                        CB_GETITEMDATA => LB_GETITEMDATA,
-                        CB_SETITEMDATA => LB_SETITEMDATA,
-                        CB_FINDSTRINGEXACT => LB_FINDSTRINGEXACT,
-                        _ => 0,
-                    };
+                        m = msg switch
+                        {
+                            CB_ADDSTRING => LB_ADDSTRING,
+                            CB_INSERTSTRING => LB_INSERTSTRING,
+                            CB_DELETESTRING => LB_DELETESTRING,
+                            CB_RESETCONTENT => LB_RESETCONTENT,
+                            CB_SETCURSEL => LB_SETCURSEL,
+                            CB_GETCURSEL => LB_GETCURSEL,
+                            CB_GETLBTEXT => LB_GETTEXT,
+                            CB_GETLBTEXTLEN => LB_GETTEXTLEN,
+                            CB_GETCOUNT => LB_GETCOUNT,
+                            CB_FINDSTRING => LB_FINDSTRING,
+                            CB_GETITEMDATA => LB_GETITEMDATA,
+                            CB_SETITEMDATA => LB_SETITEMDATA,
+                            CB_FINDSTRINGEXACT => LB_FINDSTRINGEXACT,
+                            _ => 0,
+                        };
+                    }
+
                     bool sorted = cb ? (w.Style & 0x100) != 0 : (w.Style & 0x2) != 0; // CBS_SORT / LBS_SORT
                     if (msg == WM_CREATE && !cb)
                     {

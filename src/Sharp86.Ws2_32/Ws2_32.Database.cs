@@ -198,6 +198,7 @@ public static partial class Ws2_32
         var allocs = new List<uint>();
         uint first = 0, prev = 0;
         foreach (var ip in addrs)
+        {
             foreach (var (st, proto) in types)
             {
                 uint ai = E.ProcessHeap.Alloc(32, true), sa = E.ProcessHeap.Alloc(28, true);
@@ -224,6 +225,8 @@ public static partial class Ws2_32
                 else M.Write32(prev + 28, ai);
                 prev = ai;
             }
+        }
+
         AddrInfoAllocations[first] = allocs;
         M.Write32(ppResult, first);
         E.LastError = 0;
@@ -410,10 +413,12 @@ public static partial class Ws2_32
     {
         string n = A(name), p = proto == 0 ? "" : A(proto);
         foreach (var s in Services)
+        {
             if (s.name.Equals(n, StringComparison.OrdinalIgnoreCase) && (p.Length == 0 || s.proto.Equals(p, StringComparison.OrdinalIgnoreCase)))
             {
                 return ServEnt(s.name, s.port, s.proto);
             }
+        }
 
         return FailNull(WSANO_DATA);
     }
@@ -425,10 +430,12 @@ public static partial class Ws2_32
         int hostPort = (ushort)System.Net.IPAddress.NetworkToHostOrder((short)port);
         string p = proto == 0 ? "" : A(proto);
         foreach (var s in Services)
+        {
             if (s.port == hostPort && (p.Length == 0 || s.proto.Equals(p, StringComparison.OrdinalIgnoreCase)))
             {
                 return ServEnt(s.name, s.port, s.proto);
             }
+        }
 
         return FailNull(WSANO_DATA);
     }

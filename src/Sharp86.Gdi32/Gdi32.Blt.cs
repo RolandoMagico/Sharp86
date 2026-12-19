@@ -95,6 +95,7 @@ public static partial class Gdi32
                 int r1 = M.Read16(v1 + 8) >> 8, g1 = M.Read16(v1 + 10) >> 8, b1 = M.Read16(v1 + 12) >> 8;
                 int span = ulMode == 0 ? Math.Max(1, x1 - x0) : Math.Max(1, y1 - y0);
                 for (int y = y0; y < y1; y++)
+                {
                     for (int x = x0; x < x1; x++)
                     {
                         if (!IsPointVisible(dc, x, y))
@@ -108,6 +109,7 @@ public static partial class Gdi32
                         uint b = (uint)(b0 + (b1 - b0) * t / span);
                         dc.Surface.SetPixelBgra(x, y, 0xFF000000u | (r << 16) | (g << 8) | b);
                     }
+                }
             }
             return true;
         }
@@ -175,6 +177,7 @@ public static partial class Gdi32
         var d0 = dst.LpToDp(xDest, yDest);
         var s0 = src != null ? src.LpToDp(xSrc, ySrc) : new GdiPoint(xSrc, ySrc);
         for (int py = 0; py < height; py++)
+        {
             for (int px = 0; px < width; px++)
             {
                 int dx = d0.X + px, dy = d0.Y + py;
@@ -189,6 +192,8 @@ public static partial class Gdi32
                 uint d = dst.Surface.GetPixelBgra(dx, dy);
                 dst.Surface.SetPixelBgra(dx, dy, ApplyRop3(m ? fgRop : bgRop, p, s, d));
             }
+        }
+
         return true;
     }
 
@@ -234,6 +239,7 @@ public static partial class Gdi32
         }
 
         for (int y = minY; y <= maxY; y++)
+        {
             for (int x = minX; x <= maxX; x++)
             {
                 if (!IsPointVisible(dst, x, y))
@@ -252,6 +258,8 @@ public static partial class Gdi32
                 int sx = xSrc + (int)(u * width), sy = ySrc + (int)(v * height);
                 dst.Surface.SetPixelBgra(x, y, src.Surface.GetPixelBgra(sx, sy));
             }
+        }
+
         return true;
     }
 

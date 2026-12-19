@@ -263,10 +263,12 @@ sealed unsafe class BlockCompiler
         // Instructions that are reached by a jump inside the block
         var targets = new HashSet<int>();
         foreach (var d in list)
+        {
             if (d.Kind is InsnKind.Native or InsnKind.NativeEnd && IsRelBranch(d) && _index.TryGetValue(BranchTarget(d), out int k))
             {
                 targets.Add(k);
             }
+        }
 
         // Conditions that can be evaluated from the operands of the last producer in IL locals (no flag record)
         _fastCond = new bool[n];

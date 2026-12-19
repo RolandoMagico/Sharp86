@@ -121,10 +121,12 @@ public static partial class User32
         var px = src.EnsurePixels();
         int x0 = Math.Max(0, -ox), x1 = Math.Min(src.Width, canvas.Width - ox);
         if (x1 > x0)
+        {
             for (int y = Math.Max(0, -oy); y < src.Height && oy + y < canvas.Height; y++)
             {
                 Array.Copy(px, y * src.Width + x0, dst, (oy + y) * canvas.Width + ox + x0, x1 - x0);
             }
+        }
 
         if (w.ExclusiveFullscreen)
         {

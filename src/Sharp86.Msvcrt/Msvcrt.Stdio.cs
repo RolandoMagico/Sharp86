@@ -48,6 +48,7 @@ public static partial class Msvcrt
         {
             E.Console.Flush();
             foreach (var fd in Fds.Values)
+            {
                 try
                 {
                     fd.Stream?.Flush();
@@ -55,6 +56,7 @@ public static partial class Msvcrt
                 catch
                 {
                 }
+            }
         });
     }
 
@@ -376,11 +378,13 @@ public static partial class Msvcrt
     {
         int n = 0;
         foreach (var f in Files.Keys.ToList())
+        {
             if (Files[f].fd > 2)
             {
                 fclose(f);
                 n++;
             }
+        }
 
         return n;
     }

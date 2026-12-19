@@ -131,10 +131,12 @@ public static partial class Msvcrt
     {
         uint n = M.Read32(pn);
         for (uint i = 0; i < n; i++)
+        {
             if (E.CallGuest(cmp, key, @base + i * size) == 0)
             {
                 return @base + i * size;
             }
+        }
 
         return 0;
     }

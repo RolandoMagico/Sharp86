@@ -31,6 +31,7 @@ public static partial class Kernel32
         }
 
         foreach (var d in dirs)
+        {
             foreach (var n in names)
             {
                 string win = n.Contains(':') || n.StartsWith('\\') ? n : d.TrimEnd('\\') + "\\" + n;
@@ -46,6 +47,7 @@ public static partial class Kernel32
                     return r;
                 }
             }
+        }
 
         return Fail(ERROR_FILE_NOT_FOUND);
     }

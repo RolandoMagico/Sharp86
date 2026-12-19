@@ -204,6 +204,7 @@ public static partial class Gdi32
         {
             var r = new byte[256 * 3 * 2];
             for (int ch = 0; ch < 3; ch++)
+            {
                 for (int i = 0; i < 256; i++)
                 {
                     ushort val = (ushort)(i << 8);
@@ -211,6 +212,8 @@ public static partial class Gdi32
                     r[off] = (byte)val;
                     r[off + 1] = (byte)(val >> 8);
                 }
+            }
+
             return r;
         }
     }

@@ -100,10 +100,12 @@ public static partial class Gdi32
         var copy = new GdiBitmap { Width = bmp.Width, Height = bmp.Height, Planes = bmp.Planes, BitsPerPixel = bmp.BitsPerPixel };
         var px = copy.EnsurePixels();
         for (int y = 0; y < bmp.Height; y++)
+        {
             for (int x = 0; x < bmp.Width; x++)
             {
                 px[y * bmp.Width + x] = bmp.GetPixelBgra(x, y);
             }
+        }
 
         var brush = new GdiBrush { Style = BS_PATTERN, Pattern = copy };
         brush.Handle = E.Handles.Add(brush);

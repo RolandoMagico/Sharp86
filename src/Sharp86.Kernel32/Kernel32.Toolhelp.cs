@@ -34,11 +34,14 @@ public static partial class Kernel32
         }
 
         if ((flags & (TH32CS_SNAPMODULE | TH32CS_SNAPMODULE32)) != 0 && (pid == 0 || pid == E.ProcessId))
+        {
             foreach (var m in E.Modules)
             {
                 string path = m.Image != null ? E.Paths.ToWin(m.HostPath) : @"C:\windows\system32\" + m.Name.ToLowerInvariant();
                 s.Modules.Add((m.Name, path, m.Base, m.Image?.SizeOfImage ?? 0x10000));
             }
+        }
+
         return E.Handles.Add(s);
     }
 

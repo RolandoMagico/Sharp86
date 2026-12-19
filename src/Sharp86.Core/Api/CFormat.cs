@@ -78,11 +78,15 @@ public static class CFormat
                 }
                 i++;
             }
-            else while (i < fmt.Length && char.IsAsciiDigit(fmt[i]))
+            else
             {
-                width = Math.Max(width, 0) * 10 + (fmt[i] - '0');
-                i++;
+                while (i < fmt.Length && char.IsAsciiDigit(fmt[i]))
+                {
+                    width = Math.Max(width, 0) * 10 + (fmt[i] - '0');
+                    i++;
+                }
             }
+
             int prec = -1;
             if (i < fmt.Length && fmt[i] == '.')
             {
@@ -98,10 +102,13 @@ public static class CFormat
 
                     i++;
                 }
-                else while (i < fmt.Length && char.IsAsciiDigit(fmt[i]))
+                else
                 {
-                    prec = prec * 10 + (fmt[i] - '0');
-                    i++;
+                    while (i < fmt.Length && char.IsAsciiDigit(fmt[i]))
+                    {
+                        prec = prec * 10 + (fmt[i] - '0');
+                        i++;
+                    }
                 }
             }
             // length modifier: 1=h 2=hh 3=l 4=ll/I64 5=L 6=w

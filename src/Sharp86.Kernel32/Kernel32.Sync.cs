@@ -188,6 +188,7 @@ public static partial class Kernel32
         if (waitAll)
         {
             foreach (var h in hs)
+            {
                 if (!TryAcquire(h))
                 {
                     if (ms == 0)
@@ -197,15 +198,18 @@ public static partial class Kernel32
 
                     return WaitForSingleObject(h, ms) == WAIT_TIMEOUT ? WAIT_TIMEOUT : WAIT_OBJECT_0;
                 }
+            }
 
             return WAIT_OBJECT_0;
         }
 
         for (int i = 0; i < hs.Length; i++)
+        {
             if (TryAcquire(hs[i]))
             {
                 return WAIT_OBJECT_0 + (uint)i;
             }
+        }
 
         if (E.Async.Active)
         {
@@ -213,11 +217,15 @@ public static partial class Kernel32
             int hit = -1;
             E.Async.WaitUntil(() =>
             {
-                for (int i = 0; i < hs.Length; i++) if (TryAcquire(hs[i]))
+                for (int i = 0; i < hs.Length; i++)
                 {
-                    hit = i;
-                    return true;
+                    if (TryAcquire(hs[i]))
+                    {
+                        hit = i;
+                        return true;
+                    }
                 }
+
                 return false;
             }, ms);
             return hit >= 0 ? WAIT_OBJECT_0 + (uint)hit : WAIT_TIMEOUT;

@@ -179,10 +179,12 @@ public static partial class Gdi32
         {
             srcCopy = new uint[sw * sh];
             for (int ry = 0; ry < sh; ry++)
+            {
                 for (int rx = 0; rx < sw; rx++)
                 {
                     srcCopy[ry * sw + rx] = src.Surface.GetPixelBgra(sx + rx, sy + ry);
                 }
+            }
         }
 
         uint ReadSrcPixel(int ix, int iy)

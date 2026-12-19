@@ -10,11 +10,13 @@ public static partial class Gdi32
     {
         var list = new List<GdiRect>();
         for (int y = y0; y < y1; y++)
+        {
             foreach (var (sx0, sx1) in spansForRow(y))
                 if (sx0 < sx1)
                 {
                     list.Add(new(sx0, y, sx1, y + 1));
                 }
+        }
 
         return MergeVerticalBands(list);
     }
@@ -23,6 +25,7 @@ public static partial class Gdi32
     {
         int minY = int.MaxValue, maxY = int.MinValue;
         foreach (var c in contours)
+        {
             foreach (var p in c)
             {
                 if (p.Y < minY)
@@ -35,6 +38,8 @@ public static partial class Gdi32
                     maxY = p.Y;
                 }
             }
+        }
+
         if (minY >= maxY)
         {
             var empty = new GdiRegion();
@@ -46,6 +51,7 @@ public static partial class Gdi32
         {
             var edges = new List<(int x, int dir)>();
             foreach (var c in contours)
+            {
                 for (int i = 0; i < c.Length; i++)
                 {
                     var a = c[i];
@@ -64,6 +70,8 @@ public static partial class Gdi32
                     int ix = (int)Math.Round(a.X + (double)(y - a.Y) * (b.X - a.X) / (b.Y - a.Y));
                     edges.Add((ix, a.Y < b.Y ? 1 : -1));
                 }
+            }
+
             edges.Sort((u, v) => u.x.CompareTo(v.x));
             var spans = new List<(int, int)>();
             if (fillMode == ALTERNATE)

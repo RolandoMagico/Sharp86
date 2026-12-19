@@ -32,11 +32,15 @@ public static partial class Gdi32
         }
 
         for (int y = r.Top; y < r.Bottom; y++)
+        {
             for (int x = r.Left; x < r.Right; x++)
+            {
                 if (IsPointVisible(dc, x, y) && SampleBrush(dc, x, y, out uint c))
                 {
                     PutPixelRaw(dc, x, y, c, useRop2: true);
                 }
+            }
+        }
     }
 
     // ------------------------------------------------------------------ Line & Shape Rasterization
@@ -83,10 +87,12 @@ public static partial class Gdi32
                 {
                     int r0 = -(w / 2), r1 = r0 + w;
                     for (int oy = r0; oy < r1; oy++)
+                    {
                         for (int ox = r0; ox < r1; ox++)
                         {
                             PutPixelRaw(dc, x0 + ox, y0 + oy, color, useRop2: true);
                         }
+                    }
                 }
             }
             if (x0 == x1 && y0 == y1)
@@ -136,6 +142,7 @@ public static partial class Gdi32
 
         int minY = int.MaxValue, maxY = int.MinValue;
         foreach (var c in contours)
+        {
             foreach (var p in c)
             {
                 if (p.Y < minY)
@@ -148,6 +155,8 @@ public static partial class Gdi32
                     maxY = p.Y;
                 }
             }
+        }
+
         minY = Math.Max(0, minY);
         maxY = Math.Min(dc.Surface.Height - 1, maxY);
         if (minY > maxY)
@@ -199,10 +208,12 @@ public static partial class Gdi32
                     int xStart = Math.Max(0, edges[i].x);
                     int xEnd = Math.Min(dc.Surface.Width, edges[i + 1].x);
                     for (int x = xStart; x < xEnd; x++)
+                    {
                         if (IsPointVisible(dc, x, y) && SampleBrush(dc, x, y, out uint col))
                         {
                             PutPixelRaw(dc, x, y, col, useRop2: true);
                         }
+                    }
                 }
             }
             else // WINDING
@@ -216,10 +227,12 @@ public static partial class Gdi32
                         int xStart = Math.Max(0, edges[i].x);
                         int xEnd = Math.Min(dc.Surface.Width, edges[i + 1].x);
                         for (int x = xStart; x < xEnd; x++)
+                        {
                             if (IsPointVisible(dc, x, y) && SampleBrush(dc, x, y, out uint col))
                             {
                                 PutPixelRaw(dc, x, y, col, useRop2: true);
                             }
+                        }
                     }
                 }
             }

@@ -176,6 +176,7 @@ sealed class MonoGameStream : IAudioStream
         var output = new byte[frames * _outChannels * 2];
         int bytesPerSample = f.BitsPerSample / 8;
         for (int i = 0; i < frames; i++)
+        {
             for (int ch = 0; ch < _outChannels; ch++)
             {
                 int o = i * f.BlockAlign + ch * bytesPerSample;
@@ -190,6 +191,8 @@ sealed class MonoGameStream : IAudioStream
                     };
                 BitConverter.TryWriteBytes(output.AsSpan((i * _outChannels + ch) * 2), s);
             }
+        }
+
         return output;
     }
 

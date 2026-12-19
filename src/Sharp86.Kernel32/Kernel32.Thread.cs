@@ -232,12 +232,14 @@ public static partial class Kernel32
     public static uint TlsAlloc()
     {
         for (uint i = 0; i < 64; i++)
+        {
             if (!TlsUsed[i])
             {
                 TlsUsed[i] = true;
                 M.Write32(E.TebAddr + TlsSlots + i * 4, 0);
                 return i;
             }
+        }
 
         return 0xFFFFFFFF;
     }

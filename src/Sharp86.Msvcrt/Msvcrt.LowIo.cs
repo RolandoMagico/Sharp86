@@ -46,15 +46,21 @@ public static partial class Msvcrt
     {
         string host = E.Paths.ToHost(winPath);
         if (host == "NUL")
+        {
             return new CrtFd
             {
                 Stream = Stream.Null
             };
+        }
+
         if (host is "CON" or "CONOUT$")
+        {
             return new CrtFd
             {
                 Console = mode.StartsWith('r') ? ConsoleKind.In : ConsoleKind.Out
             };
+        }
+
         bool plus = mode.Contains('+');
         try
         {

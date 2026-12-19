@@ -141,6 +141,7 @@ sealed class Sharp86Game : Game
         var now = Keyboard.GetState();
         bool alt = now.IsKeyDown(Keys.LeftAlt) || now.IsKeyDown(Keys.RightAlt);
         foreach (var k in now.GetPressedKeys())
+        {
             if (!_keys.IsKeyDown(k))
             {
                 if (alt && k == Keys.Enter)
@@ -155,6 +156,8 @@ sealed class Sharp86Game : Game
                     _display.Enqueue(new InputEvent(InputKind.Char, Char: c));
                 }
             }
+        }
+
         foreach (var k in _keys.GetPressedKeys())
         {
             if (!now.IsKeyDown(k) && !(k == Keys.Enter && alt))

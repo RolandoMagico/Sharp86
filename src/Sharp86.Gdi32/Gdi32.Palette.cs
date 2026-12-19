@@ -16,11 +16,15 @@ public static partial class Gdi32
         var entries = new uint[256];
         int idx = 0;
         for (int r = 0; r < 6; r++)
+        {
             for (int g = 0; g < 6; g++)
+            {
                 for (int b = 0; b < 6; b++)
                 {
                     entries[idx++] = (uint)((r * 51) | ((g * 51) << 8) | ((b * 51) << 16));
                 }
+            }
+        }
 
         while (idx < 256)
         {

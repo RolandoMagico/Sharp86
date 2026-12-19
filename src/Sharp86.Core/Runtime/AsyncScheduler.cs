@@ -46,11 +46,15 @@ public sealed class AsyncScheduler(Emulator emu)
         }
 
         IAsyncSource? due = null;
-        foreach (var s in _sources) if (s.HasDueWork)
+        foreach (var s in _sources)
         {
-            due = s;
-            break;
+            if (s.HasDueWork)
+            {
+                due = s;
+                break;
+            }
         }
+
         if (due == null)
         {
             return;

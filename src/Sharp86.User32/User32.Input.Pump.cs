@@ -113,12 +113,17 @@ public static partial class User32
     {
         var ui = Ui;
         if (msg == WM_MOUSEMOVE)
+        {
             for (var n = ui.Posted.First; n != null; n = n.Next)
+            {
                 if (n.Value.Message == WM_MOUSEMOVE && n.Value.Hwnd == w.Handle)
                 {
                     ui.Posted.Remove(n);
                     break;
                 }
+            }
+        }
+
         ui.Posted.AddLast(new Msg(w.Handle, msg, wp, lp, E.TickCount, ui.CursorX, ui.CursorY));
         if (InputLog)
         {
