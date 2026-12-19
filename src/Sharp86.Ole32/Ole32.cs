@@ -143,8 +143,6 @@ public static partial class Ole32
         {
             E.ProcessHeap.Free(p);
         }
-
-        ;
     }
 
     /// <summary>Resizes COM task memory.</summary>
@@ -159,8 +157,6 @@ public static partial class Ole32
         {
             InitCount--;
         }
-
-        ;
     }
 
     /// <summary>Parses an IID string.</summary>
@@ -207,8 +203,6 @@ public static partial class Ole32
         {
             InitCount--;
         }
-
-        ;
     }
 
     /// <summary>Registers a window as drop target (there is no drag and drop headless).</summary>
