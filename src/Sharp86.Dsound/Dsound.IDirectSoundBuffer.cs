@@ -27,7 +27,8 @@ public static partial class Dsound
     public static uint IDirectSoundBuffer8_SetFX(uint self, uint count, uint descs, uint results) => count == 0 ? DS_OK : DSERR_UNSUPPORTED;
 
     /// <summary>Returns the buffer flags and size.</summary>
-    [ComMethod("IDirectSoundBuffer", "GetCaps"), ComMethod("IDirectSoundBuffer8", "GetCaps")]
+    [ComMethod("IDirectSoundBuffer", "GetCaps")]
+    [ComMethod("IDirectSoundBuffer8", "GetCaps")]
     public static uint IDirectSoundBuffer_GetCaps(uint self, uint caps)
     {
         var b = Buffer(self);
@@ -44,7 +45,8 @@ public static partial class Dsound
     }
 
     /// <summary>Returns the play cursor (audible position) and write cursor (data already consumed by the mixer).</summary>
-    [ComMethod("IDirectSoundBuffer", "GetCurrentPosition"), ComMethod("IDirectSoundBuffer8", "GetCurrentPosition")]
+    [ComMethod("IDirectSoundBuffer", "GetCurrentPosition")]
+    [ComMethod("IDirectSoundBuffer8", "GetCurrentPosition")]
     public static uint IDirectSoundBuffer_GetCurrentPosition(uint self, uint pPlay, uint pWrite)
     {
         var b = Buffer(self);
@@ -67,7 +69,8 @@ public static partial class Dsound
     }
 
     /// <summary>Returns the WAVEFORMATEX of the buffer.</summary>
-    [ComMethod("IDirectSoundBuffer", "GetFormat"), ComMethod("IDirectSoundBuffer8", "GetFormat")]
+    [ComMethod("IDirectSoundBuffer", "GetFormat")]
+    [ComMethod("IDirectSoundBuffer8", "GetFormat")]
     public static uint IDirectSoundBuffer_GetFormat(uint self, uint pwfx, uint size, uint pWritten)
     {
         var b = Buffer(self);
@@ -101,7 +104,8 @@ public static partial class Dsound
     }
 
     /// <summary>Returns the playback sample rate.</summary>
-    [ComMethod("IDirectSoundBuffer", "GetFrequency"), ComMethod("IDirectSoundBuffer8", "GetFrequency")]
+    [ComMethod("IDirectSoundBuffer", "GetFrequency")]
+    [ComMethod("IDirectSoundBuffer8", "GetFrequency")]
     public static uint IDirectSoundBuffer_GetFrequency(uint self, uint pFrequency)
     {
         var b = Buffer(self);
@@ -120,7 +124,8 @@ public static partial class Dsound
     }
 
     /// <summary>Returns the stereo pan (-10000 left … 10000 right).</summary>
-    [ComMethod("IDirectSoundBuffer", "GetPan"), ComMethod("IDirectSoundBuffer8", "GetPan")]
+    [ComMethod("IDirectSoundBuffer", "GetPan")]
+    [ComMethod("IDirectSoundBuffer8", "GetPan")]
     public static uint IDirectSoundBuffer_GetPan(uint self, uint pPan)
     {
         var b = Buffer(self);
@@ -139,7 +144,8 @@ public static partial class Dsound
     }
 
     /// <summary>Returns whether the buffer is playing and looping.</summary>
-    [ComMethod("IDirectSoundBuffer", "GetStatus"), ComMethod("IDirectSoundBuffer8", "GetStatus")]
+    [ComMethod("IDirectSoundBuffer", "GetStatus")]
+    [ComMethod("IDirectSoundBuffer8", "GetStatus")]
     public static uint IDirectSoundBuffer_GetStatus(uint self, uint pStatus)
     {
         var b = Buffer(self);
@@ -159,7 +165,8 @@ public static partial class Dsound
     }
 
     /// <summary>Returns the volume in hundredths of a decibel (0 = full).</summary>
-    [ComMethod("IDirectSoundBuffer", "GetVolume"), ComMethod("IDirectSoundBuffer8", "GetVolume")]
+    [ComMethod("IDirectSoundBuffer", "GetVolume")]
+    [ComMethod("IDirectSoundBuffer8", "GetVolume")]
     public static uint IDirectSoundBuffer_GetVolume(uint self, uint pVolume)
     {
         var b = Buffer(self);
@@ -178,11 +185,13 @@ public static partial class Dsound
     }
 
     /// <summary>Buffers from CreateSoundBuffer are already initialized.</summary>
-    [ComMethod("IDirectSoundBuffer", "Initialize"), ComMethod("IDirectSoundBuffer8", "Initialize")]
+    [ComMethod("IDirectSoundBuffer", "Initialize")]
+    [ComMethod("IDirectSoundBuffer8", "Initialize")]
     public static uint IDirectSoundBuffer_Initialize(uint self, uint ds, uint desc) => DSERR_ALREADYINITIALIZED;
 
     /// <summary>Returns pointers into the buffer memory for writing (two parts when the range wraps around).</summary>
-    [ComMethod("IDirectSoundBuffer", "Lock"), ComMethod("IDirectSoundBuffer8", "Lock")]
+    [ComMethod("IDirectSoundBuffer", "Lock")]
+    [ComMethod("IDirectSoundBuffer8", "Lock")]
     public static uint IDirectSoundBuffer_Lock(uint self, uint offset, uint bytes, uint ppPtr1, uint pLen1, uint ppPtr2, uint pLen2, uint flags)
     {
         var b = Buffer(self);
@@ -223,7 +232,8 @@ public static partial class Dsound
     }
 
     /// <summary>Starts playback (once or looping); the mixer picks the buffer up immediately.</summary>
-    [ComMethod("IDirectSoundBuffer", "Play"), ComMethod("IDirectSoundBuffer8", "Play")]
+    [ComMethod("IDirectSoundBuffer", "Play")]
+    [ComMethod("IDirectSoundBuffer8", "Play")]
     public static uint IDirectSoundBuffer_Play(uint self, uint reserved, uint priority, uint flags)
     {
         var b = Buffer(self);
@@ -256,11 +266,13 @@ public static partial class Dsound
     }
 
     /// <summary>Restores a lost buffer. Buffers are never lost in the emulator.</summary>
-    [ComMethod("IDirectSoundBuffer", "Restore"), ComMethod("IDirectSoundBuffer8", "Restore")]
+    [ComMethod("IDirectSoundBuffer", "Restore")]
+    [ComMethod("IDirectSoundBuffer8", "Restore")]
     public static uint IDirectSoundBuffer_Restore(uint self) => Buffer(self) == null ? DSERR_INVALIDPARAM : DS_OK;
 
     /// <summary>Moves the play position (in bytes).</summary>
-    [ComMethod("IDirectSoundBuffer", "SetCurrentPosition"), ComMethod("IDirectSoundBuffer8", "SetCurrentPosition")]
+    [ComMethod("IDirectSoundBuffer", "SetCurrentPosition")]
+    [ComMethod("IDirectSoundBuffer8", "SetCurrentPosition")]
     public static uint IDirectSoundBuffer_SetCurrentPosition(uint self, uint position)
     {
         var b = Buffer(self);
@@ -279,7 +291,8 @@ public static partial class Dsound
     }
 
     /// <summary>Sets the format of the primary buffer (stored; mixing always runs at 44.1 kHz stereo).</summary>
-    [ComMethod("IDirectSoundBuffer", "SetFormat"), ComMethod("IDirectSoundBuffer8", "SetFormat")]
+    [ComMethod("IDirectSoundBuffer", "SetFormat")]
+    [ComMethod("IDirectSoundBuffer8", "SetFormat")]
     public static uint IDirectSoundBuffer_SetFormat(uint self, uint pwfx)
     {
         var b = Buffer(self);
@@ -306,7 +319,8 @@ public static partial class Dsound
     }
 
     /// <summary>Changes the playback sample rate (pitch); 0 restores the original rate.</summary>
-    [ComMethod("IDirectSoundBuffer", "SetFrequency"), ComMethod("IDirectSoundBuffer8", "SetFrequency")]
+    [ComMethod("IDirectSoundBuffer", "SetFrequency")]
+    [ComMethod("IDirectSoundBuffer8", "SetFrequency")]
     public static uint IDirectSoundBuffer_SetFrequency(uint self, uint frequency)
     {
         var b = Buffer(self);
@@ -335,7 +349,8 @@ public static partial class Dsound
     }
 
     /// <summary>Sets the stereo pan (-10000 left … 10000 right).</summary>
-    [ComMethod("IDirectSoundBuffer", "SetPan"), ComMethod("IDirectSoundBuffer8", "SetPan")]
+    [ComMethod("IDirectSoundBuffer", "SetPan")]
+    [ComMethod("IDirectSoundBuffer8", "SetPan")]
     public static uint IDirectSoundBuffer_SetPan(uint self, int pan)
     {
         var b = Buffer(self);
@@ -362,7 +377,8 @@ public static partial class Dsound
     }
 
     /// <summary>Sets the volume (-10000 … 0 hundredths of a decibel); on the primary buffer it is the master volume.</summary>
-    [ComMethod("IDirectSoundBuffer", "SetVolume"), ComMethod("IDirectSoundBuffer8", "SetVolume")]
+    [ComMethod("IDirectSoundBuffer", "SetVolume")]
+    [ComMethod("IDirectSoundBuffer8", "SetVolume")]
     public static uint IDirectSoundBuffer_SetVolume(uint self, int volume)
     {
         var b = Buffer(self);
@@ -389,7 +405,8 @@ public static partial class Dsound
     }
 
     /// <summary>Stops playback; the position is kept.</summary>
-    [ComMethod("IDirectSoundBuffer", "Stop"), ComMethod("IDirectSoundBuffer8", "Stop")]
+    [ComMethod("IDirectSoundBuffer", "Stop")]
+    [ComMethod("IDirectSoundBuffer8", "Stop")]
     public static uint IDirectSoundBuffer_Stop(uint self)
     {
         var b = Buffer(self);
@@ -403,7 +420,8 @@ public static partial class Dsound
     }
 
     /// <summary>Ends a Lock. The data was written directly into the buffer, so there is nothing to copy.</summary>
-    [ComMethod("IDirectSoundBuffer", "Unlock"), ComMethod("IDirectSoundBuffer8", "Unlock")]
+    [ComMethod("IDirectSoundBuffer", "Unlock")]
+    [ComMethod("IDirectSoundBuffer8", "Unlock")]
     public static uint IDirectSoundBuffer_Unlock(uint self, uint ptr1, uint len1, uint ptr2, uint len2) => Buffer(self) == null ? DSERR_INVALIDPARAM : DS_OK;
 
     /// <summary>Sets events that are signaled when playback passes given offsets (or stops).</summary>

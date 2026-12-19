@@ -195,25 +195,30 @@ public static partial class Msvcrt
     [Export]
     public static int _findclose(int h) => Finds.Remove(h) ? 0 : -1;
 
-    [Export("_findfirst"), Export("_findfirst32")]
+    [Export("_findfirst")]
+    [Export("_findfirst32")]
     public static int _findfirst(uint spec, uint data) => FindFirstCore(A(spec), data, 0);
 
-    [Export("_findfirst64"), Export("_findfirsti64")]
+    [Export("_findfirst64")]
+    [Export("_findfirsti64")]
     public static int _findfirst64(uint spec, uint data) => FindFirstCore(A(spec), data, 2);
 
     [Export("_findfirst64i32")]
     public static int _findfirst64i32(uint spec, uint data) => FindFirstCore(A(spec), data, 1);
 
-    [Export("_findnext"), Export("_findnext32")]
+    [Export("_findnext")]
+    [Export("_findnext32")]
     public static int _findnext(int h, uint data) => FindNextCore(h, data, 0);
 
-    [Export("_findnext64"), Export("_findnexti64")]
+    [Export("_findnext64")]
+    [Export("_findnexti64")]
     public static int _findnext64(int h, uint data) => FindNextCore(h, data, 2);
 
     [Export("_findnext64i32")]
     public static int _findnext64i32(int h, uint data) => FindNextCore(h, data, 1);
 
-    [Export("_fstat"), Export("_fstat32")]
+    [Export("_fstat")]
+    [Export("_fstat32")]
     public static int _fstat(int fd, uint buf)
     {
         EnsureInit();
@@ -234,14 +239,16 @@ public static partial class Msvcrt
         return StatCore(null, Fds.GetValueOrDefault(fd), buf, 3);
     }
 
-    [Export("_fstat64i32"), Export("_fstati64")]
+    [Export("_fstat64i32")]
+    [Export("_fstati64")]
     public static int _fstat64i32(int fd, uint buf)
     {
         EnsureInit();
         return StatCore(null, Fds.GetValueOrDefault(fd), buf, 2);
     }
 
-    [Export("_stat"), Export("_stat32")]
+    [Export("_stat")]
+    [Export("_stat32")]
     public static int _stat(uint p, uint buf) => StatCore(A(p), null, buf, 0);
 
     [Export]
@@ -250,10 +257,12 @@ public static partial class Msvcrt
     [Export]
     public static int _stat64(uint p, uint buf) => StatCore(A(p), null, buf, 3);
 
-    [Export("_stat64i32"), Export("_stati64")]
+    [Export("_stat64i32")]
+    [Export("_stati64")]
     public static int _stat64i32(uint p, uint buf) => StatCore(A(p), null, buf, 2);
 
-    [Export("_wstat"), Export("_wstat32")]
+    [Export("_wstat")]
+    [Export("_wstat32")]
     public static int _wstat(uint p, uint buf) => StatCore(U(p), null, buf, 0);
 
     [Export]

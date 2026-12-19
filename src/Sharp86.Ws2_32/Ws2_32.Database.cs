@@ -332,7 +332,8 @@ public static partial class Ws2_32
     public static uint GetAddrInfoW(uint node, uint service, uint hints, uint ppResult) => GetAddrInfoCore(node == 0 ? null : U(node), service == 0 ? null : U(service), hints, ppResult, true);
 
     /// <summary>Looks up a host by address. Loopback addresses resolve to "localhost"; others return NULL (no network).</summary>
-    [Export, Ordinal(51)]
+    [Export]
+    [Ordinal(51)]
     public static uint gethostbyaddr(uint addr, int len, int type)
     {
         if (addr == 0 || type != AF_INET || len < 4)
@@ -350,7 +351,8 @@ public static partial class Ws2_32
     }
 
     /// <summary>Looks up a host by name. Numeric addresses, "localhost" and the own host name are answered locally; other names return NULL (WSAHOST_NOT_FOUND) because there is no network.</summary>
-    [Export, Ordinal(52)]
+    [Export]
+    [Ordinal(52)]
     public static uint gethostbyname(uint name)
     {
         string host = A(name);
@@ -364,7 +366,8 @@ public static partial class Ws2_32
     }
 
     /// <summary>Returns the local host name (the Mac's host name).</summary>
-    [Export, Ordinal(57)]
+    [Export]
+    [Ordinal(57)]
     public static int gethostname(uint name, int nameLen)
     {
         // The real host name of the Mac is returned
@@ -387,7 +390,8 @@ public static partial class Ws2_32
     public static uint GetNameInfoW(uint sa, uint saLength, uint host, uint hostLength, uint serv, uint servLength, uint flags) => GetNameInfoCore(sa, saLength, host, hostLength, serv, servLength, flags, true);
 
     /// <summary>Looks up a protocol by name (built-in table: tcp, udp, icmp, …).</summary>
-    [Export, Ordinal(53)]
+    [Export]
+    [Ordinal(53)]
     public static uint getprotobyname(uint name)
     {
         string n = A(name);
@@ -400,7 +404,8 @@ public static partial class Ws2_32
     }
 
     /// <summary>Looks up a protocol by number (built-in table).</summary>
-    [Export, Ordinal(54)]
+    [Export]
+    [Ordinal(54)]
     public static uint getprotobynumber(int number)
     {
         foreach (var (pn, num) in Protocols) if (num == number)
@@ -412,7 +417,8 @@ public static partial class Ws2_32
     }
 
     /// <summary>Looks up a service by name (built-in table of well-known ports).</summary>
-    [Export, Ordinal(55)]
+    [Export]
+    [Ordinal(55)]
     public static uint getservbyname(uint name, uint proto)
     {
         string n = A(name), p = proto == 0 ? "" : A(proto);
@@ -428,7 +434,8 @@ public static partial class Ws2_32
     }
 
     /// <summary>Looks up a service by port (network byte order; built-in table of well-known ports).</summary>
-    [Export, Ordinal(56)]
+    [Export]
+    [Ordinal(56)]
     public static uint getservbyport(int port, uint proto)
     {
         int hostPort = (ushort)System.Net.IPAddress.NetworkToHostOrder((short)port);

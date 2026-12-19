@@ -109,7 +109,8 @@ public static partial class Msvcrt
         return neg ? 8 : 0x100;
     }
 
-    [Export, DataExport]
+    [Export]
+    [DataExport]
     public static uint _HUGE(ApiCall c) => D(O_huge);
 
     [Export]

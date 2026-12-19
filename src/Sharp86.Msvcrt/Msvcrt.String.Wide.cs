@@ -50,7 +50,8 @@ public static partial class Msvcrt
     [Export]
     public static int wcscmp(uint a, uint b) => Math.Sign(string.CompareOrdinal(U(a), U(b)));
 
-    [Export("wcscoll"), Export("_wcscoll_l")]
+    [Export("wcscoll")]
+    [Export("_wcscoll_l")]
     public static int wcscoll(uint a, uint b) => wcscmp(a, b);
 
     [Export]
@@ -291,7 +292,8 @@ public static partial class Msvcrt
         return d;
     }
 
-    [Export("_wcsdup"), Export("wcsdup")]
+    [Export("_wcsdup")]
+    [Export("wcsdup")]
     public static uint _wcsdup(uint s)
     {
         string t = U(s);
@@ -308,7 +310,9 @@ public static partial class Msvcrt
         return b;
     }
 
-    [Export("_wcsicmp"), Export("_wcsicmp_l"), Export("wcsicmp")]
+    [Export("_wcsicmp")]
+    [Export("_wcsicmp_l")]
+    [Export("wcsicmp")]
     public static int _wcsicmp(uint a, uint b) => Math.Sign(string.Compare(U(a), U(b), StringComparison.OrdinalIgnoreCase));
 
     [Export]
@@ -328,7 +332,8 @@ public static partial class Msvcrt
         return 0;
     }
 
-    [Export("_wcsnicmp"), Export("_wcsnicmp_l")]
+    [Export("_wcsnicmp")]
+    [Export("_wcsnicmp_l")]
     public static int _wcsnicmp(uint a, uint b, uint n) => Math.Sign(string.Compare(M.ReadUtf16(a, (int)n), M.ReadUtf16(b, (int)n), StringComparison.OrdinalIgnoreCase));
 
     [Export]

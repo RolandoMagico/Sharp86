@@ -159,7 +159,9 @@ public static partial class Msvcrt
     [Export]
     public static int _seh_filter_exe(uint code, uint ptrs) => 0;
 
-    [Export("_setjmp"), Export("_setjmp3"), Export("setjmp")]
+    [Export("_setjmp")]
+    [Export("_setjmp3")]
+    [Export("setjmp")]
     public static int _setjmp(ApiCall c, uint buf)
     {
         M.Write32(buf, CPU.R[X86Cpu.EBP]);

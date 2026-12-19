@@ -90,7 +90,8 @@ public static partial class Msvcrt
         return n;
     }
 
-    [Export("_alloca_probe_16"), Export("_alloca_probe_8")]
+    [Export("_alloca_probe_16")]
+    [Export("_alloca_probe_8")]
     public static void _alloca_probe_16(ApiCall c)
     {
         uint size = CPU.R[X86Cpu.EAX];
@@ -104,7 +105,8 @@ public static partial class Msvcrt
     public static uint _calloc_base(uint n, uint size) => calloc(n, size);
 
     // _chkstk/_alloca_probe: EAX = size; reserves stack for the caller
-    [Export("_chkstk"), Export("_alloca_probe")]
+    [Export("_chkstk")]
+    [Export("_alloca_probe")]
     public static void _chkstk(ApiCall c)
     {
         uint size = CPU.R[X86Cpu.EAX];

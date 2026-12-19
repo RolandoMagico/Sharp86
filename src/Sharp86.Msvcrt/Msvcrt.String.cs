@@ -118,7 +118,8 @@ public static partial class Msvcrt
         }
     }
 
-    [Export("strcoll"), Export("_strcoll_l")]
+    [Export("strcoll")]
+    [Export("_strcoll_l")]
     public static int strcoll(uint a, uint b) => strcmp(a, b);
 
     [Export]
@@ -358,7 +359,8 @@ public static partial class Msvcrt
         return len;
     }
 
-    [Export("_strdup"), Export("strdup")]
+    [Export("_strdup")]
+    [Export("strdup")]
     public static uint _strdup(uint s)
     {
         if (s == 0)
@@ -381,7 +383,11 @@ public static partial class Msvcrt
         return b;
     }
 
-    [Export("_stricmp"), Export("_strcmpi"), Export("stricmp"), Export("strcmpi"), Export("_stricmp_l")]
+    [Export("_stricmp")]
+    [Export("_strcmpi")]
+    [Export("stricmp")]
+    [Export("strcmpi")]
+    [Export("_stricmp_l")]
     public static int _stricmp(uint a, uint b)
     {
         for (uint i = 0; ; i++)
@@ -424,7 +430,9 @@ public static partial class Msvcrt
         return 0;
     }
 
-    [Export("_strnicmp"), Export("strnicmp"), Export("_strnicmp_l")]
+    [Export("_strnicmp")]
+    [Export("strnicmp")]
+    [Export("_strnicmp_l")]
     public static int _strnicmp(uint a, uint b, uint n)
     {
         for (uint i = 0; i < n; i++)

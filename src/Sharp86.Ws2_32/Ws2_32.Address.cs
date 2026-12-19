@@ -216,11 +216,13 @@ public static partial class Ws2_32
     // ------------------------------------------------------------------ exported functions
 
     /// <summary>Converts a 32-bit value from host to network byte order.</summary>
-    [Export, Ordinal(8)]
+    [Export]
+    [Ordinal(8)]
     public static uint htonl(uint v) => System.Buffers.Binary.BinaryPrimitives.ReverseEndianness(v);
 
     /// <summary>Converts a 16-bit value from host to network byte order.</summary>
-    [Export, Ordinal(9)]
+    [Export]
+    [Ordinal(9)]
     public static uint htons(uint v) => (uint)System.Buffers.Binary.BinaryPrimitives.ReverseEndianness((ushort)v);
 
     /// <summary>Converts a binary IPv4/IPv6 address into its text form.</summary>
@@ -247,11 +249,13 @@ public static partial class Ws2_32
     public static int InetPtonW(int family, uint text, uint dst) => PtonCore(family, U(text), dst);
 
     /// <summary>Converts a dotted IPv4 string into an address in network byte order.</summary>
-    [Export, Ordinal(11)]
+    [Export]
+    [Ordinal(11)]
     public static uint inet_addr(uint cp) => ParseIPv4(A(cp)) ?? INADDR_NONE;
 
     /// <summary>Converts an IPv4 address (network byte order) into a dotted string.</summary>
-    [Export, Ordinal(12)]
+    [Export]
+    [Ordinal(12)]
     public static uint inet_ntoa(uint inAddr)
     {
         // in_addr is passed by value; the result lives in a static buffer as on Windows
@@ -284,11 +288,13 @@ public static partial class Ws2_32
     public static int inet_pton(int family, uint text, uint dst) => PtonCore(family, A(text), dst);
 
     /// <summary>Converts a 32-bit value from network to host byte order.</summary>
-    [Export, Ordinal(14)]
+    [Export]
+    [Ordinal(14)]
     public static uint ntohl(uint v) => System.Buffers.Binary.BinaryPrimitives.ReverseEndianness(v);
 
     /// <summary>Converts a 16-bit value from network to host byte order.</summary>
-    [Export, Ordinal(15)]
+    [Export]
+    [Ordinal(15)]
     public static uint ntohs(uint v) => (uint)System.Buffers.Binary.BinaryPrimitives.ReverseEndianness((ushort)v);
 
     /// <summary>Converts a sockaddr into a string ("a.b.c.d:port", "[v6]:port").</summary>

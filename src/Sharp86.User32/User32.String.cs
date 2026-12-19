@@ -245,10 +245,12 @@ public static partial class User32
         return true;
     }
 
-    [Export, Cdecl]
+    [Export]
+    [Cdecl]
     public static int wsprintfA(ApiCall c, uint buf, uint fmt) => WsOut(buf, CFormat.Printf(M, M.ReadAnsi(fmt), c.Args(2), false), false);
 
-    [Export, Cdecl]
+    [Export]
+    [Cdecl]
     public static int wsprintfW(ApiCall c, uint buf, uint fmt) => WsOut(buf, CFormat.Printf(M, U(fmt), c.Args(2), true), true);
 
     [Export]

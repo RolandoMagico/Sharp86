@@ -7,51 +7,63 @@ namespace Sharp86.Dlls;
 public static partial class Ws2_32
 {
     /// <summary>Accepts a connection. Stub: no sockets exist, returns INVALID_SOCKET.</summary>
-    [Export, Ordinal(1)]
+    [Export]
+    [Ordinal(1)]
     public static uint accept(uint s, uint addr, uint addrLen) => FailSocket(WSAENOTSOCK);
 
     /// <summary>Binds a socket to an address. Stub: returns SOCKET_ERROR.</summary>
-    [Export, Ordinal(2)]
+    [Export]
+    [Ordinal(2)]
     public static int bind(uint s, uint name, int nameLen) => SocketError(WSAENOTSOCK);
 
     /// <summary>Closes a socket. Stub: returns SOCKET_ERROR (no sockets exist).</summary>
-    [Export, Ordinal(3)]
+    [Export]
+    [Ordinal(3)]
     public static int closesocket(uint s) => SocketError(WSAENOTSOCK);
 
     /// <summary>Connects a socket. Stub: returns SOCKET_ERROR.</summary>
-    [Export, Ordinal(4)]
+    [Export]
+    [Ordinal(4)]
     public static int connect(uint s, uint name, int nameLen) => SocketError(WSAENOTSOCK);
 
     /// <summary>Returns the peer address. Stub: returns SOCKET_ERROR.</summary>
-    [Export, Ordinal(5)]
+    [Export]
+    [Ordinal(5)]
     public static int getpeername(uint s, uint name, uint nameLen) => SocketError(WSAENOTSOCK);
 
     /// <summary>Returns the local address. Stub: returns SOCKET_ERROR.</summary>
-    [Export, Ordinal(6)]
+    [Export]
+    [Ordinal(6)]
     public static int getsockname(uint s, uint name, uint nameLen) => SocketError(WSAENOTSOCK);
 
     /// <summary>Reads a socket option. Stub: returns SOCKET_ERROR.</summary>
-    [Export, Ordinal(7)]
+    [Export]
+    [Ordinal(7)]
     public static int getsockopt(uint s, int level, int optName, uint optVal, uint optLen) => SocketError(WSAENOTSOCK);
 
     /// <summary>Controls the socket mode. Stub: returns SOCKET_ERROR.</summary>
-    [Export, Ordinal(10)]
+    [Export]
+    [Ordinal(10)]
     public static int ioctlsocket(uint s, int cmd, uint argp) => SocketError(WSAENOTSOCK);
 
     /// <summary>Puts a socket into listening state. Stub: returns SOCKET_ERROR.</summary>
-    [Export, Ordinal(13)]
+    [Export]
+    [Ordinal(13)]
     public static int listen(uint s, int backlog) => SocketError(WSAENOTSOCK);
 
     /// <summary>Receives data. Stub: returns SOCKET_ERROR.</summary>
-    [Export, Ordinal(16)]
+    [Export]
+    [Ordinal(16)]
     public static int recv(uint s, uint buf, int len, int flags) => SocketError(WSAENOTSOCK);
 
     /// <summary>Receives a datagram. Stub: returns SOCKET_ERROR.</summary>
-    [Export, Ordinal(17)]
+    [Export]
+    [Ordinal(17)]
     public static int recvfrom(uint s, uint buf, int len, int flags, uint from, uint fromLen) => SocketError(WSAENOTSOCK);
 
     /// <summary>Waits for socket readiness. Stub: no socket ever becomes ready, returns 0 after the timeout.</summary>
-    [Export, Ordinal(18)]
+    [Export]
+    [Ordinal(18)]
     public static int select(int nfds, uint readFds, uint writeFds, uint exceptFds, uint timeout)
     {
         // No sockets can ever become ready: clear the sets and wait for the timeout.
@@ -73,23 +85,28 @@ public static partial class Ws2_32
     }
 
     /// <summary>Sends data. Stub: returns SOCKET_ERROR.</summary>
-    [Export, Ordinal(19)]
+    [Export]
+    [Ordinal(19)]
     public static int send(uint s, uint buf, int len, int flags) => SocketError(WSAENOTSOCK);
 
     /// <summary>Sends a datagram. Stub: returns SOCKET_ERROR.</summary>
-    [Export, Ordinal(20)]
+    [Export]
+    [Ordinal(20)]
     public static int sendto(uint s, uint buf, int len, int flags, uint to, int toLen) => SocketError(WSAENOTSOCK);
 
     /// <summary>Sets a socket option. Stub: returns SOCKET_ERROR.</summary>
-    [Export, Ordinal(21)]
+    [Export]
+    [Ordinal(21)]
     public static int setsockopt(uint s, int level, int optName, uint optVal, int optLen) => SocketError(WSAENOTSOCK);
 
     /// <summary>Shuts down a connection. Stub: returns SOCKET_ERROR.</summary>
-    [Export, Ordinal(22)]
+    [Export]
+    [Ordinal(22)]
     public static int shutdown(uint s, int how) => SocketError(WSAENOTSOCK);
 
     /// <summary>Creates a socket. Stub: the network is reported as down (WSAENETDOWN), returns INVALID_SOCKET.</summary>
-    [Export, Ordinal(23)]
+    [Export]
+    [Ordinal(23)]
     public static uint socket(int af, int type, int protocol)
     {
         Trace($"socket(af={af}, type={type}, protocol={protocol}) -> INVALID_SOCKET (network not available)");

@@ -187,10 +187,14 @@ public static partial class Msvcrt
         return 0;
     }
 
-    [Export("_execv"), Export("_execvp"), Export("_execve"), Export("_execvpe")]
+    [Export("_execv")]
+    [Export("_execvp")]
+    [Export("_execve")]
+    [Export("_execvpe")]
     public static int _execv(uint path, uint argv) => ExecUnsupported("_exec(\"" + A(path) + "\")");
 
-    [Export("_exit"), Export("_Exit")]
+    [Export("_exit")]
+    [Export("_Exit")]
     public static void _exit(int code)
     {
         fflush(0);
@@ -245,13 +249,16 @@ public static partial class Msvcrt
     [Export]
     public static uint _set_abort_behavior(uint flags, uint mask) => 0;
 
-    [Export("_spawnl"), Export("_spawnlp")]
+    [Export("_spawnl")]
+    [Export("_spawnlp")]
     public static int _spawnl(int mode, uint path) => ExecUnsupported("_spawn(\"" + A(path) + "\")");
 
-    [Export("_spawnv"), Export("_spawnvp")]
+    [Export("_spawnv")]
+    [Export("_spawnvp")]
     public static int _spawnv(int mode, uint path, uint argv) => ExecUnsupported("_spawn(\"" + A(path) + "\")");
 
-    [Export("_wexecv"), Export("_wexecvp")]
+    [Export("_wexecv")]
+    [Export("_wexecvp")]
     public static int _wexecv(uint path, uint argv) => ExecUnsupported("_wexec(\"" + U(path) + "\")");
 
     [Export]

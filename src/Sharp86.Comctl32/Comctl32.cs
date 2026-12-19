@@ -97,7 +97,8 @@ public static partial class Comctl32
     public static void GetEffectiveClientRect(uint hwnd, uint rect, uint info) => User32.GetClientRect(hwnd, rect);
 
     /// <summary>Registers the common control window classes.</summary>
-    [Export, Ordinal(17)]
+    [Export]
+    [Ordinal(17)]
     public static void InitCommonControls() => Initialize();
 
     /// <summary>Registers the common control window classes.</summary>

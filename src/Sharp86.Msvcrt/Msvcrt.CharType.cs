@@ -102,7 +102,8 @@ public static partial class Msvcrt
     [Export]
     public static int toupper(int c) => ToUpperC(c);
 
-    [Export, DataExport]
+    [Export]
+    [DataExport]
     public static uint _ctype(ApiCall c) => D(O_ctype);
 
     [Export]
@@ -123,10 +124,12 @@ public static partial class Msvcrt
     [Export]
     public static int _ismbcspace(uint c) => isspace((int)c);
 
-    [Export, DataExport]
+    [Export]
+    [DataExport]
     public static uint _pctype(ApiCall c) => D(O_pctype);
 
-    [Export, DataExport]
+    [Export]
+    [DataExport]
     public static uint _pwctype(ApiCall c) => D(O_pwctype);
 
     [Export]
@@ -141,7 +144,8 @@ public static partial class Msvcrt
     [Export("_toupper_l")]
     public static int _toupper_l(int c, uint l) => ToUpperC(c);
 
-    [Export("__isascii"), Export("isascii")]
+    [Export("__isascii")]
+    [Export("isascii")]
     public static int __isascii(int c) => (uint)c < 128 ? 1 : 0;
 
     [Export("__iscsym")]
@@ -162,6 +166,7 @@ public static partial class Msvcrt
     [Export]
     public static uint __p__pwctype() => D(O_pwctype);
 
-    [Export("__toascii"), Export("toascii")]
+    [Export("__toascii")]
+    [Export("toascii")]
     public static int __toascii(int c) => c & 0x7F;
 }

@@ -235,7 +235,8 @@ public static partial class Ddraw
     }
 
     /// <summary>Returns the name of the display driver.</summary>
-    [ComMethod("IDirectDraw4", "GetDeviceIdentifier"), ComMethod("IDirectDraw7", "GetDeviceIdentifier")]
+    [ComMethod("IDirectDraw4", "GetDeviceIdentifier")]
+    [ComMethod("IDirectDraw7", "GetDeviceIdentifier")]
     public static uint IDirectDraw_GetDeviceIdentifier(uint self, uint id, uint flags)
     {
         // DDDEVICEIDENTIFIER(2): szDriver[512], szDescription[512], liDriverVersion, dwVendorId, dwDeviceId, dwSubSysId, dwRevision, guidDeviceIdentifier [, dwWHQLLevel]
@@ -331,7 +332,8 @@ public static partial class Ddraw
     }
 
     /// <summary>Returns the surface of a DC (only DCs from GetDC of a surface; not tracked).</summary>
-    [ComMethod("IDirectDraw4", "GetSurfaceFromDC"), ComMethod("IDirectDraw7", "GetSurfaceFromDC")]
+    [ComMethod("IDirectDraw4", "GetSurfaceFromDC")]
+    [ComMethod("IDirectDraw7", "GetSurfaceFromDC")]
     public static uint IDirectDraw_GetSurfaceFromDC(uint self, uint hdc, uint ppSurface)
     {
         if (ppSurface != 0)
@@ -365,7 +367,8 @@ public static partial class Ddraw
     public static uint IDirectDraw_Initialize(uint self, uint guid) => DDERR_ALREADYINITIALIZED;
 
     /// <summary>Restores lost surfaces (surfaces are never lost).</summary>
-    [ComMethod("IDirectDraw4", "RestoreAllSurfaces"), ComMethod("IDirectDraw7", "RestoreAllSurfaces")]
+    [ComMethod("IDirectDraw4", "RestoreAllSurfaces")]
+    [ComMethod("IDirectDraw7", "RestoreAllSurfaces")]
     public static uint IDirectDraw_RestoreAllSurfaces(uint self) => DD_OK;
 
     /// <summary>Restores the desktop display mode.</summary>
@@ -454,7 +457,8 @@ public static partial class Ddraw
     public static uint IDirectDraw_StartModeTest(uint self, uint modes, uint count, uint flags) => DDERR_UNSUPPORTED;
 
     /// <summary>Checks whether the cooperative level allows drawing (always).</summary>
-    [ComMethod("IDirectDraw4", "TestCooperativeLevel"), ComMethod("IDirectDraw7", "TestCooperativeLevel")]
+    [ComMethod("IDirectDraw4", "TestCooperativeLevel")]
+    [ComMethod("IDirectDraw7", "TestCooperativeLevel")]
     public static uint IDirectDraw_TestCooperativeLevel(uint self) => DD_OK;
 
     /// <summary>Waits for the next vertical blank (60 Hz).</summary>

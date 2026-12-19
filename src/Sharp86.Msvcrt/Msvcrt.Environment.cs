@@ -120,7 +120,8 @@ public static partial class Msvcrt
         return 0;
     }
 
-    [Export, DataExport]
+    [Export]
+    [DataExport]
     public static uint _environ(ApiCall c) => D(O_environ);
 
     [Export]
@@ -149,7 +150,8 @@ public static partial class Msvcrt
     [Export]
     public static int _putenv_s(uint n, uint v) => PutEnv(A(n) + "=" + A(v));
 
-    [Export, DataExport]
+    [Export]
+    [DataExport]
     public static uint _wenviron(ApiCall c) => D(O_wenviron);
 
     [Export]

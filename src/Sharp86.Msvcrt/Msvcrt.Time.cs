@@ -180,42 +180,51 @@ public static partial class Msvcrt
     [Export]
     public static int clock() => (int)(Environment.TickCount64 - _clockStart);
 
-    [Export("ctime"), Export("_ctime32")]
+    [Export("ctime")]
+    [Export("_ctime32")]
     public static uint ctime(uint pt)
     {
         uint tm = localtime(pt);
         return tm == 0 ? 0 : asctime(tm);
     }
 
-    [Export("ctime_s"), Export("_ctime32_s")]
+    [Export("ctime_s")]
+    [Export("_ctime32_s")]
     public static int ctime_s(uint buf, uint size, uint pt)
     {
         OutA(AscTime(DateTimeOffset.FromUnixTimeSeconds((int)M.Read32(pt)).LocalDateTime), buf, size);
         return 0;
     }
 
-    [Export("difftime"), Export("_difftime32")]
+    [Export("difftime")]
+    [Export("_difftime32")]
     public static double difftime(int a, int b) => a - (double)b;
 
-    [Export("gmtime"), Export("_gmtime32")]
+    [Export("gmtime")]
+    [Export("_gmtime32")]
     public static uint gmtime(uint pt) => GmTimeCore((int)M.Read32(pt), 0);
 
-    [Export("gmtime_s"), Export("_gmtime32_s")]
+    [Export("gmtime_s")]
+    [Export("_gmtime32_s")]
     public static int gmtime_s(uint tm, uint pt) => GmTimeCore((int)M.Read32(pt), tm) != 0 ? 0 : 22;
 
-    [Export("localtime"), Export("_localtime32")]
+    [Export("localtime")]
+    [Export("_localtime32")]
     public static uint localtime(uint pt) => LocalTimeCore((int)M.Read32(pt), 0);
 
-    [Export("localtime_s"), Export("_localtime32_s")]
+    [Export("localtime_s")]
+    [Export("_localtime32_s")]
     public static int localtime_s(uint tm, uint pt) => LocalTimeCore((int)M.Read32(pt), tm) != 0 ? 0 : 22;
 
-    [Export("mktime"), Export("_mktime32")]
+    [Export("mktime")]
+    [Export("_mktime32")]
     public static int mktime(uint tm) => (int)MkTimeCore(tm);
 
     [Export]
     public static uint strftime(uint buf, uint max, uint fmt, uint tm) => StrFTime(buf, max, M.ReadAnsi(fmt), tm, false);
 
-    [Export("time"), Export("_time32")]
+    [Export("time")]
+    [Export("_time32")]
     public static int time(uint p)
     {
         int t = (int)Now();
@@ -258,16 +267,19 @@ public static partial class Msvcrt
         return 0;
     }
 
-    [Export, DataExport]
+    [Export]
+    [DataExport]
     public static uint _daylight(ApiCall c) => D(O_daylight);
 
     [Export]
     public static double _difftime64(long a, long b) => a - (double)b;
 
-    [Export, DataExport]
+    [Export]
+    [DataExport]
     public static uint _dstbias(ApiCall c) => D(O_dstbias);
 
-    [Export("_ftime"), Export("_ftime32")]
+    [Export("_ftime")]
+    [Export("_ftime32")]
     public static void _ftime(uint p)
     {
         var now = DateTimeOffset.UtcNow;
@@ -334,7 +346,8 @@ public static partial class Msvcrt
     [Export]
     public static int _localtime64_s(uint tm, uint pt) => LocalTimeCore((long)M.Read64(pt), tm) != 0 ? 0 : 22;
 
-    [Export("_mkgmtime"), Export("_mkgmtime32")]
+    [Export("_mkgmtime")]
+    [Export("_mkgmtime32")]
     public static int _mkgmtime(uint tm) => (int)new DateTimeOffset(DateTime.SpecifyKind(ReadTm(tm), DateTimeKind.Utc)).ToUnixTimeSeconds();
 
     [Export]
@@ -401,10 +414,12 @@ public static partial class Msvcrt
     [Export]
     public static int _timespec64_get(uint p, int b) => timespec_get(p, b);
 
-    [Export, DataExport]
+    [Export]
+    [DataExport]
     public static uint _timezone(ApiCall c) => D(O_timezone);
 
-    [Export, DataExport]
+    [Export]
+    [DataExport]
     public static uint _tzname(ApiCall c) => D(O_tzname);
 
     [Export]
@@ -412,7 +427,9 @@ public static partial class Msvcrt
     {
     }
 
-    [Export("_utime"), Export("_utime32"), Export("_utime64")]
+    [Export("_utime")]
+    [Export("_utime32")]
+    [Export("_utime64")]
     public static int _utime(uint path, uint times)
     {
         try

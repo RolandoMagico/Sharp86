@@ -337,7 +337,7 @@ Add a method to the matching topic file of the DLL class, e.g. in `src/Sharp86.U
 * C runtime functions are cdecl: `[Dll("msvcrt.dll", Cdecl = true)]` on the class; single methods can deviate with
   `[Cdecl]` or `[Stdcall]`.
 * Different or additional export names: `[Export("??2@YAPAXI@Z")]` on the method.
-* Functions that programs import by number: `[Export, Ordinal(23)]` on the method (see `Sharp86.Wsock32`).
+* Functions that programs import by number: `[Export]` and `[Ordinal(23)]` on the method (see `Sharp86.Wsock32`).
 * Variadic functions take a first parameter `ApiCall c` and read arguments with `c.Args(n)`.
 * For a new DLL: create the project `src/Sharp86.<Dll>` with the class `<Dll>`, add it to the solution, reference it from the
   main project and register it in `ApiModules.All` (`src/Sharp86/Program.cs`).

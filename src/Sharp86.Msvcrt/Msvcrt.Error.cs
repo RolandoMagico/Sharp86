@@ -45,7 +45,8 @@ public static partial class Msvcrt
     [Export]
     public static void _invalid_parameter(uint expr, uint func, uint file, uint line, uint res) => _invalid_parameter_noinfo(null!);
 
-    [Export("_invalid_parameter_noinfo"), Export("_invalid_parameter_noinfo_noreturn")]
+    [Export("_invalid_parameter_noinfo")]
+    [Export("_invalid_parameter_noinfo_noreturn")]
     public static void _invalid_parameter_noinfo(ApiCall c)
     {
         E.Log($"sharp86: invalid parameter passed to a CRT function (caller 0x{c.ReturnAddress:X8}).");

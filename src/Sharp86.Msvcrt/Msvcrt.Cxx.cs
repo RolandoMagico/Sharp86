@@ -149,7 +149,10 @@ public static partial class Msvcrt
         return p != 0 ? p : StaticBuf("unk-exc", 32);
     }
 
-    [Export("??3@YAXPAX@Z"), Export("??_V@YAXPAX@Z"), Export("??3@YAXPAXI@Z"), Export("??_V@YAXPAXI@Z")]
+    [Export("??3@YAXPAX@Z")]
+    [Export("??_V@YAXPAX@Z")]
+    [Export("??3@YAXPAXI@Z")]
+    [Export("??_V@YAXPAXI@Z")]
     public static void operator_delete(uint p) => free(p);
 
     [Export("??2@YAPAXI@Z")]
@@ -164,14 +167,18 @@ public static partial class Msvcrt
     [Export("?set_unexpected@@YAP6AXXZP6AXXZ@Z")]
     public static uint set_unexpected(uint fn) => 0;
 
-    [Export("terminate"), Export("?terminate@@YAXXZ"), Export("__std_terminate")]
+    [Export("terminate")]
+    [Export("?terminate@@YAXXZ")]
+    [Export("__std_terminate")]
     public static void terminate() => abort();
 
     // RTTI: vftable of type_info (data export) and helpers
-    [Stdcall, Export("??_Gtype_info@@UAEPAXI@Z")]
+    [Stdcall]
+    [Export("??_Gtype_info@@UAEPAXI@Z")]
     public static uint type_info_dtor(uint flags) => CPU.R[X86Cpu.ECX];
 
-    [DataExport, Export("??_7type_info@@6B@")]
+    [DataExport]
+    [Export("??_7type_info@@6B@")]
     public static uint type_info_vftable(ApiCall c)
     {
         uint vt = E.ProcessHeap.Alloc(8, true);
@@ -182,7 +189,8 @@ public static partial class Msvcrt
     [Export]
     public static int _callnewh(uint size) => 0;
 
-    [Export, Stdcall]
+    [Export]
+    [Stdcall]
     public static void _CxxThrowException(ApiCall c, uint obj, uint throwInfo)
     {
         CPU.R[X86Cpu.ESP] = c.ArgBase + 8;
@@ -207,7 +215,9 @@ public static partial class Msvcrt
     [Export]
     public static uint __current_exception_context() => D(O_curctx);
 
-    [Export("__CxxFrameHandler3"), Export("__CxxFrameHandler"), Export("__CxxFrameHandler2")]
+    [Export("__CxxFrameHandler3")]
+    [Export("__CxxFrameHandler")]
+    [Export("__CxxFrameHandler2")]
     public static int __CxxFrameHandler3(ApiCall c, uint rec, uint rn, uint ctx, uint dc)
     {
         uint funcInfo = CPU.R[X86Cpu.EAX];

@@ -162,13 +162,16 @@ public static partial class Msvcrt
     [Export]
     public static double _atof_l(uint s, uint l) => atof(s);
 
-    [Export("_atoi64"), Export("atoll")]
+    [Export("_atoi64")]
+    [Export("atoll")]
     public static long _atoi64(uint s) => ParseInteger(AnsiAt(s), 10, out _, false, out _);
 
     [Export]
     public static double _strtod_l(uint s, uint pEnd, uint loc) => strtod(s, pEnd);
 
-    [Export("_strtoi64"), Export("strtoll"), Export("strtoimax")]
+    [Export("_strtoi64")]
+    [Export("strtoll")]
+    [Export("strtoimax")]
     public static long _strtoi64(uint s, uint pEnd, int radix)
     {
         long v = ParseInteger(AnsiAt(s), radix, out int n, false, out _);
@@ -176,7 +179,9 @@ public static partial class Msvcrt
         return v;
     }
 
-    [Export("_strtoui64"), Export("strtoull"), Export("strtoumax")]
+    [Export("_strtoui64")]
+    [Export("strtoull")]
+    [Export("strtoumax")]
     public static ulong _strtoui64(uint s, uint pEnd, int radix)
     {
         long v = ParseInteger(AnsiAt(s), radix, out int n, true, out _);
@@ -184,7 +189,8 @@ public static partial class Msvcrt
         return (ulong)v;
     }
 
-    [Export("_wcstoi64"), Export("wcstoll")]
+    [Export("_wcstoi64")]
+    [Export("wcstoll")]
     public static long _wcstoi64(uint s, uint pEnd, int radix)
     {
         long v = ParseInteger(U(s), radix, out int n, false, out _);
@@ -192,7 +198,8 @@ public static partial class Msvcrt
         return v;
     }
 
-    [Export("_wcstoui64"), Export("wcstoull")]
+    [Export("_wcstoui64")]
+    [Export("wcstoull")]
     public static ulong _wcstoui64(uint s, uint pEnd, int radix)
     {
         long v = ParseInteger(U(s), radix, out int n, true, out _);
@@ -206,7 +213,8 @@ public static partial class Msvcrt
     [Export]
     public static int _wtoi(uint s) => (int)ParseInteger(U(s), 10, out _, false, out _);
 
-    [Export("_wtoi64"), Export("_wtoll")]
+    [Export("_wtoi64")]
+    [Export("_wtoll")]
     public static long _wtoi64(uint s) => ParseInteger(U(s), 10, out _, false, out _);
 
     [Export]

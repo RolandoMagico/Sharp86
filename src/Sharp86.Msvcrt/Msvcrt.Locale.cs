@@ -57,10 +57,12 @@ public static partial class Msvcrt
     [Export]
     public static uint __lconv_init() => 0;
 
-    [Export, DataExport]
+    [Export]
+    [DataExport]
     public static uint __lc_codepage(ApiCall c) => D(O_lccodepage);
 
-    [Export, DataExport]
+    [Export]
+    [DataExport]
     public static uint __mb_cur_max(ApiCall c) => D(O_mbcurmax);
 
     [Export]

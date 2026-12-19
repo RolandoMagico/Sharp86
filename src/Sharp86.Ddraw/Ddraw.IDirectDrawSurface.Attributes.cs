@@ -20,7 +20,8 @@ public static partial class Ddraw
     }
 
     /// <summary>Frees private data of the surface.</summary>
-    [ComMethod("IDirectDrawSurface4", "FreePrivateData"), ComMethod("IDirectDrawSurface7", "FreePrivateData")]
+    [ComMethod("IDirectDrawSurface4", "FreePrivateData")]
+    [ComMethod("IDirectDrawSurface7", "FreePrivateData")]
     public static uint IDirectDrawSurface_FreePrivateData(uint self, uint guid) => DD_OK;
 
     /// <summary>Returns the attached clipper.</summary>
@@ -123,11 +124,13 @@ public static partial class Ddraw
     }
 
     /// <summary>Returns private data of the surface (none).</summary>
-    [ComMethod("IDirectDrawSurface4", "GetPrivateData"), ComMethod("IDirectDrawSurface7", "GetPrivateData")]
+    [ComMethod("IDirectDrawSurface4", "GetPrivateData")]
+    [ComMethod("IDirectDrawSurface7", "GetPrivateData")]
     public static uint IDirectDrawSurface_GetPrivateData(uint self, uint guid, uint buf, uint pSize) => DDERR_NOTFOUND;
 
     /// <summary>Returns a value that changes whenever the surface contents change.</summary>
-    [ComMethod("IDirectDrawSurface4", "GetUniquenessValue"), ComMethod("IDirectDrawSurface7", "GetUniquenessValue")]
+    [ComMethod("IDirectDrawSurface4", "GetUniquenessValue")]
+    [ComMethod("IDirectDrawSurface7", "GetUniquenessValue")]
     public static uint IDirectDrawSurface_GetUniquenessValue(uint self, uint pValue)
     {
         if (pValue != 0)
@@ -238,6 +241,7 @@ public static partial class Ddraw
     public static uint IDirectDrawSurface_SetPriority(uint self, uint priority) => DD_OK;
 
     /// <summary>Stores private data with the surface (accepted, not kept).</summary>
-    [ComMethod("IDirectDrawSurface4", "SetPrivateData"), ComMethod("IDirectDrawSurface7", "SetPrivateData")]
+    [ComMethod("IDirectDrawSurface4", "SetPrivateData")]
+    [ComMethod("IDirectDrawSurface7", "SetPrivateData")]
     public static uint IDirectDrawSurface_SetPrivateData(uint self, uint guid, uint data, uint size, uint flags) => DD_OK;
 }

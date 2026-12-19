@@ -33,7 +33,8 @@ public static partial class Msvcrt
     [Export]
     public static double ceil(double x) => Math.Ceiling(x);
 
-    [Export("copysign"), Export("_copysign")]
+    [Export("copysign")]
+    [Export("_copysign")]
     public static double copysign(double x, double y) => Math.CopySign(x, y);
 
     [Export]
@@ -97,10 +98,13 @@ public static partial class Msvcrt
         return Math.ScaleB(x, -e);
     }
 
-    [Export("hypot"), Export("_hypot")]
+    [Export("hypot")]
+    [Export("_hypot")]
     public static double hypot(double x, double y) => Math.Sqrt(x * x + y * y);
 
-    [Export("ldexp"), Export("scalbn"), Export("_scalb")]
+    [Export("ldexp")]
+    [Export("scalbn")]
+    [Export("_scalb")]
     public static double ldexp(double x, int e) => Math.ScaleB(x, e);
 
     [Export]

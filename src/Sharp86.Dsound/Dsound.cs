@@ -78,7 +78,8 @@ public static partial class Dsound
     // ------------------------------------------------------------------ exported functions
 
     /// <summary>Creates a capture device. Stub: there is no recording device.</summary>
-    [Export, Ordinal(6)]
+    [Export]
+    [Ordinal(6)]
     public static uint DirectSoundCaptureCreate(uint guid, uint ppDsc, uint outer)
     {
         if (ppDsc != 0)
@@ -90,7 +91,8 @@ public static partial class Dsound
     }
 
     /// <summary>Creates a capture device. Stub: there is no recording device.</summary>
-    [Export, Ordinal(12)]
+    [Export]
+    [Ordinal(12)]
     public static uint DirectSoundCaptureCreate8(uint guid, uint ppDsc, uint outer)
     {
         if (ppDsc != 0)
@@ -102,31 +104,38 @@ public static partial class Dsound
     }
 
     /// <summary>Enumerates capture devices. Stub: there are none.</summary>
-    [Export, Ordinal(7)]
+    [Export]
+    [Ordinal(7)]
     public static uint DirectSoundCaptureEnumerateA(uint callback, uint context) => DS_OK;
 
     /// <summary>Enumerates capture devices. Stub: there are none.</summary>
-    [Export, Ordinal(8)]
+    [Export]
+    [Ordinal(8)]
     public static uint DirectSoundCaptureEnumerateW(uint callback, uint context) => DS_OK;
 
     /// <summary>Creates the DirectSound device object (IDirectSound).</summary>
-    [Export, Ordinal(1)]
+    [Export]
+    [Ordinal(1)]
     public static uint DirectSoundCreate(uint guid, uint ppDs, uint outer) => CreateDevice(guid, ppDs, outer, false);
 
     /// <summary>Creates the DirectSound 8 device object (IDirectSound8).</summary>
-    [Export, Ordinal(11)]
+    [Export]
+    [Ordinal(11)]
     public static uint DirectSoundCreate8(uint guid, uint ppDs, uint outer) => CreateDevice(guid, ppDs, outer, true);
 
     /// <summary>Enumerates the output devices: "Primary Sound Driver" and the Sharp86 device.</summary>
-    [Export, Ordinal(2)]
+    [Export]
+    [Ordinal(2)]
     public static uint DirectSoundEnumerateA(uint callback, uint context) => Enumerate(callback, context, false);
 
     /// <summary>Enumerates the output devices: "Primary Sound Driver" and the Sharp86 device.</summary>
-    [Export, Ordinal(3)]
+    [Export]
+    [Ordinal(3)]
     public static uint DirectSoundEnumerateW(uint callback, uint context) => Enumerate(callback, context, true);
 
     /// <summary>Creates a full-duplex device. Stub: there is no recording device.</summary>
-    [Export, Ordinal(10)]
+    [Export]
+    [Ordinal(10)]
     public static uint DirectSoundFullDuplexCreate(uint captureGuid, uint renderGuid, uint captureDesc, uint renderDesc, uint hwnd, uint level, uint ppFullDuplex, uint ppCapture, uint ppRender, uint outer)
     {
         foreach (var p in new[] { ppFullDuplex, ppCapture, ppRender })
@@ -141,11 +150,13 @@ public static partial class Dsound
     }
 
     /// <summary>COM: the DLL stays loaded.</summary>
-    [Export, Ordinal(4)]
+    [Export]
+    [Ordinal(4)]
     public static uint DllCanUnloadNow() => S_FALSE;
 
     /// <summary>COM class factory (CoCreateInstance). Not supported yet; use DirectSoundCreate.</summary>
-    [Export, Ordinal(5)]
+    [Export]
+    [Ordinal(5)]
     public static uint DllGetClassObject(uint clsid, uint iid, uint ppv)
     {
         if (ppv != 0)
@@ -157,7 +168,8 @@ public static partial class Dsound
     }
 
     /// <summary>Maps a default device GUID to the actual device GUID.</summary>
-    [Export, Ordinal(9)]
+    [Export]
+    [Ordinal(9)]
     public static uint GetDeviceID(uint src, uint dest)
     {
         if (dest == 0)

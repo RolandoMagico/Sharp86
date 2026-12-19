@@ -211,23 +211,28 @@ public static partial class Oleaut32
     // ------------------------------------------------------------------ exported functions
 
     /// <summary>Allocates a BSTR from a UTF-16 string.</summary>
-    [Export, Ordinal(2)]
+    [Export]
+    [Ordinal(2)]
     public static uint SysAllocString(uint s) => s == 0 ? 0 : AllocBstr(U(s));
 
     /// <summary>Allocates a BSTR from bytes.</summary>
-    [Export, Ordinal(150)]
+    [Export]
+    [Ordinal(150)]
     public static uint SysAllocStringByteLen(uint s, uint length) => AllocBstr(s == 0 ? new byte[length] : M.ReadBytes(s, (int)length));
 
     /// <summary>Allocates a BSTR of a given length.</summary>
-    [Export, Ordinal(4)]
+    [Export]
+    [Ordinal(4)]
     public static uint SysAllocStringLen(uint s, uint length) => AllocBstr(s == 0 ? new byte[length * 2] : M.ReadBytes(s, (int)length * 2));
 
     /// <summary>Frees a BSTR.</summary>
-    [Export, Ordinal(6)]
+    [Export]
+    [Ordinal(6)]
     public static void SysFreeString(uint b) => FreeBstr(b);
 
     /// <summary>Replaces a BSTR by a copy of a string.</summary>
-    [Export, Ordinal(3)]
+    [Export]
+    [Ordinal(3)]
     public static bool SysReAllocString(uint pBstr, uint s)
     {
         uint n = s == 0 ? AllocBstr("") : AllocBstr(U(s));
@@ -237,7 +242,8 @@ public static partial class Oleaut32
     }
 
     /// <summary>Replaces a BSTR by a string of a given length.</summary>
-    [Export, Ordinal(5)]
+    [Export]
+    [Ordinal(5)]
     public static bool SysReAllocStringLen(uint pBstr, uint s, uint length)
     {
         uint n = AllocBstr(s == 0 ? new byte[length * 2] : M.ReadBytes(s, (int)length * 2));
@@ -247,34 +253,42 @@ public static partial class Oleaut32
     }
 
     /// <summary>Returns the length of a BSTR in bytes.</summary>
-    [Export, Ordinal(149)]
+    [Export]
+    [Ordinal(149)]
     public static uint SysStringByteLen(uint b) => b == 0 ? 0 : M.Read32(b - 4);
 
     /// <summary>Returns the length of a BSTR in characters.</summary>
-    [Export, Ordinal(7)]
+    [Export]
+    [Ordinal(7)]
     public static uint SysStringLen(uint b) => b == 0 ? 0 : M.Read32(b - 4) / 2;
 
     /// <summary>Converts a VARIANT to another type (numbers, booleans, strings).</summary>
-    [Export, Ordinal(12)]
+    [Export]
+    [Ordinal(12)]
     public static uint VariantChangeType(uint dst, uint src, uint flags, uint vt) => ChangeType(dst, src, (ushort)vt);
 
     /// <summary>Converts a VARIANT to another type (numbers, booleans, strings).</summary>
-    [Export, Ordinal(147)]
+    [Export]
+    [Ordinal(147)]
     public static uint VariantChangeTypeEx(uint dst, uint src, uint lcid, uint flags, uint vt) => ChangeType(dst, src, (ushort)vt);
 
     /// <summary>Clears a VARIANT (frees a BSTR, releases an object).</summary>
-    [Export, Ordinal(9)]
+    [Export]
+    [Ordinal(9)]
     public static uint VariantClear(uint v) => Clear(v);
 
     /// <summary>Copies a VARIANT (BSTRs are duplicated, objects AddRef'ed).</summary>
-    [Export, Ordinal(10)]
+    [Export]
+    [Ordinal(10)]
     public static uint VariantCopy(uint dst, uint src) => Copy(dst, src);
 
     /// <summary>Copies a VARIANT.</summary>
-    [Export, Ordinal(11)]
+    [Export]
+    [Ordinal(11)]
     public static uint VariantCopyInd(uint dst, uint src) => Copy(dst, src);
 
     /// <summary>Initializes a VARIANT (VT_EMPTY).</summary>
-    [Export, Ordinal(8)]
+    [Export]
+    [Ordinal(8)]
     public static void VariantInit(uint v) => M.Write16(v, VT_EMPTY);
 }

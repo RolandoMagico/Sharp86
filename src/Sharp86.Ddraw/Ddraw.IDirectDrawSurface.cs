@@ -316,7 +316,8 @@ public static partial class Ddraw
     public static uint IDirectDrawSurface_Restore(uint self) => DD_OK;
 
     /// <summary>Lets the surface use memory provided by the program.</summary>
-    [ComMethod("IDirectDrawSurface4", "SetSurfaceDesc"), ComMethod("IDirectDrawSurface7", "SetSurfaceDesc")]
+    [ComMethod("IDirectDrawSurface4", "SetSurfaceDesc")]
+    [ComMethod("IDirectDrawSurface7", "SetSurfaceDesc")]
     public static uint IDirectDrawSurface_SetSurfaceDesc(uint self, uint desc, uint flags)
     {
         var s = Surf(self);

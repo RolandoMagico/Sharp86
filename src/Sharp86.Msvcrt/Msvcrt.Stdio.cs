@@ -426,7 +426,8 @@ public static partial class Msvcrt
     [Export]
     public static int _ftell_nolock(uint f) => (int)TellCore(f);
 
-    [Export, DataExport]
+    [Export]
+    [DataExport]
     public static uint _iob(ApiCall c) => Iob;
 
     [Export]

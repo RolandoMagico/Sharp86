@@ -103,10 +103,12 @@ public static partial class Msvcrt
 
     // ------------------------------------------------------------------ exported functions
 
-    [Export, DataExport]
+    [Export]
+    [DataExport]
     public static uint _acmdln(ApiCall c) => D(O_acmdln);
 
-    [Export, DataExport]
+    [Export]
+    [DataExport]
     public static uint _commode(ApiCall c) => D(O_commode);
 
     [Export]
@@ -123,7 +125,8 @@ public static partial class Msvcrt
         return 0;
     }
 
-    [Export, DataExport]
+    [Export]
+    [DataExport]
     public static uint _fmode(ApiCall c) => D(O_fmode);
 
     [Export]
@@ -193,10 +196,12 @@ public static partial class Msvcrt
         return 0;
     }
 
-    [Export, DataExport]
+    [Export]
+    [DataExport]
     public static uint _osver(ApiCall c) => D(O_osver);
 
-    [Export, DataExport]
+    [Export]
+    [DataExport]
     public static uint _pgmptr(ApiCall c) => D(O_pgmptr);
 
     [Export]
@@ -215,25 +220,32 @@ public static partial class Msvcrt
     [Export]
     public static uint _set_output_format(uint f) => 0;
 
-    [Export, DataExport]
+    [Export]
+    [DataExport]
     public static uint _wcmdln(ApiCall c) => D(O_wcmdln);
 
-    [Export, DataExport]
+    [Export]
+    [DataExport]
     public static uint _winmajor(ApiCall c) => D(O_winmajor);
 
-    [Export, DataExport]
+    [Export]
+    [DataExport]
     public static uint _winminor(ApiCall c) => D(O_winminor);
 
-    [Export, DataExport]
+    [Export]
+    [DataExport]
     public static uint _winver(ApiCall c) => D(O_winver);
 
-    [Export, DataExport]
+    [Export]
+    [DataExport]
     public static uint _wpgmptr(ApiCall c) => D(O_wpgmptr);
 
-    [Export, DataExport]
+    [Export]
+    [DataExport]
     public static uint __argc(ApiCall c) => D(O_argc);
 
-    [Export, DataExport]
+    [Export]
+    [DataExport]
     public static uint __argv(ApiCall c) => D(O_argv);
 
     [Export]
@@ -249,7 +261,8 @@ public static partial class Msvcrt
         return 0;
     }
 
-    [Export, DataExport]
+    [Export]
+    [DataExport]
     public static uint __initenv(ApiCall c) => D(O_initenv);
 
     [Export]
@@ -288,7 +301,8 @@ public static partial class Msvcrt
     [Export]
     public static void __set_app_type(int t) => M.Write32(D(O_apptype), (uint)t);
 
-    [Export, DataExport]
+    [Export]
+    [DataExport]
     public static uint __wargv(ApiCall c) => D(O_wargv);
 
     [Export]
@@ -301,6 +315,7 @@ public static partial class Msvcrt
         return 0;
     }
 
-    [Export, DataExport]
+    [Export]
+    [DataExport]
     public static uint __winitenv(ApiCall c) => D(O_winitenv);
 }
