@@ -8,8 +8,6 @@ public static partial class Msvcrt
 {
     public static readonly string[] ErrStrings = ["No error", "Operation not permitted", "No such file or directory", "No such process", "Interrupted function call", "Input/output error", "No such device or address", "Arg list too long", "Exec format error", "Bad file descriptor", "No child processes", "Resource temporarily unavailable", "Not enough space", "Permission denied", "Bad address", "Unknown error", "Resource device", "File exists", "Improper link", "No such device", "Not a directory", "Is a directory", "Invalid argument", "Too many open files in system", "Too many open files", "Inappropriate I/O control operation", "Unknown error", "File too large", "No space left on device", "Invalid seek", "Read-only file system", "Too many links", "Broken pipe", "Domain error", "Result too large", "Unknown error", "Resource deadlock avoided", "Unknown error", "Filename too long", "No locks available", "Function not implemented", "Directory not empty", "Illegal byte sequence"];
 
-    public static uint StrtokState;
-
     public static uint StaticBuf(string key, uint size)
     {
         if (!E.State.TryGetValue("crtbuf:" + key, out var p))
@@ -18,39 +16,6 @@ public static partial class Msvcrt
         }
 
         return (uint)p;
-    }
-
-    public static uint StrTok(uint s, uint delim, ref uint state)
-    {
-        if (s == 0)
-        {
-            s = state;
-        }
-
-        if (s == 0)
-        {
-            return 0;
-        }
-
-        s += strspn(s, delim);
-        if (M.Read8(s) == 0)
-        {
-            state = 0;
-            return 0;
-        }
-
-        uint end = s + strcspn(s, delim);
-        if (M.Read8(end) == 0)
-        {
-            state = 0;
-        }
-        else
-        {
-            M.Write8(end, 0);
-            state = end + 1;
-        }
-
-        return s;
     }
 
     public static string ErrStr(int e) => e >= 0 && e < ErrStrings.Length ? ErrStrings[e] : "Unknown error";
@@ -82,24 +47,6 @@ public static partial class Msvcrt
 
         strcat(d, s);
         return 0;
-    }
-
-    [Export]
-    public static uint strchr(uint s, int c)
-    {
-        for (uint p = s; ; p++)
-        {
-            byte b = M.Read8(p);
-            if (b == (byte)c)
-            {
-                return p;
-            }
-
-            if (b == 0)
-            {
-                return 0;
-            }
-        }
     }
 
     [Export]
@@ -147,23 +94,6 @@ public static partial class Msvcrt
 
         strcpy(d, s);
         return 0;
-    }
-
-    [Export]
-    public static uint strcspn(uint s, uint set)
-    {
-        var st = M.ReadBytes(set, M.StrLen(set));
-        uint n = 0;
-        while (true)
-        {
-            byte b = M.Read8(s + n);
-            if (b == 0 || Array.IndexOf(st, b) >= 0)
-            {
-                return n;
-            }
-
-            n++;
-        }
     }
 
     [Export]
@@ -271,82 +201,6 @@ public static partial class Msvcrt
         }
 
         return n;
-    }
-
-    [Export]
-    public static uint strpbrk(uint s, uint set)
-    {
-        var st = M.ReadBytes(set, M.StrLen(set));
-        for (uint p = s; ; p++)
-        {
-            byte b = M.Read8(p);
-            if (b == 0)
-            {
-                return 0;
-            }
-
-            if (Array.IndexOf(st, b) >= 0)
-            {
-                return p;
-            }
-        }
-    }
-
-    [Export]
-    public static uint strrchr(uint s, int c)
-    {
-        uint r = 0;
-        for (uint p = s; ; p++)
-        {
-            byte b = M.Read8(p);
-            if (b == (byte)c)
-            {
-                r = p;
-            }
-
-            if (b == 0)
-            {
-                return r;
-            }
-        }
-    }
-
-    [Export]
-    public static uint strspn(uint s, uint set)
-    {
-        var st = M.ReadBytes(set, M.StrLen(set));
-        uint n = 0;
-        while (true)
-        {
-            byte b = M.Read8(s + n);
-            if (b == 0 || Array.IndexOf(st, b) < 0)
-            {
-                return n;
-            }
-
-            n++;
-        }
-    }
-
-    [Export]
-    public static uint strstr(uint h, uint n)
-    {
-        var hs = M.ReadBytes(h, M.StrLen(h));
-        var ns = M.ReadBytes(n, M.StrLen(n));
-        int i = hs.AsSpan().IndexOf(ns);
-        return i < 0 ? 0 : h + (uint)i;
-    }
-
-    [Export]
-    public static uint strtok(uint s, uint delim) => StrTok(s, delim, ref StrtokState);
-
-    [Export]
-    public static uint strtok_s(uint s, uint delim, uint ctx)
-    {
-        uint st = M.Read32(ctx);
-        uint r = StrTok(s, delim, ref st);
-        M.Write32(ctx, st);
-        return r;
     }
 
     [Export]
