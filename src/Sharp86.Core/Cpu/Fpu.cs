@@ -36,6 +36,7 @@ public sealed partial class X86Cpu
     }
 
     /// <summary>Pops a value from the FPU stack.</summary>
+    /// <returns>The value.</returns>
     public double FpuPop()
     {
         double v = this.st[this.top];
@@ -157,6 +158,7 @@ public sealed partial class X86Cpu
     /// <summary>Converts an 80-bit value (64-bit mantissa, sign and exponent) to double.</summary>
     /// <param name="mant">The mantissa with explicit integer bit.</param>
     /// <param name="sexp">Sign (bit 15) and biased exponent.</param>
+    /// <returns>The nearest double.</returns>
     public static double FromExtended(ulong mant, ushort sexp)
     {
         bool neg = (sexp & 0x8000) != 0;
@@ -178,8 +180,9 @@ public sealed partial class X86Cpu
         return neg ? -v : v;
     }
 
-    /// <summary>Converts a double to an 80-bit value (64-bit mantissa, sign and exponent).</summary>
+    /// <summary>Converts a double to an 80-bit value.</summary>
     /// <param name="d">Number to convert.</param>
+    /// <returns>The mantissa with explicit integer bit, and the sign (bit 15) with the biased exponent.</returns>
     public static (ulong mant, ushort sexp) ToExtended(double d)
     {
         ulong bits = BitConverter.DoubleToUInt64Bits(d);

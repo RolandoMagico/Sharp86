@@ -4,8 +4,9 @@ using Sharp86.Core;
 
 namespace Sharp86.Cpu.Jit;
 
-/// <summary>A compiled block: runs from its start address and returns the number of x86 instructions executed.</summary>
+/// <summary>A compiled block, run from its start address.</summary>
 /// <param name="cpu">The CPU whose state the block uses.</param>
+/// <returns>Number of x86 instructions executed.</returns>
 internal delegate int BlockFn(X86Cpu cpu);
 
 /// <summary>
@@ -297,12 +298,10 @@ internal sealed unsafe class BlockCompiler
 
     // ------------------------------------------------------------------ Compilation
 
-    /// <summary>
-    /// Compiles the block at <paramref name="start"/>; null if it is not worth compiling. <paramref name="allowed"/>
-    /// says which code may be compiled.
-    /// </summary>
+    /// <summary>Compiles the block at <paramref name="start"/>.</summary>
     /// <param name="start">Address of the first instruction.</param>
     /// <param name="allowed">Returns whether the code at an address may be compiled.</param>
+    /// <returns>The compiled block, or null if it is not worth compiling.</returns>
     public BlockFn? Compile(uint start, Func<uint, bool> allowed)
     {
         var list = this.Plan(start, allowed);

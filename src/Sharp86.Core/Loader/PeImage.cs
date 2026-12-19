@@ -22,7 +22,8 @@ public sealed class PeImport
     /// <summary>True for delay-load imports: resolved at the first call by the program's own helper (LoadLibrary + GetProcAddress).</summary>
     public bool Delay;
 
-    /// <summary>Returns the import as "dll!name" or "dll!#ordinal".</summary>
+    /// <summary>Formats the import as "dll!name" or "dll!#ordinal".</summary>
+    /// <returns>The text.</returns>
     public override string ToString() => this.Name != null ? $"{this.Dll}!{this.Name}" : $"{this.Dll}!#{this.Ordinal}";
 }
 

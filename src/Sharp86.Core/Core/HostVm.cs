@@ -37,6 +37,7 @@ internal static unsafe partial class HostVm
 
     /// <summary>Reserves an inaccessible range.</summary>
     /// <param name="size">Size in bytes.</param>
+    /// <returns>Host address of the range.</returns>
     public static void* Reserve(ulong size)
     {
         void* p;

@@ -110,11 +110,12 @@ public sealed class AsyncScheduler(Emulator emu)
     }
 
     /// <summary>
-    /// Waits until <paramref name="condition"/> becomes true or the timeout (ms, uint.MaxValue = infinite)
-    /// expires, delivering asynchronous callbacks meanwhile. Returns the final value of the condition.
+    /// Waits until <paramref name="condition"/> becomes true or the timeout (ms, uint.MaxValue = infinite) expires,
+    /// delivering asynchronous callbacks meanwhile.
     /// </summary>
     /// <param name="condition">Checked again after every delivery of callbacks.</param>
     /// <param name="ms">Timeout in milliseconds.</param>
+    /// <returns>The final value of the condition; false = timeout.</returns>
     public bool WaitUntil(Func<bool> condition, uint ms)
     {
         long deadline = ms == uint.MaxValue ? long.MaxValue : Environment.TickCount64 + ms;

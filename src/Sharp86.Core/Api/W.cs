@@ -89,16 +89,18 @@ public static class W
     /// <summary>There are no more items (end of an enumeration).</summary>
     public const uint ERROR_NO_MORE_ITEMS = 259;
 
-    /// <summary>Sets the last error and returns 0, for API functions that report failure with 0 or NULL.</summary>
+    /// <summary>Sets the last error, for API functions that report failure with 0 or NULL.</summary>
     /// <param name="error">Win32 error code.</param>
+    /// <returns>Always 0.</returns>
     public static uint Fail(uint error)
     {
         E.LastError = error;
         return 0;
     }
 
-    /// <summary>Sets the last error and returns false, for API functions that return a BOOL.</summary>
+    /// <summary>Sets the last error, for API functions that return a BOOL.</summary>
     /// <param name="error">Win32 error code.</param>
+    /// <returns>Always false.</returns>
     public static bool FailB(uint error)
     {
         E.LastError = error;
@@ -107,19 +109,19 @@ public static class W
 
     /// <summary>Reads an ANSI string (code page 1252) from guest memory.</summary>
     /// <param name="p">Guest address of the string.</param>
+    /// <returns>The string; empty for a null pointer.</returns>
     public static string A(uint p) => E.ReadAnsiString(p);
 
-    /// <summary>Reads a UTF-16 string from guest memory; a null pointer gives an empty string.</summary>
+    /// <summary>Reads a UTF-16 string from guest memory.</summary>
     /// <param name="p">Guest address of the string.</param>
+    /// <returns>The string; empty for a null pointer.</returns>
     public static string U(uint p) => p == 0 ? string.Empty : M.ReadUtf16(p);
 
-    /// <summary>
-    /// Copies s to buf (size in characters). Return value as for most Win32 functions:
-    /// length without NUL on success, otherwise the required size including NUL.
-    /// </summary>
+    /// <summary>Copies s to buf (size in characters).</summary>
     /// <param name="s">String to copy.</param>
     /// <param name="buf">Guest address of the buffer.</param>
     /// <param name="size">Size of the buffer in characters.</param>
+    /// <returns>As for most Win32 functions: length without NUL on success, otherwise the required size including NUL.</returns>
     public static uint OutA(string s, uint buf, uint size)
     {
         var b = Emulator.Ansi.GetBytes(s);
@@ -137,6 +139,7 @@ public static class W
     /// <param name="s">String to copy.</param>
     /// <param name="buf">Guest address of the buffer.</param>
     /// <param name="size">Size of the buffer in characters.</param>
+    /// <returns>Length without NUL on success, otherwise the required size including NUL.</returns>
     public static uint OutW(string s, uint buf, uint size)
     {
         if (buf == 0 || size < s.Length + 1)
@@ -152,6 +155,7 @@ public static class W
     /// <param name="s">String to copy.</param>
     /// <param name="buf">Guest address of the buffer.</param>
     /// <param name="size">Size of the buffer in characters.</param>
+    /// <returns>Number of characters without NUL; the size of the buffer if the string was truncated.</returns>
     public static uint OutTruncA(string s, uint buf, uint size)
     {
         if (size == 0)
@@ -176,6 +180,7 @@ public static class W
     /// <param name="s">String to copy.</param>
     /// <param name="buf">Guest address of the buffer.</param>
     /// <param name="size">Size of the buffer in characters.</param>
+    /// <returns>Number of characters without NUL; the size of the buffer if the string was truncated.</returns>
     public static uint OutTruncW(string s, uint buf, uint size)
     {
         if (size == 0)
@@ -196,6 +201,7 @@ public static class W
 
     /// <summary>Translates a .NET exception (mostly from file access) into a Win32 error code.</summary>
     /// <param name="ex">The exception.</param>
+    /// <returns>The error code (ERROR_*).</returns>
     public static uint ErrorFromException(Exception ex) => ex switch
     {
         FileNotFoundException => ERROR_FILE_NOT_FOUND,
@@ -213,12 +219,14 @@ public static class W
     /// <summary>Start of the FILETIME time scale: January 1, 1601 (UTC).</summary>
     public static readonly DateTime FileTimeEpoch = new(1601, 1, 1, 0, 0, 0, DateTimeKind.Utc);
 
-    /// <summary>Converts a time to a FILETIME value (100 ns units since 1601, UTC).</summary>
+    /// <summary>Converts a time to a FILETIME value.</summary>
     /// <param name="utc">The time; a local time is converted to UTC.</param>
+    /// <returns>Number of 100 ns units since 1601 (UTC).</returns>
     public static ulong ToFileTime(DateTime utc) => (ulong)(utc.ToUniversalTime() - FileTimeEpoch).Ticks;
 
     /// <summary>Converts a FILETIME value to a UTC time; values beyond the .NET range are limited to the maximum.</summary>
     /// <param name="ft">Number of 100 ns units since 1601 (UTC).</param>
+    /// <returns>The time in UTC.</returns>
     public static DateTime FromFileTime(ulong ft) => FileTimeEpoch.AddTicks((long)Math.Min(ft, (ulong)DateTime.MaxValue.Ticks - (ulong)FileTimeEpoch.Ticks));
 
     /// <summary>Writes a SYSTEMTIME structure (eight 16-bit fields) to guest memory.</summary>
@@ -239,12 +247,14 @@ public static class W
     /// <summary>Reads a SYSTEMTIME structure from guest memory; a month or day of 0 is read as 1.</summary>
     /// <param name="p">Guest address of the structure.</param>
     /// <param name="kind">Kind of the returned time (UTC or local); the fields are not converted.</param>
+    /// <returns>The time.</returns>
     public static DateTime ReadSystemTime(uint p, DateTimeKind kind) =>
         new(M.Read16(p), Math.Max((int)M.Read16(p + 2), 1), Math.Max((int)M.Read16(p + 6), 1), M.Read16(p + 8), M.Read16(p + 10), M.Read16(p + 12), M.Read16(p + 14), kind);
 
     /// <summary>Reads a string as UTF-16 (<paramref name="wide"/>) or ANSI, for code shared by the W and A versions of a function.</summary>
     /// <param name="p">Guest address of the string.</param>
     /// <param name="wide">The string is UTF-16 instead of ANSI.</param>
+    /// <returns>The string; empty for a null pointer.</returns>
     public static string Utf16OrAnsi(uint p, bool wide) => wide ? U(p) : A(p);
 
     /// <summary>Gets the Latin-1 encoding, which maps bytes 0..255 to the same character codes.</summary>

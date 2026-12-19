@@ -457,8 +457,9 @@ public sealed class Emulator
 
     private static bool IsForwarderString(string s) => s.All(c => c >= 0x20 && c < 0x7F) && s.IndexOf('.') > 0;
 
-    /// <summary>Finds a module; loads real DLLs from the EXE folder, otherwise built-in .NET DLLs.</summary>
+    /// <summary>Finds a module and loads it if necessary: a built-in .NET DLL, otherwise a real DLL from the disk.</summary>
     /// <param name="name">File name or Windows path; the extension ".dll" may be missing.</param>
+    /// <returns>The module, or null if the DLL was not found.</returns>
     public Module? LoadModule(string name)
     {
         string file = Path.GetFileName(name.Replace('\\', '/'));
@@ -576,9 +577,10 @@ public sealed class Emulator
         }
     }
 
-    /// <summary>Returns the address of a function exported by name (following forwarders); 0 = not found.</summary>
+    /// <summary>Finds a function exported by name (following forwarders).</summary>
     /// <param name="m">The module.</param>
     /// <param name="name">Export name.</param>
+    /// <returns>Guest address of the function, or 0 if it was not found.</returns>
     public uint GetExport(Module m, string name)
     {
         if (m.Image == null)
@@ -596,9 +598,10 @@ public sealed class Emulator
         return m.Exports.TryGetValue(name, out var a) ? a : 0;
     }
 
-    /// <summary>Returns the address of a function exported by ordinal; 0 = not found.</summary>
+    /// <summary>Finds a function exported by ordinal.</summary>
     /// <param name="m">The module.</param>
     /// <param name="ord">The export ordinal.</param>
+    /// <returns>Guest address of the function, or 0 if it was not found.</returns>
     public uint GetExportByOrdinal(Module m, ushort ord)
     {
         if (m.Image == null)
@@ -609,8 +612,9 @@ public sealed class Emulator
         return m.OrdinalExports.TryGetValue(ord, out var a) ? a : 0;
     }
 
-    /// <summary>Returns the module with the given handle (0 = the EXE), or null.</summary>
+    /// <summary>Finds the module with the given handle (0 = the EXE).</summary>
     /// <param name="h">Module handle (the load address).</param>
+    /// <returns>The module, or null if the handle is unknown.</returns>
     public Module? ModuleByHandle(uint h) => h == 0 ? this.MainModule : this.Modules.FirstOrDefault(m => m.Base == h);
 
     private void ResolveImports(Module mod)
@@ -646,7 +650,8 @@ public sealed class Emulator
     /// <summary>Raised once when the program ends (normally or not), e.g. to save the registry.</summary>
     public event Action? Exiting;
 
-    /// <summary>Runs the loaded program until it ends and returns its exit code.</summary>
+    /// <summary>Runs the loaded program until it ends.</summary>
+    /// <returns>Exit code of the program.</returns>
     public int Run()
     {
         try
@@ -726,12 +731,14 @@ public sealed class Emulator
     /// <summary>Calls guest code (cdecl or stdcall) and returns as soon as it returns via "ret".</summary>
     /// <param name="addr">Guest address of the function.</param>
     /// <param name="args">The 32-bit arguments, the first one first.</param>
+    /// <returns>The return value of the function (EAX).</returns>
     public uint CallGuest(uint addr, params uint[] args) => this.CallGuestOnStack(addr, 0, args);
 
     /// <summary>Like <see cref="CallGuest"/>, but on another stack; <paramref name="stackTop"/> 0 = the current one.</summary>
     /// <param name="addr">Guest address of the function.</param>
     /// <param name="stackTop">Address from which the stack grows down; 0 = the current ESP.</param>
     /// <param name="args">The 32-bit arguments, the first one first.</param>
+    /// <returns>The return value of the function (EAX).</returns>
     public uint CallGuestOnStack(uint addr, uint stackTop, params uint[] args)
     {
         var cpu = this.Cpu;
@@ -1011,8 +1018,9 @@ public sealed class Emulator
 
     // ------------------------------------------------------------------ Helpers for API implementations
 
-    /// <summary>Allocates a byte string (Latin-1, NUL-terminated) on the process heap and returns its address.</summary>
+    /// <summary>Allocates a byte string (Latin-1, NUL-terminated) on the process heap.</summary>
     /// <param name="s">The string.</param>
+    /// <returns>Guest address of the string.</returns>
     public uint AllocAnsi(string s)
     {
         uint a = this.ProcessHeap.Alloc((uint)s.Length + 1);
@@ -1020,8 +1028,9 @@ public sealed class Emulator
         return a;
     }
 
-    /// <summary>Allocates a UTF-16 string (NUL-terminated) on the process heap and returns its address.</summary>
+    /// <summary>Allocates a UTF-16 string (NUL-terminated) on the process heap.</summary>
     /// <param name="s">The string.</param>
+    /// <returns>Guest address of the string.</returns>
     public uint AllocUtf16(string s)
     {
         uint a = this.ProcessHeap.Alloc((uint)(s.Length + 1) * 2);
@@ -1038,8 +1047,9 @@ public sealed class Emulator
         return Encoding.GetEncoding(1252);
     }
 
-    /// <summary>Reads a NUL-terminated string in the ANSI code page (1252); address 0 gives an empty string.</summary>
+    /// <summary>Reads a NUL-terminated string in the ANSI code page (1252).</summary>
     /// <param name="a">Guest address of the string.</param>
+    /// <returns>The string; empty for address 0.</returns>
     public string ReadAnsiString(uint a) => a == 0 ? string.Empty : Ansi.GetString(this.Mem.ReadBytes(a, this.Mem.StrLen(a)));
 
     /// <summary>Writes a string in the ANSI code page (1252), with a NUL at the end if <paramref name="terminate"/> is set.</summary>

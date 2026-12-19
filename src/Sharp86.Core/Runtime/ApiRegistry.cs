@@ -94,10 +94,12 @@ public sealed class ApiCall(Emulator emu, uint argBase, uint returnAddress, stri
 
     /// <summary>Reads the 32-bit argument in the given stack slot (0 = first).</summary>
     /// <param name="slot">Number of the 32-bit slot on the stack.</param>
+    /// <returns>The value of the argument.</returns>
     public uint Arg(int slot) => this.Mem.Read32(this.ArgBase + ((uint)slot * 4));
 
-    /// <summary>Returns the variadic arguments starting at the given stack slot.</summary>
+    /// <summary>Gives access to the variadic arguments starting at the given stack slot.</summary>
     /// <param name="fromSlot">Number of the first slot, i.e. the size of the fixed arguments divided by 4.</param>
+    /// <returns>The arguments.</returns>
     public VaList Args(int fromSlot) => new(this.Mem, this.ArgBase + ((uint)fromSlot * 4));
 }
 
@@ -110,6 +112,7 @@ public sealed class VaList(Memory mem, uint ptr)
     public uint Ptr { get; private set; } = ptr;
 
     /// <summary>Reads the next 32-bit argument.</summary>
+    /// <returns>The value.</returns>
     public uint U32()
     {
         uint v = mem.Read32(this.Ptr);
@@ -118,6 +121,7 @@ public sealed class VaList(Memory mem, uint ptr)
     }
 
     /// <summary>Reads the next 64-bit argument.</summary>
+    /// <returns>The value.</returns>
     public ulong U64()
     {
         ulong v = mem.Read64(this.Ptr);
@@ -126,6 +130,7 @@ public sealed class VaList(Memory mem, uint ptr)
     }
 
     /// <summary>Reads the next double argument.</summary>
+    /// <returns>The value.</returns>
     public double F64() => BitConverter.UInt64BitsToDouble(this.U64());
 }
 
@@ -292,6 +297,7 @@ public sealed class ApiRegistry
 
     /// <summary>Folds the many names of the C runtime and the Windows API sets together.</summary>
     /// <param name="dll">Name of the DLL.</param>
+    /// <returns>The normalized name in lower case, with extension.</returns>
     public static string NormalizeDll(string dll)
     {
         string d = dll.ToLowerInvariant();
@@ -314,19 +320,22 @@ public sealed class ApiRegistry
         return d;
     }
 
-    /// <summary>Export name behind an ordinal of a built-in DLL (for display), or null.</summary>
+    /// <summary>Finds the export name behind an ordinal of a built-in DLL (for display).</summary>
     /// <param name="dll">Name of the DLL.</param>
     /// <param name="ordinal">The export ordinal.</param>
+    /// <returns>The export name, or null if it is unknown.</returns>
     public string? NameForOrdinal(string dll, ushort ordinal) =>
         this.methods.TryGetValue((NormalizeDll(dll), "#" + ordinal), out var m) ? m.Name : null;
 
-    /// <summary>Returns whether the DLL is implemented in .NET; alternative names such as ucrtbase.dll are recognized.</summary>
+    /// <summary>Checks whether the DLL is implemented in .NET; alternative names such as ucrtbase.dll are recognized.</summary>
     /// <param name="dll">Name of the DLL.</param>
+    /// <returns>True if the DLL is built in.</returns>
     public bool IsBuiltinDll(string dll) => this.BuiltinDlls.Contains(NormalizeDll(dll));
 
-    /// <summary>Returns whether the function has a .NET implementation.</summary>
+    /// <summary>Checks whether the function has a .NET implementation.</summary>
     /// <param name="dll">Name of the DLL.</param>
     /// <param name="name">Export name, or "#" and the ordinal.</param>
+    /// <returns>True if the function is implemented.</returns>
     public bool IsImplemented(string dll, string name) => this.FindMethod(NormalizeDll(dll), name, out _, out _);
 
     private bool FindMethod(string dll, string name, out MethodInfo m, out string actualDll)
@@ -348,10 +357,11 @@ public sealed class ApiRegistry
         return false;
     }
 
-    /// <summary>Returns the address for dll!name (thunk or data address). 0 = unknown (if allowStub=false).</summary>
+    /// <summary>Determines the address for dll!name and creates the thunk if necessary.</summary>
     /// <param name="dll">Name of the DLL.</param>
     /// <param name="name">Export name, or "#" and the ordinal.</param>
     /// <param name="allowStub">Create a thunk even for a missing function; calling it ends the program.</param>
+    /// <returns>Guest address of the thunk or variable; 0 = unknown (only if <paramref name="allowStub"/> is false).</returns>
     public uint Resolve(string dll, string name, bool allowStub)
     {
         string nd = NormalizeDll(dll);
@@ -417,8 +427,9 @@ public sealed class ApiRegistry
         return e;
     }
 
-    /// <summary>Returns the API function whose thunk contains the address, or null.</summary>
+    /// <summary>Finds the API function whose thunk contains the address.</summary>
     /// <param name="addr">Guest address in the thunk range.</param>
+    /// <returns>The API function, or null if there is none.</returns>
     public ApiEntry? EntryAt(uint addr)
     {
         if (addr < ThunkBase)

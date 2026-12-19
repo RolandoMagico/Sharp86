@@ -7,8 +7,9 @@ public sealed partial class X86Cpu
 {
     private readonly byte[] xmm = new byte[8 * 16];
 
-    /// <summary>Returns the 16 bytes of an XMM register.</summary>
+    /// <summary>Gives access to an XMM register.</summary>
     /// <param name="r">Index of the register.</param>
+    /// <returns>The 16 bytes in place, not a copy.</returns>
     public Span<byte> Xmm(int r) => this.xmm.AsSpan(r * 16, 16);
 
     private static Span<float> F(Span<byte> b) => MemoryMarshal.Cast<byte, float>(b);

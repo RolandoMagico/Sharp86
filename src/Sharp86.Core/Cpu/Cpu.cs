@@ -496,6 +496,7 @@ public sealed partial class X86Cpu
     }
 
     /// <summary>Pops a 32-bit value from the stack.</summary>
+    /// <returns>The value.</returns>
     public uint Pop32()
     {
         uint v = this.Mem.Read32(this.R[ESP]);
@@ -533,6 +534,7 @@ public sealed partial class X86Cpu
     /// <summary>Reads a register with 1, 2 or 4 bytes; for one byte the indexes 4..7 are AH, CH, DH and BH.</summary>
     /// <param name="r">Index of the register.</param>
     /// <param name="size">Operand size in bytes (1, 2 or 4).</param>
+    /// <returns>The value, zero-extended to 32 bits.</returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public uint GetReg(int r, int size) => size switch
     {
@@ -880,7 +882,8 @@ public sealed partial class X86Cpu
         }
     }
 
-    /// <summary>Returns the registers and flags as one line for error messages.</summary>
+    /// <summary>Formats the registers and flags as one line for error messages.</summary>
+    /// <returns>The registers and flags.</returns>
     public override string ToString()
     {
         var sb = new System.Text.StringBuilder();
@@ -965,6 +968,7 @@ public sealed partial class X86Cpu
     /// <summary>Reads a byte for the instruction at <paramref name="at"/>.</summary>
     /// <param name="a">Guest address.</param>
     /// <param name="at">Address of the instruction.</param>
+    /// <returns>The value, zero-extended to 32 bits.</returns>
     internal uint JitRead8(uint a, uint at)
     {
         this.InstrStart = this.Eip = at;
@@ -974,6 +978,7 @@ public sealed partial class X86Cpu
     /// <summary>Reads a 16-bit value for the instruction at <paramref name="at"/>.</summary>
     /// <param name="a">Guest address.</param>
     /// <param name="at">Address of the instruction.</param>
+    /// <returns>The value, zero-extended to 32 bits.</returns>
     internal uint JitRead16(uint a, uint at)
     {
         this.InstrStart = this.Eip = at;
@@ -983,16 +988,18 @@ public sealed partial class X86Cpu
     /// <summary>Reads a 32-bit value for the instruction at <paramref name="at"/>.</summary>
     /// <param name="a">Guest address.</param>
     /// <param name="at">Address of the instruction.</param>
+    /// <returns>The value.</returns>
     internal uint JitRead32(uint a, uint at)
     {
         this.InstrStart = this.Eip = at;
         return this.Mem.Read32(a);
     }
 
-    /// <summary>Writes a byte; returns true if the write hit compiled code, so the block must be left.</summary>
+    /// <summary>Writes a byte for the instruction at <paramref name="at"/>.</summary>
     /// <param name="a">Guest address.</param>
     /// <param name="v">Value to write.</param>
     /// <param name="at">Address of the instruction.</param>
+    /// <returns>True if the write hit compiled code, so the block must be left.</returns>
     internal bool JitWrite8(uint a, uint v, uint at)
     {
         this.InstrStart = this.Eip = at;
@@ -1001,10 +1008,11 @@ public sealed partial class X86Cpu
         return this.SmcHit;
     }
 
-    /// <summary>Writes a 16-bit value; returns true if the write hit compiled code, so the block must be left.</summary>
+    /// <summary>Writes a 16-bit value for the instruction at <paramref name="at"/>.</summary>
     /// <param name="a">Guest address.</param>
     /// <param name="v">Value to write.</param>
     /// <param name="at">Address of the instruction.</param>
+    /// <returns>True if the write hit compiled code, so the block must be left.</returns>
     internal bool JitWrite16(uint a, uint v, uint at)
     {
         this.InstrStart = this.Eip = at;
@@ -1013,10 +1021,11 @@ public sealed partial class X86Cpu
         return this.SmcHit;
     }
 
-    /// <summary>Writes a 32-bit value; returns true if the write hit compiled code, so the block must be left.</summary>
+    /// <summary>Writes a 32-bit value for the instruction at <paramref name="at"/>.</summary>
     /// <param name="a">Guest address.</param>
     /// <param name="v">Value to write.</param>
     /// <param name="at">Address of the instruction.</param>
+    /// <returns>True if the write hit compiled code, so the block must be left.</returns>
     internal bool JitWrite32(uint a, uint v, uint at)
     {
         this.InstrStart = this.Eip = at;
@@ -1030,25 +1039,30 @@ public sealed partial class X86Cpu
     /// <param name="v">Value to shift.</param>
     /// <param name="count">Number of bits.</param>
     /// <param name="size">Operand size in bytes (1, 2 or 4).</param>
+    /// <returns>The result.</returns>
     internal uint JitShift(int op, uint v, int count, int size) => this.Shift(op, v, count, size);
 
     /// <summary>Multiplies two signed 32-bit values (IMUL) including the flags.</summary>
     /// <param name="a">First factor.</param>
     /// <param name="b">Second factor.</param>
+    /// <returns>The low 32 bits of the product.</returns>
     internal uint JitIMul(uint a, uint b) => this.IMul2((int)a, (int)b, 4);
 
     /// <summary>Executes INC including its flags.</summary>
     /// <param name="v">The value.</param>
     /// <param name="size">Operand size in bytes (1, 2 or 4).</param>
+    /// <returns>The result.</returns>
     internal uint JitInc(uint v, int size) => this.Inc(v, size);
 
     /// <summary>Executes DEC including its flags.</summary>
     /// <param name="v">The value.</param>
     /// <param name="size">Operand size in bytes (1, 2 or 4).</param>
+    /// <returns>The result.</returns>
     internal uint JitDec(uint v, int size) => this.Dec(v, size);
 
     /// <summary>Evaluates a condition code (the low four bits of Jcc, SETcc and CMOVcc).</summary>
     /// <param name="cc">The condition code (0..15).</param>
+    /// <returns>True if the condition is met.</returns>
     internal bool JitCond(int cc) => this.Cond(cc);
 
     /// <summary>Copies one XMM register to another.</summary>
@@ -1066,10 +1080,11 @@ public sealed partial class X86Cpu
         this.Mem.Read(a, this.Xmm(reg));
     }
 
-    /// <summary>Stores an XMM register; returns true if the write hit compiled code, so the block must be left.</summary>
+    /// <summary>Stores an XMM register in memory.</summary>
     /// <param name="a">Guest address.</param>
     /// <param name="reg">Index of the XMM register.</param>
     /// <param name="at">Address of the instruction.</param>
+    /// <returns>True if the write hit compiled code, so the block must be left.</returns>
     internal bool JitXmmStore(uint a, int reg, uint at)
     {
         this.InstrStart = this.Eip = at;
@@ -1078,7 +1093,8 @@ public sealed partial class X86Cpu
         return this.SmcHit;
     }
 
-    /// <summary>Returns the carry flag as 0 or 1.</summary>
+    /// <summary>Reads the carry flag.</summary>
+    /// <returns>The flag as 0 or 1.</returns>
     internal uint JitCarry() => this.CF ? 1u : 0u;
 
     /// <summary>Executes the instruction at <paramref name="at"/> with the interpreter.</summary>

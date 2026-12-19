@@ -130,13 +130,15 @@ public sealed unsafe class Memory : IDisposable
         this.@base = null;
     }
 
-    /// <summary>Returns whether the page that contains the address is mapped.</summary>
+    /// <summary>Checks whether the page that contains the address is mapped.</summary>
     /// <param name="addr">Guest address.</param>
+    /// <returns>True if the page is mapped.</returns>
     public bool IsMapped(uint addr) => this.present[addr >> 12] != 0;
 
-    /// <summary>Returns whether all pages of a range are mapped (an empty range always is).</summary>
+    /// <summary>Checks whether all pages of a range are mapped.</summary>
     /// <param name="addr">Guest address.</param>
     /// <param name="size">Size in bytes.</param>
+    /// <returns>True if every page is mapped; an empty range always is.</returns>
     public bool IsRangeMapped(uint addr, uint size)
     {
         if (size == 0)
@@ -228,6 +230,7 @@ public sealed unsafe class Memory : IDisposable
 
     /// <summary>Reads a byte.</summary>
     /// <param name="a">Guest address.</param>
+    /// <returns>The byte.</returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public byte Read8(uint a)
     {
@@ -241,6 +244,7 @@ public sealed unsafe class Memory : IDisposable
 
     /// <summary>Reads a 16-bit value.</summary>
     /// <param name="a">Guest address.</param>
+    /// <returns>The value.</returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public ushort Read16(uint a)
     {
@@ -254,6 +258,7 @@ public sealed unsafe class Memory : IDisposable
 
     /// <summary>Reads a 32-bit value.</summary>
     /// <param name="a">Guest address.</param>
+    /// <returns>The value.</returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public uint Read32(uint a)
     {
@@ -269,6 +274,7 @@ public sealed unsafe class Memory : IDisposable
 
     /// <summary>Reads a 64-bit value.</summary>
     /// <param name="a">Guest address.</param>
+    /// <returns>The value.</returns>
     public ulong Read64(uint a) => this.Read32(a) | ((ulong)this.Read32(a + 4) << 32);
 
     /// <summary>Writes a byte.</summary>
@@ -398,6 +404,7 @@ public sealed unsafe class Memory : IDisposable
     /// <summary>Direct read access to mapped guest memory (raises a fault if any page is unmapped).</summary>
     /// <param name="a">Guest address.</param>
     /// <param name="count">Number of bytes.</param>
+    /// <returns>The bytes in place, not a copy.</returns>
     public ReadOnlySpan<byte> ReadSpan(uint a, int count)
     {
         this.Check(a, (ulong)count, false);
@@ -407,6 +414,7 @@ public sealed unsafe class Memory : IDisposable
     /// <summary>Direct access to mapped guest memory for writing (raises a fault if any page is unmapped).</summary>
     /// <param name="a">Guest address.</param>
     /// <param name="count">Number of bytes.</param>
+    /// <returns>The bytes in place, not a copy.</returns>
     public Span<byte> Span(uint a, int count)
     {
         this.Check(a, (ulong)count, true);
@@ -416,6 +424,7 @@ public sealed unsafe class Memory : IDisposable
     /// <summary>Reads a range into a new array.</summary>
     /// <param name="a">Guest address.</param>
     /// <param name="count">Number of bytes.</param>
+    /// <returns>The bytes.</returns>
     public byte[] ReadBytes(uint a, int count)
     {
         var b = new byte[count];
@@ -425,8 +434,9 @@ public sealed unsafe class Memory : IDisposable
 
     // ---- Strings: "ANSI" is handled internally as lossless Latin-1 (1 byte = 1 char) ----
 
-    /// <summary>Length of a NUL-terminated byte string, without the NUL.</summary>
+    /// <summary>Determines the length of a NUL-terminated byte string.</summary>
     /// <param name="a">Guest address.</param>
+    /// <returns>Length in bytes, without the NUL.</returns>
     public int StrLen(uint a)
     {
         int n = 0;
@@ -438,8 +448,9 @@ public sealed unsafe class Memory : IDisposable
         return n;
     }
 
-    /// <summary>Length of a NUL-terminated UTF-16 string in characters, without the NUL.</summary>
+    /// <summary>Determines the length of a NUL-terminated UTF-16 string.</summary>
     /// <param name="a">Guest address.</param>
+    /// <returns>Length in characters, without the NUL.</returns>
     public int WcsLen(uint a)
     {
         int n = 0;
@@ -451,9 +462,10 @@ public sealed unsafe class Memory : IDisposable
         return n;
     }
 
-    /// <summary>Reads a byte string as Latin-1 up to the NUL or <paramref name="max"/> characters; address 0 gives an empty string.</summary>
+    /// <summary>Reads a byte string as Latin-1 up to the NUL or <paramref name="max"/> characters.</summary>
     /// <param name="a">Guest address.</param>
     /// <param name="max">Maximum number of characters.</param>
+    /// <returns>The string; empty for address 0.</returns>
     public string ReadAnsi(uint a, int max = int.MaxValue)
     {
         if (a == 0)
@@ -476,9 +488,10 @@ public sealed unsafe class Memory : IDisposable
         return sb.ToString();
     }
 
-    /// <summary>Reads a UTF-16 string up to the NUL or <paramref name="max"/> characters; address 0 gives an empty string.</summary>
+    /// <summary>Reads a UTF-16 string up to the NUL or <paramref name="max"/> characters.</summary>
     /// <param name="a">Guest address.</param>
     /// <param name="max">Maximum number of characters.</param>
+    /// <returns>The string; empty for address 0.</returns>
     public string ReadUtf16(uint a, int max = int.MaxValue)
     {
         if (a == 0)
@@ -597,10 +610,12 @@ public sealed class AddressSpace(Memory mem)
     /// <summary>Rounds up to a multiple of <paramref name="a"/>, which must be a power of two.</summary>
     /// <param name="v">Value to round up.</param>
     /// <param name="a">Alignment, a power of two.</param>
+    /// <returns>The rounded value.</returns>
     public static uint AlignUp(uint v, uint a) => (uint)(((ulong)v + a - 1) & ~((ulong)a - 1));
 
-    /// <summary>Returns the range that contains the address, or null.</summary>
+    /// <summary>Finds the range that contains the address.</summary>
     /// <param name="addr">Guest address.</param>
+    /// <returns>The range, or null if the address is free.</returns>
     public MemRegion? Find(uint addr)
     {
         foreach (var r in this.regions)
@@ -614,9 +629,10 @@ public sealed class AddressSpace(Memory mem)
         return null;
     }
 
-    /// <summary>Returns whether a range lies in user space (64 KB up to 2 GB) and overlaps no reserved range.</summary>
+    /// <summary>Checks whether a range lies in user space (64 KB up to 2 GB) and overlaps no reserved range.</summary>
     /// <param name="b">First address of the range.</param>
     /// <param name="size">Size in bytes.</param>
+    /// <returns>True if the range is free.</returns>
     public bool IsFree(uint b, uint size)
     {
         ulong e = (ulong)b + size;
@@ -636,9 +652,10 @@ public sealed class AddressSpace(Memory mem)
         return true;
     }
 
-    /// <summary>Finds a free range at or above <paramref name="hint"/>; 0 if there is none.</summary>
+    /// <summary>Finds a free range at or above <paramref name="hint"/>.</summary>
     /// <param name="size">Size in bytes.</param>
     /// <param name="hint">Address at which the search starts.</param>
+    /// <returns>First address of the free range, or 0 if there is none.</returns>
     public uint FindFree(uint size, uint hint = 0x10000)
     {
         uint cand = AlignUp(Math.Max(hint, 0x10000), Granularity);
@@ -673,6 +690,7 @@ public sealed class AddressSpace(Memory mem)
     /// <param name="protect">Page protection (PAGE_* value; default: PAGE_READWRITE).</param>
     /// <param name="type">Kind of the memory: <see cref="MEM_PRIVATE"/>, MEM_MAPPED or MEM_IMAGE.</param>
     /// <param name="name">Description for diagnostics.</param>
+    /// <returns>First address of the range, or 0 if it is not free.</returns>
     public uint Allocate(uint addr, uint size, bool commit, uint protect = 0x04, uint type = MEM_PRIVATE, string name = "")
     {
         size = AlignUp(size, Memory.PageSize);
@@ -714,8 +732,9 @@ public sealed class AddressSpace(Memory mem)
     /// <param name="size">Size in bytes.</param>
     public void Decommit(uint addr, uint size) => this.Mem.Unmap(addr & ~(Memory.PageSize - 1), AlignUp(size + (addr & 0xFFF), Memory.PageSize));
 
-    /// <summary>Frees the range that starts at the address; false if there is none.</summary>
+    /// <summary>Frees the range that starts at the address.</summary>
     /// <param name="addr">First address of the range.</param>
+    /// <returns>False if no range starts at the address.</returns>
     public bool Release(uint addr)
     {
         var r = this.regions.FirstOrDefault(x => x.Base == addr);
@@ -742,9 +761,10 @@ public sealed class Heap(AddressSpace space, string name)
     /// <summary>Gets the name of the heap (shown in the names of its memory ranges).</summary>
     public string Name { get; } = name;
 
-    /// <summary>Allocates a block, aligned to 16 bytes; 0 if the address space is exhausted.</summary>
+    /// <summary>Allocates a block, aligned to 16 bytes.</summary>
     /// <param name="size">Size in bytes.</param>
     /// <param name="zero">Fill the block with zeros.</param>
+    /// <returns>Guest address of the block, or 0 if the address space is exhausted.</returns>
     public uint Alloc(uint size, bool zero = false)
     {
         uint need = Math.Max(16u, AddressSpace.AlignUp(size, 16));
@@ -820,12 +840,14 @@ public sealed class Heap(AddressSpace space, string name)
         this.free[addr] = size;
     }
 
-    /// <summary>Returns whether the address is the start of an allocated block.</summary>
+    /// <summary>Checks whether the address is the start of an allocated block.</summary>
     /// <param name="addr">Address to check.</param>
+    /// <returns>True if a block starts at the address.</returns>
     public bool Owns(uint addr) => this.used.ContainsKey(addr);
 
-    /// <summary>Frees a block; false if the address is not an allocated block (address 0 is allowed).</summary>
+    /// <summary>Frees a block.</summary>
     /// <param name="addr">Address of the block.</param>
+    /// <returns>False if the address is not an allocated block (address 0 is allowed).</returns>
     public bool Free(uint addr)
     {
         if (addr == 0)
@@ -843,14 +865,16 @@ public sealed class Heap(AddressSpace space, string name)
         return true;
     }
 
-    /// <summary>Requested size of a block, or 0xFFFFFFFF if the address is not an allocated block (as HeapSize returns).</summary>
+    /// <summary>Determines the requested size of a block.</summary>
     /// <param name="addr">Address of the block.</param>
+    /// <returns>Size in bytes, or 0xFFFFFFFF if the address is not an allocated block (as HeapSize returns).</returns>
     public uint Size(uint addr) => this.requested.TryGetValue(addr, out var s) ? s : 0xFFFFFFFF;
 
-    /// <summary>Changes the size of a block and returns its new address (it may move); 0 on failure.</summary>
+    /// <summary>Changes the size of a block.</summary>
     /// <param name="addr">Address of the block; 0 = allocate a new one.</param>
     /// <param name="size">New size in bytes.</param>
     /// <param name="zero">Fill the added part with zeros.</param>
+    /// <returns>New address of the block (it may move), or 0 on failure.</returns>
     public uint ReAlloc(uint addr, uint size, bool zero = false)
     {
         if (addr == 0)

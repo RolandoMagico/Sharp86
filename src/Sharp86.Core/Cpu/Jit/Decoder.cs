@@ -102,9 +102,10 @@ internal enum FlagUse
 /// </summary>
 internal static class Decoder
 {
-    /// <summary>Decodes the instruction at an address; null if it is unknown.</summary>
+    /// <summary>Decodes the instruction at an address.</summary>
     /// <param name="mem">The guest memory.</param>
     /// <param name="addr">Address of the instruction.</param>
+    /// <returns>The instruction, or null if it is unknown.</returns>
     public static Insn? Decode(Memory mem, uint addr)
     {
         var d = new Insn { Addr = addr };

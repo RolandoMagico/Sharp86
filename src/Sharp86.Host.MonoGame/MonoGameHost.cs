@@ -29,11 +29,9 @@ public sealed class MonoGameHost : IHost
     /// <inheritdoc/>
     public IHostDisplay Display => this.display;
 
-    /// <summary>
-    /// Runs <paramref name="emulator"/> on a worker thread and the window loop on the calling (main) thread.
-    /// Returns the emulator's exit code.
-    /// </summary>
+    /// <summary>Runs <paramref name="emulator"/> on a worker thread and the window loop on the calling (main) thread.</summary>
     /// <param name="emulator">Runs the program and returns its exit code.</param>
+    /// <returns>Exit code of the emulator; 0 if it had to be terminated after its window was closed.</returns>
     public int Run(Func<int> emulator)
     {
         int code = 0;

@@ -82,6 +82,7 @@ public sealed class MonoGameDisplay : IHostDisplay
     /// <param name="width">Receives the width of the latest frame in pixels.</param>
     /// <param name="height">Receives the height of the latest frame in pixels.</param>
     /// <param name="title">Receives the title for the window.</param>
+    /// <returns>True if there was a newer frame.</returns>
     public bool TryTakeFrame(ref int version, ref uint[] buffer, out int width, out int height, out string title)
     {
         lock (this.@lock)

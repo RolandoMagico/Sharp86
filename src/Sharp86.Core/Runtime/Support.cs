@@ -8,8 +8,9 @@ public sealed class HandleTable
     private readonly Dictionary<uint, object> map = new();
     private uint next = 0x100;
 
-    /// <summary>Stores an object and returns its new handle.</summary>
+    /// <summary>Stores an object under a new handle.</summary>
     /// <param name="o">The object.</param>
+    /// <returns>The new handle.</returns>
     public uint Add(object o)
     {
         uint h = this.next;
@@ -18,19 +19,22 @@ public sealed class HandleTable
         return h;
     }
 
-    /// <summary>Returns the object behind a handle, or null.</summary>
+    /// <summary>Finds the object behind a handle.</summary>
     /// <param name="h">The handle.</param>
+    /// <returns>The object, or null if the handle is unknown.</returns>
     public object? Get(uint h) => this.map.TryGetValue(h, out var o) ? o : null;
 
-    /// <summary>Returns the object behind a handle, or null if it is unknown or of another type.</summary>
+    /// <summary>Finds the object behind a handle.</summary>
     /// <typeparam name="T">Expected class of the object.</typeparam>
     /// <param name="h">The handle.</param>
+    /// <returns>The object, or null if the handle is unknown or of another type.</returns>
     public T? Get<T>(uint h)
         where T : class
         => this.Get(h) as T;
 
-    /// <summary>Closes a handle (and the stream of a file); false if it is unknown.</summary>
+    /// <summary>Closes a handle (and the stream of a file).</summary>
     /// <param name="h">The handle.</param>
+    /// <returns>False if the handle is unknown.</returns>
     public bool Close(uint h)
     {
         if (!this.map.Remove(h, out var o))
@@ -166,8 +170,9 @@ public sealed class ConsoleIO
         this.decErr = Enc(this.outputCp).GetDecoder();
     }
 
-    /// <summary>Returns the encoding for a Windows code page (Latin-1 if it is unknown).</summary>
+    /// <summary>Determines the encoding for a Windows code page.</summary>
     /// <param name="cp">Number of the code page.</param>
+    /// <returns>The encoding; Latin-1 if the code page is unknown.</returns>
     public static Encoding Enc(uint cp)
     {
         try
@@ -248,6 +253,7 @@ public sealed class ConsoleIO
     /// <summary>Reads up to count bytes (line by line, in the input code page, line end as \r\n as on Windows).</summary>
     /// <param name="buffer">Receives the bytes.</param>
     /// <param name="crlf">Convert the line end to \r\n.</param>
+    /// <returns>Number of bytes read; 0 at the end of the input.</returns>
     public int Read(Span<byte> buffer, bool crlf = true)
     {
         this.Flush();
@@ -336,6 +342,7 @@ public sealed class PathMapper
 
     /// <summary>Converts a Windows path to a host path; device names such as CON and NUL are returned in upper case.</summary>
     /// <param name="win">Windows path, absolute or relative.</param>
+    /// <returns>The host path.</returns>
     public string ToHost(string win)
     {
         if (string.IsNullOrEmpty(win))
@@ -417,6 +424,7 @@ public sealed class PathMapper
 
     /// <summary>Converts a host path to a Windows path on drive C:\ or Z:\.</summary>
     /// <param name="host">Host path.</param>
+    /// <returns>The Windows path.</returns>
     public string ToWin(string host)
     {
         string full = Path.GetFullPath(host);

@@ -20,7 +20,8 @@ internal static unsafe class SdlDisplay
         public nint DriverData;
     }
 
-    /// <summary>Returns the size of the main display, or null if it cannot be determined.</summary>
+    /// <summary>Determines the size of the main display.</summary>
+    /// <returns>Width and height in pixels, or null if the size cannot be determined.</returns>
     public static (int Width, int Height)? DesktopSize()
     {
         try

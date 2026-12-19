@@ -728,6 +728,7 @@ public static class Locales
 
     /// <summary>Finds a locale by LCID (a neutral language ID such as 0x07 picks the default country).</summary>
     /// <param name="lcid">The locale ID.</param>
+    /// <returns>The locale, or null if it is not supported.</returns>
     public static LocaleData? ByLcid(uint lcid)
     {
         lcid &= 0xFFFF;
@@ -751,10 +752,11 @@ public static class Locales
     }
 
     /// <summary>
-    /// Finds a locale by name: "de-DE", "de_DE.UTF-8", "de" (language only picks its first country; "no" and "nn"
-    /// are treated as Norwegian Bokmål). Returns null for languages that need another code page than 1252.
+    /// Finds a locale by name: "de-DE", "de_DE.UTF-8", "de" (language only picks its first country; "no" and "nn" are
+    /// treated as Norwegian Bokmål).
     /// </summary>
     /// <param name="name">The name; null gives null.</param>
+    /// <returns>The locale, or null if it is not supported (e.g. languages that need another code page than 1252).</returns>
     public static LocaleData? ByName(string? name)
     {
         if (string.IsNullOrWhiteSpace(name))
@@ -799,10 +801,8 @@ public static class Locales
         return first;
     }
 
-    /// <summary>
-    /// The host's language, as Wine does it: LC_ALL, LC_MESSAGES, LANG, and on macOS the system setting
-    /// (AppleLocale). Falls back to en-US.
-    /// </summary>
+    /// <summary>Determines the host's language, as Wine does it: LC_ALL, LC_MESSAGES, LANG, and on macOS the system setting (AppleLocale).</summary>
+    /// <returns>The locale; en-US if the language is unknown or not supported.</returns>
     public static LocaleData DetectHost()
     {
         foreach (var v in new[] { "LC_ALL", "LC_MESSAGES", "LANG" })

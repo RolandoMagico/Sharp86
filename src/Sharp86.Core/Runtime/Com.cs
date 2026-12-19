@@ -35,8 +35,9 @@ public abstract class ComObject
     /// <summary>Guest pointers per interface name.</summary>
     public readonly Dictionary<string, uint> Pointers = new();
 
-    /// <summary>Returns the interface name for an IID, or null if the object does not support it.</summary>
+    /// <summary>Determines the interface name for an IID.</summary>
     /// <param name="iid">The interface ID.</param>
+    /// <returns>Name of the interface, or null if the object does not support it.</returns>
     public abstract string? InterfaceFor(Guid iid);
 
     /// <summary>Called when the last reference is released.</summary>
@@ -79,13 +80,15 @@ public sealed class ComRegistry(Emulator emu)
     /// <param name="iface">The definition.</param>
     public void Define(ComInterface iface) => this.interfaces.TryAdd(iface.Name, iface);
 
-    /// <summary>Returns the definition of an interface, or null.</summary>
+    /// <summary>Finds the definition of an interface.</summary>
     /// <param name="name">Name of the interface.</param>
+    /// <returns>The definition, or null if it is unknown.</returns>
     public ComInterface? Interface(string name) => this.interfaces.GetValueOrDefault(name);
 
-    /// <summary>Returns a guest pointer for the object exposed as the given interface (creating it on first use).</summary>
+    /// <summary>Exposes an object as the given interface (the guest object is created on first use).</summary>
     /// <param name="obj">The object.</param>
     /// <param name="iface">Name of the interface; it must be defined.</param>
+    /// <returns>The guest interface pointer.</returns>
     public uint Expose(ComObject obj, string iface)
     {
         if (obj.Pointers.TryGetValue(iface, out uint p))
@@ -101,19 +104,22 @@ public sealed class ComRegistry(Emulator emu)
         return p;
     }
 
-    /// <summary>Returns the object behind a guest interface pointer, or null if it is unknown or of another type.</summary>
+    /// <summary>Finds the object behind a guest interface pointer.</summary>
     /// <typeparam name="T">Expected class of the object.</typeparam>
     /// <param name="self">Guest interface pointer.</param>
+    /// <returns>The object, or null if it is unknown or of another type.</returns>
     public T? Get<T>(uint self)
         where T : ComObject
         => this.objects.TryGetValue(self, out var e) ? e.obj as T : null;
 
-    /// <summary>Returns the object behind a guest interface pointer, or null.</summary>
+    /// <summary>Finds the object behind a guest interface pointer.</summary>
     /// <param name="self">Guest interface pointer.</param>
+    /// <returns>The object, or null if it is unknown.</returns>
     public ComObject? Get(uint self) => this.objects.TryGetValue(self, out var e) ? e.obj : null;
 
-    /// <summary>The interface name through which a guest pointer exposes its object (e.g. "IDirectDrawSurface7").</summary>
+    /// <summary>Determines the interface through which a guest pointer exposes its object (e.g. "IDirectDrawSurface7").</summary>
     /// <param name="self">Guest interface pointer.</param>
+    /// <returns>Name of the interface, or null if the pointer is unknown.</returns>
     public string? InterfaceOf(uint self) => this.objects.TryGetValue(self, out var e) ? e.iface : null;
 
     /// <summary>Releases all guest objects of a COM object (after its last Release).</summary>
@@ -166,6 +172,7 @@ public sealed class ComRegistry(Emulator emu)
 
     /// <summary>Reads a GUID from guest memory.</summary>
     /// <param name="p">Guest address of the GUID.</param>
+    /// <returns>The GUID.</returns>
     public static Guid ReadGuid(uint p) => new(M.ReadBytes(p, 16));
 
     /// <summary>Writes a GUID to guest memory.</summary>
@@ -178,10 +185,11 @@ public sealed class ComRegistry(Emulator emu)
 [Dll(ComRegistry.ComDll)]
 public static class ComUnknown
 {
-    /// <summary>Returns another interface of the same object and adds a reference.</summary>
+    /// <summary>Queries another interface of the same object and adds a reference.</summary>
     /// <param name="self">Guest interface pointer.</param>
     /// <param name="riid">Guest address of the requested interface ID.</param>
     /// <param name="ppv">Guest address that receives the interface pointer.</param>
+    /// <returns>S_OK, E_NOINTERFACE or E_POINTER.</returns>
     [ComMethod("IUnknown", "QueryInterface")]
     public static uint QueryInterface(uint self, uint riid, uint ppv)
     {
@@ -209,8 +217,9 @@ public static class ComUnknown
         return ComRegistry.S_OK;
     }
 
-    /// <summary>Adds a reference and returns the new count.</summary>
+    /// <summary>Adds a reference.</summary>
     /// <param name="self">Guest interface pointer.</param>
+    /// <returns>The new reference count.</returns>
     [ComMethod("IUnknown", "AddRef")]
     public static uint AddRef(uint self)
     {
@@ -218,8 +227,9 @@ public static class ComUnknown
         return obj == null ? 0 : (uint)++obj.RefCount;
     }
 
-    /// <summary>Removes a reference and returns the new count; the object is destroyed when it reaches 0.</summary>
+    /// <summary>Removes a reference; the object is destroyed when the count reaches 0.</summary>
     /// <param name="self">Guest interface pointer.</param>
+    /// <returns>The new reference count.</returns>
     [ComMethod("IUnknown", "Release")]
     public static uint Release(uint self)
     {

@@ -63,8 +63,9 @@ public static class Program
         Drives:  C:\ -> --c-drive,  Z:\ -> the Mac's root "/" (as in Wine)
         """;
 
-    /// <summary>Runs the program given on the command line and returns its exit code.</summary>
+    /// <summary>Runs the program given on the command line.</summary>
     /// <param name="args">The options, the EXE and the arguments of the program.</param>
+    /// <returns>Exit code of the process.</returns>
     public static int Main(string[] args)
     {
         bool trace = false, imports = false, noGui = false, stats = false, noSound = false, noJit = false, windowed = false;

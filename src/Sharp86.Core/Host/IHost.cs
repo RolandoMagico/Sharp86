@@ -65,8 +65,9 @@ public interface IHostDisplay
     /// <summary>True if input events are waiting.</summary>
     bool HasInput { get; }
 
-    /// <summary>Takes the oldest waiting input event; false if there is none.</summary>
+    /// <summary>Takes the oldest waiting input event.</summary>
     /// <param name="e">Receives the event.</param>
+    /// <returns>False if no event is waiting.</returns>
     bool TryGetInput(out InputEvent e);
 
     /// <summary>
@@ -130,7 +131,8 @@ public readonly record struct AudioFormat(int SampleRate, int Channels, int Bits
     /// <summary>Gets the number of bytes per second of sound.</summary>
     public int BytesPerSecond => this.SampleRate * this.BlockAlign;
 
-    /// <summary>Returns the format as text, e.g. "44100 Hz, 16 bit, 2 ch".</summary>
+    /// <summary>Formats the format as text, e.g. "44100 Hz, 16 bit, 2 ch".</summary>
+    /// <returns>The text.</returns>
     public override string ToString() => $"{this.SampleRate} Hz, {this.BitsPerSample} bit{(this.IsFloat ? " float" : string.Empty)}, {this.Channels} ch";
 }
 
@@ -140,19 +142,22 @@ public interface IHostAudio
     /// <summary>True if the backend offers a wave output device.</summary>
     bool HasOutputDevice { get; }
 
-    /// <summary>Opens a streaming output (used by waveOut*, later DirectSound). Null if the format is not supported.</summary>
+    /// <summary>Opens a streaming output (used by waveOut*, later DirectSound).</summary>
     /// <param name="format">PCM format of the data.</param>
+    /// <returns>The stream, or null if the format is not supported.</returns>
     IAudioStream? OpenStream(AudioFormat format);
 
-    /// <summary>Plays a complete RIFF/WAVE image (PlaySound). Returns false if it cannot be played.</summary>
+    /// <summary>Plays a complete RIFF/WAVE image (PlaySound).</summary>
     /// <param name="wav">Content of the WAV file.</param>
     /// <param name="loop">Repeat the sound until it is stopped.</param>
     /// <param name="wait">Return only after the sound has ended (ignored for a repeated sound).</param>
+    /// <returns>False if the sound cannot be played.</returns>
     bool PlayWave(byte[] wav, bool loop, bool wait);
 
     /// <summary>Plays a Windows system sound alias such as "SystemAsterisk" (PlaySound with SND_ALIAS).</summary>
     /// <param name="alias">Name of the system sound.</param>
     /// <param name="wait">Return only after the sound has ended.</param>
+    /// <returns>False if the sound is unknown or cannot be played.</returns>
     bool PlaySystemSound(string alias, bool wait);
 
     /// <summary>Stops the sound started with PlayWave/PlaySystemSound.</summary>
