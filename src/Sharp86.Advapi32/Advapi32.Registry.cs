@@ -183,18 +183,7 @@ public static partial class Advapi32
     [Export]
     public static uint RegQueryInfoKeyA(uint h, uint c, uint pc, uint r, uint sk, uint msk, uint mc, uint v, uint mvn, uint mvd, uint sd, uint ft)
     {
-        foreach (var p in new[]
-        {
-            sk,
-            msk,
-            mc,
-            v,
-            mvn,
-            mvd,
-            sd,
-        }
-
-        )
+        foreach (var p in new[] { sk, msk, mc, v, mvn, mvd, sd })
         {
             if (p != 0)
             {
