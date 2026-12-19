@@ -32,22 +32,24 @@ public sealed class MonoGameHost : IHost
     {
         int code = 0;
         Exception? failure = null;
-        var thread = new Thread(() =>
-        {
-            try
+        var thread = new Thread(
+            () =>
             {
-                code = emulator();
-            }
-            catch (Exception ex)
-            {
-                failure = ex;
-                code = 1;
-            }
-            finally
-            {
-                this.finished.Set();
-            }
-        }, 256 * 1024 * 1024)
+                try
+                {
+                    code = emulator();
+                }
+                catch (Exception ex)
+                {
+                    failure = ex;
+                    code = 1;
+                }
+                finally
+                {
+                    this.finished.Set();
+                }
+            },
+            256 * 1024 * 1024)
         { Name = "Sharp86 emulator", IsBackground = true };
         thread.Start();
 

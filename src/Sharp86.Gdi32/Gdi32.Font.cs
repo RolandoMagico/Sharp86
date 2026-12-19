@@ -124,9 +124,21 @@ public static partial class Gdi32
     public static int AddFontResourceW(uint pFileName) => 1;
 
     [Export]
-    public static uint CreateFontA(int cHeight, int cWidth, int cEscapement, int cOrientation, int cWeight,
-                            uint bItalic, uint bUnderline, uint bStrikeOut, uint iCharSet,
-                            uint iOutPrecision, uint iClipPrecision, uint iQuality, uint iPitchAndFamily, uint pszFaceName)
+    public static uint CreateFontA(
+        int cHeight,
+        int cWidth,
+        int cEscapement,
+        int cOrientation,
+        int cWeight,
+        uint bItalic,
+        uint bUnderline,
+        uint bStrikeOut,
+        uint iCharSet,
+        uint iOutPrecision,
+        uint iClipPrecision,
+        uint iQuality,
+        uint iPitchAndFamily,
+        uint pszFaceName)
     {
         var font = new GdiFont
         {
@@ -196,9 +208,21 @@ public static partial class Gdi32
     }
 
     [Export]
-    public static uint CreateFontW(int cHeight, int cWidth, int cEscapement, int cOrientation, int cWeight,
-                            uint bItalic, uint bUnderline, uint bStrikeOut, uint iCharSet,
-                            uint iOutPrecision, uint iClipPrecision, uint iQuality, uint iPitchAndFamily, uint pszFaceName)
+    public static uint CreateFontW(
+        int cHeight,
+        int cWidth,
+        int cEscapement,
+        int cOrientation,
+        int cWeight,
+        uint bItalic,
+        uint bUnderline,
+        uint bStrikeOut,
+        uint iCharSet,
+        uint iOutPrecision,
+        uint iClipPrecision,
+        uint iQuality,
+        uint iPitchAndFamily,
+        uint pszFaceName)
     {
         var font = new GdiFont
         {

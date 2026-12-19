@@ -95,8 +95,20 @@ public static partial class User32
         foreach (var it in t.Items)
         {
             uint c = AllocText(it.Class, true), tx = AllocText(it.Title, true);
-            uint h = CreateWindowCore(it.ExStyle | WS_EX_NOPARENTNOTIFY, c, tx, it.Style | WS_CHILD, DluX(it.X), DluY(it.Y), DluX(it.Cx), DluY(it.Cy),
-                hDlg, it.Id, hInst, it.CreationData, true);
+            uint h = CreateWindowCore(
+                it.ExStyle | WS_EX_NOPARENTNOTIFY,
+                c,
+                tx,
+                it.Style | WS_CHILD,
+                DluX(it.X),
+                DluY(it.Y),
+                DluX(it.Cx),
+                DluY(it.Cy),
+                hDlg,
+                it.Id,
+                hInst,
+                it.CreationData,
+                true);
             E.ProcessHeap.Free(c);
             E.ProcessHeap.Free(tx);
             if (h == 0)

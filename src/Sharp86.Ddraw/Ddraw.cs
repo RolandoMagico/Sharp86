@@ -128,10 +128,16 @@ public static partial class Ddraw
     public static readonly ComInterface IDirectDrawSurface3 = new("IDirectDrawSurface3", Dll, new("DA044E00-69B2-11D0-A1D5-00AA00B8DFBB"), SurfaceV3);
     public static readonly ComInterface IDirectDrawSurface4 = new("IDirectDrawSurface4", Dll, new("0B2B8630-AD35-11D0-8EA6-00609797EA5B"), SurfaceV4);
     public static readonly ComInterface IDirectDrawSurface7 = new("IDirectDrawSurface7", Dll, new("06675A80-3B9B-11D2-B92F-00609797EA5B"), SurfaceV7);
-    public static readonly ComInterface IDirectDrawPalette = new("IDirectDrawPalette", Dll, new("6C14DB84-A733-11CE-A521-0020AF0BE560"),
+    public static readonly ComInterface IDirectDrawPalette = new(
+        "IDirectDrawPalette",
+        Dll,
+        new("6C14DB84-A733-11CE-A521-0020AF0BE560"),
         ["QueryInterface", "AddRef", "Release", "GetCaps", "GetEntries", "Initialize", "SetEntries"]);
 
-    public static readonly ComInterface IDirectDrawClipper = new("IDirectDrawClipper", Dll, new("6C14DB85-A733-11CE-A521-0020AF0BE560"),
+    public static readonly ComInterface IDirectDrawClipper = new(
+        "IDirectDrawClipper",
+        Dll,
+        new("6C14DB85-A733-11CE-A521-0020AF0BE560"),
         ["QueryInterface", "AddRef", "Release", "GetClipList", "GetHWnd", "Initialize", "IsClipListChanged", "SetClipList", "SetHWnd"]);
 
     private static readonly ComInterface[] DrawInterfaces = [IDirectDraw, IDirectDraw2, IDirectDraw4, IDirectDraw7];

@@ -221,19 +221,21 @@ public static partial class Kernel32
         {
             // Asynchronous callbacks (timers, audio) may signal one of the objects while we wait
             int hit = -1;
-            E.Async.WaitUntil(() =>
-            {
-                for (int i = 0; i < hs.Length; i++)
+            E.Async.WaitUntil(
+                () =>
                 {
-                    if (TryAcquire(hs[i]))
+                    for (int i = 0; i < hs.Length; i++)
                     {
-                        hit = i;
-                        return true;
+                        if (TryAcquire(hs[i]))
+                        {
+                            hit = i;
+                            return true;
+                        }
                     }
-                }
 
-                return false;
-            }, ms);
+                    return false;
+                },
+                ms);
             return hit >= 0 ? WAIT_OBJECT_0 + (uint)hit : WAIT_TIMEOUT;
         }
 

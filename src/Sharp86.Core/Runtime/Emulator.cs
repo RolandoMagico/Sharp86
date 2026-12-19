@@ -701,7 +701,11 @@ public sealed class Emulator
             catch (MemoryFault f)
             {
                 cpu.Eip = cpu.InstrStart;
-                this.RaiseException(GuestException.AccessViolation, 0, cpu.InstrStart, [f.IsWrite ? 1u : 0u, f.Address],
+                this.RaiseException(
+                    GuestException.AccessViolation,
+                    0,
+                    cpu.InstrStart,
+                    [f.IsWrite ? 1u : 0u, f.Address],
                     $"Access violation {(f.IsWrite ? "writing to" : "reading from")} 0x{f.Address:X8} at EIP=0x{cpu.InstrStart:X8}");
             }
             catch (GuestException g)

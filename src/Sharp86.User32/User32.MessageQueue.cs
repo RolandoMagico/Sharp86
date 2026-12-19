@@ -26,8 +26,14 @@ public static partial class User32
         }
     }
 
-    public static Msg ReadMsg(uint p) => new(M.Read32(p), M.Read32(p + 4), M.Read32(p + 8), M.Read32(p + 12),
-        M.Read32(p + 16), (int)M.Read32(p + 20), (int)M.Read32(p + 24));
+    public static Msg ReadMsg(uint p) => new(
+        M.Read32(p),
+        M.Read32(p + 4),
+        M.Read32(p + 8),
+        M.Read32(p + 12),
+        M.Read32(p + 16),
+        (int)M.Read32(p + 20),
+        (int)M.Read32(p + 24));
 
     /// <summary>
     /// Takes the next message in Windows priority order: posted messages, WM_QUIT, WM_PAINT, WM_TIMER.

@@ -135,8 +135,18 @@ public static partial class Gdi32
 
     // ------------------------------------------------------------------ Blitting
 
-    public static void StretchBlitRect(GdiDc dst, int dx, int dy, int dw, int dh,
-                                       GdiDc? src, int sx, int sy, int sw, int sh, uint rop)
+    public static void StretchBlitRect(
+        GdiDc dst,
+        int dx,
+        int dy,
+        int dw,
+        int dh,
+        GdiDc? src,
+        int sx,
+        int sy,
+        int sw,
+        int sh,
+        uint rop)
     {
         if (dw == 0 || dh == 0)
         {

@@ -41,8 +41,20 @@ public static partial class User32
 
     // ------------------------------------------------------------------ creating and destroying windows
 
-    public static uint CreateWindowCore(uint exStyle, uint className, uint windowName, uint style, int x, int y,
-        int width, int height, uint hParent, uint hMenu, uint hInstance, uint param, bool wide,
+    public static uint CreateWindowCore(
+        uint exStyle,
+        uint className,
+        uint windowName,
+        uint style,
+        int x,
+        int y,
+        int width,
+        int height,
+        uint hParent,
+        uint hMenu,
+        uint hInstance,
+        uint param,
+        bool wide,
         Action<Window>? beforeCreate = null)
     {
         var ui = Ui;

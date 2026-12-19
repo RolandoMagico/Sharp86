@@ -295,8 +295,19 @@ public static partial class Gdi32
     }
 
     [Export]
-    public static int SetDIBitsToDevice(uint hdc, int xDest, int yDest, uint w, uint h, int xSrc, int ySrc,
-                           uint startScan, uint cLines, uint pBits, uint pbmi, uint colorUse)
+    public static int SetDIBitsToDevice(
+        uint hdc,
+        int xDest,
+        int yDest,
+        uint w,
+        uint h,
+        int xSrc,
+        int ySrc,
+        uint startScan,
+        uint cLines,
+        uint pBits,
+        uint pbmi,
+        uint colorUse)
     {
         var dc = GetDc(hdc);
         if (dc == null)
@@ -329,9 +340,20 @@ public static partial class Gdi32
     }
 
     [Export]
-    public static int StretchDIBits(uint hdc, int xDest, int yDest, int destWidth, int destHeight,
-                           int xSrc, int ySrc, int srcWidth, int srcHeight,
-                           uint pBits, uint pbmi, uint usage, uint rop)
+    public static int StretchDIBits(
+        uint hdc,
+        int xDest,
+        int yDest,
+        int destWidth,
+        int destHeight,
+        int xSrc,
+        int ySrc,
+        int srcWidth,
+        int srcHeight,
+        uint pBits,
+        uint pbmi,
+        uint usage,
+        uint rop)
     {
         var dc = GetDc(hdc);
         if (dc == null)

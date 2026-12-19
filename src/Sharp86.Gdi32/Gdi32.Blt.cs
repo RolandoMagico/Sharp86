@@ -24,8 +24,18 @@ public static partial class Gdi32
     }
 
     [Export]
-    public static bool GdiAlphaBlend(uint hdcDst, int xDest, int yDest, int wDest, int hDest,
-                            uint hdcSrc, int xSrc, int ySrc, int wSrc, int hSrc, uint blendFunction)
+    public static bool GdiAlphaBlend(
+        uint hdcDst,
+        int xDest,
+        int yDest,
+        int wDest,
+        int hDest,
+        uint hdcSrc,
+        int xSrc,
+        int ySrc,
+        int wSrc,
+        int hSrc,
+        uint blendFunction)
     {
         var dst = GetDc(hdcDst);
         var src = GetDc(hdcSrc);
@@ -120,8 +130,18 @@ public static partial class Gdi32
     }
 
     [Export]
-    public static bool GdiTransparentBlt(uint hdcDst, int xDest, int yDest, int wDest, int hDest,
-                            uint hdcSrc, int xSrc, int ySrc, int wSrc, int hSrc, uint crTransparent)
+    public static bool GdiTransparentBlt(
+        uint hdcDst,
+        int xDest,
+        int yDest,
+        int wDest,
+        int hDest,
+        uint hdcSrc,
+        int xSrc,
+        int ySrc,
+        int wSrc,
+        int hSrc,
+        uint crTransparent)
     {
         var dst = GetDc(hdcDst);
         var src = GetDc(hdcSrc);
@@ -160,8 +180,19 @@ public static partial class Gdi32
     }
 
     [Export]
-    public static bool MaskBlt(uint hdcDst, int xDest, int yDest, int width, int height,
-                            uint hdcSrc, int xSrc, int ySrc, uint hbmMask, int xMask, int yMask, uint rop)
+    public static bool MaskBlt(
+        uint hdcDst,
+        int xDest,
+        int yDest,
+        int width,
+        int height,
+        uint hdcSrc,
+        int xSrc,
+        int ySrc,
+        uint hbmMask,
+        int xMask,
+        int yMask,
+        uint rop)
     {
         var dst = GetDc(hdcDst);
         if (dst == null)
@@ -217,8 +248,17 @@ public static partial class Gdi32
     }
 
     [Export]
-    public static bool PlgBlt(uint hdcDest, uint lpPoint, uint hdcSrc, int xSrc, int ySrc, int width, int height,
-                            uint hbmMask, int xMask, int yMask)
+    public static bool PlgBlt(
+        uint hdcDest,
+        uint lpPoint,
+        uint hdcSrc,
+        int xSrc,
+        int ySrc,
+        int width,
+        int height,
+        uint hbmMask,
+        int xMask,
+        int yMask)
     {
         var dst = GetDc(hdcDest);
         var src = GetDc(hdcSrc);
@@ -268,8 +308,18 @@ public static partial class Gdi32
     }
 
     [Export]
-    public static bool StretchBlt(uint hdcDst, int xDest, int yDest, int wDest, int hDest,
-                            uint hdcSrc, int xSrc, int ySrc, int wSrc, int hSrc, uint rop)
+    public static bool StretchBlt(
+        uint hdcDst,
+        int xDest,
+        int yDest,
+        int wDest,
+        int hDest,
+        uint hdcSrc,
+        int xSrc,
+        int ySrc,
+        int wSrc,
+        int hSrc,
+        uint rop)
     {
         var dst = GetDc(hdcDst);
         if (dst == null)

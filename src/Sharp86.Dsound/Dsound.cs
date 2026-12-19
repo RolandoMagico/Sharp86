@@ -76,14 +76,20 @@ public static partial class Dsound
     public static readonly ComInterface IDirectSoundBuffer = new("IDirectSoundBuffer", Dll, new("279AFA85-4981-11CE-A521-0020AF0BE560"), IDirectSoundBufferMethods);
     public static readonly ComInterface IDirectSoundBuffer8 = new("IDirectSoundBuffer8", Dll, new("6825A449-7524-4D82-920F-50E36AB3AB1E"), [.. IDirectSoundBufferMethods, "SetFX", "AcquireResources", "GetObjectInPath"]);
     public static readonly ComInterface IDirectSoundNotify = new("IDirectSoundNotify", Dll, new("B0210783-89CD-11D0-AF08-00A0C925CD16"), ["QueryInterface", "AddRef", "Release", "SetNotificationPositions"]);
-    public static readonly ComInterface IDirectSound3DListener = new("IDirectSound3DListener", Dll, new("279AFA84-4981-11CE-A521-0020AF0BE560"),
+    public static readonly ComInterface IDirectSound3DListener = new(
+        "IDirectSound3DListener",
+        Dll,
+        new("279AFA84-4981-11CE-A521-0020AF0BE560"),
         [
             "QueryInterface", "AddRef", "Release", "GetAllParameters", "GetDistanceFactor", "GetDopplerFactor", "GetOrientation", "GetPosition",
             "GetRolloffFactor", "GetVelocity", "SetAllParameters", "SetDistanceFactor", "SetDopplerFactor", "SetOrientation", "SetPosition",
             "SetRolloffFactor", "SetVelocity", "CommitDeferredSettings",
         ]);
 
-    public static readonly ComInterface IDirectSound3DBuffer = new("IDirectSound3DBuffer", Dll, new("279AFA86-4981-11CE-A521-0020AF0BE560"),
+    public static readonly ComInterface IDirectSound3DBuffer = new(
+        "IDirectSound3DBuffer",
+        Dll,
+        new("279AFA86-4981-11CE-A521-0020AF0BE560"),
         [
             "QueryInterface", "AddRef", "Release", "GetAllParameters", "GetConeAngles", "GetConeOrientation", "GetConeOutsideVolume",
             "GetMaxDistance", "GetMinDistance", "GetMode", "GetPosition", "GetVelocity", "SetAllParameters", "SetConeAngles",

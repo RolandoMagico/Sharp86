@@ -123,7 +123,10 @@ public static partial class User32
                     text = new string('●', text.Length); // ES_PASSWORD
                 }
 
-                DrawTextIn(hdc, text, new(r.Left + 2, r.Top + 1, r.Right - 2, r.Bottom),
+                DrawTextIn(
+                    hdc,
+                    text,
+                    new(r.Left + 2, r.Top + 1, r.Right - 2, r.Bottom),
                     ((w.Style & 0x4) != 0 ? DT_WORDBREAK : DT_SINGLELINE) | DT_NOPREFIX | ((w.Style & 3) == 1 ? DT_CENTER : (w.Style & 3) == 2 ? DT_RIGHT : 0));
                 break;
             case "LISTBOX" or "COMBOLBOX":
