@@ -13,7 +13,8 @@ public static partial class Gdi32
         public ushort Planes = 1;
         public ushort BitsPerPixel = 32;
         public int WidthBytes => ((Width * BitsPerPixel + 15) / 16) * 2;
-        public int DimWidth, DimHeight;
+        public int DimWidth;
+        public int DimHeight;
 
         // Backing storage for non-DIBSection bitmaps (0xAARRGGBB, top-down, lazy)
         public uint[]? Pixels;
@@ -24,7 +25,9 @@ public static partial class Gdi32
         public int DibStride;
         public bool DibTopDown;
         public uint DibCompression;
-        public uint MaskR = 0x00FF0000, MaskG = 0x0000FF00, MaskB = 0x000000FF;
+        public uint MaskR = 0x00FF0000;
+        public uint MaskG = 0x0000FF00;
+        public uint MaskB = 0x000000FF;
         public uint[]? DibPalette; // BGRA 0xFFRRGGBB
         public bool OwnsGuestMemory;
         public uint DibSectionHandle;

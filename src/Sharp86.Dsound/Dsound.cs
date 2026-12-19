@@ -10,19 +10,42 @@ public static partial class Dsound
     public const string Dll = "dsound.dll";
 
     // HRESULTs
-    public const uint DS_OK = 0, S_FALSE = 1, DSERR_INVALIDPARAM = 0x80070057, DSERR_NODRIVER = 0x88780078,
-        DSERR_BADFORMAT = 0x88780064, DSERR_INVALIDCALL = 0x88780032, DSERR_CONTROLUNAVAIL = 0x8878001E,
-        DSERR_NOAGGREGATION = 0x80040110, DSERR_ALREADYINITIALIZED = 0x887800AA, DSERR_UNSUPPORTED = 0x80004001,
-        DSERR_OUTOFMEMORY = 0x8007000E, DSERR_GENERIC = 0x80004005, CLASS_E_CLASSNOTAVAILABLE = 0x80040111;
+    public const uint DS_OK = 0;
+    public const uint S_FALSE = 1;
+    public const uint DSERR_INVALIDPARAM = 0x80070057;
+    public const uint DSERR_NODRIVER = 0x88780078;
+    public const uint DSERR_BADFORMAT = 0x88780064;
+    public const uint DSERR_INVALIDCALL = 0x88780032;
+    public const uint DSERR_CONTROLUNAVAIL = 0x8878001E;
+    public const uint DSERR_NOAGGREGATION = 0x80040110;
+    public const uint DSERR_ALREADYINITIALIZED = 0x887800AA;
+    public const uint DSERR_UNSUPPORTED = 0x80004001;
+    public const uint DSERR_OUTOFMEMORY = 0x8007000E;
+    public const uint DSERR_GENERIC = 0x80004005;
+    public const uint CLASS_E_CLASSNOTAVAILABLE = 0x80040111;
 
     // Buffer flags (DSBCAPS_*)
-    public const uint DSBCAPS_PRIMARYBUFFER = 0x1, DSBCAPS_STATIC = 0x2, DSBCAPS_LOCSOFTWARE = 0x8, DSBCAPS_CTRL3D = 0x10,
-        DSBCAPS_CTRLFREQUENCY = 0x20, DSBCAPS_CTRLPAN = 0x40, DSBCAPS_CTRLVOLUME = 0x80, DSBCAPS_CTRLPOSITIONNOTIFY = 0x100;
-    public const uint DSBSTATUS_PLAYING = 1, DSBSTATUS_LOOPING = 4, DSBSTATUS_LOCSOFTWARE = 0x10;
-    public const uint DSBPLAY_LOOPING = 1, DSBLOCK_FROMWRITECURSOR = 1, DSBLOCK_ENTIREBUFFER = 2;
+    public const uint DSBCAPS_PRIMARYBUFFER = 0x1;
+    public const uint DSBCAPS_STATIC = 0x2;
+    public const uint DSBCAPS_LOCSOFTWARE = 0x8;
+    public const uint DSBCAPS_CTRL3D = 0x10;
+    public const uint DSBCAPS_CTRLFREQUENCY = 0x20;
+    public const uint DSBCAPS_CTRLPAN = 0x40;
+    public const uint DSBCAPS_CTRLVOLUME = 0x80;
+    public const uint DSBCAPS_CTRLPOSITIONNOTIFY = 0x100;
+    public const uint DSBSTATUS_PLAYING = 1;
+    public const uint DSBSTATUS_LOOPING = 4;
+    public const uint DSBSTATUS_LOCSOFTWARE = 0x10;
+    public const uint DSBPLAY_LOOPING = 1;
+    public const uint DSBLOCK_FROMWRITECURSOR = 1;
+    public const uint DSBLOCK_ENTIREBUFFER = 2;
     public const uint DSBPN_OFFSETSTOP = 0xFFFFFFFF;
-    public const int DSBVOLUME_MIN = -10000, DSBVOLUME_MAX = 0, DSBPAN_LEFT = -10000, DSBPAN_RIGHT = 10000;
-    public const uint DSBFREQUENCY_MIN = 100, DSBFREQUENCY_MAX = 200000;
+    public const int DSBVOLUME_MIN = -10000;
+    public const int DSBVOLUME_MAX = 0;
+    public const int DSBPAN_LEFT = -10000;
+    public const int DSBPAN_RIGHT = 10000;
+    public const uint DSBFREQUENCY_MIN = 100;
+    public const uint DSBFREQUENCY_MAX = 200000;
 
     /// <summary>GUID reported for the (single) sound device.</summary>
     public static readonly Guid DeviceGuid = new("5348ac86-0000-4d53-8a00-536861727038");

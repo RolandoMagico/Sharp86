@@ -7,7 +7,9 @@ namespace Sharp86.Dlls;
 public static partial class User32
 {
     /// <summary>The current display mode (changed by ChangeDisplaySettings and DirectDraw's SetDisplayMode).</summary>
-    public static int ScreenWidth = 1920, ScreenHeight = 1080, ScreenBpp = 32;
+    public static int ScreenWidth = 1920;
+    public static int ScreenHeight = 1080;
+    public static int ScreenBpp = 32;
 
     /// <summary>Size of the (virtual) monitor: its native mode, the largest one offered.</summary>
     public static int DesktopWidth { get; private set; } = 1920;

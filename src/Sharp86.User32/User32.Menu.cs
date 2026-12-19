@@ -6,12 +6,22 @@ namespace Sharp86.Dlls;
 /// <summary>user32.dll: menus.</summary>
 public static partial class User32
 {
-    public const uint MF_BYCOMMAND = 0, MF_BYPOSITION = 0x400, MF_SEPARATOR = 0x800, MF_GRAYED = 0x1, MF_DISABLED = 0x2,
-        MF_CHECKED = 0x8, MF_POPUP = 0x10, MF_STRING = 0, MF_END = 0x80, MF_OWNERDRAW = 0x100, MF_BITMAP = 0x4;
+    public const uint MF_BYCOMMAND = 0;
+    public const uint MF_BYPOSITION = 0x400;
+    public const uint MF_SEPARATOR = 0x800;
+    public const uint MF_GRAYED = 0x1;
+    public const uint MF_DISABLED = 0x2;
+    public const uint MF_CHECKED = 0x8;
+    public const uint MF_POPUP = 0x10;
+    public const uint MF_STRING = 0;
+    public const uint MF_END = 0x80;
+    public const uint MF_OWNERDRAW = 0x100;
+    public const uint MF_BITMAP = 0x4;
 
     public sealed class MenuItem
     {
-        public uint Flags, Id;
+        public uint Flags;
+        public uint Id;
         public string Text = "";
         public MenuObject? Sub;
         public bool Separator => (Flags & MF_SEPARATOR) != 0;

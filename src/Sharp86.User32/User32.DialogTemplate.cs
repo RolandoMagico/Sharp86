@@ -7,21 +7,37 @@ namespace Sharp86.Dlls;
 /// <summary>user32.dll: parsing of dialog templates (DLGTEMPLATE/DLGTEMPLATEEX).</summary>
 public static partial class User32
 {
-    public const uint DS_SETFONT = 0x40, DS_MODALFRAME = 0x80, DS_CENTER = 0x800, DS_CENTERMOUSE = 0x1000, DS_CONTROL = 0x400;
+    public const uint DS_SETFONT = 0x40;
+    public const uint DS_MODALFRAME = 0x80;
+    public const uint DS_CENTER = 0x800;
+    public const uint DS_CENTERMOUSE = 0x1000;
+    public const uint DS_CONTROL = 0x400;
     /// <summary>Dialog base units of "MS Shell Dlg" 8 pt at 96 DPI.</summary>
-    public const int DlgBaseX = 6, DlgBaseY = 13;
+    public const int DlgBaseX = 6;
+    public const int DlgBaseY = 13;
 
     sealed class DlgItem
     {
-        public uint Style, ExStyle, Id, CreationData;
-        public int X, Y, Cx, Cy;
-        public string Class = "", Title = "";
+        public uint Style;
+        public uint ExStyle;
+        public uint Id;
+        public uint CreationData;
+        public int X;
+        public int Y;
+        public int Cx;
+        public int Cy;
+        public string Class = "";
+        public string Title = "";
     }
 
     sealed class DlgTemplate
     {
-        public uint Style, ExStyle;
-        public int X, Y, Cx, Cy;
+        public uint Style;
+        public uint ExStyle;
+        public int X;
+        public int Y;
+        public int Cx;
+        public int Cy;
         public ResId? Menu;
         public string? Class;
         public string Title = "";

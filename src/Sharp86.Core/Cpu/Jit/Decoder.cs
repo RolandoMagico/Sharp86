@@ -16,8 +16,12 @@ sealed class Insn
     public int Seg;          // 0 = none, 1 = FS, 2 = GS
 
     public bool HasModRM;
-    public int Mod, Reg, Rm;
-    public int Base = -1, Index = -1, Scale;
+    public int Mod;
+    public int Reg;
+    public int Rm;
+    public int Base = -1;
+    public int Index = -1;
+    public int Scale;
     public uint Disp;
     public bool IsRegOperand => Mod == 3;
 

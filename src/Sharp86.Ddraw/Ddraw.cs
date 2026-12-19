@@ -16,30 +16,81 @@ public static partial class Ddraw
 
     // ------------------------------------------------------------------ constants
 
-    public const uint DD_OK = 0, DDERR_GENERIC = 0x80004005, DDERR_UNSUPPORTED = 0x80004001, DDERR_INVALIDPARAMS = 0x80070057,
-        DDERR_OUTOFMEMORY = 0x8007000E, DDERR_NOAGGREGATION = 0x80040110, DDERR_INVALIDOBJECT = 0x88760082,
-        DDERR_INVALIDMODE = 0x88760078, DDERR_INVALIDRECT = 0x88760096, DDERR_NOTFOUND = 0x887600FF,
-        DDERR_NOPALETTEATTACHED = 0x88760230, DDERR_NOCLIPPERATTACHED = 0x887600CE, DDERR_NOCOLORKEY = 0x887600D7,
-        DDERR_NOTLOCKED = 0x88760248, DDERR_ALREADYINITIALIZED = 0x887600A5, DDERR_NOTFLIPPABLE = 0x887601B6,
-        DDERR_NOCLIPLIST = 0x887600CD, DDERR_INVALIDPIXELFORMAT = 0x88760091, DDERR_INVALIDCAPS = 0x88760064,
-        DDERR_NOTPALETTIZED = 0x88760244, DDERR_CANTCREATEDC = 0x8876024D, DDERR_DCALREADYCREATED = 0x8876026C,
-        DDERR_NODC = 0x8876024F, DDERR_NOEXCLUSIVEMODE = 0x887600E1;
+    public const uint DD_OK = 0;
+    public const uint DDERR_GENERIC = 0x80004005;
+    public const uint DDERR_UNSUPPORTED = 0x80004001;
+    public const uint DDERR_INVALIDPARAMS = 0x80070057;
+    public const uint DDERR_OUTOFMEMORY = 0x8007000E;
+    public const uint DDERR_NOAGGREGATION = 0x80040110;
+    public const uint DDERR_INVALIDOBJECT = 0x88760082;
+    public const uint DDERR_INVALIDMODE = 0x88760078;
+    public const uint DDERR_INVALIDRECT = 0x88760096;
+    public const uint DDERR_NOTFOUND = 0x887600FF;
+    public const uint DDERR_NOPALETTEATTACHED = 0x88760230;
+    public const uint DDERR_NOCLIPPERATTACHED = 0x887600CE;
+    public const uint DDERR_NOCOLORKEY = 0x887600D7;
+    public const uint DDERR_NOTLOCKED = 0x88760248;
+    public const uint DDERR_ALREADYINITIALIZED = 0x887600A5;
+    public const uint DDERR_NOTFLIPPABLE = 0x887601B6;
+    public const uint DDERR_NOCLIPLIST = 0x887600CD;
+    public const uint DDERR_INVALIDPIXELFORMAT = 0x88760091;
+    public const uint DDERR_INVALIDCAPS = 0x88760064;
+    public const uint DDERR_NOTPALETTIZED = 0x88760244;
+    public const uint DDERR_CANTCREATEDC = 0x8876024D;
+    public const uint DDERR_DCALREADYCREATED = 0x8876026C;
+    public const uint DDERR_NODC = 0x8876024F;
+    public const uint DDERR_NOEXCLUSIVEMODE = 0x887600E1;
 
-    public const uint DDSD_CAPS = 0x1, DDSD_HEIGHT = 0x2, DDSD_WIDTH = 0x4, DDSD_PITCH = 0x8, DDSD_BACKBUFFERCOUNT = 0x20,
-        DDSD_LPSURFACE = 0x800, DDSD_PIXELFORMAT = 0x1000, DDSD_CKDESTBLT = 0x4000, DDSD_CKSRCBLT = 0x10000,
-        DDSD_REFRESHRATE = 0x40000;
-    public const uint DDSCAPS_BACKBUFFER = 0x4, DDSCAPS_COMPLEX = 0x8, DDSCAPS_FLIP = 0x10, DDSCAPS_FRONTBUFFER = 0x20,
-        DDSCAPS_OFFSCREENPLAIN = 0x40, DDSCAPS_PALETTE = 0x100, DDSCAPS_PRIMARYSURFACE = 0x200, DDSCAPS_SYSTEMMEMORY = 0x800,
-        DDSCAPS_TEXTURE = 0x1000, DDSCAPS_3DDEVICE = 0x2000, DDSCAPS_VIDEOMEMORY = 0x4000, DDSCAPS_VISIBLE = 0x8000,
-        DDSCAPS_ZBUFFER = 0x20000, DDSCAPS_OWNDC = 0x40000, DDSCAPS_LOCALVIDMEM = 0x10000000;
-    public const uint DDPF_ALPHAPIXELS = 0x1, DDPF_FOURCC = 0x4, DDPF_PALETTEINDEXED8 = 0x20, DDPF_RGB = 0x40, DDPF_ZBUFFER = 0x400;
-    public const uint DDSCL_FULLSCREEN = 0x1, DDSCL_NORMAL = 0x8, DDSCL_EXCLUSIVE = 0x10;
-    public const uint DDBLT_COLORFILL = 0x400, DDBLT_DDFX = 0x800, DDBLT_KEYDEST = 0x2000, DDBLT_KEYSRC = 0x8000,
-        DDBLT_KEYSRCOVERRIDE = 0x10000, DDBLT_KEYDESTOVERRIDE = 0x4000, DDBLT_ROP = 0x20000;
-    public const uint DDBLTFAST_SRCCOLORKEY = 0x1, DDBLTFAST_DESTCOLORKEY = 0x2;
-    public const uint DDCKEY_DESTBLT = 0x2, DDCKEY_SRCBLT = 0x8, DDCKEY_COLORSPACE = 0x1;
+    public const uint DDSD_CAPS = 0x1;
+    public const uint DDSD_HEIGHT = 0x2;
+    public const uint DDSD_WIDTH = 0x4;
+    public const uint DDSD_PITCH = 0x8;
+    public const uint DDSD_BACKBUFFERCOUNT = 0x20;
+    public const uint DDSD_LPSURFACE = 0x800;
+    public const uint DDSD_PIXELFORMAT = 0x1000;
+    public const uint DDSD_CKDESTBLT = 0x4000;
+    public const uint DDSD_CKSRCBLT = 0x10000;
+    public const uint DDSD_REFRESHRATE = 0x40000;
+    public const uint DDSCAPS_BACKBUFFER = 0x4;
+    public const uint DDSCAPS_COMPLEX = 0x8;
+    public const uint DDSCAPS_FLIP = 0x10;
+    public const uint DDSCAPS_FRONTBUFFER = 0x20;
+    public const uint DDSCAPS_OFFSCREENPLAIN = 0x40;
+    public const uint DDSCAPS_PALETTE = 0x100;
+    public const uint DDSCAPS_PRIMARYSURFACE = 0x200;
+    public const uint DDSCAPS_SYSTEMMEMORY = 0x800;
+    public const uint DDSCAPS_TEXTURE = 0x1000;
+    public const uint DDSCAPS_3DDEVICE = 0x2000;
+    public const uint DDSCAPS_VIDEOMEMORY = 0x4000;
+    public const uint DDSCAPS_VISIBLE = 0x8000;
+    public const uint DDSCAPS_ZBUFFER = 0x20000;
+    public const uint DDSCAPS_OWNDC = 0x40000;
+    public const uint DDSCAPS_LOCALVIDMEM = 0x10000000;
+    public const uint DDPF_ALPHAPIXELS = 0x1;
+    public const uint DDPF_FOURCC = 0x4;
+    public const uint DDPF_PALETTEINDEXED8 = 0x20;
+    public const uint DDPF_RGB = 0x40;
+    public const uint DDPF_ZBUFFER = 0x400;
+    public const uint DDSCL_FULLSCREEN = 0x1;
+    public const uint DDSCL_NORMAL = 0x8;
+    public const uint DDSCL_EXCLUSIVE = 0x10;
+    public const uint DDBLT_COLORFILL = 0x400;
+    public const uint DDBLT_DDFX = 0x800;
+    public const uint DDBLT_KEYDEST = 0x2000;
+    public const uint DDBLT_KEYSRC = 0x8000;
+    public const uint DDBLT_KEYSRCOVERRIDE = 0x10000;
+    public const uint DDBLT_KEYDESTOVERRIDE = 0x4000;
+    public const uint DDBLT_ROP = 0x20000;
+    public const uint DDBLTFAST_SRCCOLORKEY = 0x1;
+    public const uint DDBLTFAST_DESTCOLORKEY = 0x2;
+    public const uint DDCKEY_DESTBLT = 0x2;
+    public const uint DDCKEY_SRCBLT = 0x8;
+    public const uint DDCKEY_COLORSPACE = 0x1;
     public const uint DDFLIP_NOVSYNC = 0x8;
-    public const uint DDPCAPS_4BIT = 0x1, DDPCAPS_8BIT = 0x4, DDPCAPS_PRIMARYSURFACE = 0x10, DDPCAPS_ALLOW256 = 0x40;
+    public const uint DDPCAPS_4BIT = 0x1;
+    public const uint DDPCAPS_8BIT = 0x4;
+    public const uint DDPCAPS_PRIMARYSURFACE = 0x10;
+    public const uint DDPCAPS_ALLOW256 = 0x40;
     public const uint DDEDM_REFRESHRATES = 0x1;
 
     // ------------------------------------------------------------------ interfaces

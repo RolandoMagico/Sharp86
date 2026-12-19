@@ -80,7 +80,9 @@ public static partial class Ws2_32
         return p;
     }
 
-    static uint _hostent, _protoent, _servent;
+    static uint _hostent;
+    static uint _protoent;
+    static uint _servent;
 
     /// <summary>Fills the static hostent (h_name, h_aliases, h_addrtype, h_length, h_addr_list) with one IPv4 address.</summary>
     public static uint HostEnt(string name, IPAddress ip)

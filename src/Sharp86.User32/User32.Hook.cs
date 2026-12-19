@@ -12,18 +12,38 @@ namespace Sharp86.Dlls;
 /// </summary>
 public static partial class User32
 {
-    public const int WH_MSGFILTER = -1, WH_JOURNALRECORD = 0, WH_JOURNALPLAYBACK = 1, WH_KEYBOARD = 2, WH_GETMESSAGE = 3,
-        WH_CALLWNDPROC = 4, WH_CBT = 5, WH_SYSMSGFILTER = 6, WH_MOUSE = 7, WH_DEBUG = 9, WH_SHELL = 10,
-        WH_FOREGROUNDIDLE = 11, WH_CALLWNDPROCRET = 12, WH_KEYBOARD_LL = 13, WH_MOUSE_LL = 14;
-    public const int HCBT_MOVESIZE = 0, HCBT_MINMAX = 1, HCBT_CREATEWND = 3, HCBT_DESTROYWND = 4, HCBT_ACTIVATE = 5,
-        HCBT_SETFOCUS = 9;
+    public const int WH_MSGFILTER = -1;
+    public const int WH_JOURNALRECORD = 0;
+    public const int WH_JOURNALPLAYBACK = 1;
+    public const int WH_KEYBOARD = 2;
+    public const int WH_GETMESSAGE = 3;
+    public const int WH_CALLWNDPROC = 4;
+    public const int WH_CBT = 5;
+    public const int WH_SYSMSGFILTER = 6;
+    public const int WH_MOUSE = 7;
+    public const int WH_DEBUG = 9;
+    public const int WH_SHELL = 10;
+    public const int WH_FOREGROUNDIDLE = 11;
+    public const int WH_CALLWNDPROCRET = 12;
+    public const int WH_KEYBOARD_LL = 13;
+    public const int WH_MOUSE_LL = 14;
+    public const int HCBT_MOVESIZE = 0;
+    public const int HCBT_MINMAX = 1;
+    public const int HCBT_CREATEWND = 3;
+    public const int HCBT_DESTROYWND = 4;
+    public const int HCBT_ACTIVATE = 5;
+    public const int HCBT_SETFOCUS = 9;
     public const int MSGF_DIALOGBOX = 0;
 
     public sealed class HookObject
     {
-        public uint Handle, Proc, Module, Thread;
+        public uint Handle;
+        public uint Proc;
+        public uint Module;
+        public uint Thread;
         public int Type;
-        public bool Wide, Removed;
+        public bool Wide;
+        public bool Removed;
     }
 
     static Dictionary<int, List<HookObject>> HookTable

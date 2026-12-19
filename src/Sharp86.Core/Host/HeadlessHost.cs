@@ -161,7 +161,8 @@ public sealed class HeadlessAudio(bool useAfplay) : IHostAudio
 public sealed class TimedNullStream(AudioFormat format) : IAudioStream
 {
     readonly Stopwatch _clock = new();
-    long _submitted, _playedBase;
+    long _submitted;
+    long _playedBase;
     bool _paused;
 
     public AudioFormat Format { get; } = format;

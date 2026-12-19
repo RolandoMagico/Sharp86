@@ -14,7 +14,9 @@ public static partial class Kernel32
     public sealed class MappingObject
     {
         public FileObject? File;
-        public uint Size, Protect, View;
+        public uint Size;
+        public uint Protect;
+        public uint View;
         public int Views;
         public bool Writable;
         public string? Name;

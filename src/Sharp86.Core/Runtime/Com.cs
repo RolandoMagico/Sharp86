@@ -43,7 +43,10 @@ public sealed record ComInterface(string Name, string Dll, Guid Iid, string[] Me
 public sealed class ComRegistry(Emulator emu)
 {
     public static readonly Guid IID_IUnknown = new("00000000-0000-0000-C000-000000000046");
-    public const uint S_OK = 0, E_NOINTERFACE = 0x80004002, E_POINTER = 0x80004003, E_NOTIMPL = 0x80004001;
+    public const uint S_OK = 0;
+    public const uint E_NOINTERFACE = 0x80004002;
+    public const uint E_POINTER = 0x80004003;
+    public const uint E_NOTIMPL = 0x80004001;
 
     readonly Dictionary<string, ComInterface> _interfaces = new();
     readonly Dictionary<string, uint> _vtables = new();

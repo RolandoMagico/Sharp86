@@ -10,8 +10,21 @@ public static partial class User32
     public static readonly byte[] KeyStates = new byte[256];
     static readonly bool[] _pressedSinceQuery = new bool[256];
 
-    public const int VK_LBUTTON = 1, VK_RBUTTON = 2, VK_MBUTTON = 4, VK_BACK = 8, VK_TAB = 9, VK_RETURN = 13, VK_SHIFT = 16,
-        VK_CONTROL = 17, VK_MENU = 18, VK_CAPITAL = 20, VK_ESCAPE = 27, VK_F4 = 115, VK_F10 = 121, VK_NUMLOCK = 144, VK_SCROLL = 145;
+    public const int VK_LBUTTON = 1;
+    public const int VK_RBUTTON = 2;
+    public const int VK_MBUTTON = 4;
+    public const int VK_BACK = 8;
+    public const int VK_TAB = 9;
+    public const int VK_RETURN = 13;
+    public const int VK_SHIFT = 16;
+    public const int VK_CONTROL = 17;
+    public const int VK_MENU = 18;
+    public const int VK_CAPITAL = 20;
+    public const int VK_ESCAPE = 27;
+    public const int VK_F4 = 115;
+    public const int VK_F10 = 121;
+    public const int VK_NUMLOCK = 144;
+    public const int VK_SCROLL = 145;
 
     public static bool IsDown(int vk) => (KeyStates[vk & 0xFF] & 0x80) != 0;
 

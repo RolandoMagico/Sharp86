@@ -9,7 +9,12 @@ public static partial class Comctl32
     /// <summary>An image list: image size and count (images are not drawn headless).</summary>
     public sealed class ImageList
     {
-        public int Cx, Cy, Count, Max; public uint Flags, BkColor = 0xFFFFFFFF;
+        public int Cx;
+        public int Cy;
+        public int Count;
+        public int Max;
+        public uint Flags;
+        public uint BkColor = 0xFFFFFFFF;
     }
 
     public static ImageList? List(uint h) => E.Handles.Get(h) as ImageList;

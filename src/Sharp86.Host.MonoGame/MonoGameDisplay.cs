@@ -9,8 +9,11 @@ public sealed class MonoGameDisplay : IHostDisplay
 {
     readonly object _lock = new();
     readonly ConcurrentQueue<InputEvent> _input = new();
-    uint[] _frame = [], _spare = []; // latest frame / buffer the next frame is converted into
-    int _width, _height, _version;
+    uint[] _frame = []; // latest frame
+    uint[] _spare = []; // buffer the next frame is converted into
+    int _width;
+    int _height;
+    int _version;
     string _title = "";
 
     public volatile bool Available = true;

@@ -156,7 +156,8 @@ public static partial class Gdi32
 
     public struct PathPoint
     {
-        public int X, Y;
+        public int X;
+        public int Y;
         public byte Type; // PT_MOVETO, PT_LINETO, PT_BEZIERTO, optionally | PT_CLOSEFIGURE
     }
 }

@@ -12,14 +12,30 @@ public static class W
     public static Memory M => E.Mem;
     public static X86Cpu CPU => E.Cpu;
 
-    public const uint TRUE = 1, FALSE = 0;
+    public const uint TRUE = 1;
+    public const uint FALSE = 0;
     public const uint INVALID_HANDLE_VALUE = 0xFFFFFFFF;
-    public const uint ERROR_SUCCESS = 0, ERROR_FILE_NOT_FOUND = 2, ERROR_PATH_NOT_FOUND = 3, ERROR_ACCESS_DENIED = 5,
-        ERROR_INVALID_HANDLE = 6, ERROR_NOT_ENOUGH_MEMORY = 8, ERROR_NO_MORE_FILES = 18, ERROR_SHARING_VIOLATION = 32,
-        ERROR_HANDLE_EOF = 38, ERROR_NOT_SUPPORTED = 50, ERROR_FILE_EXISTS = 80, ERROR_INVALID_PARAMETER = 87,
-        ERROR_CALL_NOT_IMPLEMENTED = 120, ERROR_INSUFFICIENT_BUFFER = 122, ERROR_MOD_NOT_FOUND = 126,
-        ERROR_PROC_NOT_FOUND = 127, ERROR_DIR_NOT_EMPTY = 145, ERROR_ALREADY_EXISTS = 183, ERROR_ENVVAR_NOT_FOUND = 203,
-        ERROR_MORE_DATA = 234, ERROR_NO_MORE_ITEMS = 259;
+    public const uint ERROR_SUCCESS = 0;
+    public const uint ERROR_FILE_NOT_FOUND = 2;
+    public const uint ERROR_PATH_NOT_FOUND = 3;
+    public const uint ERROR_ACCESS_DENIED = 5;
+    public const uint ERROR_INVALID_HANDLE = 6;
+    public const uint ERROR_NOT_ENOUGH_MEMORY = 8;
+    public const uint ERROR_NO_MORE_FILES = 18;
+    public const uint ERROR_SHARING_VIOLATION = 32;
+    public const uint ERROR_HANDLE_EOF = 38;
+    public const uint ERROR_NOT_SUPPORTED = 50;
+    public const uint ERROR_FILE_EXISTS = 80;
+    public const uint ERROR_INVALID_PARAMETER = 87;
+    public const uint ERROR_CALL_NOT_IMPLEMENTED = 120;
+    public const uint ERROR_INSUFFICIENT_BUFFER = 122;
+    public const uint ERROR_MOD_NOT_FOUND = 126;
+    public const uint ERROR_PROC_NOT_FOUND = 127;
+    public const uint ERROR_DIR_NOT_EMPTY = 145;
+    public const uint ERROR_ALREADY_EXISTS = 183;
+    public const uint ERROR_ENVVAR_NOT_FOUND = 203;
+    public const uint ERROR_MORE_DATA = 234;
+    public const uint ERROR_NO_MORE_ITEMS = 259;
 
     public static uint Fail(uint error)
     {

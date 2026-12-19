@@ -18,7 +18,11 @@ public sealed class PeImport
 public sealed class PeSection
 {
     public required string Name;
-    public uint VirtualAddress, VirtualSize, RawOffset, RawSize, Characteristics;
+    public uint VirtualAddress;
+    public uint VirtualSize;
+    public uint RawOffset;
+    public uint RawSize;
+    public uint Characteristics;
 }
 
 /// <summary>Reads a PE32 file (Windows x86) and maps it into the emulated address space.</summary>

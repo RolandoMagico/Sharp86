@@ -8,7 +8,11 @@ public static partial class Winmm
 {
     public sealed class MmTimer
     {
-        public uint Id, Delay, Callback, User, Flags;
+        public uint Id;
+        public uint Delay;
+        public uint Callback;
+        public uint User;
+        public uint Flags;
         public long NextDue;
         public bool Periodic => (Flags & 1) != 0;
     }

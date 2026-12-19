@@ -28,8 +28,18 @@ public readonly record struct ResId(ushort Id, string? Name)
 public static class PeResources
 {
     /// <summary>Well-known resource types (RT_*).</summary>
-    public const ushort RT_CURSOR = 1, RT_BITMAP = 2, RT_ICON = 3, RT_MENU = 4, RT_DIALOG = 5, RT_STRING = 6,
-        RT_ACCELERATOR = 9, RT_RCDATA = 10, RT_GROUP_CURSOR = 12, RT_GROUP_ICON = 14, RT_VERSION = 16, RT_MANIFEST = 24;
+    public const ushort RT_CURSOR = 1;
+    public const ushort RT_BITMAP = 2;
+    public const ushort RT_ICON = 3;
+    public const ushort RT_MENU = 4;
+    public const ushort RT_DIALOG = 5;
+    public const ushort RT_STRING = 6;
+    public const ushort RT_ACCELERATOR = 9;
+    public const ushort RT_RCDATA = 10;
+    public const ushort RT_GROUP_CURSOR = 12;
+    public const ushort RT_GROUP_ICON = 14;
+    public const ushort RT_VERSION = 16;
+    public const ushort RT_MANIFEST = 24;
 
     /// <summary>Address and size of the resource directory, or (0, 0) if the module has none.</summary>
     public static (uint root, uint size) Directory(Memory mem, uint moduleBase)

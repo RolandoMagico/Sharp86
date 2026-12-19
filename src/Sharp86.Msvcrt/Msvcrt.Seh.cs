@@ -8,7 +8,8 @@ namespace Sharp86.Dlls;
 public static partial class Msvcrt
 {
     public const uint EXCEPTION_UNWINDING = 2 | 4;
-    public const int ContinueExecution = 0, ContinueSearch = 1;
+    public const int ContinueExecution = 0;
+    public const int ContinueSearch = 1;
     public sealed record ScopeInfo(uint Records, uint Topmost);
     public static int ExceptHandlerCore(uint rec, uint frame, uint ctx, ScopeInfo scope, ApiCall c)
     {

@@ -153,7 +153,8 @@ public static partial class User32
     // ------------------------------------------------------------------ presenting
 
     static long _lastPresent;
-    static int _frameX, _frameY;
+    static int _frameX;
+    static int _frameY;
 
     /// <summary>Presents the screen to the host window (at most every 16 ms unless forced).</summary>
     public static void PumpDisplay(bool force = false)
@@ -189,7 +190,8 @@ public static partial class User32
         }
     }
 
-    static bool _fullscreen, _relativeMouse;
+    static bool _fullscreen;
+    static bool _relativeMouse;
 
     /// <summary>
     /// Relative mouse mode: a program that hides the cursor and moves it with SetCursorPos (to steer by mouse

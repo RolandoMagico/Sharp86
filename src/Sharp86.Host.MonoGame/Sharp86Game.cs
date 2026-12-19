@@ -16,7 +16,9 @@ sealed class Sharp86Game : Game
     SpriteBatch? _batch;
     Texture2D? _texture;
     uint[] _pixels = [];
-    int _version = -1, _frameW, _frameH;
+    int _version = -1;
+    int _frameW;
+    int _frameH;
     Rectangle _dest;
     KeyboardState _keys;
     MouseState _mouse;
@@ -26,7 +28,9 @@ sealed class Sharp86Game : Game
     bool? _userFullscreen;       // set by Alt+Enter; overrides the program's request
     bool _programFullscreen;
     bool _relative;
-    float _fracX, _fracY;        // sub-pixel rest of relative movements (frame pixels)
+    // sub-pixel rest of relative movements (frame pixels)
+    float _fracX;
+    float _fracY;
     static readonly bool MouseLog = Environment.GetEnvironmentVariable("SHARP86_MOUSELOG") == "1"; // window/mouse geometry
 
     public Sharp86Game(MonoGameDisplay display, ManualResetEventSlim finished, bool windowed)

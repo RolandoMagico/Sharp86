@@ -11,10 +11,15 @@ public static partial class Kernel32
         public readonly List<(uint pid, uint parent, string exe, int threads)> Processes = [];
         public readonly List<(string name, string path, uint baseAddr, uint size)> Modules = [];
         public readonly List<(uint tid, uint pid)> Threads = [];
-        public int ProcessIndex, ModuleIndex, ThreadIndex;
+        public int ProcessIndex;
+        public int ModuleIndex;
+        public int ThreadIndex;
     }
 
-    public const uint TH32CS_SNAPPROCESS = 0x2, TH32CS_SNAPTHREAD = 0x4, TH32CS_SNAPMODULE = 0x8, TH32CS_SNAPMODULE32 = 0x10;
+    public const uint TH32CS_SNAPPROCESS = 0x2;
+    public const uint TH32CS_SNAPTHREAD = 0x4;
+    public const uint TH32CS_SNAPMODULE = 0x8;
+    public const uint TH32CS_SNAPMODULE32 = 0x10;
 
     /// <summary>A snapshot of the "system": idle process, System, explorer.exe and this program with its modules.</summary>
     public static uint CreateSnapshotCore(uint flags, uint pid)

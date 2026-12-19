@@ -18,7 +18,9 @@ public sealed class BlockJit
 
     struct Entry
     {
-        public uint Eip; public BlockFn? Fn; public bool Interpret;
+        public uint Eip;
+        public BlockFn? Fn;
+        public bool Interpret;
     } // Interpret: known not to compile
 
     readonly X86Cpu _cpu;

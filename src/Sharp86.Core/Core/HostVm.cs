@@ -5,10 +5,16 @@ namespace Sharp86.Core;
 /// <summary>Reserves, commits and releases host virtual memory (mmap/mprotect on Unix, VirtualAlloc on Windows).</summary>
 static unsafe partial class HostVm
 {
-    const int PROT_NONE = 0, PROT_READ_WRITE = 3;
-    const int MAP_PRIVATE = 0x02, MAP_FIXED = 0x10;
-    const uint MEM_COMMIT = 0x1000, MEM_RESERVE = 0x2000, MEM_DECOMMIT = 0x4000, MEM_RELEASE = 0x8000;
-    const uint PAGE_NOACCESS = 0x01, PAGE_READWRITE = 0x04;
+    const int PROT_NONE = 0;
+    const int PROT_READ_WRITE = 3;
+    const int MAP_PRIVATE = 0x02;
+    const int MAP_FIXED = 0x10;
+    const uint MEM_COMMIT = 0x1000;
+    const uint MEM_RESERVE = 0x2000;
+    const uint MEM_DECOMMIT = 0x4000;
+    const uint MEM_RELEASE = 0x8000;
+    const uint PAGE_NOACCESS = 0x01;
+    const uint PAGE_READWRITE = 0x04;
 
     static int MapAnon => OperatingSystem.IsMacOS() || OperatingSystem.IsIOS() || OperatingSystem.IsFreeBSD() ? 0x1000 : 0x20;
     static int MapNoReserve => OperatingSystem.IsLinux() ? 0x4000 : 0;

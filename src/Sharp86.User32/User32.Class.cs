@@ -21,9 +21,17 @@ public static partial class User32
         return Ui.Classes.GetValueOrDefault(wide ? U(namePtr) : A(namePtr));
     }
 
-    public const int GCL_MENUNAME = -8, GCL_HBRBACKGROUND = -10, GCL_HCURSOR = -12, GCL_HICON = -14,
-        GCL_HMODULE = -16, GCL_CBWNDEXTRA = -18, GCL_CBCLSEXTRA = -20, GCL_WNDPROC = -24, GCL_STYLE = -26,
-        GCW_ATOM = -32, GCL_HICONSM = -34;
+    public const int GCL_MENUNAME = -8;
+    public const int GCL_HBRBACKGROUND = -10;
+    public const int GCL_HCURSOR = -12;
+    public const int GCL_HICON = -14;
+    public const int GCL_HMODULE = -16;
+    public const int GCL_CBWNDEXTRA = -18;
+    public const int GCL_CBCLSEXTRA = -20;
+    public const int GCL_WNDPROC = -24;
+    public const int GCL_STYLE = -26;
+    public const int GCW_ATOM = -32;
+    public const int GCL_HICONSM = -34;
 
     public static uint GetClassLongCore(WndClass c, int index)
     {

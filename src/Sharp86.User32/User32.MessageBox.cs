@@ -7,7 +7,13 @@ namespace Sharp86.Dlls;
 /// <summary>user32.dll: message boxes and WinHelp.</summary>
 public static partial class User32
 {
-    public const int IDOK = 1, IDCANCEL = 2, IDABORT = 3, IDRETRY = 4, IDIGNORE = 5, IDYES = 6, IDNO = 7;
+    public const int IDOK = 1;
+    public const int IDCANCEL = 2;
+    public const int IDABORT = 3;
+    public const int IDRETRY = 4;
+    public const int IDIGNORE = 5;
+    public const int IDYES = 6;
+    public const int IDNO = 7;
     public static int Show(string text, string caption, uint type)
     {
         E.Console.Flush();

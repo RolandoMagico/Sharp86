@@ -26,7 +26,8 @@ public sealed unsafe class Memory : IDisposable
     byte* _base;
     // Page states: 0 = unmapped, 1 = mapped, 2 = mapped and holds compiled code (writes go through CodeWritten).
     readonly byte* _present = (byte*)NativeMemory.AllocZeroed(0x100000);
-    public const byte PageMapped = 1, PageCode = 2;
+    public const byte PageMapped = 1;
+    public const byte PageCode = 2;
     readonly uint _hostPage = (uint)Math.Max(Environment.SystemPageSize, (int)PageSize);
 
     /// <summary>Incremented on every Map/Unmap.</summary>
@@ -440,7 +441,11 @@ public sealed unsafe class Memory : IDisposable
 
 public sealed class MemRegion
 {
-    public uint Base, Size, Protect, AllocProtect, Type;
+    public uint Base;
+    public uint Size;
+    public uint Protect;
+    public uint AllocProtect;
+    public uint Type;
     public string Name = "";
     public uint End => Base + Size;
 }
@@ -448,8 +453,12 @@ public sealed class MemRegion
 /// <summary>Manages reserved ranges (VirtualAlloc semantics) on top of the flat memory.</summary>
 public sealed class AddressSpace(Memory mem)
 {
-    public const uint MEM_COMMIT = 0x1000, MEM_RESERVE = 0x2000, MEM_FREE = 0x10000;
-    public const uint MEM_PRIVATE = 0x20000, MEM_MAPPED = 0x40000, MEM_IMAGE = 0x1000000;
+    public const uint MEM_COMMIT = 0x1000;
+    public const uint MEM_RESERVE = 0x2000;
+    public const uint MEM_FREE = 0x10000;
+    public const uint MEM_PRIVATE = 0x20000;
+    public const uint MEM_MAPPED = 0x40000;
+    public const uint MEM_IMAGE = 0x1000000;
     public const uint Granularity = 0x10000;
 
     public Memory Mem { get; } = mem;

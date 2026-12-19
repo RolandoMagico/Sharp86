@@ -23,17 +23,31 @@ public static partial class Gdi32
         public int MapMode = MM_TEXT;
         public uint TextAlign = TA_LEFT | TA_TOP;
         public int TextCharExtra;
-        public int TextBreakExtra, TextBreakCount;
+        public int TextBreakExtra;
+        public int TextBreakCount;
         public int GraphicsMode = GM_COMPATIBLE;
         public int ArcDirection = AD_COUNTERCLOCKWISE;
         public uint Layout;
         public float MiterLimit = 10f;
 
-        public int CurX, CurY;
-        public int WinOrgX, WinOrgY, WinExtX = 1, WinExtY = 1;
-        public int VpOrgX, VpOrgY, VpExtX = 1, VpExtY = 1;
-        public int BrushOrgX, BrushOrgY;
-        public float M11 = 1f, M12, M21, M22 = 1f, Dx, Dy;
+        public int CurX;
+        public int CurY;
+        public int WinOrgX;
+        public int WinOrgY;
+        public int WinExtX = 1;
+        public int WinExtY = 1;
+        public int VpOrgX;
+        public int VpOrgY;
+        public int VpExtX = 1;
+        public int VpExtY = 1;
+        public int BrushOrgX;
+        public int BrushOrgY;
+        public float M11 = 1f;
+        public float M12;
+        public float M21;
+        public float M22 = 1f;
+        public float Dx;
+        public float Dy;
 
         public GdiDcState Clone()
         {

@@ -7,11 +7,32 @@ namespace Sharp86.Dlls;
 [Dll("oleaut32.dll")]
 public static partial class Oleaut32
 {
-    public const ushort VT_EMPTY = 0, VT_NULL = 1, VT_I2 = 2, VT_I4 = 3, VT_R4 = 4, VT_R8 = 5, VT_BSTR = 8, VT_DISPATCH = 9,
-        VT_ERROR = 10, VT_BOOL = 11, VT_UNKNOWN = 13, VT_I1 = 16, VT_UI1 = 17, VT_UI2 = 18, VT_UI4 = 19, VT_I8 = 20, VT_UI8 = 21,
-        VT_INT = 22, VT_UINT = 23, VT_BYREF = 0x4000;
-    public const uint S_OK = 0, E_INVALIDARG = 0x80070057, E_OUTOFMEMORY = 0x8007000E, DISP_E_TYPEMISMATCH = 0x80020005,
-        DISP_E_BADVARTYPE = 0x80020008, DISP_E_OVERFLOW = 0x8002000A;
+    public const ushort VT_EMPTY = 0;
+    public const ushort VT_NULL = 1;
+    public const ushort VT_I2 = 2;
+    public const ushort VT_I4 = 3;
+    public const ushort VT_R4 = 4;
+    public const ushort VT_R8 = 5;
+    public const ushort VT_BSTR = 8;
+    public const ushort VT_DISPATCH = 9;
+    public const ushort VT_ERROR = 10;
+    public const ushort VT_BOOL = 11;
+    public const ushort VT_UNKNOWN = 13;
+    public const ushort VT_I1 = 16;
+    public const ushort VT_UI1 = 17;
+    public const ushort VT_UI2 = 18;
+    public const ushort VT_UI4 = 19;
+    public const ushort VT_I8 = 20;
+    public const ushort VT_UI8 = 21;
+    public const ushort VT_INT = 22;
+    public const ushort VT_UINT = 23;
+    public const ushort VT_BYREF = 0x4000;
+    public const uint S_OK = 0;
+    public const uint E_INVALIDARG = 0x80070057;
+    public const uint E_OUTOFMEMORY = 0x8007000E;
+    public const uint DISP_E_TYPEMISMATCH = 0x80020005;
+    public const uint DISP_E_BADVARTYPE = 0x80020008;
+    public const uint DISP_E_OVERFLOW = 0x8002000A;
 
     /// <summary>Allocates a BSTR: 4-byte byte length, the characters, a terminating 0; the BSTR points to the characters.</summary>
     public static uint AllocBstr(byte[] bytes)

@@ -13,7 +13,11 @@ static unsafe class SdlDisplay
     [StructLayout(LayoutKind.Sequential)]
     struct SDL_DisplayMode
     {
-        public uint Format; public int W, H, RefreshRate; public nint DriverData;
+        public uint Format;
+        public int W;
+        public int H;
+        public int RefreshRate;
+        public nint DriverData;
     }
 
     public static (int Width, int Height)? DesktopSize()

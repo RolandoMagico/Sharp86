@@ -33,7 +33,14 @@ public sealed partial class X86Cpu
         mem.Unmapped += (_, _) => DropCodePage();
     }
 
-    public const int EAX = 0, ECX = 1, EDX = 2, EBX = 3, ESP = 4, EBP = 5, ESI = 6, EDI = 7;
+    public const int EAX = 0;
+    public const int ECX = 1;
+    public const int EDX = 2;
+    public const int EBX = 3;
+    public const int ESP = 4;
+    public const int EBP = 5;
+    public const int ESI = 6;
+    public const int EDI = 7;
     public static readonly string[] RegNames = ["EAX", "ECX", "EDX", "EBX", "ESP", "EBP", "ESI", "EDI"];
 
     public readonly uint[] R = new uint[8];
@@ -42,17 +49,34 @@ public sealed partial class X86Cpu
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     ref uint Reg(int r) => ref Unsafe.Add(ref MemoryMarshal.GetArrayDataReference(R), r);
     public uint Eip;
-    public bool DF, TF, IF = true, AC, ID;
+    public bool DF;
+    public bool TF;
+    public bool IF = true;
+    public bool AC;
+    public bool ID;
 
     // ---- Lazy arithmetic flags ----
     // CF, PF, AF, ZF, SF and OF are computed only when they are read. An ALU operation records its operands and
     // result; bits in _lazy say which flags still come from that record, the others are stored in _fv.
-    const uint FC = 0x1, FP = 0x4, FA = 0x10, FZ = 0x40, FS = 0x80, FO = 0x800;
+    const uint FC = 0x1;
+    const uint FP = 0x4;
+    const uint FA = 0x10;
+    const uint FZ = 0x40;
+    const uint FS = 0x80;
+    const uint FO = 0x800;
     const uint AllArith = FC | FP | FA | FZ | FS | FO;
-    const int LAdd = 0, LSub = 1, LLogic = 2;
-    uint _fv, _lazy;
+    const int LAdd = 0;
+    const int LSub = 1;
+    const int LLogic = 2;
+    uint _fv;
+    uint _lazy;
     int _lop;
-    uint _la, _lb, _lc, _lr, _lmask, _lsign;
+    uint _la;
+    uint _lb;
+    uint _lc;
+    uint _lr;
+    uint _lmask;
+    uint _lsign;
 
     public bool CF
     {
@@ -190,7 +214,8 @@ public sealed partial class X86Cpu
         _fv = (_fv & ~flags) | v;
         _lazy &= ~flags;
     }
-    public uint FsBase, GsBase;
+    public uint FsBase;
+    public uint GsBase;
     public readonly Memory Mem;
     readonly unsafe byte* _mem; // Mem.Base: host address of guest address 0
     public ulong InstructionCount;
@@ -202,7 +227,8 @@ public sealed partial class X86Cpu
     uint _seg;          // segment base from prefix (only FS/GS != 0)
     bool _opSize;       // 0x66
     int _rep;           // 0, 0xF2, 0xF3
-    int _reg, _rm;
+    int _reg;
+    int _rm;
     uint _ea;
     bool _eIsReg;
 

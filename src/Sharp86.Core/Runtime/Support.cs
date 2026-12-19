@@ -49,19 +49,25 @@ public sealed class FileObject
 
 public sealed class EventObject
 {
-    public bool Signaled; public bool ManualReset; public string? Name;
+    public bool Signaled;
+    public bool ManualReset;
+    public string? Name;
 }
 public sealed class MutexObject
 {
-    public int Count; public string? Name;
+    public int Count;
+    public string? Name;
 }
 public sealed class SemaphoreObject
 {
-    public int Count, Max;
+    public int Count;
+    public int Max;
 }
 public sealed class ThreadObject
 {
-    public uint Id; public uint ExitCode = 259; public bool Finished;
+    public uint Id;
+    public uint ExitCode = 259;
+    public bool Finished;
 }
 public sealed class ProcessObject
 {
@@ -69,7 +75,8 @@ public sealed class ProcessObject
 }
 public sealed class FindObject
 {
-    public required IEnumerator<string> Entries; public required string Dir;
+    public required IEnumerator<string> Entries;
+    public required string Dir;
 }
 
 /// <summary>
@@ -82,8 +89,10 @@ public sealed class ConsoleIO
     readonly Stream _err = Console.OpenStandardError();
     readonly Stream _in = Console.OpenStandardInput();
     readonly MemoryStream _outBuf = new();
-    uint _outputCp = 1252, _inputCp = 1252;
-    Decoder _decOut, _decErr;
+    uint _outputCp = 1252;
+    uint _inputCp = 1252;
+    Decoder _decOut;
+    Decoder _decErr;
     readonly Queue<byte> _pendingInput = new();
     public bool InputEof { get; private set; }
     public ushort Attributes = 0x07;

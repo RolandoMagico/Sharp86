@@ -178,7 +178,9 @@ public static partial class Gdi32
         public ushort BitCount;
         public uint Compression;
         public uint ClrUsed;
-        public uint MaskR, MaskG, MaskB;
+        public uint MaskR;
+        public uint MaskG;
+        public uint MaskB;
         public int HeaderSize;
         public bool IsCore;
     }

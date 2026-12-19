@@ -8,7 +8,8 @@ public static partial class Ddraw
 {
     public sealed class DirectDraw : ComObject
     {
-        public uint CoopHwnd, CoopFlags;
+        public uint CoopHwnd;
+        public uint CoopFlags;
         public Surface? Primary;
         public bool ModeChanged;
         public bool Exclusive => (CoopFlags & DDSCL_EXCLUSIVE) != 0;
@@ -34,16 +35,29 @@ public static partial class Ddraw
     public sealed class Surface : ComObject
     {
         public required DirectDraw Owner;
-        public int Width, Height, Bpp, Pitch;
-        public uint Memory, Caps, PfFlags, MaskR, MaskG, MaskB, MaskA;
+        public int Width;
+        public int Height;
+        public int Bpp;
+        public int Pitch;
+        public uint Memory;
+        public uint Caps;
+        public uint PfFlags;
+        public uint MaskR;
+        public uint MaskG;
+        public uint MaskB;
+        public uint MaskA;
         public bool OwnsMemory = true;
         public Surface? Next;         // flipping chain: front -> back -> … (GetAttachedSurface(BACKBUFFER))
         public Surface? ChainFront;   // the front buffer of the chain this surface belongs to
         public readonly List<Surface> Attached = [];
         public Ddraw.Palette? Palette;
         public Ddraw.Clipper? Clipper;
-        public uint SrcKeyLow, SrcKeyHigh, DestKeyLow, DestKeyHigh;
-        public bool HasSrcKey, HasDestKey;
+        public uint SrcKeyLow;
+        public uint SrcKeyHigh;
+        public uint DestKeyLow;
+        public uint DestKeyHigh;
+        public bool HasSrcKey;
+        public bool HasDestKey;
         public int LockCount;
         public uint Dc;
         public uint Uniqueness = 1;

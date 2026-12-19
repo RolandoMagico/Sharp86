@@ -10,9 +10,19 @@ namespace Sharp86.Dlls;
 /// </summary>
 public static partial class User32
 {
-    public const uint WM_CAPTURECHANGED = 0x215, WM_MOUSEMOVE = 0x200, WM_LBUTTONDOWN = 0x201, WM_LBUTTONUP = 0x202, WM_LBUTTONDBLCLK = 0x203,
-        WM_RBUTTONDOWN = 0x204, WM_RBUTTONUP = 0x205, WM_RBUTTONDBLCLK = 0x206, WM_MBUTTONDOWN = 0x207, WM_MBUTTONUP = 0x208,
-        WM_MBUTTONDBLCLK = 0x209, WM_MOUSEWHEEL = 0x20A, WM_SYSDEADCHAR = 0x107;
+    public const uint WM_CAPTURECHANGED = 0x215;
+    public const uint WM_MOUSEMOVE = 0x200;
+    public const uint WM_LBUTTONDOWN = 0x201;
+    public const uint WM_LBUTTONUP = 0x202;
+    public const uint WM_LBUTTONDBLCLK = 0x203;
+    public const uint WM_RBUTTONDOWN = 0x204;
+    public const uint WM_RBUTTONUP = 0x205;
+    public const uint WM_RBUTTONDBLCLK = 0x206;
+    public const uint WM_MBUTTONDOWN = 0x207;
+    public const uint WM_MBUTTONUP = 0x208;
+    public const uint WM_MBUTTONDBLCLK = 0x209;
+    public const uint WM_MOUSEWHEEL = 0x20A;
+    public const uint WM_SYSDEADCHAR = 0x107;
     public const uint CS_DBLCLKS = 0x8;
 
     static (int button, long time, int x, int y) _lastClick = (-1, 0, 0, 0);

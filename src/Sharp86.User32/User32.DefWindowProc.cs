@@ -6,7 +6,10 @@ namespace Sharp86.Dlls;
 /// <summary>user32.dll: default window procedure.</summary>
 public static partial class User32
 {
-    public const uint SC_CLOSE = 0xF060, HTCLIENT = 1, HTTRANSPARENT = 0xFFFFFFFF, MA_ACTIVATE = 1;
+    public const uint SC_CLOSE = 0xF060;
+    public const uint HTCLIENT = 1;
+    public const uint HTTRANSPARENT = 0xFFFFFFFF;
+    public const uint MA_ACTIVATE = 1;
 
     public static uint DefWindowProcCore(uint hwnd, uint msg, uint wp, uint lp, bool wide)
     {

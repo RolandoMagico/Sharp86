@@ -6,8 +6,45 @@ namespace Sharp86.Dlls;
 /// <summary>msvcrt.dll: errno and error handlers.</summary>
 public static partial class Msvcrt
 {
-    public // Offsets inside the data block
-    const uint O_errno = 0x00, O_doserrno = 0x04, O_argc = 0x08, O_argv = 0x0C, O_wargv = 0x10, O_environ = 0x14, O_wenviron = 0x18, O_initenv = 0x1C, O_winitenv = 0x20, O_fmode = 0x24, O_commode = 0x28, O_acmdln = 0x2C, O_wcmdln = 0x30, O_pgmptr = 0x34, O_wpgmptr = 0x38, O_mbcurmax = 0x3C, O_pctype = 0x40, O_pwctype = 0x44, O_timezone = 0x48, O_daylight = 0x4C, O_dstbias = 0x50, O_tzname = 0x54, O_huge = 0x60, O_osver = 0x68, O_winver = 0x6C, O_winmajor = 0x70, O_winminor = 0x74, O_lccodepage = 0x78, O_apptype = 0x7C, O_tm = 0x100, O_asctime = 0x140, O_lconv = 0x180, O_ctype = 0x200, O_wctype = 0x410, O_strings = 0x620, O_curexc = 0x700, O_curctx = 0x704, O_pctype_ptr = 0x708;
+    // Offsets inside the data block
+    public const uint O_errno = 0x00;
+    public const uint O_doserrno = 0x04;
+    public const uint O_argc = 0x08;
+    public const uint O_argv = 0x0C;
+    public const uint O_wargv = 0x10;
+    public const uint O_environ = 0x14;
+    public const uint O_wenviron = 0x18;
+    public const uint O_initenv = 0x1C;
+    public const uint O_winitenv = 0x20;
+    public const uint O_fmode = 0x24;
+    public const uint O_commode = 0x28;
+    public const uint O_acmdln = 0x2C;
+    public const uint O_wcmdln = 0x30;
+    public const uint O_pgmptr = 0x34;
+    public const uint O_wpgmptr = 0x38;
+    public const uint O_mbcurmax = 0x3C;
+    public const uint O_pctype = 0x40;
+    public const uint O_pwctype = 0x44;
+    public const uint O_timezone = 0x48;
+    public const uint O_daylight = 0x4C;
+    public const uint O_dstbias = 0x50;
+    public const uint O_tzname = 0x54;
+    public const uint O_huge = 0x60;
+    public const uint O_osver = 0x68;
+    public const uint O_winver = 0x6C;
+    public const uint O_winmajor = 0x70;
+    public const uint O_winminor = 0x74;
+    public const uint O_lccodepage = 0x78;
+    public const uint O_apptype = 0x7C;
+    public const uint O_tm = 0x100;
+    public const uint O_asctime = 0x140;
+    public const uint O_lconv = 0x180;
+    public const uint O_ctype = 0x200;
+    public const uint O_wctype = 0x410;
+    public const uint O_strings = 0x620;
+    public const uint O_curexc = 0x700;
+    public const uint O_curctx = 0x704;
+    public const uint O_pctype_ptr = 0x708;
 
     public static void SetErrno(int v) => M.Write32(D(O_errno), (uint)v);
     public static int GetErrno() => (int)M.Read32(D(O_errno));

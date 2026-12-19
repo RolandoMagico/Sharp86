@@ -8,16 +8,46 @@ namespace Sharp86.Dlls;
 /// </summary>
 public static partial class User32
 {
-    public const uint BM_GETCHECK = 0xF0, BM_SETCHECK = 0xF1, BM_GETSTATE = 0xF2, BM_SETSTATE = 0xF3, BM_CLICK = 0xF5;
-    public const uint EM_GETSEL = 0xB0, EM_SETSEL = 0xB1, EM_GETMODIFY = 0xB8, EM_SETMODIFY = 0xB9, EM_GETLINECOUNT = 0xBA,
-        EM_REPLACESEL = 0xC2, EM_LIMITTEXT = 0xC5, EM_SETREADONLY = 0xCF, EM_GETLIMITTEXT = 0xD5;
-    public const uint LB_ADDSTRING = 0x180, LB_INSERTSTRING = 0x181, LB_DELETESTRING = 0x182, LB_RESETCONTENT = 0x184,
-        LB_SETCURSEL = 0x186, LB_GETCURSEL = 0x188, LB_GETTEXT = 0x189, LB_GETTEXTLEN = 0x18A, LB_GETCOUNT = 0x18B,
-        LB_FINDSTRING = 0x18F, LB_GETITEMDATA = 0x199, LB_SETITEMDATA = 0x19A, LB_FINDSTRINGEXACT = 0x1A2;
-    public const uint CB_ADDSTRING = 0x143, CB_DELETESTRING = 0x144, CB_GETCOUNT = 0x146, CB_GETCURSEL = 0x147,
-        CB_GETLBTEXT = 0x148, CB_GETLBTEXTLEN = 0x149, CB_INSERTSTRING = 0x14A, CB_RESETCONTENT = 0x14B,
-        CB_FINDSTRING = 0x14C, CB_SETCURSEL = 0x14E, CB_GETITEMDATA = 0x150, CB_SETITEMDATA = 0x151,
-        CB_FINDSTRINGEXACT = 0x158;
+    public const uint BM_GETCHECK = 0xF0;
+    public const uint BM_SETCHECK = 0xF1;
+    public const uint BM_GETSTATE = 0xF2;
+    public const uint BM_SETSTATE = 0xF3;
+    public const uint BM_CLICK = 0xF5;
+    public const uint EM_GETSEL = 0xB0;
+    public const uint EM_SETSEL = 0xB1;
+    public const uint EM_GETMODIFY = 0xB8;
+    public const uint EM_SETMODIFY = 0xB9;
+    public const uint EM_GETLINECOUNT = 0xBA;
+    public const uint EM_REPLACESEL = 0xC2;
+    public const uint EM_LIMITTEXT = 0xC5;
+    public const uint EM_SETREADONLY = 0xCF;
+    public const uint EM_GETLIMITTEXT = 0xD5;
+    public const uint LB_ADDSTRING = 0x180;
+    public const uint LB_INSERTSTRING = 0x181;
+    public const uint LB_DELETESTRING = 0x182;
+    public const uint LB_RESETCONTENT = 0x184;
+    public const uint LB_SETCURSEL = 0x186;
+    public const uint LB_GETCURSEL = 0x188;
+    public const uint LB_GETTEXT = 0x189;
+    public const uint LB_GETTEXTLEN = 0x18A;
+    public const uint LB_GETCOUNT = 0x18B;
+    public const uint LB_FINDSTRING = 0x18F;
+    public const uint LB_GETITEMDATA = 0x199;
+    public const uint LB_SETITEMDATA = 0x19A;
+    public const uint LB_FINDSTRINGEXACT = 0x1A2;
+    public const uint CB_ADDSTRING = 0x143;
+    public const uint CB_DELETESTRING = 0x144;
+    public const uint CB_GETCOUNT = 0x146;
+    public const uint CB_GETCURSEL = 0x147;
+    public const uint CB_GETLBTEXT = 0x148;
+    public const uint CB_GETLBTEXTLEN = 0x149;
+    public const uint CB_INSERTSTRING = 0x14A;
+    public const uint CB_RESETCONTENT = 0x14B;
+    public const uint CB_FINDSTRING = 0x14C;
+    public const uint CB_SETCURSEL = 0x14E;
+    public const uint CB_GETITEMDATA = 0x150;
+    public const uint CB_SETITEMDATA = 0x151;
+    public const uint CB_FINDSTRINGEXACT = 0x158;
     public const uint BN_CLICKED = 0;
 
     /// <summary>Per-control state (list items, check state, selection).</summary>
@@ -25,7 +55,10 @@ public static partial class User32
     {
         public readonly List<(string text, uint data)> Items = [];
         public int Selected = -1;
-        public uint Check, SelStart, SelEnd, Limit = 30000;
+        public uint Check;
+        public uint SelStart;
+        public uint SelEnd;
+        public uint Limit = 30000;
         public bool Pressed; // button: pressed with the mouse and holding the capture
         public bool Modified;
         public bool WantsVScroll; // list box created with WS_VSCROLL: the bar is shown only while needed

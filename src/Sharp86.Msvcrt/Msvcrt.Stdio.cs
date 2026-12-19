@@ -7,7 +7,11 @@ namespace Sharp86.Dlls;
 public static partial class Msvcrt
 {
     public const int EOF = -1;
-    public const uint IOREAD = 1, IOWRT = 2, IOEOF = 0x10, IOERR = 0x20, IORW = 0x80;
+    public const uint IOREAD = 1;
+    public const uint IOWRT = 2;
+    public const uint IOEOF = 0x10;
+    public const uint IOERR = 0x20;
+    public const uint IORW = 0x80;
     public const int FileSize = 32;
 
     public static readonly Dictionary<uint, (int fd, int unget)> Files = new();

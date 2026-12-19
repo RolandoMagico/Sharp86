@@ -7,8 +7,16 @@ namespace Sharp86.Dlls;
 [Dll("ole32.dll")]
 public static partial class Ole32
 {
-    public const uint S_OK = 0, S_FALSE = 1, E_NOTIMPL = 0x80004001, E_NOINTERFACE = 0x80004002, E_POINTER = 0x80004003,
-        E_FAIL = 0x80004005, E_INVALIDARG = 0x80070057, E_OUTOFMEMORY = 0x8007000E, REGDB_E_CLASSNOTREG = 0x80040154, CO_E_CLASSSTRING = 0x800401F3;
+    public const uint S_OK = 0;
+    public const uint S_FALSE = 1;
+    public const uint E_NOTIMPL = 0x80004001;
+    public const uint E_NOINTERFACE = 0x80004002;
+    public const uint E_POINTER = 0x80004003;
+    public const uint E_FAIL = 0x80004005;
+    public const uint E_INVALIDARG = 0x80070057;
+    public const uint E_OUTOFMEMORY = 0x8007000E;
+    public const uint REGDB_E_CLASSNOTREG = 0x80040154;
+    public const uint CO_E_CLASSSTRING = 0x800401F3;
 
     public static Guid ReadGuid(uint p) => new(M.ReadBytes(p, 16));
     public static void WriteGuid(uint p, Guid g) => M.Write(p, g.ToByteArray());

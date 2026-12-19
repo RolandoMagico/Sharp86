@@ -16,8 +16,10 @@ public static partial class Dsound
         public uint Size;                // in bytes
         public AudioFormat Format;
         public uint Frequency;           // current sample rate
-        public int Volume, Pan;
-        public bool Playing, Looping;
+        public int Volume;
+        public int Pan;
+        public bool Playing;
+        public bool Looping;
         /// <summary>All data has been mixed, but the end is not audible yet (still Playing until then).</summary>
         public bool Draining;
         /// <summary>Incremented by Play/Stop so that scheduled events of an earlier run are ignored.</summary>
@@ -28,13 +30,21 @@ public static partial class Dsound
         public uint Frames => Size / (uint)Math.Max(Format.BlockAlign, 1);
 
         // 3D parameters (stored and returned, not used for mixing)
-        public float[] Position3D = [0, 0, 0], Velocity3D = [0, 0, 0], ConeOrientation = [0, 0, 1];
-        public float MinDistance = 1, MaxDistance = 1e9f;
-        public uint InsideCone = 360, OutsideCone = 360, Mode;
+        public float[] Position3D = [0, 0, 0];
+        public float[] Velocity3D = [0, 0, 0];
+        public float[] ConeOrientation = [0, 0, 1];
+        public float MinDistance = 1;
+        public float MaxDistance = 1e9f;
+        public uint InsideCone = 360;
+        public uint OutsideCone = 360;
+        public uint Mode;
         public int ConeOutsideVolume;
         // listener (primary buffer only)
-        public float[] Front = [0, 0, 1], Top = [0, 1, 0];
-        public float DistanceFactor = 1, DopplerFactor = 1, RolloffFactor = 1;
+        public float[] Front = [0, 0, 1];
+        public float[] Top = [0, 1, 0];
+        public float DistanceFactor = 1;
+        public float DopplerFactor = 1;
+        public float RolloffFactor = 1;
 
         public override string? InterfaceFor(Guid iid)
         {

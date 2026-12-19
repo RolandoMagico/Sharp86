@@ -14,7 +14,10 @@ public sealed partial class X86Cpu
     public ushort FpuControl = 0x037F;
     ushort _fswFlags; // C0..C3 + exception bits (without TOP)
 
-    const ushort C0 = 0x100, C1 = 0x200, C2 = 0x400, C3 = 0x4000;
+    const ushort C0 = 0x100;
+    const ushort C1 = 0x200;
+    const ushort C2 = 0x400;
+    const ushort C3 = 0x4000;
 
     public ushort FpuStatus => (ushort)((_fswFlags & ~0x3800) | (_top << 11));
 

@@ -62,7 +62,8 @@ public static partial class Ddraw
 
     // ------------------------------------------------------------------ presenting the primary surface
 
-    static bool _dirty, _hooked;
+    static bool _dirty;
+    static bool _hooked;
 
     public static void MarkDirty()
     {

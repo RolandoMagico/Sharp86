@@ -6,9 +6,17 @@ namespace Sharp86.Dlls;
 /// <summary>user32.dll: drawing text.</summary>
 public static partial class User32
 {
-    public const uint DT_CENTER = 0x1, DT_RIGHT = 0x2, DT_VCENTER = 0x4, DT_BOTTOM = 0x8, DT_WORDBREAK = 0x10,
-        DT_SINGLELINE = 0x20, DT_EXPANDTABS = 0x40, DT_NOCLIP = 0x100, DT_CALCRECT = 0x400, DT_NOPREFIX = 0x800,
-        DT_HIDEPREFIX = 0x100000;
+    public const uint DT_CENTER = 0x1;
+    public const uint DT_RIGHT = 0x2;
+    public const uint DT_VCENTER = 0x4;
+    public const uint DT_BOTTOM = 0x8;
+    public const uint DT_WORDBREAK = 0x10;
+    public const uint DT_SINGLELINE = 0x20;
+    public const uint DT_EXPANDTABS = 0x40;
+    public const uint DT_NOCLIP = 0x100;
+    public const uint DT_CALCRECT = 0x400;
+    public const uint DT_NOPREFIX = 0x800;
+    public const uint DT_HIDEPREFIX = 0x100000;
 
     /// <summary>DrawText: wraps, aligns and draws text in a rectangle; returns the text height.</summary>
     public static int DrawTextCore(uint hdc, string text, uint pRect, uint format)

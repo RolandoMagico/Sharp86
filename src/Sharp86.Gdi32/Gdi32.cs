@@ -14,63 +14,163 @@ public static partial class Gdi32
     public const int ScreenHeight = 1080;
 
     // Stock objects (0..19)
-    public const int WHITE_BRUSH = 0, LTGRAY_BRUSH = 1, GRAY_BRUSH = 2, DKGRAY_BRUSH = 3, BLACK_BRUSH = 4,
-        NULL_BRUSH = 5, HOLLOW_BRUSH = 5, WHITE_PEN = 6, BLACK_PEN = 7, NULL_PEN = 8,
-        OEM_FIXED_FONT = 10, ANSI_FIXED_FONT = 11, ANSI_VAR_FONT = 12, SYSTEM_FONT = 13,
-        DEVICE_DEFAULT_FONT = 14, DEFAULT_PALETTE = 15, SYSTEM_FIXED_FONT = 16, DEFAULT_GUI_FONT = 17,
-        DC_BRUSH = 18, DC_PEN = 19;
+    public const int WHITE_BRUSH = 0;
+    public const int LTGRAY_BRUSH = 1;
+    public const int GRAY_BRUSH = 2;
+    public const int DKGRAY_BRUSH = 3;
+    public const int BLACK_BRUSH = 4;
+    public const int NULL_BRUSH = 5;
+    public const int HOLLOW_BRUSH = 5;
+    public const int WHITE_PEN = 6;
+    public const int BLACK_PEN = 7;
+    public const int NULL_PEN = 8;
+    public const int OEM_FIXED_FONT = 10;
+    public const int ANSI_FIXED_FONT = 11;
+    public const int ANSI_VAR_FONT = 12;
+    public const int SYSTEM_FONT = 13;
+    public const int DEVICE_DEFAULT_FONT = 14;
+    public const int DEFAULT_PALETTE = 15;
+    public const int SYSTEM_FIXED_FONT = 16;
+    public const int DEFAULT_GUI_FONT = 17;
+    public const int DC_BRUSH = 18;
+    public const int DC_PEN = 19;
 
     // Object types (GetObjectType)
-    public const uint OBJ_PEN = 1, OBJ_BRUSH = 2, OBJ_DC = 3, OBJ_METADC = 4, OBJ_PAL = 5, OBJ_FONT = 6,
-        OBJ_BITMAP = 7, OBJ_REGION = 8, OBJ_METAFILE = 9, OBJ_MEMDC = 10, OBJ_EXTPEN = 11,
-        OBJ_ENHMETADC = 12, OBJ_ENHMETAFILE = 13, OBJ_COLORSPACE = 14;
+    public const uint OBJ_PEN = 1;
+    public const uint OBJ_BRUSH = 2;
+    public const uint OBJ_DC = 3;
+    public const uint OBJ_METADC = 4;
+    public const uint OBJ_PAL = 5;
+    public const uint OBJ_FONT = 6;
+    public const uint OBJ_BITMAP = 7;
+    public const uint OBJ_REGION = 8;
+    public const uint OBJ_METAFILE = 9;
+    public const uint OBJ_MEMDC = 10;
+    public const uint OBJ_EXTPEN = 11;
+    public const uint OBJ_ENHMETADC = 12;
+    public const uint OBJ_ENHMETAFILE = 13;
+    public const uint OBJ_COLORSPACE = 14;
 
     // Pen styles
-    public const uint PS_SOLID = 0, PS_DASH = 1, PS_DOT = 2, PS_DASHDOT = 3, PS_DASHDOTDOT = 4,
-        PS_NULL = 5, PS_INSIDEFRAME = 6, PS_USERSTYLE = 7, PS_ALTERNATE = 8, PS_STYLE_MASK = 0xF;
+    public const uint PS_SOLID = 0;
+    public const uint PS_DASH = 1;
+    public const uint PS_DOT = 2;
+    public const uint PS_DASHDOT = 3;
+    public const uint PS_DASHDOTDOT = 4;
+    public const uint PS_NULL = 5;
+    public const uint PS_INSIDEFRAME = 6;
+    public const uint PS_USERSTYLE = 7;
+    public const uint PS_ALTERNATE = 8;
+    public const uint PS_STYLE_MASK = 0xF;
 
     // Brush styles
-    public const uint BS_SOLID = 0, BS_NULL = 1, BS_HOLLOW = 1, BS_HATCHED = 2, BS_PATTERN = 3,
-        BS_INDEXED = 4, BS_DIBPATTERN = 5, BS_DIBPATTERNPT = 6, BS_PATTERN8X8 = 7, BS_DIBPATTERN8X8 = 8;
+    public const uint BS_SOLID = 0;
+    public const uint BS_NULL = 1;
+    public const uint BS_HOLLOW = 1;
+    public const uint BS_HATCHED = 2;
+    public const uint BS_PATTERN = 3;
+    public const uint BS_INDEXED = 4;
+    public const uint BS_DIBPATTERN = 5;
+    public const uint BS_DIBPATTERNPT = 6;
+    public const uint BS_PATTERN8X8 = 7;
+    public const uint BS_DIBPATTERN8X8 = 8;
 
     // Background / PolyFill / Map / Graphics modes
-    public const int TRANSPARENT = 1, OPAQUE = 2;
-    public const int ALTERNATE = 1, WINDING = 2;
-    public const int MM_TEXT = 1, MM_LOMETRIC = 2, MM_HIMETRIC = 3, MM_LOENGLISH = 4,
-        MM_HIENGLISH = 5, MM_TWIPS = 6, MM_ISOTROPIC = 7, MM_ANISOTROPIC = 8;
-    public const int GM_COMPATIBLE = 1, GM_ADVANCED = 2;
-    public const int MWT_IDENTITY = 1, MWT_LEFTMULTIPLY = 2, MWT_RIGHTMULTIPLY = 3;
-    public const int AD_COUNTERCLOCKWISE = 1, AD_CLOCKWISE = 2;
-    public const int BLACKONWHITE = 1, WHITEONBLACK = 2, COLORONCOLOR = 3, HALFTONE = 4;
+    public const int TRANSPARENT = 1;
+    public const int OPAQUE = 2;
+    public const int ALTERNATE = 1;
+    public const int WINDING = 2;
+    public const int MM_TEXT = 1;
+    public const int MM_LOMETRIC = 2;
+    public const int MM_HIMETRIC = 3;
+    public const int MM_LOENGLISH = 4;
+    public const int MM_HIENGLISH = 5;
+    public const int MM_TWIPS = 6;
+    public const int MM_ISOTROPIC = 7;
+    public const int MM_ANISOTROPIC = 8;
+    public const int GM_COMPATIBLE = 1;
+    public const int GM_ADVANCED = 2;
+    public const int MWT_IDENTITY = 1;
+    public const int MWT_LEFTMULTIPLY = 2;
+    public const int MWT_RIGHTMULTIPLY = 3;
+    public const int AD_COUNTERCLOCKWISE = 1;
+    public const int AD_CLOCKWISE = 2;
+    public const int BLACKONWHITE = 1;
+    public const int WHITEONBLACK = 2;
+    public const int COLORONCOLOR = 3;
+    public const int HALFTONE = 4;
 
     // Regions
-    public const int RGN_ERROR = 0, NULLREGION = 1, SIMPLEREGION = 2, COMPLEXREGION = 3;
-    public const int RGN_AND = 1, RGN_OR = 2, RGN_XOR = 3, RGN_DIFF = 4, RGN_COPY = 5;
+    public const int RGN_ERROR = 0;
+    public const int NULLREGION = 1;
+    public const int SIMPLEREGION = 2;
+    public const int COMPLEXREGION = 3;
+    public const int RGN_AND = 1;
+    public const int RGN_OR = 2;
+    public const int RGN_XOR = 3;
+    public const int RGN_DIFF = 4;
+    public const int RGN_COPY = 5;
 
     // DIB
-    public const uint DIB_RGB_COLORS = 0, DIB_PAL_COLORS = 1;
-    public const uint BI_RGB = 0, BI_RLE8 = 1, BI_RLE4 = 2, BI_BITFIELDS = 3;
+    public const uint DIB_RGB_COLORS = 0;
+    public const uint DIB_PAL_COLORS = 1;
+    public const uint BI_RGB = 0;
+    public const uint BI_RLE8 = 1;
+    public const uint BI_RLE4 = 2;
+    public const uint BI_BITFIELDS = 3;
 
     // Text alignment & ExtTextOut
-    public const uint TA_NOUPDATECP = 0, TA_UPDATECP = 1, TA_LEFT = 0, TA_RIGHT = 2, TA_CENTER = 6,
-        TA_TOP = 0, TA_BOTTOM = 8, TA_BASELINE = 24;
-    public const uint ETO_OPAQUE = 2, ETO_CLIPPED = 4;
+    public const uint TA_NOUPDATECP = 0;
+    public const uint TA_UPDATECP = 1;
+    public const uint TA_LEFT = 0;
+    public const uint TA_RIGHT = 2;
+    public const uint TA_CENTER = 6;
+    public const uint TA_TOP = 0;
+    public const uint TA_BOTTOM = 8;
+    public const uint TA_BASELINE = 24;
+    public const uint ETO_OPAQUE = 2;
+    public const uint ETO_CLIPPED = 4;
 
     // Path point types
-    public const byte PT_CLOSEFIGURE = 0x01, PT_LINETO = 0x02, PT_BEZIERTO = 0x04, PT_MOVETO = 0x06;
+    public const byte PT_CLOSEFIGURE = 0x01;
+    public const byte PT_LINETO = 0x02;
+    public const byte PT_BEZIERTO = 0x04;
+    public const byte PT_MOVETO = 0x06;
 
     // Raster ops (ROP2)
-    public const int R2_BLACK = 1, R2_NOTMERGEPEN = 2, R2_MASKNOTPEN = 3, R2_NOTCOPYPEN = 4,
-        R2_MASKPENNOT = 5, R2_NOT = 6, R2_XORPEN = 7, R2_NOTMASKPEN = 8, R2_MASKPEN = 9,
-        R2_NOTXORPEN = 10, R2_NOP = 11, R2_MERGENOTPEN = 12, R2_COPYPEN = 13,
-        R2_MERGEPENNOT = 14, R2_MERGEPEN = 15, R2_WHITE = 16;
+    public const int R2_BLACK = 1;
+    public const int R2_NOTMERGEPEN = 2;
+    public const int R2_MASKNOTPEN = 3;
+    public const int R2_NOTCOPYPEN = 4;
+    public const int R2_MASKPENNOT = 5;
+    public const int R2_NOT = 6;
+    public const int R2_XORPEN = 7;
+    public const int R2_NOTMASKPEN = 8;
+    public const int R2_MASKPEN = 9;
+    public const int R2_NOTXORPEN = 10;
+    public const int R2_NOP = 11;
+    public const int R2_MERGENOTPEN = 12;
+    public const int R2_COPYPEN = 13;
+    public const int R2_MERGEPENNOT = 14;
+    public const int R2_MERGEPEN = 15;
+    public const int R2_WHITE = 16;
 
     // Raster ops (ROP3)
-    public const uint SRCCOPY = 0x00CC0020, SRCPAINT = 0x00EE0086, SRCAND = 0x008800C6,
-        SRCINVERT = 0x00660046, SRCERASE = 0x00440328, NOTSRCCOPY = 0x00330008,
-        NOTSRCERASE = 0x001100A6, MERGECOPY = 0x00C000CA, MERGEPAINT = 0x00BB0226,
-        PATCOPY = 0x00F00021, PATPAINT = 0x00FB0A09, PATINVERT = 0x005A0049,
-        DSTINVERT = 0x00550009, BLACKNESS = 0x00000042, WHITENESS = 0x00FF0062;
+    public const uint SRCCOPY = 0x00CC0020;
+    public const uint SRCPAINT = 0x00EE0086;
+    public const uint SRCAND = 0x008800C6;
+    public const uint SRCINVERT = 0x00660046;
+    public const uint SRCERASE = 0x00440328;
+    public const uint NOTSRCCOPY = 0x00330008;
+    public const uint NOTSRCERASE = 0x001100A6;
+    public const uint MERGECOPY = 0x00C000CA;
+    public const uint MERGEPAINT = 0x00BB0226;
+    public const uint PATCOPY = 0x00F00021;
+    public const uint PATPAINT = 0x00FB0A09;
+    public const uint PATINVERT = 0x005A0049;
+    public const uint DSTINVERT = 0x00550009;
+    public const uint BLACKNESS = 0x00000042;
+    public const uint WHITENESS = 0x00FF0062;
 
     public static void Trace(string message)
     {

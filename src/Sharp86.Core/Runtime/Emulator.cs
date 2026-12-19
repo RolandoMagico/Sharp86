@@ -79,7 +79,9 @@ public sealed class Emulator
     public List<Module> Modules { get; } = [];
     public string ExeWinPath { get; private set; } = "";
     public string CommandLine { get; private set; } = "";
-    public uint StdIn, StdOut, StdErr;
+    public uint StdIn;
+    public uint StdOut;
+    public uint StdErr;
     public uint TopLevelFilter;
     public int ExitCode;
     public readonly uint ProcessId = 0x1000 + (uint)System.Environment.ProcessId % 0x1000 * 4;

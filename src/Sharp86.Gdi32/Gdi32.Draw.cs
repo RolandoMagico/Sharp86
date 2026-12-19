@@ -5,7 +5,8 @@ namespace Sharp86.Dlls;
 /// <summary>gdi32.dll: lines, curves and shapes.</summary>
 public static partial class Gdi32
 {
-    public const uint FLOODFILLBORDER = 0, FLOODFILLSURFACE = 1;
+    public const uint FLOODFILLBORDER = 0;
+    public const uint FLOODFILLSURFACE = 1;
 
     // ------------------------------------------------------------------ exported functions
 

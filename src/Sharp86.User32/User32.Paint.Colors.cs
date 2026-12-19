@@ -6,9 +6,20 @@ namespace Sharp86.Dlls;
 /// <summary>user32.dll: system colours, fills and edges.</summary>
 public static partial class User32
 {
-    public const int COLOR_WINDOW = 5, COLOR_WINDOWTEXT = 8, COLOR_BTNFACE = 15, COLOR_BTNSHADOW = 16,
-        COLOR_GRAYTEXT = 17, COLOR_BTNTEXT = 18, COLOR_BTNHIGHLIGHT = 20, COLOR_3DDKSHADOW = 21, COLOR_HIGHLIGHT = 13,
-        COLOR_HIGHLIGHTTEXT = 14, COLOR_ACTIVECAPTION = 2, COLOR_CAPTIONTEXT = 9, COLOR_ACTIVEBORDER = 10, COLOR_MENU = 4;
+    public const int COLOR_WINDOW = 5;
+    public const int COLOR_WINDOWTEXT = 8;
+    public const int COLOR_BTNFACE = 15;
+    public const int COLOR_BTNSHADOW = 16;
+    public const int COLOR_GRAYTEXT = 17;
+    public const int COLOR_BTNTEXT = 18;
+    public const int COLOR_BTNHIGHLIGHT = 20;
+    public const int COLOR_3DDKSHADOW = 21;
+    public const int COLOR_HIGHLIGHT = 13;
+    public const int COLOR_HIGHLIGHTTEXT = 14;
+    public const int COLOR_ACTIVECAPTION = 2;
+    public const int COLOR_CAPTIONTEXT = 9;
+    public const int COLOR_ACTIVEBORDER = 10;
+    public const int COLOR_MENU = 4;
 
     /// <summary>Windows 10 default system colours as COLORREF (0x00BBGGRR).</summary>
     public static readonly uint[] SysColors = InitSysColors();

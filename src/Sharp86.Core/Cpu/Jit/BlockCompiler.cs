@@ -26,21 +26,48 @@ sealed unsafe class BlockCompiler
     static MethodInfo M(string n) => T.GetMethod(n, All) ?? throw new MissingMethodException(n);
     static int C(string n) => Convert.ToInt32(F(n).GetRawConstantValue());
 
-    static readonly FieldInfo FR = F("R"), FEip = F("Eip"), FFs = F("FsBase"), FGs = F("GsBase");
-    static readonly FieldInfo FLop = F("_lop"), FLa = F("_la"), FLb = F("_lb"), FLc = F("_lc"), FLr = F("_lr"),
-        FLmask = F("_lmask"), FLsign = F("_lsign"), FLazy = F("_lazy"), FFv = F("_fv");
-    static readonly MethodInfo MRead8 = M("JitRead8"), MRead16 = M("JitRead16"), MRead32 = M("JitRead32"),
-        MWrite8 = M("JitWrite8"), MWrite16 = M("JitWrite16"), MWrite32 = M("JitWrite32"),
-        MShift = M("JitShift"), MIMul = M("JitIMul"), MInc = M("JitInc"), MDec = M("JitDec"),
-        MCond = M("JitCond"), MCarry = M("JitCarry"), MStep = M("JitStep"),
-        MXmmMove = M("JitXmmMove"), MXmmLoad = M("JitXmmLoad"), MXmmStore = M("JitXmmStore");
+    static readonly FieldInfo FR = F("R");
+    static readonly FieldInfo FEip = F("Eip");
+    static readonly FieldInfo FFs = F("FsBase");
+    static readonly FieldInfo FGs = F("GsBase");
+    static readonly FieldInfo FLop = F("_lop");
+    static readonly FieldInfo FLa = F("_la");
+    static readonly FieldInfo FLb = F("_lb");
+    static readonly FieldInfo FLc = F("_lc");
+    static readonly FieldInfo FLr = F("_lr");
+    static readonly FieldInfo FLmask = F("_lmask");
+    static readonly FieldInfo FLsign = F("_lsign");
+    static readonly FieldInfo FLazy = F("_lazy");
+    static readonly FieldInfo FFv = F("_fv");
+    static readonly MethodInfo MRead8 = M("JitRead8");
+    static readonly MethodInfo MRead16 = M("JitRead16");
+    static readonly MethodInfo MRead32 = M("JitRead32");
+    static readonly MethodInfo MWrite8 = M("JitWrite8");
+    static readonly MethodInfo MWrite16 = M("JitWrite16");
+    static readonly MethodInfo MWrite32 = M("JitWrite32");
+    static readonly MethodInfo MShift = M("JitShift");
+    static readonly MethodInfo MIMul = M("JitIMul");
+    static readonly MethodInfo MInc = M("JitInc");
+    static readonly MethodInfo MDec = M("JitDec");
+    static readonly MethodInfo MCond = M("JitCond");
+    static readonly MethodInfo MCarry = M("JitCarry");
+    static readonly MethodInfo MStep = M("JitStep");
+    static readonly MethodInfo MXmmMove = M("JitXmmMove");
+    static readonly MethodInfo MXmmLoad = M("JitXmmLoad");
+    static readonly MethodInfo MXmmStore = M("JitXmmStore");
     static readonly FieldInfo FXmm = F("_xmm");
-    static readonly int LAdd = C("LAdd"), LSub = C("LSub"), LLogic = C("LLogic");
+    static readonly int LAdd = C("LAdd");
+    static readonly int LSub = C("LSub");
+    static readonly int LLogic = C("LLogic");
     // Producer kinds of the recompiler only (mapped to the CPU's record by Record):
     // INC/DEC (CF kept from before, in _pc as 0/1) and "SZP" producers (shifts, IMUL): ZF/SF/PF from the result,
     // CF/OF already computed in _pc (as EFLAGS bits), AF cleared.
-    const int KInc = 10, KDec = 11, KSzp = 12;
-    const uint FlagCF = 0x1, FlagOF = 0x800, FlagsSZP = 0x4 | 0x40 | 0x80;
+    const int KInc = 10;
+    const int KDec = 11;
+    const int KSzp = 12;
+    const uint FlagCF = 0x1;
+    const uint FlagOF = 0x800;
+    const uint FlagsSZP = 0x4 | 0x40 | 0x80;
     static readonly uint AllArith = (uint)Convert.ToInt64(F("AllArith").GetRawConstantValue());
 
     readonly Memory _mem;
@@ -48,12 +75,27 @@ sealed unsafe class BlockCompiler
     List<Insn> _insns = null!;
     Dictionary<uint, int> _index = null!;
     Label[] _labels = null!;
-    bool[] _liveAfter = null!, _fastCond = null!, _fastCarry = null!;
+    bool[] _liveAfter = null!;
+    bool[] _fastCond = null!;
+    bool[] _fastCarry = null!;
     (int kind, int size, bool carry)? _pending; // producer whose lazy record was skipped (recorded on early exits)
     readonly LocalBuilder[] _r = new LocalBuilder[8];
-    LocalBuilder _regs = null!, _executed = null!, _addr = null!, _wv = null!, _rv = null!, _t0 = null!, _t1 = null!;
-    LocalBuilder _pa = null!, _pb = null!, _pc = null!, _pres = null!, _smc = null!, _l = null!;
-    int _prodKind = -1, _prodSize; // last flag producer whose operands are in _pa/_pb/_pres (-1 = unknown)
+    LocalBuilder _regs = null!;
+    LocalBuilder _executed = null!;
+    LocalBuilder _addr = null!;
+    LocalBuilder _wv = null!;
+    LocalBuilder _rv = null!;
+    LocalBuilder _t0 = null!;
+    LocalBuilder _t1 = null!;
+    LocalBuilder _pa = null!;
+    LocalBuilder _pb = null!;
+    LocalBuilder _pc = null!;
+    LocalBuilder _pres = null!;
+    LocalBuilder _smc = null!;
+    LocalBuilder _l = null!;
+    // last flag producer whose operands are in _pa/_pb/_pres (-1 = unknown)
+    int _prodKind = -1;
+    int _prodSize;
     bool _wrote;                   // the current instruction wrote memory
     int _cur;                      // index of the instruction being emitted
 
