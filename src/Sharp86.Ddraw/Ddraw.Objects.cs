@@ -17,8 +17,16 @@ public static partial class Ddraw
 
         public override void OnFinalRelease()
         {
-            if (ModeChanged) User32.SetScreenMode(1920, 1080, 32);
-            if (Current == this) Current = null;
+            if (ModeChanged)
+            {
+                User32.SetScreenMode(1920, 1080, 32);
+            }
+
+            if (Current == this)
+            {
+                Current = null;
+            }
+
             Trace("DirectDraw object released");
         }
     }
@@ -46,8 +54,16 @@ public static partial class Ddraw
 
         public override void OnFinalRelease()
         {
-            if (Owner.Primary == this) Owner.Primary = null;
-            for (var s = Next; s != null && s != this; s = s.Next) s.FreeMemory();
+            if (Owner.Primary == this)
+            {
+                Owner.Primary = null;
+            }
+
+            for (var s = Next; s != null && s != this; s = s.Next)
+            {
+                s.FreeMemory();
+            }
+
             FreeMemory();
             Trace($"surface {Width}x{Height}x{Bpp} released");
         }
@@ -59,7 +75,11 @@ public static partial class Ddraw
                 E.Handles.Close(Dc);
                 Dc = 0;
             }
-            if (OwnsMemory && Memory != 0) E.Space.Release(Memory);
+            if (OwnsMemory && Memory != 0)
+            {
+                E.Space.Release(Memory);
+            }
+
             Memory = 0;
         }
 
@@ -91,7 +111,11 @@ public static partial class Ddraw
     public static int VersionOf(uint self)
     {
         string? n = E.Com.InterfaceOf(self);
-        if (n == null) return 1;
+        if (n == null)
+        {
+            return 1;
+        }
+
         char last = n[^1];
         return char.IsAsciiDigit(last) ? last - '0' : 1;
     }

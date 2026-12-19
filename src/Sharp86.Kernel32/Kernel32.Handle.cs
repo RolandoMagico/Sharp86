@@ -31,7 +31,10 @@ public static partial class Kernel32
         }
 
         if (h == 0xFFFFFFFF || h == 0xFFFFFFFE)
+        {
             return true;
+        }
+
         return E.Handles.Close(h) || FailB(ERROR_INVALID_HANDLE);
     }
 
@@ -39,7 +42,10 @@ public static partial class Kernel32
     public static bool DuplicateHandle(uint sp, uint src, uint dp, uint pDst, uint access, bool inherit, uint options)
     {
         if (pDst != 0)
+        {
             M.Write32(pDst, src);
+        }
+
         return true;
     }
 
@@ -47,7 +53,10 @@ public static partial class Kernel32
     public static bool GetHandleInformation(uint h, uint p)
     {
         if (p != 0)
+        {
             M.Write32(p, 0);
+        }
+
         return true;
     }
 
@@ -70,13 +79,22 @@ public static partial class Kernel32
     public static bool SetStdHandle(uint n, uint h)
     {
         if (n == 0xFFFFFFF6)
+        {
             E.StdIn = h;
+        }
         else if (n == 0xFFFFFFF5)
+        {
             E.StdOut = h;
+        }
         else if (n == 0xFFFFFFF4)
+        {
             E.StdErr = h;
+        }
         else
+        {
             return FailB(ERROR_INVALID_HANDLE);
+        }
+
         return true;
     }
 }

@@ -11,7 +11,11 @@ public static partial class User32
     public static uint LoadMenuCore(uint hInst, uint name, bool wide)
     {
         var (data, size) = Res.LoadAny(hInst, ResId.FromId(PeResources.RT_MENU), Res.Id(name, wide));
-        if (data == 0) return Fail(ERROR_RESOURCE_NAME_NOT_FOUND);
+        if (data == 0)
+        {
+            return Fail(ERROR_RESOURCE_NAME_NOT_FOUND);
+        }
+
         return LoadMenuIndirectCore(data);
     }
 
@@ -19,8 +23,15 @@ public static partial class User32
     {
         ushort version = M.Read16(p), offset = M.Read16(p + 2);
         var menu = NewMenu(false);
-        if (version == 1) ParseMenuEx(p + 4 + offset, menu);
-        else ParseMenu(p + 4 + offset, menu);
+        if (version == 1)
+        {
+            ParseMenuEx(p + 4 + offset, menu);
+        }
+        else
+        {
+            ParseMenu(p + 4 + offset, menu);
+        }
+
         return menu.Handle;
     }
 
@@ -39,7 +50,11 @@ public static partial class User32
             string text = M.ReadUtf16(p);
             p += (uint)(text.Length + 1) * 2;
             var item = new MenuItem { Flags = (uint)flags & ~MF_END, Id = id, Text = text };
-            if (text.Length == 0 && id == 0 && (flags & MF_POPUP) == 0) item.Flags |= MF_SEPARATOR;
+            if (text.Length == 0 && id == 0 && (flags & MF_POPUP) == 0)
+            {
+                item.Flags |= MF_SEPARATOR;
+            }
+
             if ((flags & MF_POPUP) != 0)
             {
                 item.Sub = NewMenu(true);
@@ -47,7 +62,10 @@ public static partial class User32
                 p = ParseMenu(p, item.Sub);
             }
             menu.Items.Add(item);
-            if ((flags & MF_END) != 0) return p;
+            if ((flags & MF_END) != 0)
+            {
+                return p;
+            }
         }
     }
 
@@ -70,7 +88,10 @@ public static partial class User32
                 p = ParseMenuEx(p, item.Sub);
             }
             menu.Items.Add(item);
-            if ((resInfo & 0x80) != 0) return p;
+            if ((resInfo & 0x80) != 0)
+            {
+                return p;
+            }
         }
     }
 

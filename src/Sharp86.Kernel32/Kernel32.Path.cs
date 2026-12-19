@@ -10,7 +10,10 @@ public static partial class Kernel32
     {
         var f = E.Handles.Get<FileObject>(h);
         if (f == null || string.IsNullOrEmpty(f.HostPath))
+        {
             return Fail(ERROR_INVALID_HANDLE);
+        }
+
         string p = @"\\?\" + E.Paths.ToWin(f.HostPath);
         return wide ? OutW(p, buf, size) : OutA(p, buf, size);
     }
@@ -23,7 +26,10 @@ public static partial class Kernel32
             file
         };
         if (ext != null && !Path.HasExtension(file))
+        {
             names.Insert(0, file + ext);
+        }
+
         foreach (var d in dirs)
             foreach (var n in names)
             {
@@ -33,7 +39,10 @@ public static partial class Kernel32
                     string full = FullWinPath(win);
                     uint r = wide ? OutW(full, buf, size) : OutA(full, buf, size);
                     if (filePart != 0 && r < size)
+                    {
                         M.Write32(filePart, buf + (uint)(full.LastIndexOf('\\') + 1) * (wide ? 2u : 1u));
+                    }
+
                     return r;
                 }
             }
@@ -45,7 +54,10 @@ public static partial class Kernel32
     {
         string h = E.Paths.ToHost(w);
         if (!Directory.Exists(h))
+        {
             return FailB(ERROR_PATH_NOT_FOUND);
+        }
+
         Directory.SetCurrentDirectory(h);
         return true;
     }
@@ -54,7 +66,10 @@ public static partial class Kernel32
     {
         string host = E.Paths.ToHost(w);
         if (host is "CON" or "NUL" or "CONIN$" or "CONOUT$")
+        {
             return @"\\.\" + host;
+        }
+
         return E.Paths.ToWin(Path.GetFullPath(host));
     }
 
@@ -74,9 +89,14 @@ public static partial class Kernel32
         }
 
         if (wide)
+        {
             M.WriteUtf16(buf, name);
+        }
         else
+        {
             E.WriteAnsiString(buf, name);
+        }
+
         return n;
     }
 

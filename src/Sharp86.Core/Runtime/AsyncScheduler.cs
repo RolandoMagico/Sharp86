@@ -31,20 +31,30 @@ public sealed class AsyncScheduler(Emulator emu)
 
     public void Register(IAsyncSource source)
     {
-        if (!_sources.Contains(source)) _sources.Add(source);
+        if (!_sources.Contains(source))
+        {
+            _sources.Add(source);
+        }
     }
     public void Unregister(IAsyncSource source) => _sources.Remove(source);
 
     public void Service()
     {
-        if (_inService || _sources.Count == 0) return;
+        if (_inService || _sources.Count == 0)
+        {
+            return;
+        }
+
         IAsyncSource? due = null;
         foreach (var s in _sources) if (s.HasDueWork)
-{
-    due = s;
-    break;
-}
-        if (due == null) return;
+        {
+            due = s;
+            break;
+        }
+        if (due == null)
+        {
+            return;
+        }
 
         var cpu = emu.Cpu;
         var regs = (uint[])cpu.R.Clone();
@@ -52,7 +62,13 @@ public sealed class AsyncScheduler(Emulator emu)
         _inService = true;
         try
         {
-            foreach (var s in _sources.ToArray()) if (s.HasDueWork) s.Poll();
+            foreach (var s in _sources.ToArray())
+            {
+                if (s.HasDueWork)
+                {
+                    s.Poll();
+                }
+            }
         }
         finally
         {
@@ -70,7 +86,11 @@ public sealed class AsyncScheduler(Emulator emu)
         emu.Console.Flush();
         if (!Active)
         {
-            if (ms > 0 && ms != uint.MaxValue) Thread.Sleep((int)Math.Min(ms, int.MaxValue));
+            if (ms > 0 && ms != uint.MaxValue)
+            {
+                Thread.Sleep((int)Math.Min(ms, int.MaxValue));
+            }
+
             return;
         }
         WaitUntil(() => false, ms);
@@ -86,9 +106,17 @@ public sealed class AsyncScheduler(Emulator emu)
         while (true)
         {
             Service();
-            if (condition()) return true;
+            if (condition())
+            {
+                return true;
+            }
+
             long left = deadline - Environment.TickCount64;
-            if (left <= 0) return false;
+            if (left <= 0)
+            {
+                return false;
+            }
+
             Thread.Sleep((int)Math.Min(left, 1));
         }
     }

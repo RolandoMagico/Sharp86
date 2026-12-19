@@ -31,8 +31,16 @@ public static partial class User32
     static (ResId? id, uint next) ReadSzOrOrd(uint p)
     {
         ushort first = M.Read16(p);
-        if (first == 0) return (null, p + 2);
-        if (first == 0xFFFF) return (ResId.FromId(M.Read16(p + 2)), p + 4);
+        if (first == 0)
+        {
+            return (null, p + 2);
+        }
+
+        if (first == 0xFFFF)
+        {
+            return (ResId.FromId(M.Read16(p + 2)), p + 4);
+        }
+
         string s = M.ReadUtf16(p);
         return (new ResId(0, s), p + (uint)(s.Length + 1) * 2);
     }
@@ -120,7 +128,11 @@ public static partial class User32
             it.Class = ControlClass(icls);
             it.Title = ititle is { IsId: false } tt ? tt.Name! : "";
             ushort extra = M.Read16(p);
-            if (extra > 0) it.CreationData = p;
+            if (extra > 0)
+            {
+                it.CreationData = p;
+            }
+
             p += 2u + extra;
             t.Items.Add(it);
         }
@@ -133,7 +145,11 @@ public static partial class User32
     public static uint DialogTemplate(uint hInst, uint name, bool wide)
     {
         var (data, _) = Res.LoadAny(hInst, ResId.FromId(PeResources.RT_DIALOG), Res.Id(name, wide));
-        if (data == 0) E.LastError = ERROR_RESOURCE_NAME_NOT_FOUND;
+        if (data == 0)
+        {
+            E.LastError = ERROR_RESOURCE_NAME_NOT_FOUND;
+        }
+
         return data;
     }
 

@@ -13,7 +13,10 @@ public static partial class Shlwapi
         foreach (var seg in p.Split('\\'))
         {
             if (seg == ".")
+            {
                 continue;
+            }
+
             if (seg == ".." && parts.Count > 1)
             {
                 parts.RemoveAt(parts.Count - 1);
@@ -30,9 +33,15 @@ public static partial class Shlwapi
     {
         int i = p.LastIndexOf('\\');
         if (i < 0)
+        {
             return "";
+        }
+
         if (i == 2 && p[1] == ':')
+        {
             return p[..3];
+        }
+
         return p[..i];
     }
 
@@ -43,7 +52,10 @@ public static partial class Shlwapi
     {
         string s = A(p);
         if (!s.EndsWith('\\'))
+        {
             s += "\\";
+        }
+
         E.WriteAnsiString(p, s);
         return p + (uint)s.Length;
     }
@@ -53,7 +65,10 @@ public static partial class Shlwapi
     {
         string s = U(p);
         if (!s.EndsWith('\\'))
+        {
             s += "\\";
+        }
+
         M.WriteUtf16(p, s);
         return p + (uint)s.Length * 2;
     }
@@ -180,10 +195,21 @@ public static partial class Shlwapi
         foreach (var s in A(spec).Split(';'))
         {
             string pattern = s.Trim();
-            if (pattern.Length == 0) continue;
-            if (pattern == "*.*" || pattern == "*") return true;
+            if (pattern.Length == 0)
+            {
+                continue;
+            }
+
+            if (pattern == "*.*" || pattern == "*")
+            {
+                return true;
+            }
+
             var re = "^" + System.Text.RegularExpressions.Regex.Escape(pattern).Replace("\\*", ".*").Replace("\\?", ".") + "$";
-            if (System.Text.RegularExpressions.Regex.IsMatch(name, re, System.Text.RegularExpressions.RegexOptions.IgnoreCase)) return true;
+            if (System.Text.RegularExpressions.Regex.IsMatch(name, re, System.Text.RegularExpressions.RegexOptions.IgnoreCase))
+            {
+                return true;
+            }
         }
         return false;
     }
@@ -196,10 +222,21 @@ public static partial class Shlwapi
         foreach (var s in U(spec).Split(';'))
         {
             string pattern = s.Trim();
-            if (pattern.Length == 0) continue;
-            if (pattern == "*.*" || pattern == "*") return true;
+            if (pattern.Length == 0)
+            {
+                continue;
+            }
+
+            if (pattern == "*.*" || pattern == "*")
+            {
+                return true;
+            }
+
             var re = "^" + System.Text.RegularExpressions.Regex.Escape(pattern).Replace("\\*", ".*").Replace("\\?", ".") + "$";
-            if (System.Text.RegularExpressions.Regex.IsMatch(name, re, System.Text.RegularExpressions.RegexOptions.IgnoreCase)) return true;
+            if (System.Text.RegularExpressions.Regex.IsMatch(name, re, System.Text.RegularExpressions.RegexOptions.IgnoreCase))
+            {
+                return true;
+            }
         }
         return false;
     }
@@ -209,7 +246,9 @@ public static partial class Shlwapi
     {
         string s = U(p);
         if (s.Contains(' '))
+        {
             M.WriteUtf16(p, "\"" + s + "\"");
+        }
     }
 
     [Export]
@@ -218,7 +257,9 @@ public static partial class Shlwapi
         string s = A(p);
         int d = s.LastIndexOf('.');
         if (d > s.LastIndexOf('\\'))
+        {
             E.WriteAnsiString(p, s[..d]);
+        }
     }
 
     [Export]
@@ -227,7 +268,9 @@ public static partial class Shlwapi
         string s = U(p);
         int d = s.LastIndexOf('.');
         if (d > s.LastIndexOf('\\'))
+        {
             M.WriteUtf16(p, s[..d]);
+        }
     }
 
     [Export]
@@ -319,6 +362,8 @@ public static partial class Shlwapi
     {
         string s = U(p);
         if (s.Length > 1 && s[0] == '"' && s[^1] == '"')
+        {
             M.WriteUtf16(p, s[1..^1]);
+        }
     }
 }

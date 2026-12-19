@@ -9,7 +9,10 @@ public static partial class Msvcrt
     public static uint StaticBuf(string key, uint size)
     {
         if (!E.State.TryGetValue("crtbuf:" + key, out var p))
+        {
             E.State["crtbuf:" + key] = p = E.ProcessHeap.Alloc(size, true);
+        }
+
         return (uint)p;
     }
 
@@ -17,9 +20,15 @@ public static partial class Msvcrt
     public static uint StrTok(uint s, uint delim, ref uint state)
     {
         if (s == 0)
+        {
             s = state;
+        }
+
         if (s == 0)
+        {
             return 0;
+        }
+
         s += strspn(s, delim);
         if (M.Read8(s) == 0)
         {
@@ -63,7 +72,10 @@ public static partial class Msvcrt
     {
         int n = M.StrLen(d) + M.StrLen(s);
         if (n + 1 > size)
+        {
             return 34;
+        }
+
         strcat(d, s);
         return 0;
     }
@@ -71,26 +83,36 @@ public static partial class Msvcrt
     [Export]
     public static uint strchr(uint s, int c)
     {
-        for (uint p = s;; p++)
+        for (uint p = s; ; p++)
         {
             byte b = M.Read8(p);
             if (b == (byte)c)
+            {
                 return p;
+            }
+
             if (b == 0)
+            {
                 return 0;
+            }
         }
     }
 
     [Export]
     public static int strcmp(uint a, uint b)
     {
-        for (uint i = 0;; i++)
+        for (uint i = 0; ; i++)
         {
             int x = M.Read8(a + i), y = M.Read8(b + i);
             if (x != y)
+            {
                 return x < y ? -1 : 1;
+            }
+
             if (x == 0)
+            {
                 return 0;
+            }
         }
     }
 
@@ -111,7 +133,10 @@ public static partial class Msvcrt
         if (n + 1 > size)
         {
             if (size > 0)
+            {
                 M.Write8(d, 0);
+            }
+
             return 34;
         }
 
@@ -128,7 +153,10 @@ public static partial class Msvcrt
         {
             byte b = M.Read8(s + n);
             if (b == 0 || Array.IndexOf(st, b) >= 0)
+            {
                 return n;
+            }
+
             n++;
         }
     }
@@ -159,7 +187,10 @@ public static partial class Msvcrt
         {
             byte b = M.Read8(s + i);
             if (b == 0)
+            {
                 break;
+            }
+
             M.Write8(e + i, b);
         }
 
@@ -181,9 +212,14 @@ public static partial class Msvcrt
         {
             int x = M.Read8(a + i), y = M.Read8(b + i);
             if (x != y)
+            {
                 return x < y ? -1 : 1;
+            }
+
             if (x == 0)
+            {
                 return 0;
+            }
         }
 
         return 0;
@@ -198,11 +234,16 @@ public static partial class Msvcrt
             byte b = M.Read8(s + i);
             M.Write8(d + i, b);
             if (b == 0)
+            {
                 break;
+            }
         }
 
         for (; i < n; i++)
+        {
             M.Write8(d + i, 0);
+        }
+
         return d;
     }
 
@@ -220,7 +261,10 @@ public static partial class Msvcrt
     {
         uint n = 0;
         while (n < max && M.Read8(s + n) != 0)
+        {
             n++;
+        }
+
         return n;
     }
 
@@ -228,13 +272,18 @@ public static partial class Msvcrt
     public static uint strpbrk(uint s, uint set)
     {
         var st = M.ReadBytes(set, M.StrLen(set));
-        for (uint p = s;; p++)
+        for (uint p = s; ; p++)
         {
             byte b = M.Read8(p);
             if (b == 0)
+            {
                 return 0;
+            }
+
             if (Array.IndexOf(st, b) >= 0)
+            {
                 return p;
+            }
         }
     }
 
@@ -242,13 +291,18 @@ public static partial class Msvcrt
     public static uint strrchr(uint s, int c)
     {
         uint r = 0;
-        for (uint p = s;; p++)
+        for (uint p = s; ; p++)
         {
             byte b = M.Read8(p);
             if (b == (byte)c)
+            {
                 r = p;
+            }
+
             if (b == 0)
+            {
                 return r;
+            }
         }
     }
 
@@ -261,7 +315,10 @@ public static partial class Msvcrt
         {
             byte b = M.Read8(s + n);
             if (b == 0 || Array.IndexOf(st, b) < 0)
+            {
                 return n;
+            }
+
             n++;
         }
     }
@@ -292,7 +349,10 @@ public static partial class Msvcrt
     {
         uint len = strlen(s);
         if (n > len)
+        {
             strcpy(d, s);
+        }
+
         return len;
     }
 
@@ -300,7 +360,10 @@ public static partial class Msvcrt
     public static uint _strdup(uint s)
     {
         if (s == 0)
+        {
             return 0;
+        }
+
         int n = M.StrLen(s);
         uint p = malloc((uint)n + 1);
         M.Copy(p, s, (uint)n + 1);
@@ -319,13 +382,18 @@ public static partial class Msvcrt
     [Export("_stricmp"), Export("_strcmpi"), Export("stricmp"), Export("strcmpi"), Export("_stricmp_l")]
     public static int _stricmp(uint a, uint b)
     {
-        for (uint i = 0;; i++)
+        for (uint i = 0; ; i++)
         {
             int x = ToLowerC(M.Read8(a + i)), y = ToLowerC(M.Read8(b + i));
             if (x != y)
+            {
                 return x - y;
+            }
+
             if (x == 0)
+            {
                 return 0;
+            }
         }
     }
 
@@ -335,11 +403,14 @@ public static partial class Msvcrt
     [Export]
     public static uint _strlwr(uint s)
     {
-        for (uint p = s;; p++)
+        for (uint p = s; ; p++)
         {
             byte b = M.Read8(p);
             if (b == 0)
+            {
                 return s;
+            }
+
             M.Write8(p, (byte)ToLowerC(b));
         }
     }
@@ -358,9 +429,14 @@ public static partial class Msvcrt
         {
             int x = ToLowerC(M.Read8(a + i)), y = ToLowerC(M.Read8(b + i));
             if (x != y)
+            {
                 return x - y;
+            }
+
             if (x == 0)
+            {
                 return 0;
+            }
         }
 
         return 0;
@@ -392,11 +468,14 @@ public static partial class Msvcrt
     [Export]
     public static uint _strupr(uint s)
     {
-        for (uint p = s;; p++)
+        for (uint p = s; ; p++)
         {
             byte b = M.Read8(p);
             if (b == 0)
+            {
                 return s;
+            }
+
             M.Write8(p, (byte)ToUpperC(b));
         }
     }

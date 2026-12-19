@@ -19,8 +19,16 @@ public sealed class HandleTable
     public T? Get<T>(uint h) where T : class => Get(h) as T;
     public bool Close(uint h)
     {
-        if (!_map.Remove(h, out var o)) return false;
-        if (o is FileObject f && f.Console == null) f.Stream?.Dispose();
+        if (!_map.Remove(h, out var o))
+        {
+            return false;
+        }
+
+        if (o is FileObject f && f.Console == null)
+        {
+            f.Stream?.Dispose();
+        }
+
         return true;
     }
 }
@@ -131,12 +139,19 @@ public sealed class ConsoleIO
             return;
         }
         _outBuf.Write(bytes);
-        if (s.Contains('\n') || _outBuf.Length > 8192) Flush();
+        if (s.Contains('\n') || _outBuf.Length > 8192)
+        {
+            Flush();
+        }
     }
 
     public void Flush()
     {
-        if (_outBuf.Length == 0) return;
+        if (_outBuf.Length == 0)
+        {
+            return;
+        }
+
         _out.Write(_outBuf.GetBuffer(), 0, (int)_outBuf.Length);
         _out.Flush();
         _outBuf.SetLength(0);
@@ -153,30 +168,51 @@ public sealed class ConsoleIO
             while ((b = _in.ReadByte()) >= 0)
             {
                 line.Add((byte)b);
-                if (b == '\n') break;
+                if (b == '\n')
+                {
+                    break;
+                }
             }
             if (b < 0 && line.Count == 0) InputEof = true;
             else
             {
                 string text = Encoding.UTF8.GetString(line.ToArray());
-                if (crlf && text.EndsWith('\n') && !text.EndsWith("\r\n")) text = text[..^1] + "\r\n";
-                foreach (var x in Enc(_inputCp).GetBytes(text)) _pendingInput.Enqueue(x);
+                if (crlf && text.EndsWith('\n') && !text.EndsWith("\r\n"))
+                {
+                    text = text[..^1] + "\r\n";
+                }
+
+                foreach (var x in Enc(_inputCp).GetBytes(text))
+                {
+                    _pendingInput.Enqueue(x);
+                }
             }
         }
         int n = 0;
-        while (n < buffer.Length && _pendingInput.Count > 0) buffer[n++] = _pendingInput.Dequeue();
+        while (n < buffer.Length && _pendingInput.Count > 0)
+        {
+            buffer[n++] = _pendingInput.Dequeue();
+        }
+
         return n;
     }
 
     public void SetAttributes(ushort attr)
     {
         Attributes = attr;
-        if (Console.IsOutputRedirected) return;
+        if (Console.IsOutputRedirected)
+        {
+            return;
+        }
+
         int[] map = [0, 4, 2, 6, 1, 5, 3, 7]; // Windows BGR -> ANSI RGB
         int fg = map[attr & 7], bg = map[(attr >> 4) & 7];
         bool bright = (attr & 8) != 0, bgBright = (attr & 0x80) != 0;
         WriteText(false, $"\u001b[0;{(bright ? 90 : 30) + fg};{(bgBright ? 100 : 40) + bg}m");
-        if (attr == 0x07) WriteText(false, "\u001b[0m");
+        if (attr == 0x07)
+        {
+            WriteText(false, "\u001b[0m");
+        }
     }
 }
 
@@ -193,16 +229,30 @@ public sealed class PathMapper
         CDrive = Path.GetFullPath(cDrive);
         Directory.CreateDirectory(CDrive);
         foreach (var d in new[] { "windows/system32", "windows/temp", "users/public", "Program Files" })
+        {
             Directory.CreateDirectory(Path.Combine(CDrive, d));
+        }
     }
 
     public string ToHost(string win)
     {
-        if (string.IsNullOrEmpty(win)) return win;
+        if (string.IsNullOrEmpty(win))
+        {
+            return win;
+        }
+
         string s = win.Replace('\\', '/');
-        if (s.StartsWith("//?/") || s.StartsWith("//./")) s = s[4..];
+        if (s.StartsWith("//?/") || s.StartsWith("//./"))
+        {
+            s = s[4..];
+        }
+
         string upper = s.ToUpperInvariant();
-        if (upper is "CON" or "CONOUT$" or "CONIN$" or "NUL") return upper;
+        if (upper is "CON" or "CONOUT$" or "CONIN$" or "NUL")
+        {
+            return upper;
+        }
+
         if (s.Length >= 2 && s[1] == ':')
         {
             char drive = char.ToUpperInvariant(s[0]);
@@ -222,13 +272,24 @@ public sealed class PathMapper
     /// <summary>Windows is case-insensitive; on case-sensitive volumes the existing name is looked up.</summary>
     static string FixCase(string path)
     {
-        if (File.Exists(path) || Directory.Exists(path)) return path;
+        if (File.Exists(path) || Directory.Exists(path))
+        {
+            return path;
+        }
+
         string? dir = Path.GetDirectoryName(path);
         string name = Path.GetFileName(path);
-        if (string.IsNullOrEmpty(name)) return path;
+        if (string.IsNullOrEmpty(name))
+        {
+            return path;
+        }
         // a relative path with a single component ("Graphics") is looked up in the current directory
         bool relativeTop = string.IsNullOrEmpty(dir);
-        if (!relativeTop) dir = FixCase(dir!);
+        if (!relativeTop)
+        {
+            dir = FixCase(dir!);
+        }
+
         string searchDir = relativeTop ? "." : dir!;
         if (Directory.Exists(searchDir))
         {
@@ -237,9 +298,13 @@ public sealed class PathMapper
                 var match = Directory.EnumerateFileSystemEntries(searchDir)
                     .Select(Path.GetFileName)
                     .FirstOrDefault(e => string.Equals(e, name, StringComparison.OrdinalIgnoreCase));
-                if (match != null) return relativeTop ? match : Path.Combine(dir!, match);
+                if (match != null)
+                {
+                    return relativeTop ? match : Path.Combine(dir!, match);
+                }
             }
-            catch (IOException) { } catch (UnauthorizedAccessException) { }
+            catch (IOException) { }
+            catch (UnauthorizedAccessException) { }
         }
         return relativeTop ? path : Path.Combine(dir!, name);
     }

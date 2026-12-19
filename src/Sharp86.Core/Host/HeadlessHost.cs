@@ -27,8 +27,16 @@ public sealed class HeadlessAudio(bool useAfplay) : IHostAudio
 
     public bool PlayWave(byte[] wav, bool loop, bool wait)
     {
-        if (wav.Length < 12 || wav[0] != 'R' || wav[1] != 'I' || wav[2] != 'F' || wav[3] != 'F') return false;
-        if (!useAfplay) return true;
+        if (wav.Length < 12 || wav[0] != 'R' || wav[1] != 'I' || wav[2] != 'F' || wav[3] != 'F')
+        {
+            return false;
+        }
+
+        if (!useAfplay)
+        {
+            return true;
+        }
+
         string file = Path.Combine(Path.GetTempPath(), $"sharp86-sound-{Environment.ProcessId}-{Guid.NewGuid():N}.wav");
         File.WriteAllBytes(file, wav);
         return PlayFile(file, loop, wait, deleteAfterwards: true);
@@ -46,8 +54,16 @@ public sealed class HeadlessAudio(bool useAfplay) : IHostAudio
             ".default" or "systemdefault" or "" => "Tink",
             _ => "",
         };
-        if (name.Length == 0) return false;
-        if (!useAfplay) return true;
+        if (name.Length == 0)
+        {
+            return false;
+        }
+
+        if (!useAfplay)
+        {
+            return true;
+        }
+
         string file = $"/System/Library/Sounds/{name}.aiff";
         return File.Exists(file) && PlayFile(file, false, wait, deleteAfterwards: false);
     }
@@ -56,14 +72,18 @@ public sealed class HeadlessAudio(bool useAfplay) : IHostAudio
     {
         StopSound();
         var cts = new CancellationTokenSource();
-        lock (_lock) _loop = cts;
+        lock (_lock)
+        {
+            _loop = cts;
+        }
+
         void Cleanup()
         {
             if (deleteAfterwards) try
-{
-    File.Delete(file);
-}
-catch { }
+                {
+                    File.Delete(file);
+                }
+                catch { }
         }
         Process? Start()
         {
@@ -72,7 +92,11 @@ catch { }
                 var psi = new ProcessStartInfo("afplay") { UseShellExecute = false, RedirectStandardError = true };
                 psi.ArgumentList.Add(file);
                 var p = Process.Start(psi);
-                lock (_lock) _current = p;
+                lock (_lock)
+                {
+                    _current = p;
+                }
+
                 return p;
             }
             catch
@@ -100,7 +124,11 @@ catch { }
             {
                 p.WaitForExit();
                 p.Dispose();
-                if (!loop || cts.IsCancellationRequested) break;
+                if (!loop || cts.IsCancellationRequested)
+                {
+                    break;
+                }
+
                 p = Start();
             }
             Cleanup();
@@ -115,7 +143,10 @@ catch { }
             _loop?.Cancel();
             try
             {
-                if (_current is { HasExited: false }) _current.Kill();
+                if (_current is { HasExited: false })
+                {
+                    _current.Kill();
+                }
             }
             catch { }
             _current = null;
@@ -138,9 +169,16 @@ public sealed class TimedNullStream(AudioFormat format) : IAudioStream
     {
         get
         {
-            if (!_clock.IsRunning) return _playedBase;
+            if (!_clock.IsRunning)
+            {
+                return _playedBase;
+            }
+
             long played = _playedBase + (long)(_clock.Elapsed.TotalSeconds * Format.BytesPerSecond);
-            if (played < _submitted) return played;
+            if (played < _submitted)
+            {
+                return played;
+            }
             // Underrun: everything has been played, the clock stops until new data arrives
             _clock.Reset();
             _playedBase = _submitted;
@@ -169,7 +207,10 @@ public sealed class TimedNullStream(AudioFormat format) : IAudioStream
     public void Resume()
     {
         _paused = false;
-        if (_submitted > _playedBase) _clock.Restart();
+        if (_submitted > _playedBase)
+        {
+            _clock.Restart();
+        }
     }
 
     public void Reset()

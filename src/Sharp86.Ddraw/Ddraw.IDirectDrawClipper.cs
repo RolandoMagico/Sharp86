@@ -11,7 +11,11 @@ public static partial class Ddraw
     public static uint IDirectDrawClipper_GetClipList(uint self, uint rect, uint rgnData, uint pSize)
     {
         var c = Clip(self);
-        if (c == null || pSize == 0) return DDERR_INVALIDPARAMS;
+        if (c == null || pSize == 0)
+        {
+            return DDERR_INVALIDPARAMS;
+        }
+
         Gdi32.GdiRect[] rects;
         if (c.ClipList != null) rects = c.ClipList;
         else if (User32.Win(c.Hwnd) is { } w)
@@ -43,7 +47,11 @@ public static partial class Ddraw
         M.Write32(rgnData + 12, (uint)rects.Length * 16);
         var bound = rects.Length == 0 ? default : new Gdi32.GdiRect(rects.Min(r => r.Left), rects.Min(r => r.Top), rects.Max(r => r.Right), rects.Max(r => r.Bottom));
         Gdi32.WriteRect(rgnData + 16, bound);
-        for (int i = 0; i < rects.Length; i++) Gdi32.WriteRect(rgnData + 32 + (uint)i * 16, rects[i]);
+        for (int i = 0; i < rects.Length; i++)
+        {
+            Gdi32.WriteRect(rgnData + 32 + (uint)i * 16, rects[i]);
+        }
+
         return DD_OK;
     }
 
@@ -51,7 +59,11 @@ public static partial class Ddraw
     [ComMethod("IDirectDrawClipper", "GetHWnd")]
     public static uint IDirectDrawClipper_GetHWnd(uint self, uint pHwnd)
     {
-        if (pHwnd != 0) M.Write32(pHwnd, Clip(self)?.Hwnd ?? 0);
+        if (pHwnd != 0)
+        {
+            M.Write32(pHwnd, Clip(self)?.Hwnd ?? 0);
+        }
+
         return DD_OK;
     }
 
@@ -63,7 +75,11 @@ public static partial class Ddraw
     [ComMethod("IDirectDrawClipper", "IsClipListChanged")]
     public static uint IDirectDrawClipper_IsClipListChanged(uint self, uint pChanged)
     {
-        if (pChanged != 0) M.Write32(pChanged, 0);
+        if (pChanged != 0)
+        {
+            M.Write32(pChanged, 0);
+        }
+
         return DD_OK;
     }
 
@@ -72,8 +88,16 @@ public static partial class Ddraw
     public static uint IDirectDrawClipper_SetClipList(uint self, uint rgnData, uint flags)
     {
         var c = Clip(self);
-        if (c == null) return DDERR_INVALIDOBJECT;
-        if (c.Hwnd != 0) return 0x887600D1; // DDERR_CLIPPERISUSINGHWND
+        if (c == null)
+        {
+            return DDERR_INVALIDOBJECT;
+        }
+
+        if (c.Hwnd != 0)
+        {
+            return 0x887600D1; // DDERR_CLIPPERISUSINGHWND
+        }
+
         if (rgnData == 0)
         {
             c.ClipList = null;
@@ -89,7 +113,11 @@ public static partial class Ddraw
     public static uint IDirectDrawClipper_SetHWnd(uint self, uint flags, uint hwnd)
     {
         var c = Clip(self);
-        if (c == null) return DDERR_INVALIDOBJECT;
+        if (c == null)
+        {
+            return DDERR_INVALIDOBJECT;
+        }
+
         c.Hwnd = hwnd;
         c.ClipList = null;
         return DD_OK;

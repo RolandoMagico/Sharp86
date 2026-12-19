@@ -22,18 +22,35 @@ public sealed partial class X86Cpu
     void LoadSrc(Span<byte> buf, int bytes)
     {
         buf.Clear();
-        if (_eIsReg) Xmm(_rm).CopyTo(buf);
-        else Mem.Read(_ea, buf[..bytes]);
+        if (_eIsReg)
+        {
+            Xmm(_rm).CopyTo(buf);
+        }
+        else
+        {
+            Mem.Read(_ea, buf[..bytes]);
+        }
     }
 
     void StoreDst(ReadOnlySpan<byte> v, int bytes)
     {
-        if (_eIsReg) v.CopyTo(Xmm(_rm)); else Mem.Write(_ea, v[..bytes]);
+        if (_eIsReg)
+        {
+            v.CopyTo(Xmm(_rm));
+        }
+        else
+        {
+            Mem.Write(_ea, v[..bytes]);
+        }
     }
 
     int CvtRound(double v, bool truncate)
     {
-        if (double.IsNaN(v)) return int.MinValue;
+        if (double.IsNaN(v))
+        {
+            return int.MinValue;
+        }
+
         double r = truncate ? Math.Truncate(v) : ((Mxcsr >> 13) & 3) switch
         {
             0 => Math.Round(v, MidpointRounding.ToEven),
@@ -41,7 +58,11 @@ public sealed partial class X86Cpu
             2 => Math.Ceiling(v),
             _ => Math.Truncate(v),
         };
-        if (r < int.MinValue || r > int.MaxValue) return int.MinValue;
+        if (r < int.MinValue || r > int.MaxValue)
+        {
+            return int.MinValue;
+        }
+
         return (int)r;
     }
 
@@ -81,19 +102,21 @@ public sealed partial class X86Cpu
                 DecodeModRM();
                 if (pF3)
                 {
-                    if (_eIsReg) Xmm(_rm)[..4].CopyTo(Xmm(_reg)); else
-{
-    LoadSrc(s, 4);
-    s.CopyTo(Xmm(_reg));
-}
+                    if (_eIsReg) Xmm(_rm)[..4].CopyTo(Xmm(_reg));
+                    else
+                    {
+                        LoadSrc(s, 4);
+                        s.CopyTo(Xmm(_reg));
+                    }
                 }
                 else if (pF2)
                 {
-                    if (_eIsReg) Xmm(_rm)[..8].CopyTo(Xmm(_reg)); else
-{
-    LoadSrc(s, 8);
-    s.CopyTo(Xmm(_reg));
-}
+                    if (_eIsReg) Xmm(_rm)[..8].CopyTo(Xmm(_reg));
+                    else
+                    {
+                        LoadSrc(s, 8);
+                        s.CopyTo(Xmm(_reg));
+                    }
                 }
                 else
                 {
@@ -105,221 +128,314 @@ public sealed partial class X86Cpu
                 DecodeModRM();
                 if (pF3)
                 {
-                    if (_eIsReg) Xmm(_reg)[..4].CopyTo(Xmm(_rm)); else Mem.Write(_ea, Xmm(_reg)[..4]);
+                    if (_eIsReg)
+                    {
+                        Xmm(_reg)[..4].CopyTo(Xmm(_rm));
+                    }
+                    else
+                    {
+                        Mem.Write(_ea, Xmm(_reg)[..4]);
+                    }
                 }
                 else if (pF2)
                 {
-                    if (_eIsReg) Xmm(_reg)[..8].CopyTo(Xmm(_rm)); else Mem.Write(_ea, Xmm(_reg)[..8]);
+                    if (_eIsReg)
+                    {
+                        Xmm(_reg)[..8].CopyTo(Xmm(_rm));
+                    }
+                    else
+                    {
+                        Mem.Write(_ea, Xmm(_reg)[..8]);
+                    }
                 }
                 else StoreDst(Xmm(_reg), 16);
                 return true;
             case 0x12: // MOVLPS/MOVLPD/MOVHLPS
                 DecodeModRM();
-                if (pF2 || pF3) return false;
-                if (_eIsReg) Xmm(_rm).Slice(8, 8).CopyTo(Xmm(_reg)[..8]);
-                else Mem.Read(_ea, Xmm(_reg)[..8]);
+                if (pF2 || pF3)
+                {
+                    return false;
+                }
+
+                if (_eIsReg)
+                {
+                    Xmm(_rm).Slice(8, 8).CopyTo(Xmm(_reg)[..8]);
+                }
+                else
+                {
+                    Mem.Read(_ea, Xmm(_reg)[..8]);
+                }
+
                 return true;
             case 0x13: DecodeModRM(); RequireMem(); Mem.Write(_ea, Xmm(_reg)[..8]); return true;
             case 0x16: // MOVHPS/MOVHPD/MOVLHPS
                 DecodeModRM();
-                if (pF2 || pF3) return false;
-                if (_eIsReg) Xmm(_rm)[..8].CopyTo(Xmm(_reg).Slice(8, 8));
-                else Mem.Read(_ea, Xmm(_reg).Slice(8, 8));
+                if (pF2 || pF3)
+                {
+                    return false;
+                }
+
+                if (_eIsReg)
+                {
+                    Xmm(_rm)[..8].CopyTo(Xmm(_reg).Slice(8, 8));
+                }
+                else
+                {
+                    Mem.Read(_ea, Xmm(_reg).Slice(8, 8));
+                }
+
                 return true;
             case 0x17: DecodeModRM(); RequireMem(); Mem.Write(_ea, Xmm(_reg).Slice(8, 8)); return true;
-            case 0x14: case 0x15: // UNPCKL/H PS/PD
-            {
-                DecodeModRM();
-                LoadSrc(s, 16);
-                var d = Xmm(_reg);
-                d.CopyTo(t);
-                if (p66)
+            case 0x14:
+            case 0x15: // UNPCKL/H PS/PD
                 {
-                    var td = U64(t);
-                    var sd = U64(s);
-                    var dd = U64(d);
-                    if (op == 0x14)
+                    DecodeModRM();
+                    LoadSrc(s, 16);
+                    var d = Xmm(_reg);
+                    d.CopyTo(t);
+                    if (p66)
                     {
-                        dd[0] = td[0];
-                        dd[1] = sd[0];
+                        var td = U64(t);
+                        var sd = U64(s);
+                        var dd = U64(d);
+                        if (op == 0x14)
+                        {
+                            dd[0] = td[0];
+                            dd[1] = sd[0];
+                        }
+                        else
+                        {
+                            dd[0] = td[1];
+                            dd[1] = sd[1];
+                        }
                     }
                     else
                     {
-                        dd[0] = td[1];
-                        dd[1] = sd[1];
+                        var td = U32(t);
+                        var sd = U32(s);
+                        var dd = U32(d);
+                        int o = op == 0x14 ? 0 : 2;
+                        dd[0] = td[o];
+                        dd[1] = sd[o];
+                        dd[2] = td[o + 1];
+                        dd[3] = sd[o + 1];
                     }
+                    return true;
                 }
-                else
-                {
-                    var td = U32(t);
-                    var sd = U32(s);
-                    var dd = U32(d);
-                    int o = op == 0x14 ? 0 : 2;
-                    dd[0] = td[o];
-                    dd[1] = sd[o];
-                    dd[2] = td[o + 1];
-                    dd[3] = sd[o + 1];
-                }
-                return true;
-            }
             case 0x28: DecodeModRM(); LoadSrc(s, 16); s.CopyTo(Xmm(_reg)); return true;
             case 0x29: case 0x2B: DecodeModRM(); StoreDst(Xmm(_reg), 16); return true;
             case 0x2A: // CVTSI2SS / CVTSI2SD
-            {
-                DecodeModRM();
-                if (!pF3 && !pF2) return false;
-                int v = (int)ReadE(4);
-                if (pF3) F(Xmm(_reg))[0] = v; else D(Xmm(_reg))[0] = v;
-                return true;
-            }
-            case 0x2C: case 0x2D: // CVT(T)SS2SI / CVT(T)SD2SI
-            {
-                DecodeModRM();
-                if (!pF3 && !pF2) return false;
-                LoadSrc(s, pF3 ? 4 : 8);
-                double v = pF3 ? F(s)[0] : D(s)[0];
-                R[_reg] = (uint)CvtRound(v, op == 0x2C);
-                return true;
-            }
-            case 0x2E: case 0x2F: // (U)COMISS / (U)COMISD
-            {
-                DecodeModRM();
-                LoadSrc(s, p66 ? 8 : 4);
-                double a = p66 ? D(Xmm(_reg))[0] : F(Xmm(_reg))[0];
-                double b = p66 ? D(s)[0] : F(s)[0];
-                FCompareEflags(a, b);
-                return true;
-            }
+                {
+                    DecodeModRM();
+                    if (!pF3 && !pF2)
+                    {
+                        return false;
+                    }
+
+                    int v = (int)ReadE(4);
+                    if (pF3)
+                    {
+                        F(Xmm(_reg))[0] = v;
+                    }
+                    else
+                    {
+                        D(Xmm(_reg))[0] = v;
+                    }
+
+                    return true;
+                }
+            case 0x2C:
+            case 0x2D: // CVT(T)SS2SI / CVT(T)SD2SI
+                {
+                    DecodeModRM();
+                    if (!pF3 && !pF2)
+                    {
+                        return false;
+                    }
+
+                    LoadSrc(s, pF3 ? 4 : 8);
+                    double v = pF3 ? F(s)[0] : D(s)[0];
+                    R[_reg] = (uint)CvtRound(v, op == 0x2C);
+                    return true;
+                }
+            case 0x2E:
+            case 0x2F: // (U)COMISS / (U)COMISD
+                {
+                    DecodeModRM();
+                    LoadSrc(s, p66 ? 8 : 4);
+                    double a = p66 ? D(Xmm(_reg))[0] : F(Xmm(_reg))[0];
+                    double b = p66 ? D(s)[0] : F(s)[0];
+                    FCompareEflags(a, b);
+                    return true;
+                }
             case 0x50: // MOVMSKPS/PD
-            {
-                DecodeModRM();
-                var x = Xmm(_rm);
-                uint m = 0;
-                if (p66)
                 {
-                    var q = U64(x);
-                    m = (uint)((q[0] >> 63) | ((q[1] >> 63) << 1));
+                    DecodeModRM();
+                    var x = Xmm(_rm);
+                    uint m = 0;
+                    if (p66)
+                    {
+                        var q = U64(x);
+                        m = (uint)((q[0] >> 63) | ((q[1] >> 63) << 1));
+                    }
+                    else
+                    {
+                        var u = U32(x);
+                        for (int i = 0; i < 4; i++)
+                        {
+                            m |= (u[i] >> 31) << i;
+                        }
+                    }
+                    R[_reg] = m;
+                    return true;
                 }
-                else
+            case 0x51:
+            case 0x52:
+            case 0x53:
                 {
-                    var u = U32(x);
-                    for (int i = 0; i < 4; i++) m |= (u[i] >> 31) << i;
+                    DecodeModRM();
+                    Func<double, double> fn = op == 0x51 ? Math.Sqrt : op == 0x52 ? v => 1 / Math.Sqrt(v) : v => 1 / v;
+                    bool dbl = p66 || pF2;
+                    bool scalar = pF2 || pF3;
+                    LoadSrc(s, scalar ? (dbl ? 8 : 4) : 16);
+                    var d = Xmm(_reg);
+                    if (dbl)
+                    {
+                        int n = scalar ? 1 : 2;
+                        for (int i = 0; i < n; i++)
+                        {
+                            D(d)[i] = fn(D(s)[i]);
+                        }
+                    }
+                    else
+                    {
+                        int n = scalar ? 1 : 4;
+                        for (int i = 0; i < n; i++)
+                        {
+                            F(d)[i] = (float)fn(F(s)[i]);
+                        }
+                    }
+                    return true;
                 }
-                R[_reg] = m;
-                return true;
-            }
-            case 0x51: case 0x52: case 0x53:
-            {
-                DecodeModRM();
-                Func<double, double> fn = op == 0x51 ? Math.Sqrt : op == 0x52 ? v => 1 / Math.Sqrt(v) : v => 1 / v;
-                bool dbl = p66 || pF2;
-                bool scalar = pF2 || pF3;
-                LoadSrc(s, scalar ? (dbl ? 8 : 4) : 16);
-                var d = Xmm(_reg);
-                if (dbl)
+            case 0x54:
+            case 0x55:
+            case 0x56:
+            case 0x57:
                 {
-                    int n = scalar ? 1 : 2;
-                    for (int i = 0; i < n; i++) D(d)[i] = fn(D(s)[i]);
-                }
-                else
-                {
-                    int n = scalar ? 1 : 4;
-                    for (int i = 0; i < n; i++) F(d)[i] = (float)fn(F(s)[i]);
-                }
-                return true;
-            }
-            case 0x54: case 0x55: case 0x56: case 0x57:
-            {
-                DecodeModRM();
-                LoadSrc(s, 16);
-                var d = U64(Xmm(_reg));
-                var sv = U64(s);
-                for (int i = 0; i < 2; i++)
-                    d[i] = op switch { 0x54 => d[i] & sv[i], 0x55 => ~d[i] & sv[i], 0x56 => d[i] | sv[i], _ => d[i] ^ sv[i] };
-                return true;
-            }
-            case 0x58: case 0x59: case 0x5C: case 0x5D: case 0x5E: case 0x5F:
-            {
-                DecodeModRM();
-                bool dbl = p66 || pF2, scalar = pF2 || pF3;
-                LoadSrc(s, scalar ? (dbl ? 8 : 4) : 16);
-                var d = Xmm(_reg);
-                if (dbl)
-                {
-                    var dd = D(d);
-                    var sd = D(s);
-                    int n = scalar ? 1 : 2;
-                    for (int i = 0; i < n; i++) dd[i] = FArith(op, dd[i], sd[i]);
-                }
-                else
-                {
-                    var df = F(d);
-                    var sf = F(s);
-                    int n = scalar ? 1 : 4;
-                    for (int i = 0; i < n; i++) df[i] = (float)FArith(op, df[i], sf[i]);
-                }
-                return true;
-            }
-            case 0x5A:
-            {
-                DecodeModRM();
-                var d = Xmm(_reg);
-                if (pF3)
-                {
-                    LoadSrc(s, 4);
-                    D(d)[0] = F(s)[0];
-                }
-                else if (pF2)
-                {
-                    LoadSrc(s, 8);
-                    F(d)[0] = (float)D(s)[0];
-                }
-                else if (p66)
-                {
+                    DecodeModRM();
                     LoadSrc(s, 16);
-                    var sd = D(s);
-                    var df = F(d);
-                    df[0] = (float)sd[0];
-                    df[1] = (float)sd[1];
-                    U64(d)[1] = 0;
+                    var d = U64(Xmm(_reg));
+                    var sv = U64(s);
+                    for (int i = 0; i < 2; i++)
+                    {
+                        d[i] = op switch { 0x54 => d[i] & sv[i], 0x55 => ~d[i] & sv[i], 0x56 => d[i] | sv[i], _ => d[i] ^ sv[i] };
+                    }
+
+                    return true;
                 }
-                else
+            case 0x58:
+            case 0x59:
+            case 0x5C:
+            case 0x5D:
+            case 0x5E:
+            case 0x5F:
                 {
-                    LoadSrc(s, 8);
-                    var sf = F(s);
-                    var dd = D(d);
-                    dd[0] = sf[0];
-                    dd[1] = sf[1];
+                    DecodeModRM();
+                    bool dbl = p66 || pF2, scalar = pF2 || pF3;
+                    LoadSrc(s, scalar ? (dbl ? 8 : 4) : 16);
+                    var d = Xmm(_reg);
+                    if (dbl)
+                    {
+                        var dd = D(d);
+                        var sd = D(s);
+                        int n = scalar ? 1 : 2;
+                        for (int i = 0; i < n; i++)
+                        {
+                            dd[i] = FArith(op, dd[i], sd[i]);
+                        }
+                    }
+                    else
+                    {
+                        var df = F(d);
+                        var sf = F(s);
+                        int n = scalar ? 1 : 4;
+                        for (int i = 0; i < n; i++)
+                        {
+                            df[i] = (float)FArith(op, df[i], sf[i]);
+                        }
+                    }
+                    return true;
                 }
-                return true;
-            }
+            case 0x5A:
+                {
+                    DecodeModRM();
+                    var d = Xmm(_reg);
+                    if (pF3)
+                    {
+                        LoadSrc(s, 4);
+                        D(d)[0] = F(s)[0];
+                    }
+                    else if (pF2)
+                    {
+                        LoadSrc(s, 8);
+                        F(d)[0] = (float)D(s)[0];
+                    }
+                    else if (p66)
+                    {
+                        LoadSrc(s, 16);
+                        var sd = D(s);
+                        var df = F(d);
+                        df[0] = (float)sd[0];
+                        df[1] = (float)sd[1];
+                        U64(d)[1] = 0;
+                    }
+                    else
+                    {
+                        LoadSrc(s, 8);
+                        var sf = F(s);
+                        var dd = D(d);
+                        dd[0] = sf[0];
+                        dd[1] = sf[1];
+                    }
+                    return true;
+                }
             case 0x5B:
-            {
-                DecodeModRM();
-                LoadSrc(s, 16);
-                var d = Xmm(_reg);
-                if (!p66 && !pF3)
                 {
-                    var si = I32(s);
-                    var df = F(d);
-                    for (int i = 0; i < 4; i++) df[i] = si[i];
+                    DecodeModRM();
+                    LoadSrc(s, 16);
+                    var d = Xmm(_reg);
+                    if (!p66 && !pF3)
+                    {
+                        var si = I32(s);
+                        var df = F(d);
+                        for (int i = 0; i < 4; i++)
+                        {
+                            df[i] = si[i];
+                        }
+                    }
+                    else
+                    {
+                        var sf = F(s);
+                        var di = I32(d);
+                        for (int i = 0; i < 4; i++)
+                        {
+                            di[i] = CvtRound(sf[i], pF3);
+                        }
+                    }
+                    return true;
                 }
-                else
-                {
-                    var sf = F(s);
-                    var di = I32(d);
-                    for (int i = 0; i < 4; i++) di[i] = CvtRound(sf[i], pF3);
-                }
-                return true;
-            }
             case 0x6E: // MOVD xmm, r/m32
-                if (!p66) return false;
+                if (!p66)
+                {
+                    return false;
+                }
+
                 DecodeModRM();
-        {
-            var d = Xmm(_reg);
-            d.Clear();
-            U32(d)[0] = ReadE(4);
-        }
+                {
+                    var d = Xmm(_reg);
+                    d.Clear();
+                    U32(d)[0] = ReadE(4);
+                }
                 return true;
             case 0x7E:
                 DecodeModRM();
@@ -337,7 +453,11 @@ public sealed partial class X86Cpu
                 } // MOVQ xmm, xmm/m64
                 return false;
             case 0xD6: // MOVQ xmm/m64, xmm
-                if (!p66) return false;
+                if (!p66)
+                {
+                    return false;
+                }
+
                 DecodeModRM();
                 if (_eIsReg)
                 {
@@ -348,161 +468,226 @@ public sealed partial class X86Cpu
                 else Mem.Write(_ea, Xmm(_reg)[..8]);
                 return true;
             case 0x6F:
-                if (!p66 && !pF3) return false;
-                DecodeModRM(); LoadSrc(s, 16); s.CopyTo(Xmm(_reg));
+                if (!p66 && !pF3)
+                {
+                    return false;
+                }
+
+                DecodeModRM();
+                LoadSrc(s, 16);
+                s.CopyTo(Xmm(_reg));
                 return true;
-            case 0x7F: case 0xE7:
-                if (!p66 && !pF3) return false;
-                DecodeModRM(); StoreDst(Xmm(_reg), 16);
+            case 0x7F:
+            case 0xE7:
+                if (!p66 && !pF3)
+                {
+                    return false;
+                }
+
+                DecodeModRM();
+                StoreDst(Xmm(_reg), 16);
                 return true;
             case 0x70: // PSHUFD / PSHUFLW / PSHUFHW
-            {
-                if (!p66 && !pF2 && !pF3) return false;
-                DecodeModRM();
-                LoadSrc(s, 16);
-                byte imm = Fetch8();
-                var d = Xmm(_reg);
-                if (p66)
                 {
-                    var si = U32(s);
-                    var di = U32(d);
-                    for (int i = 0; i < 4; i++) di[i] = si[(imm >> (i * 2)) & 3];
+                    if (!p66 && !pF2 && !pF3)
+                    {
+                        return false;
+                    }
+
+                    DecodeModRM();
+                    LoadSrc(s, 16);
+                    byte imm = Fetch8();
+                    var d = Xmm(_reg);
+                    if (p66)
+                    {
+                        var si = U32(s);
+                        var di = U32(d);
+                        for (int i = 0; i < 4; i++)
+                        {
+                            di[i] = si[(imm >> (i * 2)) & 3];
+                        }
+                    }
+                    else
+                    {
+                        s.CopyTo(d);
+                        var sw = U16(s);
+                        var dw = U16(d);
+                        int o = pF2 ? 0 : 4;
+                        for (int i = 0; i < 4; i++)
+                        {
+                            dw[o + i] = sw[o + ((imm >> (i * 2)) & 3)];
+                        }
+                    }
+                    return true;
                 }
-                else
+            case 0x71:
+            case 0x72:
+            case 0x73: // shift by immediate
                 {
-                    s.CopyTo(d);
-                    var sw = U16(s);
-                    var dw = U16(d);
-                    int o = pF2 ? 0 : 4;
-                    for (int i = 0; i < 4; i++) dw[o + i] = sw[o + ((imm >> (i * 2)) & 3)];
+                    if (!p66)
+                    {
+                        return false;
+                    }
+
+                    DecodeModRM();
+                    int cnt = Fetch8();
+                    var d = Xmm(_rm);
+                    ShiftPacked(op, _reg, d, cnt);
+                    return true;
                 }
-                return true;
-            }
-            case 0x71: case 0x72: case 0x73: // shift by immediate
-            {
-                if (!p66) return false;
-                DecodeModRM();
-                int cnt = Fetch8();
-                var d = Xmm(_rm);
-                ShiftPacked(op, _reg, d, cnt);
-                return true;
-            }
             case 0xC2: // CMPPS/PD/SS/SD
-            {
-                DecodeModRM();
-                bool dbl = p66 || pF2, scalar = pF2 || pF3;
-                LoadSrc(s, scalar ? (dbl ? 8 : 4) : 16);
-                int pred = Fetch8();
-                var d = Xmm(_reg);
-                if (dbl)
                 {
-                    var dd = D(d);
-                    var sd = D(s);
-                    var du = U64(d);
-                    for (int i = 0; i < (scalar ? 1 : 2); i++) du[i] = CmpPred(pred, dd[i], sd[i]) ? ulong.MaxValue : 0;
+                    DecodeModRM();
+                    bool dbl = p66 || pF2, scalar = pF2 || pF3;
+                    LoadSrc(s, scalar ? (dbl ? 8 : 4) : 16);
+                    int pred = Fetch8();
+                    var d = Xmm(_reg);
+                    if (dbl)
+                    {
+                        var dd = D(d);
+                        var sd = D(s);
+                        var du = U64(d);
+                        for (int i = 0; i < (scalar ? 1 : 2); i++)
+                        {
+                            du[i] = CmpPred(pred, dd[i], sd[i]) ? ulong.MaxValue : 0;
+                        }
+                    }
+                    else
+                    {
+                        var df = F(d);
+                        var sf = F(s);
+                        var du = U32(d);
+                        for (int i = 0; i < (scalar ? 1 : 4); i++)
+                        {
+                            du[i] = CmpPred(pred, df[i], sf[i]) ? uint.MaxValue : 0;
+                        }
+                    }
+                    return true;
                 }
-                else
-                {
-                    var df = F(d);
-                    var sf = F(s);
-                    var du = U32(d);
-                    for (int i = 0; i < (scalar ? 1 : 4); i++) du[i] = CmpPred(pred, df[i], sf[i]) ? uint.MaxValue : 0;
-                }
-                return true;
-            }
             case 0xC4: // PINSRW
-            {
-                if (!p66) return false;
-                DecodeModRM();
-                uint v = ReadE(2);
-                int idx = Fetch8() & 7;
-                U16(Xmm(_reg))[idx] = (ushort)v;
-                return true;
-            }
+                {
+                    if (!p66)
+                    {
+                        return false;
+                    }
+
+                    DecodeModRM();
+                    uint v = ReadE(2);
+                    int idx = Fetch8() & 7;
+                    U16(Xmm(_reg))[idx] = (ushort)v;
+                    return true;
+                }
             case 0xC5: // PEXTRW
-            {
-                if (!p66) return false;
-                DecodeModRM();
-                int idx = Fetch8() & 7;
-                R[_reg] = U16(Xmm(_rm))[idx];
-                return true;
-            }
+                {
+                    if (!p66)
+                    {
+                        return false;
+                    }
+
+                    DecodeModRM();
+                    int idx = Fetch8() & 7;
+                    R[_reg] = U16(Xmm(_rm))[idx];
+                    return true;
+                }
             case 0xC6: // SHUFPS / SHUFPD
-            {
-                DecodeModRM();
-                LoadSrc(s, 16);
-                byte imm = Fetch8();
-                var d = Xmm(_reg);
-                d.CopyTo(t);
-                if (p66)
                 {
-                    var dd = U64(d);
-                    dd[0] = U64(t)[imm & 1];
-                    dd[1] = U64(s)[(imm >> 1) & 1];
+                    DecodeModRM();
+                    LoadSrc(s, 16);
+                    byte imm = Fetch8();
+                    var d = Xmm(_reg);
+                    d.CopyTo(t);
+                    if (p66)
+                    {
+                        var dd = U64(d);
+                        dd[0] = U64(t)[imm & 1];
+                        dd[1] = U64(s)[(imm >> 1) & 1];
+                    }
+                    else
+                    {
+                        var du = U32(d);
+                        var tu = U32(t);
+                        var su = U32(s);
+                        du[0] = tu[imm & 3];
+                        du[1] = tu[(imm >> 2) & 3];
+                        du[2] = su[(imm >> 4) & 3];
+                        du[3] = su[(imm >> 6) & 3];
+                    }
+                    return true;
                 }
-                else
-                {
-                    var du = U32(d);
-                    var tu = U32(t);
-                    var su = U32(s);
-                    du[0] = tu[imm & 3];
-                    du[1] = tu[(imm >> 2) & 3];
-                    du[2] = su[(imm >> 4) & 3];
-                    du[3] = su[(imm >> 6) & 3];
-                }
-                return true;
-            }
             case 0xD7: // PMOVMSKB
-            {
-                if (!p66) return false;
-                DecodeModRM();
-                var x = Xmm(_rm);
-                uint m = 0;
-                for (int i = 0; i < 16; i++) m |= (uint)(x[i] >> 7) << i;
-                R[_reg] = m;
-                return true;
-            }
-            case 0xE6:
-            {
-                DecodeModRM();
-                LoadSrc(s, 16);
-                var d = Xmm(_reg);
-                if (pF3)
                 {
-                    var si = I32(s);
-                    double a = si[0], b = si[1];
-                    var dd = D(d);
-                    dd[0] = a;
-                    dd[1] = b;
-                    return true;
-                } // CVTDQ2PD
-                if (p66 || pF2)
-                {
-                    var sd = D(s);
-                    int a = CvtRound(sd[0], p66), b = CvtRound(sd[1], p66);
-                    var di = I32(d);
-                    di[0] = a;
-                    di[1] = b;
-                    U64(d)[1] = 0;
+                    if (!p66)
+                    {
+                        return false;
+                    }
+
+                    DecodeModRM();
+                    var x = Xmm(_rm);
+                    uint m = 0;
+                    for (int i = 0; i < 16; i++)
+                    {
+                        m |= (uint)(x[i] >> 7) << i;
+                    }
+
+                    R[_reg] = m;
                     return true;
                 }
-                return false;
-            }
+            case 0xE6:
+                {
+                    DecodeModRM();
+                    LoadSrc(s, 16);
+                    var d = Xmm(_reg);
+                    if (pF3)
+                    {
+                        var si = I32(s);
+                        double a = si[0], b = si[1];
+                        var dd = D(d);
+                        dd[0] = a;
+                        dd[1] = b;
+                        return true;
+                    } // CVTDQ2PD
+                    if (p66 || pF2)
+                    {
+                        var sd = D(s);
+                        int a = CvtRound(sd[0], p66), b = CvtRound(sd[1], p66);
+                        var di = I32(d);
+                        di[0] = a;
+                        di[1] = b;
+                        U64(d)[1] = 0;
+                        return true;
+                    }
+                    return false;
+                }
             case 0xF7: // MASKMOVDQU
-            {
-                if (!p66) return false;
-                DecodeModRM();
-                var v = Xmm(_reg);
-                var m = Xmm(_rm);
-                for (int i = 0; i < 16; i++) if ((m[i] & 0x80) != 0) Mem.Write8(R[EDI] + (uint)i + _seg, v[i]);
-                return true;
-            }
+                {
+                    if (!p66)
+                    {
+                        return false;
+                    }
+
+                    DecodeModRM();
+                    var v = Xmm(_reg);
+                    var m = Xmm(_rm);
+                    for (int i = 0; i < 16; i++)
+                    {
+                        if ((m[i] & 0x80) != 0)
+                        {
+                            Mem.Write8(R[EDI] + (uint)i + _seg, v[i]);
+                        }
+                    }
+
+                    return true;
+                }
         }
 
         // Packed integer operations (66 prefix only; MMX is not supported)
         if (op is (>= 0x60 and <= 0x6D) or (>= 0x74 and <= 0x76) or (>= 0xD1 and <= 0xFE))
         {
-            if (!p66) return false;
+            if (!p66)
+            {
+                return false;
+            }
+
             DecodeModRM();
             LoadSrc(s, 16);
             var d = Xmm(_reg);
@@ -517,41 +702,73 @@ public sealed partial class X86Cpu
         switch (op)
         {
             case 0x71:
-            {
-                var w = U16(d);
-                var sw = I16(d);
-                for (int i = 0; i < 8; i++)
-                    if (kind == 2) w[i] = cnt > 15 ? (ushort)0 : (ushort)(w[i] >> cnt);
-                    else if (kind == 4) sw[i] = (short)(sw[i] >> Math.Min(cnt, 15));
-                    else if (kind == 6) w[i] = cnt > 15 ? (ushort)0 : (ushort)(w[i] << cnt);
-                break;
-            }
-            case 0x72:
-            {
-                var u = U32(d);
-                var si = I32(d);
-                for (int i = 0; i < 4; i++)
-                    if (kind == 2) u[i] = cnt > 31 ? 0 : u[i] >> cnt;
-                    else if (kind == 4) si[i] = si[i] >> Math.Min(cnt, 31);
-                    else if (kind == 6) u[i] = cnt > 31 ? 0 : u[i] << cnt;
-                break;
-            }
-            default:
-            {
-                var q = U64(d);
-                if (kind == 2) for (int i = 0; i < 2; i++) q[i] = cnt > 63 ? 0 : q[i] >> cnt;
-                else if (kind == 6) for (int i = 0; i < 2; i++) q[i] = cnt > 63 ? 0 : q[i] << cnt;
-                else if (kind == 3 || kind == 7)
                 {
-                    Span<byte> tmp = stackalloc byte[16];
-                    d.CopyTo(tmp);
-                    d.Clear();
-                    int n = Math.Min(cnt, 16);
-                    if (kind == 3) tmp[n..].CopyTo(d);           // PSRLDQ
-                    else tmp[..(16 - n)].CopyTo(d[n..]);         // PSLLDQ
+                    var w = U16(d);
+                    var sw = I16(d);
+                    for (int i = 0; i < 8; i++)
+                        if (kind == 2)
+                        {
+                            w[i] = cnt > 15 ? (ushort)0 : (ushort)(w[i] >> cnt);
+                        }
+                        else if (kind == 4)
+                        {
+                            sw[i] = (short)(sw[i] >> Math.Min(cnt, 15));
+                        }
+                        else if (kind == 6)
+                        {
+                            w[i] = cnt > 15 ? (ushort)0 : (ushort)(w[i] << cnt);
+                        }
+
+                    break;
                 }
-                break;
-            }
+            case 0x72:
+                {
+                    var u = U32(d);
+                    var si = I32(d);
+                    for (int i = 0; i < 4; i++)
+                        if (kind == 2)
+                        {
+                            u[i] = cnt > 31 ? 0 : u[i] >> cnt;
+                        }
+                        else if (kind == 4)
+                        {
+                            si[i] = si[i] >> Math.Min(cnt, 31);
+                        }
+                        else if (kind == 6)
+                        {
+                            u[i] = cnt > 31 ? 0 : u[i] << cnt;
+                        }
+
+                    break;
+                }
+            default:
+                {
+                    var q = U64(d);
+                    if (kind == 2) for (int i = 0; i < 2; i++)
+                    {
+                        q[i] = cnt > 63 ? 0 : q[i] >> cnt;
+                    }
+                    else if (kind == 6) for (int i = 0; i < 2; i++)
+                    {
+                        q[i] = cnt > 63 ? 0 : q[i] << cnt;
+                    }
+                    else if (kind == 3 || kind == 7)
+                    {
+                        Span<byte> tmp = stackalloc byte[16];
+                        d.CopyTo(tmp);
+                        d.Clear();
+                        int n = Math.Min(cnt, 16);
+                        if (kind == 3)
+                        {
+                            tmp[n..].CopyTo(d);           // PSRLDQ
+                        }
+                        else
+                        {
+                            tmp[..(16 - n)].CopyTo(d[n..]);         // PSLLDQ
+                        }
+                    }
+                    break;
+                }
         }
     }
 
@@ -565,379 +782,545 @@ public sealed partial class X86Cpu
         var sb = MemoryMarshal.Cast<byte, sbyte>(d);
         switch (op)
         {
-            case 0x60: for (int i = 0; i < 8; i++)
-{
-    d[i * 2] = a[i];
-    d[i * 2 + 1] = b[i];
-}
-            return true;
-            case 0x61:
-        {
-            var dw = U16(d);
-            var aw = U16(a);
-            var bw = U16(b);
-            for (int i = 0; i < 4; i++)
-{
-    dw[i * 2] = aw[i];
-    dw[i * 2 + 1] = bw[i];
-}
-            return true;
-        }
-            case 0x62:
-        {
-            var dd = U32(d);
-            var ad = U32(a);
-            var bd = U32(b);
-            for (int i = 0; i < 2; i++)
-{
-    dd[i * 2] = ad[i];
-    dd[i * 2 + 1] = bd[i];
-}
-            return true;
-        }
-            case 0x68: for (int i = 0; i < 8; i++)
-{
-    d[i * 2] = a[8 + i];
-    d[i * 2 + 1] = b[8 + i];
-}
-            return true;
-            case 0x69:
-        {
-            var dw = U16(d);
-            var aw = U16(a);
-            var bw = U16(b);
-            for (int i = 0; i < 4; i++)
-{
-    dw[i * 2] = aw[4 + i];
-    dw[i * 2 + 1] = bw[4 + i];
-}
-            return true;
-        }
-            case 0x6A:
-        {
-            var dd = U32(d);
-            var ad = U32(a);
-            var bd = U32(b);
-            for (int i = 0; i < 2; i++)
-{
-    dd[i * 2] = ad[2 + i];
-    dd[i * 2 + 1] = bd[2 + i];
-}
-            return true;
-        }
-            case 0x6C:
-        {
-            var q = U64(d);
-            q[0] = U64(a)[0];
-            q[1] = U64(b)[0];
-            return true;
-        }
-            case 0x6D:
-        {
-            var q = U64(d);
-            q[0] = U64(a)[1];
-            q[1] = U64(b)[1];
-            return true;
-        }
-            case 0x63:
-        {
-            var aw = I16(a);
-            var bw = I16(b);
-            for (int i = 0; i < 8; i++)
-{
-    sb[i] = SatI8(aw[i]);
-    sb[8 + i] = SatI8(bw[i]);
-}
-            return true;
-        }
-            case 0x67:
-        {
-            var aw = I16(a);
-            var bw = I16(b);
-            for (int i = 0; i < 8; i++)
-{
-    d[i] = SatU8(aw[i]);
-    d[8 + i] = SatU8(bw[i]);
-}
-            return true;
-        }
-            case 0x6B:
-        {
-            var ad = I32(a);
-            var bd = I32(b);
-            var dw = I16(d);
-            for (int i = 0; i < 4; i++)
-{
-    dw[i] = SatI16(ad[i]);
-    dw[4 + i] = SatI16(bd[i]);
-}
-            return true;
-        }
-            case 0x64:
-        {
-            var asb = MemoryMarshal.Cast<byte, sbyte>(a);
-            var bsb = MemoryMarshal.Cast<byte, sbyte>(b);
-            for (int i = 0; i < 16; i++) d[i] = asb[i] > bsb[i] ? (byte)0xFF : (byte)0;
-            return true;
-        }
-            case 0x65:
-        {
-            var aw = I16(a);
-            var bw = I16(b);
-            var dw = U16(d);
-            for (int i = 0; i < 8; i++) dw[i] = aw[i] > bw[i] ? (ushort)0xFFFF : (ushort)0;
-            return true;
-        }
-            case 0x66:
-        {
-            var ad = I32(a);
-            var bd = I32(b);
-            var du = U32(d);
-            for (int i = 0; i < 4; i++) du[i] = ad[i] > bd[i] ? uint.MaxValue : 0;
-            return true;
-        }
-            case 0x74: for (int i = 0; i < 16; i++) d[i] = a[i] == b[i] ? (byte)0xFF : (byte)0; return true;
-            case 0x75:
-        {
-            var aw = U16(a);
-            var bw = U16(b);
-            var dw = U16(d);
-            for (int i = 0; i < 8; i++) dw[i] = aw[i] == bw[i] ? (ushort)0xFFFF : (ushort)0;
-            return true;
-        }
-            case 0x76:
-        {
-            var ad = U32(a);
-            var bd = U32(b);
-            var du = U32(d);
-            for (int i = 0; i < 4; i++) du[i] = ad[i] == bd[i] ? uint.MaxValue : 0;
-            return true;
-        }
-            case 0xD1: case 0xD2: case 0xD3: case 0xE1: case 0xE2: case 0xF1: case 0xF2: case 0xF3:
-            {
-                ulong c = U64(b)[0];
-                int cnt = c > 255 ? 255 : (int)c;
-                a.CopyTo(d);
-                (byte grp, int kind) = op switch
-                {
-                    0xD1 => ((byte)0x71, 2), 0xD2 => ((byte)0x72, 2), 0xD3 => ((byte)0x73, 2),
-                    0xE1 => ((byte)0x71, 4), 0xE2 => ((byte)0x72, 4),
-                    0xF1 => ((byte)0x71, 6), 0xF2 => ((byte)0x72, 6), _ => ((byte)0x73, 6),
-                };
-                ShiftPacked(grp, kind, d, cnt);
-                return true;
-            }
-            case 0xD4:
-        {
-            var q = U64(d);
-            var aq = U64(a);
-            var bq = U64(b);
-            for (int i = 0; i < 2; i++) q[i] = aq[i] + bq[i];
-            return true;
-        }
-            case 0xFB:
-        {
-            var q = U64(d);
-            var aq = U64(a);
-            var bq = U64(b);
-            for (int i = 0; i < 2; i++) q[i] = aq[i] - bq[i];
-            return true;
-        }
-            case 0xD5:
-        {
-            var dw = I16(d);
-            var aw = I16(a);
-            var bw = I16(b);
-            for (int i = 0; i < 8; i++) dw[i] = (short)(aw[i] * bw[i]);
-            return true;
-        }
-            case 0xE5:
-        {
-            var dw = I16(d);
-            var aw = I16(a);
-            var bw = I16(b);
-            for (int i = 0; i < 8; i++) dw[i] = (short)((aw[i] * bw[i]) >> 16);
-            return true;
-        }
-            case 0xE4:
-        {
-            var dw = U16(d);
-            var aw = U16(a);
-            var bw = U16(b);
-            for (int i = 0; i < 8; i++) dw[i] = (ushort)(((uint)aw[i] * bw[i]) >> 16);
-            return true;
-        }
-            case 0xF4:
-        {
-            var q = U64(d);
-            var ad = U32(a);
-            var bd = U32(b);
-            q[0] = (ulong)ad[0] * bd[0];
-            q[1] = (ulong)ad[2] * bd[2];
-            return true;
-        }
-            case 0xF5:
-        {
-            var di = I32(d);
-            var aw = I16(a);
-            var bw = I16(b);
-            for (int i = 0; i < 4; i++) di[i] = aw[i * 2] * bw[i * 2] + aw[i * 2 + 1] * bw[i * 2 + 1];
-            return true;
-        }
-            case 0xF6:
-            {
-                var q = U64(d);
-                ulong s0 = 0, s1 = 0;
+            case 0x60:
                 for (int i = 0; i < 8; i++)
                 {
-                    s0 += (ulong)Math.Abs(a[i] - b[i]);
-                    s1 += (ulong)Math.Abs(a[8 + i] - b[8 + i]);
+                    d[i * 2] = a[i];
+                    d[i * 2 + 1] = b[i];
                 }
-                q[0] = s0;
-                q[1] = s1;
                 return true;
-            }
-            case 0xD8: for (int i = 0; i < 16; i++) d[i] = SatU8(a[i] - b[i]); return true;
+            case 0x61:
+                {
+                    var dw = U16(d);
+                    var aw = U16(a);
+                    var bw = U16(b);
+                    for (int i = 0; i < 4; i++)
+                    {
+                        dw[i * 2] = aw[i];
+                        dw[i * 2 + 1] = bw[i];
+                    }
+                    return true;
+                }
+            case 0x62:
+                {
+                    var dd = U32(d);
+                    var ad = U32(a);
+                    var bd = U32(b);
+                    for (int i = 0; i < 2; i++)
+                    {
+                        dd[i * 2] = ad[i];
+                        dd[i * 2 + 1] = bd[i];
+                    }
+                    return true;
+                }
+            case 0x68:
+                for (int i = 0; i < 8; i++)
+                {
+                    d[i * 2] = a[8 + i];
+                    d[i * 2 + 1] = b[8 + i];
+                }
+                return true;
+            case 0x69:
+                {
+                    var dw = U16(d);
+                    var aw = U16(a);
+                    var bw = U16(b);
+                    for (int i = 0; i < 4; i++)
+                    {
+                        dw[i * 2] = aw[4 + i];
+                        dw[i * 2 + 1] = bw[4 + i];
+                    }
+                    return true;
+                }
+            case 0x6A:
+                {
+                    var dd = U32(d);
+                    var ad = U32(a);
+                    var bd = U32(b);
+                    for (int i = 0; i < 2; i++)
+                    {
+                        dd[i * 2] = ad[2 + i];
+                        dd[i * 2 + 1] = bd[2 + i];
+                    }
+                    return true;
+                }
+            case 0x6C:
+                {
+                    var q = U64(d);
+                    q[0] = U64(a)[0];
+                    q[1] = U64(b)[0];
+                    return true;
+                }
+            case 0x6D:
+                {
+                    var q = U64(d);
+                    q[0] = U64(a)[1];
+                    q[1] = U64(b)[1];
+                    return true;
+                }
+            case 0x63:
+                {
+                    var aw = I16(a);
+                    var bw = I16(b);
+                    for (int i = 0; i < 8; i++)
+                    {
+                        sb[i] = SatI8(aw[i]);
+                        sb[8 + i] = SatI8(bw[i]);
+                    }
+                    return true;
+                }
+            case 0x67:
+                {
+                    var aw = I16(a);
+                    var bw = I16(b);
+                    for (int i = 0; i < 8; i++)
+                    {
+                        d[i] = SatU8(aw[i]);
+                        d[8 + i] = SatU8(bw[i]);
+                    }
+                    return true;
+                }
+            case 0x6B:
+                {
+                    var ad = I32(a);
+                    var bd = I32(b);
+                    var dw = I16(d);
+                    for (int i = 0; i < 4; i++)
+                    {
+                        dw[i] = SatI16(ad[i]);
+                        dw[4 + i] = SatI16(bd[i]);
+                    }
+                    return true;
+                }
+            case 0x64:
+                {
+                    var asb = MemoryMarshal.Cast<byte, sbyte>(a);
+                    var bsb = MemoryMarshal.Cast<byte, sbyte>(b);
+                    for (int i = 0; i < 16; i++)
+                    {
+                        d[i] = asb[i] > bsb[i] ? (byte)0xFF : (byte)0;
+                    }
+
+                    return true;
+                }
+            case 0x65:
+                {
+                    var aw = I16(a);
+                    var bw = I16(b);
+                    var dw = U16(d);
+                    for (int i = 0; i < 8; i++)
+                    {
+                        dw[i] = aw[i] > bw[i] ? (ushort)0xFFFF : (ushort)0;
+                    }
+
+                    return true;
+                }
+            case 0x66:
+                {
+                    var ad = I32(a);
+                    var bd = I32(b);
+                    var du = U32(d);
+                    for (int i = 0; i < 4; i++)
+                    {
+                        du[i] = ad[i] > bd[i] ? uint.MaxValue : 0;
+                    }
+
+                    return true;
+                }
+            case 0x74:
+                for (int i = 0; i < 16; i++)
+                {
+                    d[i] = a[i] == b[i] ? (byte)0xFF : (byte)0;
+                }
+                return true;
+            case 0x75:
+                {
+                    var aw = U16(a);
+                    var bw = U16(b);
+                    var dw = U16(d);
+                    for (int i = 0; i < 8; i++)
+                    {
+                        dw[i] = aw[i] == bw[i] ? (ushort)0xFFFF : (ushort)0;
+                    }
+
+                    return true;
+                }
+            case 0x76:
+                {
+                    var ad = U32(a);
+                    var bd = U32(b);
+                    var du = U32(d);
+                    for (int i = 0; i < 4; i++)
+                    {
+                        du[i] = ad[i] == bd[i] ? uint.MaxValue : 0;
+                    }
+
+                    return true;
+                }
+            case 0xD1:
+            case 0xD2:
+            case 0xD3:
+            case 0xE1:
+            case 0xE2:
+            case 0xF1:
+            case 0xF2:
+            case 0xF3:
+                {
+                    ulong c = U64(b)[0];
+                    int cnt = c > 255 ? 255 : (int)c;
+                    a.CopyTo(d);
+                    (byte grp, int kind) = op switch
+                    {
+                        0xD1 => ((byte)0x71, 2),
+                        0xD2 => ((byte)0x72, 2),
+                        0xD3 => ((byte)0x73, 2),
+                        0xE1 => ((byte)0x71, 4),
+                        0xE2 => ((byte)0x72, 4),
+                        0xF1 => ((byte)0x71, 6),
+                        0xF2 => ((byte)0x72, 6),
+                        _ => ((byte)0x73, 6),
+                    };
+                    ShiftPacked(grp, kind, d, cnt);
+                    return true;
+                }
+            case 0xD4:
+                {
+                    var q = U64(d);
+                    var aq = U64(a);
+                    var bq = U64(b);
+                    for (int i = 0; i < 2; i++)
+                    {
+                        q[i] = aq[i] + bq[i];
+                    }
+
+                    return true;
+                }
+            case 0xFB:
+                {
+                    var q = U64(d);
+                    var aq = U64(a);
+                    var bq = U64(b);
+                    for (int i = 0; i < 2; i++)
+                    {
+                        q[i] = aq[i] - bq[i];
+                    }
+
+                    return true;
+                }
+            case 0xD5:
+                {
+                    var dw = I16(d);
+                    var aw = I16(a);
+                    var bw = I16(b);
+                    for (int i = 0; i < 8; i++)
+                    {
+                        dw[i] = (short)(aw[i] * bw[i]);
+                    }
+
+                    return true;
+                }
+            case 0xE5:
+                {
+                    var dw = I16(d);
+                    var aw = I16(a);
+                    var bw = I16(b);
+                    for (int i = 0; i < 8; i++)
+                    {
+                        dw[i] = (short)((aw[i] * bw[i]) >> 16);
+                    }
+
+                    return true;
+                }
+            case 0xE4:
+                {
+                    var dw = U16(d);
+                    var aw = U16(a);
+                    var bw = U16(b);
+                    for (int i = 0; i < 8; i++)
+                    {
+                        dw[i] = (ushort)(((uint)aw[i] * bw[i]) >> 16);
+                    }
+
+                    return true;
+                }
+            case 0xF4:
+                {
+                    var q = U64(d);
+                    var ad = U32(a);
+                    var bd = U32(b);
+                    q[0] = (ulong)ad[0] * bd[0];
+                    q[1] = (ulong)ad[2] * bd[2];
+                    return true;
+                }
+            case 0xF5:
+                {
+                    var di = I32(d);
+                    var aw = I16(a);
+                    var bw = I16(b);
+                    for (int i = 0; i < 4; i++)
+                    {
+                        di[i] = aw[i * 2] * bw[i * 2] + aw[i * 2 + 1] * bw[i * 2 + 1];
+                    }
+
+                    return true;
+                }
+            case 0xF6:
+                {
+                    var q = U64(d);
+                    ulong s0 = 0, s1 = 0;
+                    for (int i = 0; i < 8; i++)
+                    {
+                        s0 += (ulong)Math.Abs(a[i] - b[i]);
+                        s1 += (ulong)Math.Abs(a[8 + i] - b[8 + i]);
+                    }
+                    q[0] = s0;
+                    q[1] = s1;
+                    return true;
+                }
+            case 0xD8:
+                for (int i = 0; i < 16; i++)
+                {
+                    d[i] = SatU8(a[i] - b[i]);
+                }
+                return true;
             case 0xD9:
-        {
-            var dw = U16(d);
-            var aw = U16(a);
-            var bw = U16(b);
-            for (int i = 0; i < 8; i++) dw[i] = SatU16(aw[i] - bw[i]);
-            return true;
-        }
-            case 0xDA: for (int i = 0; i < 16; i++) d[i] = Math.Min(a[i], b[i]); return true;
-            case 0xDE: for (int i = 0; i < 16; i++) d[i] = Math.Max(a[i], b[i]); return true;
+                {
+                    var dw = U16(d);
+                    var aw = U16(a);
+                    var bw = U16(b);
+                    for (int i = 0; i < 8; i++)
+                    {
+                        dw[i] = SatU16(aw[i] - bw[i]);
+                    }
+
+                    return true;
+                }
+            case 0xDA:
+                for (int i = 0; i < 16; i++)
+                {
+                    d[i] = Math.Min(a[i], b[i]);
+                }
+                return true;
+            case 0xDE:
+                for (int i = 0; i < 16; i++)
+                {
+                    d[i] = Math.Max(a[i], b[i]);
+                }
+                return true;
             case 0xDB:
-        {
-            var q = U64(d);
-            var aq = U64(a);
-            var bq = U64(b);
-            for (int i = 0; i < 2; i++) q[i] = aq[i] & bq[i];
-            return true;
-        }
+                {
+                    var q = U64(d);
+                    var aq = U64(a);
+                    var bq = U64(b);
+                    for (int i = 0; i < 2; i++)
+                    {
+                        q[i] = aq[i] & bq[i];
+                    }
+
+                    return true;
+                }
             case 0xDF:
-        {
-            var q = U64(d);
-            var aq = U64(a);
-            var bq = U64(b);
-            for (int i = 0; i < 2; i++) q[i] = ~aq[i] & bq[i];
-            return true;
-        }
+                {
+                    var q = U64(d);
+                    var aq = U64(a);
+                    var bq = U64(b);
+                    for (int i = 0; i < 2; i++)
+                    {
+                        q[i] = ~aq[i] & bq[i];
+                    }
+
+                    return true;
+                }
             case 0xEB:
-        {
-            var q = U64(d);
-            var aq = U64(a);
-            var bq = U64(b);
-            for (int i = 0; i < 2; i++) q[i] = aq[i] | bq[i];
-            return true;
-        }
+                {
+                    var q = U64(d);
+                    var aq = U64(a);
+                    var bq = U64(b);
+                    for (int i = 0; i < 2; i++)
+                    {
+                        q[i] = aq[i] | bq[i];
+                    }
+
+                    return true;
+                }
             case 0xEF:
-        {
-            var q = U64(d);
-            var aq = U64(a);
-            var bq = U64(b);
-            for (int i = 0; i < 2; i++) q[i] = aq[i] ^ bq[i];
-            return true;
-        }
-            case 0xDC: for (int i = 0; i < 16; i++) d[i] = SatU8(a[i] + b[i]); return true;
+                {
+                    var q = U64(d);
+                    var aq = U64(a);
+                    var bq = U64(b);
+                    for (int i = 0; i < 2; i++)
+                    {
+                        q[i] = aq[i] ^ bq[i];
+                    }
+
+                    return true;
+                }
+            case 0xDC:
+                for (int i = 0; i < 16; i++)
+                {
+                    d[i] = SatU8(a[i] + b[i]);
+                }
+                return true;
             case 0xDD:
-        {
-            var dw = U16(d);
-            var aw = U16(a);
-            var bw = U16(b);
-            for (int i = 0; i < 8; i++) dw[i] = SatU16(aw[i] + bw[i]);
-            return true;
-        }
-            case 0xE0: for (int i = 0; i < 16; i++) d[i] = (byte)((a[i] + b[i] + 1) >> 1); return true;
+                {
+                    var dw = U16(d);
+                    var aw = U16(a);
+                    var bw = U16(b);
+                    for (int i = 0; i < 8; i++)
+                    {
+                        dw[i] = SatU16(aw[i] + bw[i]);
+                    }
+
+                    return true;
+                }
+            case 0xE0:
+                for (int i = 0; i < 16; i++)
+                {
+                    d[i] = (byte)((a[i] + b[i] + 1) >> 1);
+                }
+                return true;
             case 0xE3:
-        {
-            var dw = U16(d);
-            var aw = U16(a);
-            var bw = U16(b);
-            for (int i = 0; i < 8; i++) dw[i] = (ushort)((aw[i] + bw[i] + 1) >> 1);
-            return true;
-        }
+                {
+                    var dw = U16(d);
+                    var aw = U16(a);
+                    var bw = U16(b);
+                    for (int i = 0; i < 8; i++)
+                    {
+                        dw[i] = (ushort)((aw[i] + bw[i] + 1) >> 1);
+                    }
+
+                    return true;
+                }
             case 0xE8:
-        {
-            var asb = MemoryMarshal.Cast<byte, sbyte>(a);
-            var bsb = MemoryMarshal.Cast<byte, sbyte>(b);
-            for (int i = 0; i < 16; i++) sb[i] = SatI8(asb[i] - bsb[i]);
-            return true;
-        }
+                {
+                    var asb = MemoryMarshal.Cast<byte, sbyte>(a);
+                    var bsb = MemoryMarshal.Cast<byte, sbyte>(b);
+                    for (int i = 0; i < 16; i++)
+                    {
+                        sb[i] = SatI8(asb[i] - bsb[i]);
+                    }
+
+                    return true;
+                }
             case 0xEC:
-        {
-            var asb = MemoryMarshal.Cast<byte, sbyte>(a);
-            var bsb = MemoryMarshal.Cast<byte, sbyte>(b);
-            for (int i = 0; i < 16; i++) sb[i] = SatI8(asb[i] + bsb[i]);
-            return true;
-        }
+                {
+                    var asb = MemoryMarshal.Cast<byte, sbyte>(a);
+                    var bsb = MemoryMarshal.Cast<byte, sbyte>(b);
+                    for (int i = 0; i < 16; i++)
+                    {
+                        sb[i] = SatI8(asb[i] + bsb[i]);
+                    }
+
+                    return true;
+                }
             case 0xE9:
-        {
-            var dw = I16(d);
-            var aw = I16(a);
-            var bw = I16(b);
-            for (int i = 0; i < 8; i++) dw[i] = SatI16(aw[i] - bw[i]);
-            return true;
-        }
+                {
+                    var dw = I16(d);
+                    var aw = I16(a);
+                    var bw = I16(b);
+                    for (int i = 0; i < 8; i++)
+                    {
+                        dw[i] = SatI16(aw[i] - bw[i]);
+                    }
+
+                    return true;
+                }
             case 0xED:
-        {
-            var dw = I16(d);
-            var aw = I16(a);
-            var bw = I16(b);
-            for (int i = 0; i < 8; i++) dw[i] = SatI16(aw[i] + bw[i]);
-            return true;
-        }
+                {
+                    var dw = I16(d);
+                    var aw = I16(a);
+                    var bw = I16(b);
+                    for (int i = 0; i < 8; i++)
+                    {
+                        dw[i] = SatI16(aw[i] + bw[i]);
+                    }
+
+                    return true;
+                }
             case 0xEA:
-        {
-            var dw = I16(d);
-            var aw = I16(a);
-            var bw = I16(b);
-            for (int i = 0; i < 8; i++) dw[i] = Math.Min(aw[i], bw[i]);
-            return true;
-        }
+                {
+                    var dw = I16(d);
+                    var aw = I16(a);
+                    var bw = I16(b);
+                    for (int i = 0; i < 8; i++)
+                    {
+                        dw[i] = Math.Min(aw[i], bw[i]);
+                    }
+
+                    return true;
+                }
             case 0xEE:
-        {
-            var dw = I16(d);
-            var aw = I16(a);
-            var bw = I16(b);
-            for (int i = 0; i < 8; i++) dw[i] = Math.Max(aw[i], bw[i]);
-            return true;
-        }
-            case 0xF8: for (int i = 0; i < 16; i++) d[i] = (byte)(a[i] - b[i]); return true;
+                {
+                    var dw = I16(d);
+                    var aw = I16(a);
+                    var bw = I16(b);
+                    for (int i = 0; i < 8; i++)
+                    {
+                        dw[i] = Math.Max(aw[i], bw[i]);
+                    }
+
+                    return true;
+                }
+            case 0xF8:
+                for (int i = 0; i < 16; i++)
+                {
+                    d[i] = (byte)(a[i] - b[i]);
+                }
+                return true;
             case 0xF9:
-        {
-            var dw = U16(d);
-            var aw = U16(a);
-            var bw = U16(b);
-            for (int i = 0; i < 8; i++) dw[i] = (ushort)(aw[i] - bw[i]);
-            return true;
-        }
+                {
+                    var dw = U16(d);
+                    var aw = U16(a);
+                    var bw = U16(b);
+                    for (int i = 0; i < 8; i++)
+                    {
+                        dw[i] = (ushort)(aw[i] - bw[i]);
+                    }
+
+                    return true;
+                }
             case 0xFA:
-        {
-            var du = U32(d);
-            var ad = U32(a);
-            var bd = U32(b);
-            for (int i = 0; i < 4; i++) du[i] = ad[i] - bd[i];
-            return true;
-        }
-            case 0xFC: for (int i = 0; i < 16; i++) d[i] = (byte)(a[i] + b[i]); return true;
+                {
+                    var du = U32(d);
+                    var ad = U32(a);
+                    var bd = U32(b);
+                    for (int i = 0; i < 4; i++)
+                    {
+                        du[i] = ad[i] - bd[i];
+                    }
+
+                    return true;
+                }
+            case 0xFC:
+                for (int i = 0; i < 16; i++)
+                {
+                    d[i] = (byte)(a[i] + b[i]);
+                }
+                return true;
             case 0xFD:
-        {
-            var dw = U16(d);
-            var aw = U16(a);
-            var bw = U16(b);
-            for (int i = 0; i < 8; i++) dw[i] = (ushort)(aw[i] + bw[i]);
-            return true;
-        }
+                {
+                    var dw = U16(d);
+                    var aw = U16(a);
+                    var bw = U16(b);
+                    for (int i = 0; i < 8; i++)
+                    {
+                        dw[i] = (ushort)(aw[i] + bw[i]);
+                    }
+
+                    return true;
+                }
             case 0xFE:
-        {
-            var du = U32(d);
-            var ad = U32(a);
-            var bd = U32(b);
-            for (int i = 0; i < 4; i++) du[i] = ad[i] + bd[i];
-            return true;
-        }
+                {
+                    var du = U32(d);
+                    var ad = U32(a);
+                    var bd = U32(b);
+                    for (int i = 0; i < 4; i++)
+                    {
+                        du[i] = ad[i] + bd[i];
+                    }
+
+                    return true;
+                }
         }
         return false;
     }

@@ -14,7 +14,11 @@ public static partial class Advapi32
     {
         get
         {
-            if (E.State.TryGetValue("advapi32.registry", out var s)) return (Dictionary<string, Dictionary<string, (uint, byte[])>>)s;
+            if (E.State.TryGetValue("advapi32.registry", out var s))
+            {
+                return (Dictionary<string, Dictionary<string, (uint, byte[])>>)s;
+            }
+
             var store = new Dictionary<string, Dictionary<string, (uint type, byte[] data)>>(StringComparer.OrdinalIgnoreCase);
             E.State["advapi32.registry"] = store;
             string file = RegistryFile;
@@ -33,7 +37,11 @@ public static partial class Advapi32
             E.Exiting += () =>
             {
                 string now = Export(store);
-                if (now == loaded) return;
+                if (now == loaded)
+                {
+                    return;
+                }
+
                 Directory.CreateDirectory(Path.GetDirectoryName(file)!);
                 File.WriteAllText(file, now, System.Text.Encoding.Unicode);
             };
@@ -53,7 +61,10 @@ public static partial class Advapi32
     {
         foreach (var (l, s) in Roots)
             if (regPath.Equals(l, StringComparison.OrdinalIgnoreCase) || regPath.StartsWith(l + "\\", StringComparison.OrdinalIgnoreCase))
+            {
                 return s + regPath[l.Length..];
+            }
+
         return null;
     }
 
@@ -70,30 +81,56 @@ public static partial class Advapi32
         foreach (var raw in text.Replace("\r\n", "\n").Split('\n'))
         {
             string l = raw.TrimEnd();
-            if (lines.Count > 0 && lines[^1].EndsWith('\\') && !lines[^1].TrimEnd().EndsWith("\"\\")) lines[^1] = lines[^1][..^1] + l.TrimStart();
-            else lines.Add(l);
+            if (lines.Count > 0 && lines[^1].EndsWith('\\') && !lines[^1].TrimEnd().EndsWith("\"\\"))
+            {
+                lines[^1] = lines[^1][..^1] + l.TrimStart();
+            }
+            else
+            {
+                lines.Add(l);
+            }
         }
         Dictionary<string, (uint type, byte[] data)>? current = null;
         int values = 0;
         foreach (var line in lines)
         {
-            if (line.Length == 0 || line.StartsWith(';') || line.StartsWith("REGEDIT", StringComparison.OrdinalIgnoreCase) || line.StartsWith("Windows Registry Editor", StringComparison.OrdinalIgnoreCase)) continue;
+            if (line.Length == 0 || line.StartsWith(';') || line.StartsWith("REGEDIT", StringComparison.OrdinalIgnoreCase) || line.StartsWith("Windows Registry Editor", StringComparison.OrdinalIgnoreCase))
+            {
+                continue;
+            }
+
             if (line.StartsWith('['))
             {
                 bool delete = line.StartsWith("[-");
                 string path = line.Trim('[', ']', '-');
                 string? key = ShortPath(path);
                 current = null;
-                if (key == null) continue;
-                if (delete)
+                if (key == null)
                 {
-                    foreach (var k in store.Keys.Where(k => k.Equals(key, StringComparison.OrdinalIgnoreCase) || k.StartsWith(key + "\\", StringComparison.OrdinalIgnoreCase)).ToList()) store.Remove(k);
                     continue;
                 }
-                if (!store.TryGetValue(key, out current)) store[key] = current = new(StringComparer.OrdinalIgnoreCase);
+
+                if (delete)
+                {
+                    foreach (var k in store.Keys.Where(k => k.Equals(key, StringComparison.OrdinalIgnoreCase) || k.StartsWith(key + "\\", StringComparison.OrdinalIgnoreCase)).ToList())
+                    {
+                        store.Remove(k);
+                    }
+
+                    continue;
+                }
+                if (!store.TryGetValue(key, out current))
+                {
+                    store[key] = current = new(StringComparer.OrdinalIgnoreCase);
+                }
+
                 continue;
             }
-            if (current == null) continue;
+            if (current == null)
+            {
+                continue;
+            }
+
             string name;
             int eq;
             if (line.StartsWith('@'))
@@ -107,7 +144,11 @@ public static partial class Advapi32
                 var sb = new System.Text.StringBuilder();
                 while (end < line.Length && line[end] != '"')
                 {
-                    if (line[end] == '\\' && end + 1 < line.Length) end++;
+                    if (line[end] == '\\' && end + 1 < line.Length)
+                    {
+                        end++;
+                    }
+
                     sb.Append(line[end]);
                     end++;
                 }
@@ -115,7 +156,11 @@ public static partial class Advapi32
                 eq = line.IndexOf('=', end);
             }
             else continue;
-            if (eq < 0) continue;
+            if (eq < 0)
+            {
+                continue;
+            }
+
             string v = line[(eq + 1)..].Trim();
             if (v == "-")
             {
@@ -127,7 +172,11 @@ public static partial class Advapi32
                 var sb = new System.Text.StringBuilder();
                 for (int i = 1; i < v.Length && v[i] != '"'; i++)
                 {
-                    if (v[i] == '\\' && i + 1 < v.Length) i++;
+                    if (v[i] == '\\' && i + 1 < v.Length)
+                    {
+                        i++;
+                    }
+
                     sb.Append(v[i]);
                 }
                 current[name] = (1, System.Text.Encoding.Unicode.GetBytes(sb + "\0"));
@@ -138,7 +187,11 @@ public static partial class Advapi32
             {
                 uint type = 3;
                 int colon = v.IndexOf(':');
-                if (v[3] == '(') type = Convert.ToUInt32(v[4..v.IndexOf(')')], 16);
+                if (v[3] == '(')
+                {
+                    type = Convert.ToUInt32(v[4..v.IndexOf(')')], 16);
+                }
+
                 var data = v[(colon + 1)..].Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries).Select(h => Convert.ToByte(h, 16)).ToArray();
                 current[name] = (type, data);
             }
@@ -162,11 +215,18 @@ public static partial class Advapi32
                 string n = name.Length == 0 ? "@" : "\"" + name.Replace("\\", "\\\\").Replace("\"", "\\\"") + "\"";
                 string value;
                 if (type == 1 && data.Length % 2 == 0)
+                {
                     value = "\"" + System.Text.Encoding.Unicode.GetString(data).TrimEnd('\0').Replace("\\", "\\\\").Replace("\"", "\\\"") + "\"";
+                }
                 else if (type == 4 && data.Length == 4)
+                {
                     value = "dword:" + BitConverter.ToUInt32(data).ToString("x8");
+                }
                 else
+                {
                     value = (type == 3 ? "hex:" : $"hex({type:x}):") + string.Join(",", data.Select(b => b.ToString("x2")));
+                }
+
                 sb.Append($"{n}={value}\r\n");
             }
         }
@@ -188,12 +248,18 @@ public static partial class Advapi32
     {
         string? root = KeyPath(hKey);
         if (root == null)
+        {
             return ERROR_INVALID_HANDLE;
+        }
+
         string path = sub.Length == 0 ? root : root + "\\" + sub.Trim('\\');
         if (!Exists(path))
         {
             if (!create)
+            {
                 return ERROR_FILE_NOT_FOUND;
+            }
+
             Store[path] = new(StringComparer.OrdinalIgnoreCase);
         }
 
@@ -205,20 +271,38 @@ public static partial class Advapi32
     {
         string? path = KeyPath(h);
         if (path == null || !Store.TryGetValue(path, out var vals) || !vals.TryGetValue(name, out var v))
+        {
             return ERROR_FILE_NOT_FOUND;
+        }
+
         byte[] bytes = v.data;
         if (!wide && v.type is 1 or 2)
+        {
             bytes = Emulator.Ansi.GetBytes(System.Text.Encoding.Unicode.GetString(bytes));
+        }
+
         if (pType != 0)
+        {
             M.Write32(pType, v.type);
+        }
+
         if (pSize == 0)
+        {
             return 0;
+        }
+
         uint size = M.Read32(pSize);
         M.Write32(pSize, (uint)bytes.Length);
         if (data == 0)
+        {
             return 0;
+        }
+
         if (size < bytes.Length)
+        {
             return ERROR_MORE_DATA;
+        }
+
         M.Write(data, bytes);
         return 0;
     }
@@ -227,12 +311,21 @@ public static partial class Advapi32
     {
         string? path = KeyPath(h);
         if (path == null)
+        {
             return ERROR_INVALID_HANDLE;
+        }
+
         if (!Store.TryGetValue(path, out var vals))
+        {
             Store[path] = vals = new(StringComparer.OrdinalIgnoreCase);
+        }
+
         byte[] bytes = M.ReadBytes(data, (int)size);
         if (!wide && type is 1 or 2)
+        {
             bytes = System.Text.Encoding.Unicode.GetBytes(Emulator.Ansi.GetString(bytes));
+        }
+
         vals[name] = (type, bytes);
         return 0;
     }
@@ -257,13 +350,33 @@ public static partial class Advapi32
     {
         length = 0;
         string? path = KeyPath(hKey);
-        if (path == null) return ERROR_INVALID_HANDLE;
+        if (path == null)
+        {
+            return ERROR_INVALID_HANDLE;
+        }
+
         var subs = SubKeys(path);
-        if (index >= subs.Count) return ERROR_NO_MORE_ITEMS;
+        if (index >= subs.Count)
+        {
+            return ERROR_NO_MORE_ITEMS;
+        }
+
         string name = subs[(int)index];
         length = name.Length;
-        if (buf == 0 || size <= (uint)name.Length) return ERROR_MORE_DATA;
-        if (wide) M.WriteUtf16(buf, name); else E.WriteAnsiString(buf, name);
+        if (buf == 0 || size <= (uint)name.Length)
+        {
+            return ERROR_MORE_DATA;
+        }
+
+        if (wide)
+        {
+            M.WriteUtf16(buf, name);
+        }
+        else
+        {
+            E.WriteAnsiString(buf, name);
+        }
+
         return 0;
     }
 }

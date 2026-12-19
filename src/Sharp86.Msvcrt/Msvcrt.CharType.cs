@@ -16,21 +16,45 @@ public static partial class Msvcrt
     {
         ushort f = 0;
         if (c >= 'A' && c <= 'Z')
+        {
             f |= 0x1 | 0x100;
+        }
+
         if (c >= 'a' && c <= 'z')
+        {
             f |= 0x2 | 0x100;
+        }
+
         if (c >= '0' && c <= '9')
+        {
             f |= 0x4;
+        }
+
         if (c is ' ' or (>= 9 and <= 13))
+        {
             f |= 0x8;
+        }
+
         if (c is ' ' or '\t')
+        {
             f |= 0x40;
-        if (c is> 32 and < 127 && !char.IsAsciiLetterOrDigit((char)c))
+        }
+
+        if (c is > 32 and < 127 && !char.IsAsciiLetterOrDigit((char)c))
+        {
             f |= 0x10;
+        }
+
         if (c < 32 || c == 127)
+        {
             f |= 0x20;
+        }
+
         if (char.IsAsciiHexDigit((char)c) && c < 128)
+        {
             f |= 0x80;
+        }
+
         return f;
     }
 

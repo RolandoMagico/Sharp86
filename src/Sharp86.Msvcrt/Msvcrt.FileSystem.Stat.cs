@@ -13,7 +13,7 @@ public static partial class Msvcrt
         bool isChar = false;
         if (winPath != null)
         {
-            string h = E.Paths.ToHost(winPath.TrimEnd('\\', '/')is { Length: > 0 } t && !t.EndsWith(':') ? t : winPath);
+            string h = E.Paths.ToHost(winPath.TrimEnd('\\', '/') is { Length: > 0 } t && !t.EndsWith(':') ? t : winPath);
             info = Directory.Exists(h) ? new DirectoryInfo(h) : new FileInfo(h);
             if (!info.Exists)
             {
@@ -24,9 +24,13 @@ public static partial class Msvcrt
         else if (fd != null)
         {
             if (fd.Console != null)
+            {
                 isChar = true;
+            }
             else if (!string.IsNullOrEmpty(fd.HostPath))
+            {
                 info = new FileInfo(fd.HostPath);
+            }
         }
         else
         {
@@ -36,7 +40,10 @@ public static partial class Msvcrt
 
         ushort mode = isChar ? (ushort)0x2000 : info is DirectoryInfo ? (ushort)(0x4000 | 0x1ED) : (ushort)(0x8000 | 0x1A4);
         if (info is FileInfo fi0 && (fi0.Extension.Equals(".exe", StringComparison.OrdinalIgnoreCase) || fi0.Extension.Equals(".bat", StringComparison.OrdinalIgnoreCase)))
+        {
             mode |= 0x49;
+        }
+
         long size = info is FileInfo fi ? (fi.Exists ? fi.Length : fd?.Stream?.Length ?? 0) : 0;
         long at = info != null ? new DateTimeOffset(info.LastAccessTimeUtc).ToUnixTimeSeconds() : 0;
         long mt = info != null ? new DateTimeOffset(info.LastWriteTimeUtc).ToUnixTimeSeconds() : 0;
@@ -95,7 +102,7 @@ public static partial class Msvcrt
     public static int FindFirstCore(string spec, uint data, int kind)
     {
         string host = E.Paths.ToHost(spec);
-        string dir = Path.GetDirectoryName(host)is { Length: > 0 } d ? d : ".";
+        string dir = Path.GetDirectoryName(host) is { Length: > 0 } d ? d : ".";
         string pat = Path.GetFileName(host);
         if (!Directory.Exists(dir))
         {

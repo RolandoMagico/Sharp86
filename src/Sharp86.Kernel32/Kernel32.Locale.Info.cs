@@ -114,13 +114,19 @@ public static partial class Kernel32
         {
             uint num = uint.TryParse(v, NumberStyles.HexNumber, null, out var hx) && (type & 0xFF) == 1 ? hx : uint.TryParse(v, out var n) ? n : 0;
             if (size == 0)
+            {
                 return wide ? 2 : 4;
+            }
+
             M.Write32(buf, num);
             return wide ? 2 : 4;
         }
 
         if (size == 0)
+        {
             return v.Length + 1;
+        }
+
         if (size < v.Length + 1)
         {
             E.LastError = ERROR_INSUFFICIENT_BUFFER;
@@ -128,9 +134,14 @@ public static partial class Kernel32
         }
 
         if (wide)
+        {
             M.WriteUtf16(buf, v);
+        }
         else
+        {
             E.WriteAnsiString(buf, v);
+        }
+
         return v.Length + 1;
     }
 
@@ -140,8 +151,16 @@ public static partial class Kernel32
     [Export]
     public static uint ConvertDefaultLocale(uint lcid)
     {
-        if (lcid is 0 or 0x400 or 0x800) return GetUserDefaultLCID();
-        if ((lcid & 0xFC00) == 0) return lcid | 0x400; // SUBLANG_NEUTRAL -> SUBLANG_DEFAULT
+        if (lcid is 0 or 0x400 or 0x800)
+        {
+            return GetUserDefaultLCID();
+        }
+
+        if ((lcid & 0xFC00) == 0)
+        {
+            return lcid | 0x400; // SUBLANG_NEUTRAL -> SUBLANG_DEFAULT
+        }
+
         return lcid;
     }
 
@@ -193,7 +212,10 @@ public static partial class Kernel32
     {
         string n = DefaultLocale.Name;
         if (size < n.Length + 1)
+        {
             return 0;
+        }
+
         M.WriteUtf16(buf, n);
         return n.Length + 1;
     }
@@ -212,9 +234,15 @@ public static partial class Kernel32
     {
         string n = LocaleFor(lcid).Name;
         if (buf == 0 || size == 0)
+        {
             return n.Length + 1;
+        }
+
         if (size < n.Length + 1)
+        {
             return 0;
+        }
+
         M.WriteUtf16(buf, n);
         return n.Length + 1;
     }
@@ -222,10 +250,22 @@ public static partial class Kernel32
     [Export]
     public static uint LocaleNameToLCID(uint name, uint flags)
     {
-        if (name == 0) return DefaultLcid; // LOCALE_NAME_USER_DEFAULT
+        if (name == 0)
+        {
+            return DefaultLcid; // LOCALE_NAME_USER_DEFAULT
+        }
+
         string n = M.ReadUtf16(name);
-        if (n == "") return 0x7F; // LOCALE_INVARIANT
-        if (n == "!x-sys-default-locale") return DefaultLcid;
+        if (n == "")
+        {
+            return 0x7F; // LOCALE_INVARIANT
+        }
+
+        if (n == "!x-sys-default-locale")
+        {
+            return DefaultLcid;
+        }
+
         var l = Locales.ByName(n);
         if (l == null || !l.Name.Equals(n, StringComparison.OrdinalIgnoreCase) && !l.LanguageCode.Equals(n, StringComparison.OrdinalIgnoreCase))
         {
@@ -251,7 +291,11 @@ public static partial class Kernel32
     [Export]
     public static uint SetThreadUILanguage(uint lang)
     {
-        if (lang != 0 && Locales.ByLcid(lang) is { } l) ThreadUILanguage = l.Lcid;
+        if (lang != 0 && Locales.ByLcid(lang) is { } l)
+        {
+            ThreadUILanguage = l.Lcid;
+        }
+
         return ThreadUILanguage;
     }
 }

@@ -38,11 +38,31 @@ public static partial class Dsound
 
         public override string? InterfaceFor(Guid iid)
         {
-            if (iid == IDirectSoundBuffer.Iid) return "IDirectSoundBuffer";
-            if (iid == IDirectSoundBuffer8.Iid && Device.Is8 && !IsPrimary) return "IDirectSoundBuffer8";
-            if (iid == IDirectSoundNotify.Iid && (Flags & DSBCAPS_CTRLPOSITIONNOTIFY) != 0) return "IDirectSoundNotify";
-            if (iid == IDirectSound3DListener.Iid && IsPrimary && (Flags & DSBCAPS_CTRL3D) != 0) return "IDirectSound3DListener";
-            if (iid == IDirectSound3DBuffer.Iid && !IsPrimary && (Flags & DSBCAPS_CTRL3D) != 0) return "IDirectSound3DBuffer";
+            if (iid == IDirectSoundBuffer.Iid)
+            {
+                return "IDirectSoundBuffer";
+            }
+
+            if (iid == IDirectSoundBuffer8.Iid && Device.Is8 && !IsPrimary)
+            {
+                return "IDirectSoundBuffer8";
+            }
+
+            if (iid == IDirectSoundNotify.Iid && (Flags & DSBCAPS_CTRLPOSITIONNOTIFY) != 0)
+            {
+                return "IDirectSoundNotify";
+            }
+
+            if (iid == IDirectSound3DListener.Iid && IsPrimary && (Flags & DSBCAPS_CTRL3D) != 0)
+            {
+                return "IDirectSound3DListener";
+            }
+
+            if (iid == IDirectSound3DBuffer.Iid && !IsPrimary && (Flags & DSBCAPS_CTRL3D) != 0)
+            {
+                return "IDirectSound3DBuffer";
+            }
+
             return null;
         }
 
@@ -50,8 +70,14 @@ public static partial class Dsound
         {
             Playing = false;
             Mixer.Instance.Remove(this);
-            if (IsPrimary) Device.Primary = null;
-            else if (!SharedMemory) E.ProcessHeap.Free(Memory);
+            if (IsPrimary)
+            {
+                Device.Primary = null;
+            }
+            else if (!SharedMemory)
+            {
+                E.ProcessHeap.Free(Memory);
+            }
         }
 
         /// <summary>True for duplicates created with DuplicateSoundBuffer (they share the memory of the original).</summary>
@@ -65,12 +91,24 @@ public static partial class Dsound
         {
             get
             {
-                if (!Playing) return WriteCursor;
-                if (Draining) return Size == 0 ? 0 : (uint)Math.Max(0, (long)Size - (long)(Mixer.Instance.QueuedSeconds * Frequency) * Format.BlockAlign) % Size;
+                if (!Playing)
+                {
+                    return WriteCursor;
+                }
+
+                if (Draining)
+                {
+                    return Size == 0 ? 0 : (uint)Math.Max(0, (long)Size - (long)(Mixer.Instance.QueuedSeconds * Frequency) * Format.BlockAlign) % Size;
+                }
+
                 double queuedSeconds = Mixer.Instance.QueuedSeconds;
                 long back = (long)(queuedSeconds * Frequency) * Format.BlockAlign;
                 long play = (long)Position * Format.BlockAlign - back;
-                if (play < 0) play = Looping ? (play % Size + Size) % Size : 0;
+                if (play < 0)
+                {
+                    play = Looping ? (play % Size + Size) % Size : 0;
+                }
+
                 return (uint)(play % Math.Max(Size, 1));
             }
         }
@@ -79,7 +117,11 @@ public static partial class Dsound
         {
             Generation++;
             Draining = false;
-            if (!Playing) return;
+            if (!Playing)
+            {
+                return;
+            }
+
             Playing = false;
             Signal(DSBPN_OFFSETSTOP);
         }
@@ -87,7 +129,10 @@ public static partial class Dsound
         public void Signal(uint offset)
         {
             foreach (var (o, ev) in Notifications)
-                if (o == offset && E.Handles.Get(ev) is EventObject e) e.Signaled = true;
+                if (o == offset && E.Handles.Get(ev) is EventObject e)
+                {
+                    e.Signaled = true;
+                }
         }
 
         /// <summary>
@@ -96,17 +141,32 @@ public static partial class Dsound
         /// </summary>
         public void SignalRange(long from, long to, double baseDelay, double bytesPerSecond)
         {
-            if (Notifications.Count == 0) return;
+            if (Notifications.Count == 0)
+            {
+                return;
+            }
+
             foreach (var (o, ev) in Notifications)
             {
-                if (o == DSBPN_OFFSETSTOP) continue;
+                if (o == DSBPN_OFFSETSTOP)
+                {
+                    continue;
+                }
+
                 bool hit = from <= to ? o > from && o <= to : o > from || o <= to;
-                if (!hit) continue;
+                if (!hit)
+                {
+                    continue;
+                }
+
                 long distance = o >= from ? o - from : Size - from + o;
                 int gen = Generation;
                 Mixer.Instance.Schedule(baseDelay + distance / bytesPerSecond, () =>
                 {
-                    if (gen == Generation && E.Handles.Get(ev) is EventObject e) e.Signaled = true;
+                    if (gen == Generation && E.Handles.Get(ev) is EventObject e)
+                    {
+                        e.Signaled = true;
+                    }
                 });
             }
         }

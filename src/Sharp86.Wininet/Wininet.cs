@@ -19,7 +19,10 @@ public static partial class Wininet
 
     public static void Trace(string s)
     {
-        if (E.Options.Trace) E.Log("[wininet] " + s);
+        if (E.Options.Trace)
+        {
+            E.Log("[wininet] " + s);
+        }
     }
 
     // ------------------------------------------------------------------ exported functions
@@ -28,7 +31,11 @@ public static partial class Wininet
     [Export]
     public static uint HttpOpenRequestA(uint connection, uint verb, uint objectName, uint version, uint referrer, uint acceptTypes, uint flags, uint context)
     {
-        if (E.Handles.Get(connection) is not InternetHandle c) return Fail(6);
+        if (E.Handles.Get(connection) is not InternetHandle c)
+        {
+            return Fail(6);
+        }
+
         return NewHandle("request", c.Host);
     }
 
@@ -36,7 +43,11 @@ public static partial class Wininet
     [Export]
     public static uint HttpOpenRequestW(uint connection, uint verb, uint objectName, uint version, uint referrer, uint acceptTypes, uint flags, uint context)
     {
-        if (E.Handles.Get(connection) is not InternetHandle c) return Fail(6);
+        if (E.Handles.Get(connection) is not InternetHandle c)
+        {
+            return Fail(6);
+        }
+
         return NewHandle("request", c.Host);
     }
 
@@ -82,7 +93,11 @@ public static partial class Wininet
     [Export]
     public static uint InternetConnectA(uint session, uint server, uint port, uint user, uint password, uint service, uint flags, uint context)
     {
-        if (E.Handles.Get(session) is not InternetHandle) return Fail(6);
+        if (E.Handles.Get(session) is not InternetHandle)
+        {
+            return Fail(6);
+        }
+
         return NewHandle("connection", A(server));
     }
 
@@ -90,7 +105,11 @@ public static partial class Wininet
     [Export]
     public static uint InternetConnectW(uint session, uint server, uint port, uint user, uint password, uint service, uint flags, uint context)
     {
-        if (E.Handles.Get(session) is not InternetHandle) return Fail(6);
+        if (E.Handles.Get(session) is not InternetHandle)
+        {
+            return Fail(6);
+        }
+
         return NewHandle("connection", U(server));
     }
 
@@ -98,7 +117,11 @@ public static partial class Wininet
     [Export]
     public static bool InternetGetConnectedState(uint pFlags, uint reserved)
     {
-        if (pFlags != 0) M.Write32(pFlags, 0x20); // INTERNET_CONNECTION_OFFLINE
+        if (pFlags != 0)
+        {
+            M.Write32(pFlags, 0x20); // INTERNET_CONNECTION_OFFLINE
+        }
+
         return false;
     }
 
@@ -130,7 +153,11 @@ public static partial class Wininet
     [Export]
     public static bool InternetReadFile(uint handle, uint buf, uint size, uint pRead)
     {
-        if (pRead != 0) M.Write32(pRead, 0);
+        if (pRead != 0)
+        {
+            M.Write32(pRead, 0);
+        }
+
         return FailB(ERROR_INTERNET_INCORRECT_HANDLE_TYPE);
     }
 

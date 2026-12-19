@@ -10,9 +10,17 @@ public static partial class Kernel32
     /// <summary>Passes a resource type or name to a callback as Windows does: an ID as MAKEINTRESOURCE, a string as a temporary copy.</summary>
     public static uint ResArg(ResId id, bool wide, List<uint> temps)
     {
-        if (id.IsId) return id.Id;
+        if (id.IsId)
+        {
+            return id.Id;
+        }
+
         uint p = wide ? E.AllocUtf16(id.Name!) : E.ProcessHeap.Alloc((uint)id.Name!.Length + 1);
-        if (!wide) E.WriteAnsiString(p, id.Name!);
+        if (!wide)
+        {
+            E.WriteAnsiString(p, id.Name!);
+        }
+
         temps.Add(p);
         return p;
     }
@@ -24,11 +32,25 @@ public static partial class Kernel32
     public static bool EnumResourceLanguagesA(uint hModule, uint type, uint name, uint proc, uint lParam)
     {
         uint b = Res.ModuleBase(hModule);
-        if (b == 0) return FailB(1812); // ERROR_RESOURCE_DATA_NOT_FOUND
+        if (b == 0)
+        {
+            return FailB(1812); // ERROR_RESOURCE_DATA_NOT_FOUND
+        }
+
         var langs = PeResources.Languages(M, b, Res.Id(type, false), Res.Id(name, false));
-        if (langs.Count == 0) return FailB(1814);
+        if (langs.Count == 0)
+        {
+            return FailB(1814);
+        }
+
         foreach (var lang in langs)
-            if (E.CallGuest(proc, hModule, type, name, lang, lParam) == 0) break;
+        {
+            if (E.CallGuest(proc, hModule, type, name, lang, lParam) == 0)
+            {
+                break;
+            }
+        }
+
         return true;
     }
 
@@ -37,11 +59,25 @@ public static partial class Kernel32
     public static bool EnumResourceLanguagesW(uint hModule, uint type, uint name, uint proc, uint lParam)
     {
         uint b = Res.ModuleBase(hModule);
-        if (b == 0) return FailB(1812); // ERROR_RESOURCE_DATA_NOT_FOUND
+        if (b == 0)
+        {
+            return FailB(1812); // ERROR_RESOURCE_DATA_NOT_FOUND
+        }
+
         var langs = PeResources.Languages(M, b, Res.Id(type, true), Res.Id(name, true));
-        if (langs.Count == 0) return FailB(1814);
+        if (langs.Count == 0)
+        {
+            return FailB(1814);
+        }
+
         foreach (var lang in langs)
-            if (E.CallGuest(proc, hModule, type, name, lang, lParam) == 0) break;
+        {
+            if (E.CallGuest(proc, hModule, type, name, lang, lParam) == 0)
+            {
+                break;
+            }
+        }
+
         return true;
     }
 
@@ -50,18 +86,34 @@ public static partial class Kernel32
     public static bool EnumResourceNamesA(uint hModule, uint type, uint proc, uint lParam)
     {
         uint b = Res.ModuleBase(hModule);
-        if (b == 0) return FailB(1812);
+        if (b == 0)
+        {
+            return FailB(1812);
+        }
+
         var names = PeResources.Names(M, b, Res.Id(type, false));
-        if (names.Count == 0) return FailB(1813);
+        if (names.Count == 0)
+        {
+            return FailB(1813);
+        }
+
         var temps = new List<uint>();
         try
         {
             foreach (var n in names)
-                if (E.CallGuest(proc, hModule, type, ResArg(n, false, temps), lParam) == 0) break;
+            {
+                if (E.CallGuest(proc, hModule, type, ResArg(n, false, temps), lParam) == 0)
+                {
+                    break;
+                }
+            }
         }
         finally
         {
-            foreach (var t in temps) E.ProcessHeap.Free(t);
+            foreach (var t in temps)
+            {
+                E.ProcessHeap.Free(t);
+            }
         }
         return true;
     }
@@ -71,18 +123,34 @@ public static partial class Kernel32
     public static bool EnumResourceNamesW(uint hModule, uint type, uint proc, uint lParam)
     {
         uint b = Res.ModuleBase(hModule);
-        if (b == 0) return FailB(1812);
+        if (b == 0)
+        {
+            return FailB(1812);
+        }
+
         var names = PeResources.Names(M, b, Res.Id(type, true));
-        if (names.Count == 0) return FailB(1813);
+        if (names.Count == 0)
+        {
+            return FailB(1813);
+        }
+
         var temps = new List<uint>();
         try
         {
             foreach (var n in names)
-                if (E.CallGuest(proc, hModule, type, ResArg(n, true, temps), lParam) == 0) break;
+            {
+                if (E.CallGuest(proc, hModule, type, ResArg(n, true, temps), lParam) == 0)
+                {
+                    break;
+                }
+            }
         }
         finally
         {
-            foreach (var t in temps) E.ProcessHeap.Free(t);
+            foreach (var t in temps)
+            {
+                E.ProcessHeap.Free(t);
+            }
         }
         return true;
     }
@@ -92,16 +160,28 @@ public static partial class Kernel32
     public static bool EnumResourceTypesA(uint hModule, uint proc, uint lParam)
     {
         uint b = Res.ModuleBase(hModule);
-        if (b == 0) return FailB(1812);
+        if (b == 0)
+        {
+            return FailB(1812);
+        }
+
         var temps = new List<uint>();
         try
         {
             foreach (var t in PeResources.Types(M, b))
-                if (E.CallGuest(proc, hModule, ResArg(t, false, temps), lParam) == 0) break;
+            {
+                if (E.CallGuest(proc, hModule, ResArg(t, false, temps), lParam) == 0)
+                {
+                    break;
+                }
+            }
         }
         finally
         {
-            foreach (var t in temps) E.ProcessHeap.Free(t);
+            foreach (var t in temps)
+            {
+                E.ProcessHeap.Free(t);
+            }
         }
         return true;
     }
@@ -111,16 +191,28 @@ public static partial class Kernel32
     public static bool EnumResourceTypesW(uint hModule, uint proc, uint lParam)
     {
         uint b = Res.ModuleBase(hModule);
-        if (b == 0) return FailB(1812);
+        if (b == 0)
+        {
+            return FailB(1812);
+        }
+
         var temps = new List<uint>();
         try
         {
             foreach (var t in PeResources.Types(M, b))
-                if (E.CallGuest(proc, hModule, ResArg(t, true, temps), lParam) == 0) break;
+            {
+                if (E.CallGuest(proc, hModule, ResArg(t, true, temps), lParam) == 0)
+                {
+                    break;
+                }
+            }
         }
         finally
         {
-            foreach (var t in temps) E.ProcessHeap.Free(t);
+            foreach (var t in temps)
+            {
+                E.ProcessHeap.Free(t);
+            }
         }
         return true;
     }
@@ -138,7 +230,11 @@ public static partial class Kernel32
     public static uint FindResourceExA(uint hModule, uint type, uint name, uint lang)
     {
         uint h = Res.Find(hModule, Res.Id(type, false), Res.Id(name, false), (ushort)lang);
-        if (h == 0 && lang != 0) h = Res.Find(hModule, Res.Id(type, false), Res.Id(name, false));
+        if (h == 0 && lang != 0)
+        {
+            h = Res.Find(hModule, Res.Id(type, false), Res.Id(name, false));
+        }
+
         return h != 0 ? h : Fail(1813);
     }
 
@@ -147,7 +243,11 @@ public static partial class Kernel32
     public static uint FindResourceExW(uint hModule, uint type, uint name, uint lang)
     {
         uint h = Res.Find(hModule, Res.Id(type, true), Res.Id(name, true), (ushort)lang);
-        if (h == 0 && lang != 0) h = Res.Find(hModule, Res.Id(type, true), Res.Id(name, true));
+        if (h == 0 && lang != 0)
+        {
+            h = Res.Find(hModule, Res.Id(type, true), Res.Id(name, true));
+        }
+
         return h != 0 ? h : Fail(1813);
     }
 

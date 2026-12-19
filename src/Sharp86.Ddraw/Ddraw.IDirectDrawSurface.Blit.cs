@@ -14,8 +14,16 @@ public static partial class Ddraw
     static Gdi32.GdiRect[]? ClipRects(Surface dst)
     {
         var c = dst.Clipper;
-        if (c == null) return null;
-        if (c.ClipList != null) return c.ClipList;
+        if (c == null)
+        {
+            return null;
+        }
+
+        if (c.ClipList != null)
+        {
+            return c.ClipList;
+        }
+
         if (c.Hwnd != 0 && User32.Win(c.Hwnd) is { } w)
         {
             var (x, y) = User32.ClientOrigin(w);
@@ -52,10 +60,21 @@ public static partial class Ddraw
         var dr = dstRectArg ?? FullRect(dst);
         int bpp = dst.Bpp / 8;
         bool fill = (flags & DDBLT_COLORFILL) != 0 && !fast;
-        if (!fill && src == null) return (flags & (DDBLT_ROP | DDBLT_DDFX)) != 0 ? DD_OK : DDERR_INVALIDPARAMS;
-        if (!fill && src!.Bpp != dst.Bpp) return DDERR_INVALIDPIXELFORMAT;
+        if (!fill && src == null)
+        {
+            return (flags & (DDBLT_ROP | DDBLT_DDFX)) != 0 ? DD_OK : DDERR_INVALIDPARAMS;
+        }
+
+        if (!fill && src!.Bpp != dst.Bpp)
+        {
+            return DDERR_INVALIDPIXELFORMAT;
+        }
+
         var sr = fill ? dr : srcRectArg ?? FullRect(src!);
-        if (dr.IsEmpty || sr.IsEmpty) return DD_OK;
+        if (dr.IsEmpty || sr.IsEmpty)
+        {
+            return DD_OK;
+        }
 
         // colour keys
         bool srcKey = !fill && (fast ? (flags & DDBLTFAST_SRCCOLORKEY) != 0 : (flags & (DDBLT_KEYSRC | DDBLT_KEYSRCOVERRIDE)) != 0);
@@ -74,7 +93,10 @@ public static partial class Ddraw
                 skHigh = src.SrcKeyHigh;
             }
             else srcKey = false;
-            if (skHigh < skLow) skHigh = skLow;
+            if (skHigh < skLow)
+            {
+                skHigh = skLow;
+            }
         }
         if (dstKey)
         {
@@ -89,7 +111,10 @@ public static partial class Ddraw
                 dkHigh = dst.DestKeyHigh;
             }
             else dstKey = false;
-            if (dkHigh < dkLow) dkHigh = dkLow;
+            if (dkHigh < dkLow)
+            {
+                dkHigh = dkLow;
+            }
         }
         uint fillColor = fill && fx != 0 ? M.Read32(fx + 80) : 0;
 
@@ -100,7 +125,11 @@ public static partial class Ddraw
         foreach (var clip in targets)
         {
             var c = dr.Intersect(clip).Intersect(FullRect(dst));
-            if (c.IsEmpty) continue;
+            if (c.IsEmpty)
+            {
+                continue;
+            }
+
             for (int y = c.Top; y < c.Bottom; y++)
             {
                 uint rowAddr = dst.Address(c.Left, y);
@@ -116,19 +145,29 @@ public static partial class Ddraw
                     {
                         int sx = (int)((long)(x - dr.Left) * sr.Width / dr.Width);
                         v = srcPixels![sy * sr.Width + sx];
-                        if (srcKey && v >= skLow && v <= skHigh) continue;
+                        if (srcKey && v >= skLow && v <= skHigh)
+                        {
+                            continue;
+                        }
                     }
                     if (dstKey)
                     {
                         uint d = ReadPixel(row, i, bpp);
-                        if (d < dkLow || d > dkHigh) continue;
+                        if (d < dkLow || d > dkHigh)
+                        {
+                            continue;
+                        }
                     }
                     WritePixel(row, i, bpp, v);
                 }
                 M.Write(rowAddr, row);
             }
         }
-        if (dst.IsVisible) MarkDirty();
+        if (dst.IsVisible)
+        {
+            MarkDirty();
+        }
+
         return DD_OK;
     }
 
@@ -141,7 +180,11 @@ public static partial class Ddraw
         {
             int sy = Math.Clamp(r.Top + y, 0, s.Height - 1);
             int x0 = Math.Clamp(r.Left, 0, s.Width), x1 = Math.Clamp(r.Right, 0, s.Width);
-            if (x1 <= x0) continue;
+            if (x1 <= x0)
+            {
+                continue;
+            }
+
             byte[] row = M.ReadBytes(s.Address(x0, sy), (x1 - x0) * bpp);
             for (int x = 0; x < r.Width; x++)
             {
@@ -171,7 +214,11 @@ public static partial class Ddraw
     public static uint IDirectDrawSurface_Blt(uint self, uint destRect, uint src, uint srcRect, uint flags, uint fx)
     {
         var d = Surf(self);
-        if (d == null) return DDERR_INVALIDOBJECT;
+        if (d == null)
+        {
+            return DDERR_INVALIDOBJECT;
+        }
+
         return BltCore(d, Rect(destRect), src != 0 ? Surf(src) : null, Rect(srcRect), flags, fx, fast: false);
     }
 
@@ -193,7 +240,11 @@ public static partial class Ddraw
     {
         var d = Surf(self);
         var s = Surf(src);
-        if (d == null || s == null) return DDERR_INVALIDPARAMS;
+        if (d == null || s == null)
+        {
+            return DDERR_INVALIDPARAMS;
+        }
+
         var sr = Rect(srcRect) ?? new Gdi32.GdiRect(0, 0, s.Width, s.Height);
         var dr = new Gdi32.GdiRect((int)x, (int)y, (int)x + sr.Width, (int)y + sr.Height);
         return BltCore(d, dr, s, sr, trans, 0, fast: true);

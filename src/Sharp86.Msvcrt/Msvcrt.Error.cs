@@ -43,7 +43,7 @@ public static partial class Msvcrt
     public static uint _get_purecall_handler() => 0;
 
     [Export]
-    public static void _invalid_parameter(uint expr, uint func, uint file, uint line, uint res) => _invalid_parameter_noinfo(null !);
+    public static void _invalid_parameter(uint expr, uint func, uint file, uint line, uint res) => _invalid_parameter_noinfo(null!);
 
     [Export("_invalid_parameter_noinfo"), Export("_invalid_parameter_noinfo_noreturn")]
     public static void _invalid_parameter_noinfo(ApiCall c)

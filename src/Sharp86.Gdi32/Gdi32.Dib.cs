@@ -14,14 +14,21 @@ public static partial class Gdi32
     [Export]
     public static uint CreateDIBitmap(uint hdc, uint pbmih, uint initFlags, uint pBits, uint pbmi, uint usage)
     {
-        if (!ReadDibHeader(pbmih, out var info)) return 0;
+        if (!ReadDibHeader(pbmih, out var info))
+        {
+            return 0;
+        }
+
         var dc = GetDc(hdc);
         ushort bpp = dc?.IsMemory == true ? dc.Surface.BitsPerPixel : (ushort)32;
         var bmp = new GdiBitmap { Width = info.Width, Height = info.Height, Planes = 1, BitsPerPixel = bpp };
         if ((initFlags & CBM_INIT) != 0 && pBits != 0 && pbmi != 0)
         {
             var decoded = DecodeDibBits(dc, pbmi, pBits, out _);
-            if (decoded != null) bmp.Pixels = decoded;
+            if (decoded != null)
+            {
+                bmp.Pixels = decoded;
+            }
         }
         bmp.Handle = E.Handles.Add(bmp);
         return bmp.Handle;
@@ -33,12 +40,20 @@ public static partial class Gdi32
     [Export]
     public static uint CreateDIBPatternBrushPt(uint pPackedDib, uint usage)
     {
-        if (!ReadDibHeader(pPackedDib, out var info)) return 0;
+        if (!ReadDibHeader(pPackedDib, out var info))
+        {
+            return 0;
+        }
+
         int palCount = info.BitCount <= 8 ? (info.ClrUsed != 0 ? (int)info.ClrUsed : (1 << info.BitCount)) : 0;
         int palEntrySize = usage == DIB_PAL_COLORS ? 2 : (info.IsCore ? 3 : 4);
         uint pBits = pPackedDib + (uint)info.HeaderSize + (uint)(palCount * palEntrySize);
         var pixels = DecodeDibBits(null, pPackedDib, pBits, out _);
-        if (pixels == null) return 0;
+        if (pixels == null)
+        {
+            return 0;
+        }
+
         var bmp = new GdiBitmap { Width = info.Width, Height = info.Height, Planes = 1, BitsPerPixel = 32, Pixels = pixels };
         var brush = new GdiBrush { Style = BS_PATTERN, Pattern = bmp };
         brush.Handle = E.Handles.Add(brush);
@@ -48,12 +63,19 @@ public static partial class Gdi32
     [Export]
     public static uint CreateDIBSection(uint hdc, uint pbmi, uint usage, uint ppvBits, uint hSection, uint offset)
     {
-        if (!ReadDibHeader(pbmi, out var info) || info.BitCount == 0) return 0;
+        if (!ReadDibHeader(pbmi, out var info) || info.BitCount == 0)
+        {
+            return 0;
+        }
+
         var dc = hdc != 0 ? GetDc(hdc) : null;
         int stride = DibStrideBytes(info.Width, info.BitCount);
         uint size = (uint)Math.Max(4, stride * info.Height);
         uint bitsPtr = E.Space.Allocate(0, size, true, 0x04, AddressSpace.MEM_PRIVATE, "dibsection");
-        if (ppvBits != 0) M.Write32(ppvBits, bitsPtr);
+        if (ppvBits != 0)
+        {
+            M.Write32(ppvBits, bitsPtr);
+        }
 
         var bmp = new GdiBitmap
         {
@@ -83,9 +105,17 @@ public static partial class Gdi32
     public static uint GetDIBColorTable(uint hdc, uint start, uint entries, uint pColors)
     {
         var dc = GetDc(hdc);
-        if (dc == null || pColors == 0) return 0;
+        if (dc == null || pColors == 0)
+        {
+            return 0;
+        }
+
         var pal = dc.Surface.DibPalette;
-        if (pal == null) return 0;
+        if (pal == null)
+        {
+            return 0;
+        }
+
         uint copied = 0;
         for (uint i = 0; i < entries && start + i < (uint)pal.Length; i++)
         {
@@ -99,9 +129,16 @@ public static partial class Gdi32
     public static int GetDIBits(uint hdc, uint hbm, uint start, uint cLines, uint pBits, uint pbmi, uint usage)
     {
         var bmp = E.Handles.Get<GdiBitmap>(hbm);
-        if (bmp == null || pbmi == 0) return 0;
+        if (bmp == null || pbmi == 0)
+        {
+            return 0;
+        }
+
         uint sz = M.Read32(pbmi);
-        if (sz < 40) return 0;
+        if (sz < 40)
+        {
+            return 0;
+        }
 
         ushort reqBpp = M.Read16(pbmi + 14);
         if (pBits == 0 || reqBpp == 0)
@@ -114,10 +151,17 @@ public static partial class Gdi32
             M.Write16(pbmi + 14, bpp);
             M.Write32(pbmi + 16, BI_RGB);
             M.Write32(pbmi + 20, (uint)(stride0 * bmp.Height));
-            if (pBits == 0) return 1;
+            if (pBits == 0)
+            {
+                return 1;
+            }
         }
 
-        if (!ReadDibHeader(pbmi, out var info)) return 0;
+        if (!ReadDibHeader(pbmi, out var info))
+        {
+            return 0;
+        }
+
         if (info.BitCount <= 8)
         {
             uint palPtr = pbmi + (uint)info.HeaderSize;
@@ -164,20 +208,20 @@ public static partial class Gdi32
                         M.Write16(dstRow + (uint)x * 2, (ushort)PackBitfields(c, info.MaskR, info.MaskG, info.MaskB));
                         break;
                     case 8:
-                    {
-                        byte lum = (byte)(((c >> 16 & 0xFF) * 77 + (c >> 8 & 0xFF) * 150 + (c & 0xFF) * 29) >> 8);
-                        M.Write8(dstRow + (uint)x, lum);
-                        break;
-                    }
+                        {
+                            byte lum = (byte)(((c >> 16 & 0xFF) * 77 + (c >> 8 & 0xFF) * 150 + (c & 0xFF) * 29) >> 8);
+                            M.Write8(dstRow + (uint)x, lum);
+                            break;
+                        }
                     case 1:
-                    {
-                        uint p = dstRow + (uint)(x >> 3);
-                        byte old = M.Read8(p);
-                        int bit = 7 - (x & 7);
-                        bool on = (c & 0xFFFFFF) != 0;
-                        M.Write8(p, (byte)(on ? (old | (1 << bit)) : (old & ~(1 << bit))));
-                        break;
-                    }
+                        {
+                            uint p = dstRow + (uint)(x >> 3);
+                            byte old = M.Read8(p);
+                            int bit = 7 - (x & 7);
+                            bool on = (c & 0xFFFFFF) != 0;
+                            M.Write8(p, (byte)(on ? (old | (1 << bit)) : (old & ~(1 << bit))));
+                            break;
+                        }
                 }
             }
             copied++;
@@ -189,7 +233,11 @@ public static partial class Gdi32
     public static uint SetDIBColorTable(uint hdc, uint start, uint entries, uint pColors)
     {
         var dc = GetDc(hdc);
-        if (dc == null || pColors == 0 || dc.Surface.BitsPerPixel > 8) return 0;
+        if (dc == null || pColors == 0 || dc.Surface.BitsPerPixel > 8)
+        {
+            return 0;
+        }
+
         int max = 1 << dc.Surface.BitsPerPixel;
         dc.Surface.DibPalette ??= new uint[max];
         uint updated = 0;
@@ -205,9 +253,17 @@ public static partial class Gdi32
     public static int SetDIBits(uint hdc, uint hbm, uint start, uint cLines, uint pBits, uint pbmi, uint usage)
     {
         var bmp = E.Handles.Get<GdiBitmap>(hbm);
-        if (bmp == null) return 0;
+        if (bmp == null)
+        {
+            return 0;
+        }
+
         var pixels = DecodeDibBits(GetDc(hdc), pbmi, pBits, out var info);
-        if (pixels == null) return 0;
+        if (pixels == null)
+        {
+            return 0;
+        }
+
         int w = Math.Min(bmp.Width, info.Width);
         int end = (int)Math.Min((uint)Math.Min(bmp.Height, info.Height), start + cLines);
         int copied = 0;
@@ -217,7 +273,10 @@ public static partial class Gdi32
             if ((uint)y < (uint)bmp.Height && (uint)y < (uint)info.Height)
             {
                 for (int x = 0; x < w; x++)
+                {
                     bmp.SetPixelBgra(x, y, pixels[y * info.Width + x]);
+                }
+
                 copied++;
             }
         }
@@ -229,9 +288,17 @@ public static partial class Gdi32
                            uint startScan, uint cLines, uint pBits, uint pbmi, uint colorUse)
     {
         var dc = GetDc(hdc);
-        if (dc == null) return 0;
+        if (dc == null)
+        {
+            return 0;
+        }
+
         var pixels = DecodeDibBits(dc, pbmi, pBits, out var info);
-        if (pixels == null) return 0;
+        if (pixels == null)
+        {
+            return 0;
+        }
+
         var dp = dc.LpToDp(xDest, yDest);
         int cw = (int)Math.Min(w, (uint)Math.Max(0, info.Width - xSrc));
         int ch = (int)Math.Min(h, (uint)Math.Max(0, info.Height - ySrc));
@@ -240,7 +307,9 @@ public static partial class Gdi32
             {
                 int dx = dp.X + px, dy = dp.Y + py;
                 if (IsPointVisible(dc, dx, dy))
+                {
                     dc.Surface.SetPixelBgra(dx, dy, pixels[(ySrc + py) * info.Width + (xSrc + px)]);
+                }
             }
         return ch;
     }
@@ -251,9 +320,17 @@ public static partial class Gdi32
                            uint pBits, uint pbmi, uint usage, uint rop)
     {
         var dc = GetDc(hdc);
-        if (dc == null) return 0;
+        if (dc == null)
+        {
+            return 0;
+        }
+
         var pixels = DecodeDibBits(dc, pbmi, pBits, out var info);
-        if (pixels == null) return 0;
+        if (pixels == null)
+        {
+            return 0;
+        }
+
         var tmpBmp = new GdiBitmap { Width = info.Width, Height = info.Height, BitsPerPixel = 32, Pixels = pixels };
         var tmpDc = new GdiDc { IsMemory = true };
         State.InitDcDefaults(tmpDc, tmpBmp);

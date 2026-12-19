@@ -39,7 +39,10 @@ public static partial class Winmm
 
     public static void Trace(string message)
     {
-        if (E.Options.Trace) E.Log("[winmm] " + message);
+        if (E.Options.Trace)
+        {
+            E.Log("[winmm] " + message);
+        }
     }
 
     public static IHostAudio Audio => E.Host.Audio;
@@ -69,18 +72,37 @@ public static partial class Winmm
     /// <summary>Reads a WAVEFORMATEX; null if the format is not PCM/float.</summary>
     public static AudioFormat? ReadFormat(uint p)
     {
-        if (p == 0) return null;
+        if (p == 0)
+        {
+            return null;
+        }
+
         ushort tag = M.Read16(p);
         int channels = M.Read16(p + 2), rate = (int)M.Read32(p + 4), bits = M.Read16(p + 14);
         bool isFloat = tag == 3;
         if (tag == 0xFFFE && M.Read16(p + 16) >= 22) // WAVE_FORMAT_EXTENSIBLE: first DWORD of the sub-format GUID
         {
             uint sub = M.Read32(p + 24);
-            if (sub == 3) isFloat = true; else if (sub != 1) return null;
+            if (sub == 3)
+            {
+                isFloat = true;
+            }
+            else if (sub != 1)
+            {
+                return null;
+            }
         }
         else if (tag != 1 && tag != 3) return null;
-        if (channels is < 1 or > 8 || rate is < 1000 or > 384000) return null;
-        if (isFloat ? bits != 32 : bits is not (8 or 16 or 24 or 32)) return null;
+        if (channels is < 1 or > 8 || rate is < 1000 or > 384000)
+        {
+            return null;
+        }
+
+        if (isFloat ? bits != 32 : bits is not (8 or 16 or 24 or 32))
+        {
+            return null;
+        }
+
         return new AudioFormat(rate, channels, bits, isFloat);
     }
 
@@ -107,10 +129,26 @@ public static partial class Winmm
     /// <summary>Copies an error text into an ANSI or UTF-16 buffer (size in characters).</summary>
     public static uint ErrorTextOut(uint code, uint buf, uint size, bool wide)
     {
-        if (buf == 0 || size == 0) return MMSYSERR_INVALPARAM;
+        if (buf == 0 || size == 0)
+        {
+            return MMSYSERR_INVALPARAM;
+        }
+
         string t = ErrorText(code);
-        if (t.Length >= size) t = t[..((int)size - 1)];
-        if (wide) M.WriteUtf16(buf, t); else E.WriteAnsiString(buf, t);
+        if (t.Length >= size)
+        {
+            t = t[..((int)size - 1)];
+        }
+
+        if (wide)
+        {
+            M.WriteUtf16(buf, t);
+        }
+        else
+        {
+            E.WriteAnsiString(buf, t);
+        }
+
         return MMSYSERR_NOERROR;
     }
 

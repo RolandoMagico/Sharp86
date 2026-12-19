@@ -55,7 +55,14 @@ public static partial class Ws2_32
     public static int select(int nfds, uint readFds, uint writeFds, uint exceptFds, uint timeout)
     {
         // No sockets can ever become ready: clear the sets and wait for the timeout.
-        foreach (var set in new[] { readFds, writeFds, exceptFds }) if (set != 0) M.Write32(set, 0);
+        foreach (var set in new[] { readFds, writeFds, exceptFds })
+        {
+            if (set != 0)
+            {
+                M.Write32(set, 0);
+            }
+        }
+
         if (timeout != 0)
         {
             long ms = M.Read32(timeout) * 1000L + M.Read32(timeout + 4) / 1000;
@@ -149,7 +156,10 @@ public static partial class Ws2_32
             uint fd = M.Read32(fds + i * 8);
             ushort revents = fd == INVALID_SOCKET ? (ushort)0 : POLLNVAL;
             M.Write16(fds + i * 8 + 6, revents);
-            if (revents != 0) n++;
+            if (revents != 0)
+            {
+                n++;
+            }
         }
         return n;
     }

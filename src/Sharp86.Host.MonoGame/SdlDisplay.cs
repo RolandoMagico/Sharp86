@@ -20,11 +20,19 @@ static unsafe class SdlDisplay
     {
         try
         {
-            if (!TryLoadSdl(out nint lib)) return null;
+            if (!TryLoadSdl(out nint lib))
+            {
+                return null;
+            }
+
             var init = (delegate* unmanaged<uint, int>)NativeLibrary.GetExport(lib, "SDL_InitSubSystem");
             var getMode = (delegate* unmanaged<int, SDL_DisplayMode*, int>)NativeLibrary.GetExport(lib, "SDL_GetDesktopDisplayMode");
             var quit = (delegate* unmanaged<uint, void>)NativeLibrary.GetExport(lib, "SDL_QuitSubSystem");
-            if (init(SDL_INIT_VIDEO) != 0) return null;
+            if (init(SDL_INIT_VIDEO) != 0)
+            {
+                return null;
+            }
+
             SDL_DisplayMode mode;
             int r = getMode(0, &mode);
             quit(SDL_INIT_VIDEO);
@@ -45,8 +53,15 @@ static unsafe class SdlDisplay
         foreach (var c in candidates)
         {
             string path = Path.Combine(AppContext.BaseDirectory, c);
-            if (File.Exists(path) && NativeLibrary.TryLoad(path, out lib)) return true;
-            if (NativeLibrary.TryLoad(c, out lib)) return true;
+            if (File.Exists(path) && NativeLibrary.TryLoad(path, out lib))
+            {
+                return true;
+            }
+
+            if (NativeLibrary.TryLoad(c, out lib))
+            {
+                return true;
+            }
         }
         lib = 0;
         return false;

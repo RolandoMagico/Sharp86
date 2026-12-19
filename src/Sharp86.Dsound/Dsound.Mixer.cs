@@ -29,20 +29,32 @@ public static partial class Dsound
 
         public bool Open()
         {
-            if (_out != null) return true;
+            if (_out != null)
+            {
+                return true;
+            }
+
             _out = E.Host.Audio.OpenStream(MixFormat);
             return _out != null;
         }
 
         public void Add(SoundBuffer b)
         {
-            if (!_buffers.Contains(b)) _buffers.Add(b);
+            if (!_buffers.Contains(b))
+            {
+                _buffers.Add(b);
+            }
+
             E.Async.Register(this);
         }
         public void Remove(SoundBuffer b) => _buffers.Remove(b);
         public void StopAll()
         {
-            foreach (var b in _buffers) b.Playing = false;
+            foreach (var b in _buffers)
+            {
+                b.Playing = false;
+            }
+
             _buffers.Clear();
         }
 
@@ -62,9 +74,17 @@ public static partial class Dsound
 
         public void Poll()
         {
-            if (_out == null) return;
+            if (_out == null)
+            {
+                return;
+            }
+
             int guard = 0;
-            while (QueuedSeconds < TargetLatency && Mixing && guard++ < 50) MixChunk();
+            while (QueuedSeconds < TargetLatency && Mixing && guard++ < 50)
+            {
+                MixChunk();
+            }
+
             long now = NowMs;
             var due = _scheduled.Where(s => s.due <= now).OrderBy(s => s.due).ToList();
             _scheduled.RemoveAll(s => s.due <= now);
@@ -79,7 +99,11 @@ public static partial class Dsound
             double queued = QueuedSeconds;
             foreach (var b in _buffers.ToArray())
             {
-                if (!b.Playing || b.Draining || b.IsPrimary || b.Frames == 0) continue;
+                if (!b.Playing || b.Draining || b.IsPrimary || b.Frames == 0)
+                {
+                    continue;
+                }
+
                 float gain = DbToGain(b.Volume) * masterGain;
                 float gl = gain * (b.Pan > 0 ? DbToGain(-b.Pan) : 1), gr = gain * (b.Pan < 0 ? DbToGain(b.Pan) : 1);
                 double step = b.Frequency / (double)MixFormat.SampleRate;
@@ -106,7 +130,11 @@ public static partial class Dsound
                     right[i] += r * gr;
                     b.Position += step;
                 }
-                if (b.Looping && b.Position >= b.Frames) b.Position -= b.Frames;
+                if (b.Looping && b.Position >= b.Frames)
+                {
+                    b.Position -= b.Frames;
+                }
+
                 double bytesPerSecond = b.Frequency * (double)b.Format.BlockAlign;
                 long endByte = ended ? b.Size : (long)b.Position * b.Format.BlockAlign;
                 b.SignalRange(startByte, endByte, queued, bytesPerSecond);
@@ -117,7 +145,11 @@ public static partial class Dsound
                     int gen = b.Generation;
                     Schedule(queued + (b.Size - startByte) / bytesPerSecond, () =>
                     {
-                        if (gen != b.Generation) return;
+                        if (gen != b.Generation)
+                        {
+                            return;
+                        }
+
                         b.Position = 0;
                         b.Stop();
                     });

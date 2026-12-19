@@ -31,7 +31,11 @@ public static partial class Dsound
     [ComMethod("IDirectSound8", "VerifyCertification")]
     public static uint IDirectSound8_VerifyCertification(uint self, uint pCertified)
     {
-        if (pCertified == 0) return DSERR_INVALIDPARAM;
+        if (pCertified == 0)
+        {
+            return DSERR_INVALIDPARAM;
+        }
+
         M.Write32(pCertified, 1); // DS_UNCERTIFIED
         return DS_OK;
     }
@@ -45,8 +49,16 @@ public static partial class Dsound
     public static uint IDirectSound_CreateSoundBuffer(uint self, uint desc, uint ppBuffer, uint outer)
     {
         var dev = Device(self);
-        if (dev == null || desc == 0 || ppBuffer == 0) return DSERR_INVALIDPARAM;
-        if (outer != 0) return DSERR_NOAGGREGATION;
+        if (dev == null || desc == 0 || ppBuffer == 0)
+        {
+            return DSERR_INVALIDPARAM;
+        }
+
+        if (outer != 0)
+        {
+            return DSERR_NOAGGREGATION;
+        }
+
         M.Write32(ppBuffer, 0);
         return CreateBuffer(dev, desc, ppBuffer);
     }
@@ -57,11 +69,22 @@ public static partial class Dsound
     {
         var dev = Device(self);
         var src = Buffer(original);
-        if (dev == null || src == null || ppDuplicate == 0 || src.IsPrimary) return DSERR_INVALIDPARAM;
+        if (dev == null || src == null || ppDuplicate == 0 || src.IsPrimary)
+        {
+            return DSERR_INVALIDPARAM;
+        }
+
         var copy = new SoundBuffer
         {
-            Device = dev, Flags = src.Flags, Memory = src.Memory, Size = src.Size, Format = src.Format,
-            Frequency = src.Frequency, Volume = src.Volume, Pan = src.Pan, SharedMemory = true,
+            Device = dev,
+            Flags = src.Flags,
+            Memory = src.Memory,
+            Size = src.Size,
+            Format = src.Format,
+            Frequency = src.Frequency,
+            Volume = src.Volume,
+            Pan = src.Pan,
+            SharedMemory = true,
         };
         M.Write32(ppDuplicate, Sharp86.Api.W.E.Com.Expose(copy, "IDirectSoundBuffer"));
         return DS_OK;
@@ -71,7 +94,11 @@ public static partial class Dsound
     [ComMethod("IDirectSound", "GetCaps"), ComMethod("IDirectSound8", "GetCaps")]
     public static uint IDirectSound_GetCaps(uint self, uint caps)
     {
-        if (Device(self) == null || caps == 0 || M.Read32(caps) < 96) return DSERR_INVALIDPARAM;
+        if (Device(self) == null || caps == 0 || M.Read32(caps) < 96)
+        {
+            return DSERR_INVALIDPARAM;
+        }
+
         M.Fill(caps + 4, 0, 92);
         M.Write32(caps + 4, 0xF1F);         // PRIMARY mono/stereo/8/16 bit, CONTINUOUSRATE, SECONDARY mono/stereo/8/16 bit
         M.Write32(caps + 8, DSBFREQUENCY_MIN);
@@ -85,7 +112,11 @@ public static partial class Dsound
     public static uint IDirectSound_GetSpeakerConfig(uint self, uint pConfig)
     {
         var dev = Device(self);
-        if (dev == null || pConfig == 0) return DSERR_INVALIDPARAM;
+        if (dev == null || pConfig == 0)
+        {
+            return DSERR_INVALIDPARAM;
+        }
+
         M.Write32(pConfig, dev.SpeakerConfig);
         return DS_OK;
     }
@@ -99,7 +130,11 @@ public static partial class Dsound
     public static uint IDirectSound_SetCooperativeLevel(uint self, uint hwnd, uint level)
     {
         var dev = Device(self);
-        if (dev == null || level is < 1 or > 4) return DSERR_INVALIDPARAM;
+        if (dev == null || level is < 1 or > 4)
+        {
+            return DSERR_INVALIDPARAM;
+        }
+
         dev.CooperativeLevel = level;
         return DS_OK;
     }
@@ -109,7 +144,11 @@ public static partial class Dsound
     public static uint IDirectSound_SetSpeakerConfig(uint self, uint config)
     {
         var dev = Device(self);
-        if (dev == null) return DSERR_INVALIDPARAM;
+        if (dev == null)
+        {
+            return DSERR_INVALIDPARAM;
+        }
+
         dev.SpeakerConfig = config;
         return DS_OK;
     }

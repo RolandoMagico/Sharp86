@@ -26,7 +26,11 @@ public static class CFormat
                 sb.Append(ch);
                 continue;
             }
-            if (i >= fmt.Length) break;
+            if (i >= fmt.Length)
+            {
+                break;
+            }
+
             if (fmt[i] == '%')
             {
                 sb.Append('%');
@@ -38,25 +42,47 @@ public static class CFormat
             for (; i < fmt.Length; i++)
             {
                 char f = fmt[i];
-                if (f == '-') left = true; else if (f == '+') plus = true; else if (f == ' ') space = true;
-                else if (f == '#') alt = true; else if (f == '0') zero = true; else break;
+                if (f == '-')
+                {
+                    left = true;
+                }
+                else if (f == '+')
+                {
+                    plus = true;
+                }
+                else if (f == ' ')
+                {
+                    space = true;
+                }
+                else if (f == '#')
+                {
+                    alt = true;
+                }
+                else if (f == '0')
+                {
+                    zero = true;
+                }
+                else
+                {
+                    break;
+                }
             }
             int width = -1;
             if (i < fmt.Length && fmt[i] == '*')
             {
                 width = (int)va.U32();
                 if (width < 0)
-{
-    left = true;
-    width = -width;
-}
+                {
+                    left = true;
+                    width = -width;
+                }
                 i++;
             }
             else while (i < fmt.Length && char.IsAsciiDigit(fmt[i]))
-{
-    width = Math.Max(width, 0) * 10 + (fmt[i] - '0');
-    i++;
-}
+            {
+                width = Math.Max(width, 0) * 10 + (fmt[i] - '0');
+                i++;
+            }
             int prec = -1;
             if (i < fmt.Length && fmt[i] == '.')
             {
@@ -65,14 +91,18 @@ public static class CFormat
                 if (i < fmt.Length && fmt[i] == '*')
                 {
                     prec = (int)va.U32();
-                    if (prec < 0) prec = -1;
+                    if (prec < 0)
+                    {
+                        prec = -1;
+                    }
+
                     i++;
                 }
                 else while (i < fmt.Length && char.IsAsciiDigit(fmt[i]))
-{
-    prec = prec * 10 + (fmt[i] - '0');
-    i++;
-}
+                {
+                    prec = prec * 10 + (fmt[i] - '0');
+                    i++;
+                }
             }
             // length modifier: 1=h 2=hh 3=l 4=ll/I64 5=L 6=w
             int len = 0;
@@ -129,96 +159,143 @@ public static class CFormat
                 }
                 else break;
             }
-            if (i >= fmt.Length) break;
+            if (i >= fmt.Length)
+            {
+                break;
+            }
+
             char conv = fmt[i++];
 
             string prefix = "", body;
             bool numeric = true;
             switch (conv)
             {
-                case 'd': case 'i':
-                {
-                    long v = len == 4 ? (long)va.U64() : len == 1 ? (short)va.U32() : len == 2 ? (sbyte)va.U32() : (int)va.U32();
-                    ulong mag = v < 0 ? (ulong)(-(v + 1)) + 1 : (ulong)v;
-                    body = IntDigits(mag, 10, false, prec);
-                    prefix = v < 0 ? "-" : plus ? "+" : space ? " " : "";
-                    break;
-                }
-                case 'u': case 'o': case 'x': case 'X': case 'b':
-                {
-                    ulong v = len == 4 ? va.U64() : len == 1 ? (ushort)va.U32() : len == 2 ? (byte)va.U32() : va.U32();
-                    int radix = conv == 'u' ? 10 : conv == 'o' ? 8 : conv == 'b' ? 2 : 16;
-                    body = IntDigits(v, radix, conv == 'X', prec);
-                    if (alt && v != 0 && radix == 16) prefix = conv == 'X' ? "0X" : "0x";
-                    if (alt && radix == 8 && !body.StartsWith('0')) body = "0" + body;
-                    break;
-                }
+                case 'd':
+                case 'i':
+                    {
+                        long v = len == 4 ? (long)va.U64() : len == 1 ? (short)va.U32() : len == 2 ? (sbyte)va.U32() : (int)va.U32();
+                        ulong mag = v < 0 ? (ulong)(-(v + 1)) + 1 : (ulong)v;
+                        body = IntDigits(mag, 10, false, prec);
+                        prefix = v < 0 ? "-" : plus ? "+" : space ? " " : "";
+                        break;
+                    }
+                case 'u':
+                case 'o':
+                case 'x':
+                case 'X':
+                case 'b':
+                    {
+                        ulong v = len == 4 ? va.U64() : len == 1 ? (ushort)va.U32() : len == 2 ? (byte)va.U32() : va.U32();
+                        int radix = conv == 'u' ? 10 : conv == 'o' ? 8 : conv == 'b' ? 2 : 16;
+                        body = IntDigits(v, radix, conv == 'X', prec);
+                        if (alt && v != 0 && radix == 16)
+                        {
+                            prefix = conv == 'X' ? "0X" : "0x";
+                        }
+
+                        if (alt && radix == 8 && !body.StartsWith('0'))
+                        {
+                            body = "0" + body;
+                        }
+
+                        break;
+                    }
                 case 'p':
                     body = va.U32().ToString("X8");
                     numeric = false;
                     break;
-                case 'c': case 'C':
-                {
-                    uint v = va.U32();
-                    bool wideChar = len == 3 || len == 6 || (len != 1 && (conv == 'C' ? !wideOut : wideOut));
-                    body = wideChar ? WideToOut(((char)(ushort)v).ToString(), wideOut) : NarrowToOut(new[] { (byte)v }, wideOut);
-                    numeric = false;
-                    break;
-                }
-                case 's': case 'S': case 'Z':
-                {
-                    uint p = va.U32();
-                    bool wideStr = len == 3 || len == 6 || (len != 1 && (conv == 'S' ? !wideOut : wideOut));
-                    if (conv == 'Z') // ANSI_STRING / UNICODE_STRING
+                case 'c':
+                case 'C':
                     {
-                        if (p == 0)
+                        uint v = va.U32();
+                        bool wideChar = len == 3 || len == 6 || (len != 1 && (conv == 'C' ? !wideOut : wideOut));
+                        body = wideChar ? WideToOut(((char)(ushort)v).ToString(), wideOut) : NarrowToOut(new[] { (byte)v }, wideOut);
+                        numeric = false;
+                        break;
+                    }
+                case 's':
+                case 'S':
+                case 'Z':
+                    {
+                        uint p = va.U32();
+                        bool wideStr = len == 3 || len == 6 || (len != 1 && (conv == 'S' ? !wideOut : wideOut));
+                        if (conv == 'Z') // ANSI_STRING / UNICODE_STRING
                         {
-                            body = "(null)";
+                            if (p == 0)
+                            {
+                                body = "(null)";
+                            }
+                            else
+                            {
+                                int blen = mem.Read16(p);
+                                uint buf = mem.Read32(p + 4);
+                                body = wideStr ? WideToOut(mem.ReadUtf16(buf, blen / 2), wideOut) : NarrowToOut(mem.ReadBytes(buf, blen), wideOut);
+                            }
+                        }
+                        else if (p == 0) body = "(null)";
+                        else if (wideStr)
+                        {
+                            int max = prec >= 0 ? prec : int.MaxValue;
+                            body = WideToOut(mem.ReadUtf16(p, max), wideOut);
                         }
                         else
                         {
-                            int blen = mem.Read16(p);
-                            uint buf = mem.Read32(p + 4);
-                            body = wideStr ? WideToOut(mem.ReadUtf16(buf, blen / 2), wideOut) : NarrowToOut(mem.ReadBytes(buf, blen), wideOut);
+                            int n = 0;
+                            int max = prec >= 0 ? prec : int.MaxValue;
+                            while (n < max && mem.Read8(p + (uint)n) != 0)
+                            {
+                                n++;
+                            }
+
+                            body = NarrowToOut(mem.ReadBytes(p, n), wideOut);
                         }
-                    }
-                    else if (p == 0) body = "(null)";
-                    else if (wideStr)
-                    {
-                        int max = prec >= 0 ? prec : int.MaxValue;
-                        body = WideToOut(mem.ReadUtf16(p, max), wideOut);
-                    }
-                    else
-                    {
-                        int n = 0;
-                        int max = prec >= 0 ? prec : int.MaxValue;
-                        while (n < max && mem.Read8(p + (uint)n) != 0) n++;
-                        body = NarrowToOut(mem.ReadBytes(p, n), wideOut);
-                    }
-                    if (prec >= 0 && body.Length > prec) body = body[..prec];
-                    numeric = false;
-                    break;
-                }
-                case 'n':
-                {
-                    uint p = va.U32();
-                    if (len == 1) mem.Write16(p, (ushort)sb.Length); else mem.Write32(p, (uint)sb.Length);
-                    continue;
-                }
-                case 'f': case 'F': case 'e': case 'E': case 'g': case 'G': case 'a': case 'A':
-                {
-                    double v = va.F64();
-                    bool neg = double.IsNegative(v) && !double.IsNaN(v);
-                    prefix = neg ? "-" : plus ? "+" : space ? " " : "";
-                    if (double.IsNaN(v) || double.IsInfinity(v))
-                    {
-                        body = double.IsNaN(v) ? "nan" : "inf";
-                        if (char.IsUpper(conv)) body = body.ToUpperInvariant();
+                        if (prec >= 0 && body.Length > prec)
+                        {
+                            body = body[..prec];
+                        }
+
                         numeric = false;
+                        break;
                     }
-                    else body = FormatDouble(Math.Abs(v), conv, prec, alt);
-                    break;
-                }
+                case 'n':
+                    {
+                        uint p = va.U32();
+                        if (len == 1)
+                        {
+                            mem.Write16(p, (ushort)sb.Length);
+                        }
+                        else
+                        {
+                            mem.Write32(p, (uint)sb.Length);
+                        }
+
+                        continue;
+                    }
+                case 'f':
+                case 'F':
+                case 'e':
+                case 'E':
+                case 'g':
+                case 'G':
+                case 'a':
+                case 'A':
+                    {
+                        double v = va.F64();
+                        bool neg = double.IsNegative(v) && !double.IsNaN(v);
+                        prefix = neg ? "-" : plus ? "+" : space ? " " : "";
+                        if (double.IsNaN(v) || double.IsInfinity(v))
+                        {
+                            body = double.IsNaN(v) ? "nan" : "inf";
+                            if (char.IsUpper(conv))
+                            {
+                                body = body.ToUpperInvariant();
+                            }
+
+                            numeric = false;
+                        }
+                        else body = FormatDouble(Math.Abs(v), conv, prec, alt);
+                        break;
+                    }
                 default:
                     sb.Append('%').Append(conv);
                     continue;
@@ -228,9 +305,18 @@ public static class CFormat
             if (width > total)
             {
                 int pad = width - total;
-                if (left) sb.Append(prefix).Append(body).Append(' ', pad);
-                else if (zero && numeric && prec < 0 || zero && numeric && "fFeEgGaA".Contains(conv)) sb.Append(prefix).Append('0', pad).Append(body);
-                else sb.Append(' ', pad).Append(prefix).Append(body);
+                if (left)
+                {
+                    sb.Append(prefix).Append(body).Append(' ', pad);
+                }
+                else if (zero && numeric && prec < 0 || zero && numeric && "fFeEgGaA".Contains(conv))
+                {
+                    sb.Append(prefix).Append('0', pad).Append(body);
+                }
+                else
+                {
+                    sb.Append(' ', pad).Append(prefix).Append(body);
+                }
             }
             else sb.Append(prefix).Append(body);
         }
@@ -256,58 +342,89 @@ public static class CFormat
                 _ => Convert.ToString((long)v, radix),
             };
         }
-        if (prec > d.Length) d = new string('0', prec - d.Length) + d;
+        if (prec > d.Length)
+        {
+            d = new string('0', prec - d.Length) + d;
+        }
+
         return d;
     }
 
     public static string FormatDouble(double v, char conv, int prec, bool alt)
     {
-        if (prec < 0) prec = 6;
+        if (prec < 0)
+        {
+            prec = 6;
+        }
+
         switch (char.ToLowerInvariant(conv))
         {
             case 'f':
-            {
-                string s = v.ToString("F" + prec, Inv);
-                if (alt && prec == 0) s += ".";
-                return s;
-            }
+                {
+                    string s = v.ToString("F" + prec, Inv);
+                    if (alt && prec == 0)
+                    {
+                        s += ".";
+                    }
+
+                    return s;
+                }
             case 'e':
                 return ExpFormat(v, prec, alt, char.IsUpper(conv));
             case 'g':
-            {
-                int p = prec == 0 ? 1 : prec;
-                int x = 0;
-                if (v != 0)
                 {
-                    string e = v.ToString("E" + (p - 1), Inv);
-                    x = int.Parse(e[(e.IndexOf('E') + 1)..], Inv);
+                    int p = prec == 0 ? 1 : prec;
+                    int x = 0;
+                    if (v != 0)
+                    {
+                        string e = v.ToString("E" + (p - 1), Inv);
+                        x = int.Parse(e[(e.IndexOf('E') + 1)..], Inv);
+                    }
+                    string r;
+                    if (p > x && x >= -4)
+                    {
+                        r = v.ToString("F" + (p - 1 - x), Inv);
+                    }
+                    else
+                    {
+                        r = ExpFormat(v, p - 1, alt, char.IsUpper(conv));
+                    }
+
+                    if (!alt)
+                    {
+                        int ePos = r.IndexOfAny(['e', 'E']);
+                        string mant = ePos >= 0 ? r[..ePos] : r, exp = ePos >= 0 ? r[ePos..] : "";
+                        if (mant.Contains('.'))
+                        {
+                            mant = mant.TrimEnd('0').TrimEnd('.');
+                        }
+
+                        r = mant + exp;
+                    }
+                    else if (!r.Contains('.')) r += ".";
+                    return r;
                 }
-                string r;
-                if (p > x && x >= -4) r = v.ToString("F" + (p - 1 - x), Inv);
-                else r = ExpFormat(v, p - 1, alt, char.IsUpper(conv));
-                if (!alt)
-                {
-                    int ePos = r.IndexOfAny(['e', 'E']);
-                    string mant = ePos >= 0 ? r[..ePos] : r, exp = ePos >= 0 ? r[ePos..] : "";
-                    if (mant.Contains('.')) mant = mant.TrimEnd('0').TrimEnd('.');
-                    r = mant + exp;
-                }
-                else if (!r.Contains('.')) r += ".";
-                return r;
-            }
             default: // 'a'
-            {
-                if (v == 0) return char.IsUpper(conv) ? "0X0P+0" : "0x0p+0";
-                long bits = BitConverter.DoubleToInt64Bits(v);
-                int exp = (int)((bits >> 52) & 0x7FF);
-                long mant = bits & 0xFFFFFFFFFFFFF;
-                string lead = exp == 0 ? "0" : "1";
-                int e = exp == 0 ? -1022 : exp - 1023;
-                string hex = mant.ToString("x13").TrimEnd('0');
-                if (prec >= 0 && prec != 6) hex = mant.ToString("x13")[..Math.Min(prec, 13)].PadRight(prec, '0');
-                string s = $"0x{lead}{(hex.Length > 0 || alt ? "." : "")}{hex}p{(e >= 0 ? "+" : "")}{e}";
-                return char.IsUpper(conv) ? s.ToUpperInvariant() : s;
-            }
+                {
+                    if (v == 0)
+                    {
+                        return char.IsUpper(conv) ? "0X0P+0" : "0x0p+0";
+                    }
+
+                    long bits = BitConverter.DoubleToInt64Bits(v);
+                    int exp = (int)((bits >> 52) & 0x7FF);
+                    long mant = bits & 0xFFFFFFFFFFFFF;
+                    string lead = exp == 0 ? "0" : "1";
+                    int e = exp == 0 ? -1022 : exp - 1023;
+                    string hex = mant.ToString("x13").TrimEnd('0');
+                    if (prec >= 0 && prec != 6)
+                    {
+                        hex = mant.ToString("x13")[..Math.Min(prec, 13)].PadRight(prec, '0');
+                    }
+
+                    string s = $"0x{lead}{(hex.Length > 0 || alt ? "." : "")}{hex}p{(e >= 0 ? "+" : "")}{e}";
+                    return char.IsUpper(conv) ? s.ToUpperInvariant() : s;
+                }
         }
     }
 
@@ -317,7 +434,11 @@ public static class CFormat
         int ePos = s.IndexOfAny(['e', 'E']);
         string mant = s[..ePos];
         int exp = int.Parse(s[(ePos + 1)..], Inv);
-        if (alt && prec == 0) mant += ".";
+        if (alt && prec == 0)
+        {
+            mant += ".";
+        }
+
         return mant + (upper ? "E" : "e") + (exp < 0 ? "-" : "+") + Math.Abs(exp).ToString("00");
     }
 
@@ -329,19 +450,29 @@ public static class CFormat
         public int Get()
         {
             int c = get();
-            if (c >= 0) Consumed++;
+            if (c >= 0)
+            {
+                Consumed++;
+            }
+
             return c;
         }
-        public void Unget(int c) { if (c >= 0)
-{
-    unget(c);
-    Consumed--;
-}
+        public void Unget(int c)
+        {
+            if (c >= 0)
+            {
+                unget(c);
+                Consumed--;
+            }
         }
         public int Peek()
         {
             int c = get();
-            if (c >= 0) unget(c);
+            if (c >= 0)
+            {
+                unget(c);
+            }
+
             return c;
         }
     }
@@ -366,12 +497,16 @@ public static class CFormat
                 while (true)
                 {
                     int c = input.Get();
-                    if (c < 0) break;
+                    if (c < 0)
+                    {
+                        break;
+                    }
+
                     if (!char.IsWhiteSpace((char)c))
-{
-    input.Unget(c);
-    break;
-}
+                    {
+                        input.Unget(c);
+                        break;
+                    }
                 }
                 i++;
                 continue;
@@ -381,7 +516,11 @@ public static class CFormat
                 int c = input.Get();
                 if (c != f)
                 {
-                    if (c < 0 && !anyInput) return -1;
+                    if (c < 0 && !anyInput)
+                    {
+                        return -1;
+                    }
+
                     input.Unget(c);
                     return assigned;
                 }
@@ -445,228 +584,337 @@ public static class CFormat
                 }
                 else if (l == 'z' || l == 't' || l == 'j')
                 {
-                    if (l == 'j') len = 4;
+                    if (l == 'j')
+                    {
+                        len = 4;
+                    }
+
                     i++;
                 }
                 else break;
             }
-            if (i >= fmt.Length) break;
+            if (i >= fmt.Length)
+            {
+                break;
+            }
+
             char conv = fmt[i++];
-            if (width == 0) width = int.MaxValue;
+            if (width == 0)
+            {
+                width = int.MaxValue;
+            }
 
             switch (conv)
             {
-                case 'd': case 'i': case 'u': case 'o': case 'x': case 'X':
-                {
-                    SkipWs(input);
-                    var tok = new StringBuilder();
-                    int c = input.Get();
-                    if (c < 0) return anyInput || assigned > 0 ? assigned : -1;
-                    if ((c == '-' || c == '+') && tok.Length < width)
-                    {
-                        tok.Append((char)c);
-                        c = input.Get();
-                    }
-                    int radix = conv switch { 'o' => 8, 'x' or 'X' => 16, 'i' => 0, _ => 10 };
-                    if ((radix == 16 || radix == 0) && c == '0' && tok.Length < width)
-                    {
-                        int c2 = input.Get();
-                        if ((c2 == 'x' || c2 == 'X') && tok.Length + 1 < width)
-                        {
-                            radix = 16;
-                            c = input.Get();
-                        }
-                        else
-                        {
-                            input.Unget(c2);
-                            if (radix == 0) radix = 8;
-                            tok.Append('0');
-                            c = input.Get();
-                        }
-                    }
-                    if (radix == 0) radix = 10;
-                    while (c >= 0 && tok.Length < width && IsDigit((char)c, radix))
-                    {
-                        tok.Append((char)c);
-                        c = input.Get();
-                    }
-                    input.Unget(c);
-                    string t = tok.ToString();
-                    if (t.Length == 0 || t == "-" || t == "+") return assigned;
-                    anyInput = true;
-                    bool neg = t.StartsWith('-');
-                    string digits = t.TrimStart('-', '+');
-                    ulong mag = 0;
-                    foreach (char d in digits) mag = unchecked(mag * (ulong)radix + (ulong)HexVal(d));
-                    ulong val = neg ? unchecked(0 - mag) : mag;
-                    if (!suppress)
-                    {
-                        uint p = va.U32();
-                        if (len == 2) mem.Write8(p, (byte)val);
-                        else if (len == 1) mem.Write16(p, (ushort)val);
-                        else if (len == 4) mem.Write64(p, val);
-                        else mem.Write32(p, (uint)val);
-                        assigned++;
-                    }
-                    break;
-                }
-                case 'f': case 'e': case 'g': case 'E': case 'G': case 'a': case 'F':
-                {
-                    SkipWs(input);
-                    var tok = new StringBuilder();
-                    int c = input.Get();
-                    if (c < 0) return anyInput || assigned > 0 ? assigned : -1;
-                    if (c == '-' || c == '+')
-                    {
-                        tok.Append((char)c);
-                        c = input.Get();
-                    }
-                    bool seenExp = false, seenDot = false;
-                    while (c >= 0 && tok.Length < width)
-                    {
-                        char ch = (char)c;
-                        if (char.IsAsciiDigit(ch)) tok.Append(ch);
-                        else if (ch == '.' && !seenDot && !seenExp)
-                        {
-                            seenDot = true;
-                            tok.Append(ch);
-                        }
-                        else if ((ch == 'e' || ch == 'E') && !seenExp && tok.Length > 0)
-                        {
-                            seenExp = true;
-                            tok.Append(ch);
-                            c = input.Get();
-                            if (c == '-' || c == '+')
-{
-    tok.Append((char)c);
-}
-                            else continue;
-                        }
-                        else if (tok.Length <= 1 && "iInN".Contains(ch))
-                        {
-                            // inf / nan
-                            tok.Append(ch);
-                            for (int k = 0; k < 7; k++)
-                            {
-                                int c3 = input.Get();
-                                if (c3 < 0 || !char.IsLetter((char)c3))
-{
-    input.Unget(c3);
-    break;
-}
-                                tok.Append((char)c3);
-                            }
-                            c = -2;
-                            break;
-                        }
-                        else break;
-                        c = input.Get();
-                    }
-                    if (c != -2) input.Unget(c);
-                    if (!TryParseDouble(tok.ToString(), out double v)) return assigned;
-                    anyInput = true;
-                    if (!suppress)
-                    {
-                        uint p = va.U32();
-                        if (len == 3 || len == 5) mem.Write64(p, BitConverter.DoubleToUInt64Bits(v));
-                        else mem.Write32(p, BitConverter.SingleToUInt32Bits((float)v));
-                        assigned++;
-                    }
-                    break;
-                }
-                case 's': case 'S': case 'c': case 'C': case '[':
-                {
-                    bool wideDst = len == 3 || len == 6 || (len != 1 && ((conv == 'S' || conv == 'C') ? !wide : wide));
-                    Func<int, bool> accept;
-                    if (conv == '[')
-                    {
-                        bool neg = false;
-                        var set = new HashSet<char>();
-                        if (i < fmt.Length && fmt[i] == '^')
-                        {
-                            neg = true;
-                            i++;
-                        }
-                        if (i < fmt.Length && fmt[i] == ']')
-                        {
-                            set.Add(']');
-                            i++;
-                        }
-                        while (i < fmt.Length && fmt[i] != ']')
-                        {
-                            if (i + 2 < fmt.Length && fmt[i + 1] == '-' && fmt[i + 2] != ']')
-                            {
-                                for (char x = fmt[i]; x <= fmt[i + 2]; x++) set.Add(x);
-                                i += 3;
-                            }
-                            else set.Add(fmt[i++]);
-                        }
-                        i++;
-                        accept = c => set.Contains((char)c) != neg;
-                    }
-                    else if (conv == 's' || conv == 'S')
+                case 'd':
+                case 'i':
+                case 'u':
+                case 'o':
+                case 'x':
+                case 'X':
                     {
                         SkipWs(input);
-                        accept = c => !char.IsWhiteSpace((char)c);
-                    }
-                    else
-                    {
-                        if (width == int.MaxValue) width = 1;
-                        accept = _ => true;
-                    }
-
-                    var chars = new StringBuilder();
-                    int ch;
-                    while (chars.Length < width && (ch = input.Get()) >= 0)
-                    {
-                        if (!accept(ch))
+                        var tok = new StringBuilder();
+                        int c = input.Get();
+                        if (c < 0)
                         {
-                            input.Unget(ch);
-                            break;
+                            return anyInput || assigned > 0 ? assigned : -1;
                         }
-                        chars.Append((char)ch);
-                    }
-                    if (chars.Length == 0) return anyInput || assigned > 0 ? assigned : (input.Peek() < 0 ? -1 : assigned);
-                    if ((conv == 'c' || conv == 'C') && chars.Length < width && width != int.MaxValue && chars.Length == 0) return assigned;
-                    anyInput = true;
-                    if (!suppress)
-                    {
-                        uint p = va.U32();
-                        string s = chars.ToString();
-                        bool term = conv != 'c' && conv != 'C';
-                        if (wideDst)
+
+                        if ((c == '-' || c == '+') && tok.Length < width)
                         {
-                            string u = wide ? s : Emulator.Ansi.GetString(Encoding.Latin1.GetBytes(s));
-                            mem.WriteUtf16(p, u, term);
+                            tok.Append((char)c);
+                            c = input.Get();
+                        }
+                        int radix = conv switch { 'o' => 8, 'x' or 'X' => 16, 'i' => 0, _ => 10 };
+                        if ((radix == 16 || radix == 0) && c == '0' && tok.Length < width)
+                        {
+                            int c2 = input.Get();
+                            if ((c2 == 'x' || c2 == 'X') && tok.Length + 1 < width)
+                            {
+                                radix = 16;
+                                c = input.Get();
+                            }
+                            else
+                            {
+                                input.Unget(c2);
+                                if (radix == 0)
+                                {
+                                    radix = 8;
+                                }
+
+                                tok.Append('0');
+                                c = input.Get();
+                            }
+                        }
+                        if (radix == 0)
+                        {
+                            radix = 10;
+                        }
+
+                        while (c >= 0 && tok.Length < width && IsDigit((char)c, radix))
+                        {
+                            tok.Append((char)c);
+                            c = input.Get();
+                        }
+                        input.Unget(c);
+                        string t = tok.ToString();
+                        if (t.Length == 0 || t == "-" || t == "+")
+                        {
+                            return assigned;
+                        }
+
+                        anyInput = true;
+                        bool neg = t.StartsWith('-');
+                        string digits = t.TrimStart('-', '+');
+                        ulong mag = 0;
+                        foreach (char d in digits)
+                        {
+                            mag = unchecked(mag * (ulong)radix + (ulong)HexVal(d));
+                        }
+
+                        ulong val = neg ? unchecked(0 - mag) : mag;
+                        if (!suppress)
+                        {
+                            uint p = va.U32();
+                            if (len == 2)
+                            {
+                                mem.Write8(p, (byte)val);
+                            }
+                            else if (len == 1)
+                            {
+                                mem.Write16(p, (ushort)val);
+                            }
+                            else if (len == 4)
+                            {
+                                mem.Write64(p, val);
+                            }
+                            else
+                            {
+                                mem.Write32(p, (uint)val);
+                            }
+
+                            assigned++;
+                        }
+                        break;
+                    }
+                case 'f':
+                case 'e':
+                case 'g':
+                case 'E':
+                case 'G':
+                case 'a':
+                case 'F':
+                    {
+                        SkipWs(input);
+                        var tok = new StringBuilder();
+                        int c = input.Get();
+                        if (c < 0)
+                        {
+                            return anyInput || assigned > 0 ? assigned : -1;
+                        }
+
+                        if (c == '-' || c == '+')
+                        {
+                            tok.Append((char)c);
+                            c = input.Get();
+                        }
+                        bool seenExp = false, seenDot = false;
+                        while (c >= 0 && tok.Length < width)
+                        {
+                            char ch = (char)c;
+                            if (char.IsAsciiDigit(ch)) tok.Append(ch);
+                            else if (ch == '.' && !seenDot && !seenExp)
+                            {
+                                seenDot = true;
+                                tok.Append(ch);
+                            }
+                            else if ((ch == 'e' || ch == 'E') && !seenExp && tok.Length > 0)
+                            {
+                                seenExp = true;
+                                tok.Append(ch);
+                                c = input.Get();
+                                if (c == '-' || c == '+')
+                                {
+                                    tok.Append((char)c);
+                                }
+                                else continue;
+                            }
+                            else if (tok.Length <= 1 && "iInN".Contains(ch))
+                            {
+                                // inf / nan
+                                tok.Append(ch);
+                                for (int k = 0; k < 7; k++)
+                                {
+                                    int c3 = input.Get();
+                                    if (c3 < 0 || !char.IsLetter((char)c3))
+                                    {
+                                        input.Unget(c3);
+                                        break;
+                                    }
+                                    tok.Append((char)c3);
+                                }
+                                c = -2;
+                                break;
+                            }
+                            else break;
+                            c = input.Get();
+                        }
+                        if (c != -2)
+                        {
+                            input.Unget(c);
+                        }
+
+                        if (!TryParseDouble(tok.ToString(), out double v))
+                        {
+                            return assigned;
+                        }
+
+                        anyInput = true;
+                        if (!suppress)
+                        {
+                            uint p = va.U32();
+                            if (len == 3 || len == 5)
+                            {
+                                mem.Write64(p, BitConverter.DoubleToUInt64Bits(v));
+                            }
+                            else
+                            {
+                                mem.Write32(p, BitConverter.SingleToUInt32Bits((float)v));
+                            }
+
+                            assigned++;
+                        }
+                        break;
+                    }
+                case 's':
+                case 'S':
+                case 'c':
+                case 'C':
+                case '[':
+                    {
+                        bool wideDst = len == 3 || len == 6 || (len != 1 && ((conv == 'S' || conv == 'C') ? !wide : wide));
+                        Func<int, bool> accept;
+                        if (conv == '[')
+                        {
+                            bool neg = false;
+                            var set = new HashSet<char>();
+                            if (i < fmt.Length && fmt[i] == '^')
+                            {
+                                neg = true;
+                                i++;
+                            }
+                            if (i < fmt.Length && fmt[i] == ']')
+                            {
+                                set.Add(']');
+                                i++;
+                            }
+                            while (i < fmt.Length && fmt[i] != ']')
+                            {
+                                if (i + 2 < fmt.Length && fmt[i + 1] == '-' && fmt[i + 2] != ']')
+                                {
+                                    for (char x = fmt[i]; x <= fmt[i + 2]; x++)
+                                    {
+                                        set.Add(x);
+                                    }
+
+                                    i += 3;
+                                }
+                                else set.Add(fmt[i++]);
+                            }
+                            i++;
+                            accept = c => set.Contains((char)c) != neg;
+                        }
+                        else if (conv == 's' || conv == 'S')
+                        {
+                            SkipWs(input);
+                            accept = c => !char.IsWhiteSpace((char)c);
                         }
                         else
                         {
-                            byte[] b = wide ? Emulator.Ansi.GetBytes(s) : Encoding.Latin1.GetBytes(s);
-                            mem.Write(p, b);
-                            if (term) mem.Write8(p + (uint)b.Length, 0);
+                            if (width == int.MaxValue)
+                            {
+                                width = 1;
+                            }
+
+                            accept = _ => true;
                         }
-                        assigned++;
+
+                        var chars = new StringBuilder();
+                        int ch;
+                        while (chars.Length < width && (ch = input.Get()) >= 0)
+                        {
+                            if (!accept(ch))
+                            {
+                                input.Unget(ch);
+                                break;
+                            }
+                            chars.Append((char)ch);
+                        }
+                        if (chars.Length == 0)
+                        {
+                            return anyInput || assigned > 0 ? assigned : (input.Peek() < 0 ? -1 : assigned);
+                        }
+
+                        if ((conv == 'c' || conv == 'C') && chars.Length < width && width != int.MaxValue && chars.Length == 0)
+                        {
+                            return assigned;
+                        }
+
+                        anyInput = true;
+                        if (!suppress)
+                        {
+                            uint p = va.U32();
+                            string s = chars.ToString();
+                            bool term = conv != 'c' && conv != 'C';
+                            if (wideDst)
+                            {
+                                string u = wide ? s : Emulator.Ansi.GetString(Encoding.Latin1.GetBytes(s));
+                                mem.WriteUtf16(p, u, term);
+                            }
+                            else
+                            {
+                                byte[] b = wide ? Emulator.Ansi.GetBytes(s) : Encoding.Latin1.GetBytes(s);
+                                mem.Write(p, b);
+                                if (term)
+                                {
+                                    mem.Write8(p + (uint)b.Length, 0);
+                                }
+                            }
+                            assigned++;
+                        }
+                        break;
                     }
-                    break;
-                }
                 case 'n':
-                    if (!suppress) mem.Write32(va.U32(), (uint)input.Consumed);
-                    break;
-                case 'p':
-                {
-                    SkipWs(input);
-                    var tok = new StringBuilder();
-                    int c;
-                    while ((c = input.Get()) >= 0 && IsDigit((char)c, 16)) tok.Append((char)c);
-                    input.Unget(c);
-                    if (tok.Length == 0) return assigned;
                     if (!suppress)
                     {
-                        mem.Write32(va.U32(), Convert.ToUInt32(tok.ToString(), 16));
-                        assigned++;
+                        mem.Write32(va.U32(), (uint)input.Consumed);
                     }
+
                     break;
-                }
+                case 'p':
+                    {
+                        SkipWs(input);
+                        var tok = new StringBuilder();
+                        int c;
+                        while ((c = input.Get()) >= 0 && IsDigit((char)c, 16))
+                        {
+                            tok.Append((char)c);
+                        }
+
+                        input.Unget(c);
+                        if (tok.Length == 0)
+                        {
+                            return assigned;
+                        }
+
+                        if (!suppress)
+                        {
+                            mem.Write32(va.U32(), Convert.ToUInt32(tok.ToString(), 16));
+                            assigned++;
+                        }
+                        break;
+                    }
                 default:
                     return assigned;
             }
@@ -679,12 +927,16 @@ public static class CFormat
         while (true)
         {
             int c = input.Get();
-            if (c < 0) return;
+            if (c < 0)
+            {
+                return;
+            }
+
             if (!char.IsWhiteSpace((char)c))
-{
-    input.Unget(c);
-    return;
-}
+            {
+                input.Unget(c);
+                return;
+            }
         }
     }
 
@@ -719,9 +971,17 @@ public static class CFormat
     public static (double value, int consumed) ParseDoublePrefix(string s)
     {
         int i = 0;
-        while (i < s.Length && char.IsWhiteSpace(s[i])) i++;
+        while (i < s.Length && char.IsWhiteSpace(s[i]))
+        {
+            i++;
+        }
+
         int start = i;
-        if (i < s.Length && (s[i] == '+' || s[i] == '-')) i++;
+        if (i < s.Length && (s[i] == '+' || s[i] == '-'))
+        {
+            i++;
+        }
+
         string rest = s[i..].ToLowerInvariant();
         if (rest.StartsWith("infinity"))
         {
@@ -754,12 +1014,12 @@ public static class CFormat
                 j++;
                 double sc = 1.0 / 16;
                 while (j < s.Length && char.IsAsciiHexDigit(s[j]))
-{
-    val += HexVal(s[j]) * sc;
-    sc /= 16;
-    j++;
-    any = true;
-}
+                {
+                    val += HexVal(s[j]) * sc;
+                    sc /= 16;
+                    j++;
+                    any = true;
+                }
             }
             if (any && j < s.Length && (s[j] == 'p' || s[j] == 'P'))
             {
@@ -784,7 +1044,10 @@ public static class CFormat
                     j = k;
                 }
             }
-            if (any) return (s[start] == '-' ? -val : val, j);
+            if (any)
+            {
+                return (s[start] == '-' ? -val : val, j);
+            }
         }
         int digits = 0;
         while (i < s.Length && char.IsAsciiDigit(s[i]))
@@ -796,19 +1059,31 @@ public static class CFormat
         {
             i++;
             while (i < s.Length && char.IsAsciiDigit(s[i]))
-{
-    i++;
-    digits++;
-}
+            {
+                i++;
+                digits++;
+            }
         }
-        if (digits == 0) return (0, 0);
+        if (digits == 0)
+        {
+            return (0, 0);
+        }
+
         if (i < s.Length && (s[i] == 'e' || s[i] == 'E'))
         {
             int k = i + 1;
-            if (k < s.Length && (s[k] == '+' || s[k] == '-')) k++;
+            if (k < s.Length && (s[k] == '+' || s[k] == '-'))
+            {
+                k++;
+            }
+
             if (k < s.Length && char.IsAsciiDigit(s[k]))
             {
-                while (k < s.Length && char.IsAsciiDigit(s[k])) k++;
+                while (k < s.Length && char.IsAsciiDigit(s[k]))
+                {
+                    k++;
+                }
+
                 i = k;
             }
         }

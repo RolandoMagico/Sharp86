@@ -23,7 +23,11 @@ public static partial class Ole32
     [Export]
     public static uint CLSIDFromString(uint text, uint clsid)
     {
-        if (!Guid.TryParse(U(text), out var g)) return CO_E_CLASSSTRING;
+        if (!Guid.TryParse(U(text), out var g))
+        {
+            return CO_E_CLASSSTRING;
+        }
+
         WriteGuid(clsid, g);
         return S_OK;
     }
@@ -40,8 +44,16 @@ public static partial class Ole32
     [Export]
     public static uint CoCreateInstance(uint clsid, uint outer, uint context, uint iid, uint ppv)
     {
-        if (ppv != 0) M.Write32(ppv, 0);
-        if (clsid != 0 && E.Options.Trace) E.Log($"[ole32] CoCreateInstance({GuidText(ReadGuid(clsid))}) -> REGDB_E_CLASSNOTREG");
+        if (ppv != 0)
+        {
+            M.Write32(ppv, 0);
+        }
+
+        if (clsid != 0 && E.Options.Trace)
+        {
+            E.Log($"[ole32] CoCreateInstance({GuidText(ReadGuid(clsid))}) -> REGDB_E_CLASSNOTREG");
+        }
+
         return REGDB_E_CLASSNOTREG;
     }
 
@@ -61,7 +73,11 @@ public static partial class Ole32
     [Export]
     public static uint CoGetClassObject(uint clsid, uint context, uint serverInfo, uint iid, uint ppv)
     {
-        if (ppv != 0) M.Write32(ppv, 0);
+        if (ppv != 0)
+        {
+            M.Write32(ppv, 0);
+        }
+
         return REGDB_E_CLASSNOTREG;
     }
 
@@ -81,7 +97,11 @@ public static partial class Ole32
     [Export]
     public static uint CoRegisterClassObject(uint clsid, uint unk, uint context, uint flags, uint pCookie)
     {
-        if (pCookie != 0) M.Write32(pCookie, 1);
+        if (pCookie != 0)
+        {
+            M.Write32(pCookie, 1);
+        }
+
         return S_OK;
     }
 
@@ -89,7 +109,11 @@ public static partial class Ole32
     [Export]
     public static uint CoRegisterMessageFilter(uint filter, uint ppOld)
     {
-        if (ppOld != 0) M.Write32(ppOld, 0);
+        if (ppOld != 0)
+        {
+            M.Write32(ppOld, 0);
+        }
+
         return S_OK;
     }
 
@@ -105,7 +129,11 @@ public static partial class Ole32
     [Export]
     public static void CoTaskMemFree(uint p)
     {
-        if (p != 0) E.ProcessHeap.Free(p);
+        if (p != 0)
+        {
+            E.ProcessHeap.Free(p);
+        }
+
         ;
     }
 
@@ -117,7 +145,11 @@ public static partial class Ole32
     [Export]
     public static void CoUninitialize()
     {
-        if (InitCount > 0) InitCount--;
+        if (InitCount > 0)
+        {
+            InitCount--;
+        }
+
         ;
     }
 
@@ -137,7 +169,11 @@ public static partial class Ole32
     [Export]
     public static uint OleGetClipboard(uint ppDataObject)
     {
-        if (ppDataObject != 0) M.Write32(ppDataObject, 0);
+        if (ppDataObject != 0)
+        {
+            M.Write32(ppDataObject, 0);
+        }
+
         return E_FAIL;
     }
 
@@ -157,7 +193,11 @@ public static partial class Ole32
     [Export]
     public static void OleUninitialize()
     {
-        if (InitCount > 0) InitCount--;
+        if (InitCount > 0)
+        {
+            InitCount--;
+        }
+
         ;
     }
 
@@ -182,7 +222,11 @@ public static partial class Ole32
     public static int StringFromGUID2(uint guid, uint buf, int max)
     {
         string s = GuidText(ReadGuid(guid));
-        if (max < s.Length + 1) return 0;
+        if (max < s.Length + 1)
+        {
+            return 0;
+        }
+
         M.WriteUtf16(buf, s);
         return s.Length + 1;
     }

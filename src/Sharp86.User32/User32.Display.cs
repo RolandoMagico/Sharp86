@@ -23,7 +23,11 @@ public static partial class User32
     public static (Gdi32.GdiBitmap frame, int x, int y, string title)? ComposeScreen()
     {
         var main = MainWindow();
-        if (main == null) return null;
+        if (main == null)
+        {
+            return null;
+        }
+
         RaiseBeforeScreenshot(); // e.g. DirectDraw copies its primary surface into the window
         var (mx, my) = WindowOrigin(main);
         int W = Math.Max(1, main.Width), H = Math.Max(1, main.Height);
@@ -34,7 +38,11 @@ public static partial class User32
                 E.Handles.Close(_canvasDc);
                 _canvasDc = 0;
             }
-            if (_canvas != null) E.Handles.Close(_canvas.Handle);
+            if (_canvas != null)
+            {
+                E.Handles.Close(_canvas.Handle);
+            }
+
             _canvas = new Gdi32.GdiBitmap { Width = W, Height = H, BitsPerPixel = 32, IsStock = true };
             _canvas.Handle = E.Handles.Add(_canvas);
             var dc = new Gdi32.GdiDc();
@@ -42,13 +50,28 @@ public static partial class User32
             dc.Handle = _canvasDc = E.Handles.Add(dc);
         }
         // a DirectDraw fullscreen window covers the whole frame; otherwise start with a black screen
-        if (!main.ExclusiveFullscreen || main.Insets.l != 0 || main.Insets.t != 0) Array.Fill(_canvas.EnsurePixels(), 0xFF000000u);
-        else _canvas.EnsurePixels();
+        if (!main.ExclusiveFullscreen || main.Insets.l != 0 || main.Insets.t != 0)
+        {
+            Array.Fill(_canvas.EnsurePixels(), 0xFF000000u);
+        }
+        else
+        {
+            _canvas.EnsurePixels();
+        }
+
         foreach (var t in Enumerable.Reverse(Ui.TopLevel).ToArray())
         {
-            if (!t.Visible) continue;
+            if (!t.Visible)
+            {
+                continue;
+            }
+
             var (tx, ty) = WindowOrigin(t);
-            if (tx >= mx + W || ty >= my + H || tx + t.Width <= mx || ty + t.Height <= my) continue;
+            if (tx >= mx + W || ty >= my + H || tx + t.Width <= mx || ty + t.Height <= my)
+            {
+                continue;
+            }
+
             DrawWindowFrame(t, tx - mx, ty - my);
         }
         return (_canvas, mx, my, main.Text);
@@ -99,14 +122,28 @@ public static partial class User32
         int x0 = Math.Max(0, -ox), x1 = Math.Min(src.Width, canvas.Width - ox);
         if (x1 > x0)
             for (int y = Math.Max(0, -oy); y < src.Height && oy + y < canvas.Height; y++)
+            {
                 Array.Copy(px, y * src.Width + x0, dst, (oy + y) * canvas.Width + ox + x0, x1 - x0);
-        if (w.ExclusiveFullscreen) return; // DirectDraw's fullscreen picture covers the child windows
+            }
+
+        if (w.ExclusiveFullscreen)
+        {
+            return; // DirectDraw's fullscreen picture covers the child windows
+        }
+
         foreach (var c in Enumerable.Reverse(w.Children))
         {
-            if (!c.Visible) continue;
+            if (!c.Visible)
+            {
+                continue;
+            }
+
             var ci = c.Insets;
             if (ci.l > 0 || ci.t > 0)
+            {
                 FillRectCore(_canvasDc, new(ox + c.X, oy + c.Y, ox + c.X + c.Width, oy + c.Y + c.Height), SysColorBrush(COLOR_BTNSHADOW));
+            }
+
             CopySurface(c, ox + c.X + ci.l, oy + c.Y + ci.t);
         }
     }
@@ -120,12 +157,24 @@ public static partial class User32
     public static void PumpDisplay(bool force = false)
     {
         var display = E.Host.Display;
-        if (!display.Available) return;
+        if (!display.Available)
+        {
+            return;
+        }
+
         long now = Environment.TickCount64;
-        if (!force && now - _lastPresent < 16) return;
+        if (!force && now - _lastPresent < 16)
+        {
+            return;
+        }
+
         _lastPresent = now;
         var frame = ComposeScreen();
-        if (frame == null) return;
+        if (frame == null)
+        {
+            return;
+        }
+
         var (bmp, x, y, title) = frame.Value;
         _frameX = x;
         _frameY = y;
@@ -147,9 +196,17 @@ public static partial class User32
     public static void UpdateMouseMode()
     {
         var ui = Ui;
-        if (ui.CursorShow >= 0) ui.CursorWarped = false;
+        if (ui.CursorShow >= 0)
+        {
+            ui.CursorWarped = false;
+        }
+
         bool relative = ui.CursorShow < 0 && ui.CursorWarped;
-        if (relative == _relativeMouse) return;
+        if (relative == _relativeMouse)
+        {
+            return;
+        }
+
         _relativeMouse = relative;
         Trace($"relative mouse mode {(relative ? "on" : "off")}");
         E.Host.Display.SetRelativeMouse(relative);
@@ -165,15 +222,31 @@ public static partial class User32
     {
         var ui = Ui;
         string? path = E.Options.ScreenshotPath;
-        if (path == null || ui.ScreenshotTaken) return;
+        if (path == null || ui.ScreenshotTaken)
+        {
+            return;
+        }
+
         var main = MainWindow();
-        if (main == null) return;
+        if (main == null)
+        {
+            return;
+        }
+
         ui.ScreenshotTaken = true;
-        foreach (var w in Tree(main).Where(w => w.NeedsPaint && ReallyVisible(w)).ToArray()) Send(w, WM_PAINT, 0, 0);
+        foreach (var w in Tree(main).Where(w => w.NeedsPaint && ReallyVisible(w)).ToArray())
+        {
+            Send(w, WM_PAINT, 0, 0);
+        }
+
         try
         {
             var frame = ComposeScreen();
-            if (frame == null) return;
+            if (frame == null)
+            {
+                return;
+            }
+
             WriteBmp(path, frame.Value.frame);
             E.Log($"sharp86: screenshot of \"{main.Text}\" saved to {path}");
         }
@@ -204,6 +277,11 @@ public static partial class User32
         bw.Write(0);
         bw.Write(0);
         for (int y = 0; y < h; y++)
-            for (int x = 0; x < w; x++) bw.Write(bmp.GetPixelBgra(x, y));
+        {
+            for (int x = 0; x < w; x++)
+            {
+                bw.Write(bmp.GetPixelBgra(x, y));
+            }
+        }
     }
 }

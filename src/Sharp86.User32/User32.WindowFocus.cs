@@ -10,7 +10,11 @@ public static partial class User32
     {
         var ui = Ui;
         w = TopLevelOf(w);
-        if (ui.Active == w.Handle) return;
+        if (ui.Active == w.Handle)
+        {
+            return;
+        }
+
         uint old = ui.Active;
         if (HasHooks(WH_CBT))
         {
@@ -19,7 +23,10 @@ public static partial class User32
             M.Write32(act + 4, old);
             bool veto = CallHooks(WH_CBT, HCBT_ACTIVATE, w.Handle, act) != 0;
             E.ProcessHeap.Free(act);
-            if (veto || w.Destroyed) return;
+            if (veto || w.Destroyed)
+            {
+                return;
+            }
         }
         if (Win(old) is { } o)
         {
@@ -29,7 +36,11 @@ public static partial class User32
         ui.Active = w.Handle;
         ui.TopLevel.Remove(w);
         ui.TopLevel.Insert(0, w);
-        if (old == 0) Send(w, WM_ACTIVATEAPP, 1, 0);
+        if (old == 0)
+        {
+            Send(w, WM_ACTIVATEAPP, 1, 0);
+        }
+
         Send(w, WM_NCACTIVATE, 1, 0);
         Send(w, WM_ACTIVATE, 1, old);
     }
@@ -38,12 +49,32 @@ public static partial class User32
     {
         var ui = Ui;
         uint old = ui.Focus;
-        if (old == hwnd) return old;
-        if (CbtVetoes(HCBT_SETFOCUS, hwnd, old)) return old;
-        if (hwnd != 0 && Win(hwnd) is { } nw) Activate(nw);
-        if (Win(old) is { } ow) Send(ow, WM_KILLFOCUS, hwnd, 0);
+        if (old == hwnd)
+        {
+            return old;
+        }
+
+        if (CbtVetoes(HCBT_SETFOCUS, hwnd, old))
+        {
+            return old;
+        }
+
+        if (hwnd != 0 && Win(hwnd) is { } nw)
+        {
+            Activate(nw);
+        }
+
+        if (Win(old) is { } ow)
+        {
+            Send(ow, WM_KILLFOCUS, hwnd, 0);
+        }
+
         ui.Focus = hwnd;
-        if (Win(hwnd) is { } w) Send(w, WM_SETFOCUS, old, 0);
+        if (Win(hwnd) is { } w)
+        {
+            Send(w, WM_SETFOCUS, old, 0);
+        }
+
         return old;
     }
 
@@ -54,11 +85,23 @@ public static partial class User32
     public static bool EnableWindow(uint hwnd, bool enable)
     {
         var w = Win(hwnd);
-        if (w == null) return false;
+        if (w == null)
+        {
+            return false;
+        }
+
         bool wasDisabled = (w.Style & WS_DISABLED) != 0;
         if (wasDisabled == enable)
         {
-            if (enable) w.Style &= ~WS_DISABLED; else w.Style |= WS_DISABLED;
+            if (enable)
+            {
+                w.Style &= ~WS_DISABLED;
+            }
+            else
+            {
+                w.Style |= WS_DISABLED;
+            }
+
             Send(w, WM_ENABLE, enable ? 1u : 0u, 0);
             Invalidate(w, null, true);
         }
@@ -114,8 +157,16 @@ public static partial class User32
     {
         uint old = Ui.Capture;
         Ui.Capture = 0;
-        if (old != 0 && Win(old) is { } w) Send(w, WM_CAPTURECHANGED, 0, 0);
-        if (old != 0) QueueMouseMove();
+        if (old != 0 && Win(old) is { } w)
+        {
+            Send(w, WM_CAPTURECHANGED, 0, 0);
+        }
+
+        if (old != 0)
+        {
+            QueueMouseMove();
+        }
+
         return true;
     }
 
@@ -124,7 +175,11 @@ public static partial class User32
     public static uint SetActiveWindow(uint hwnd)
     {
         uint old = Ui.Active;
-        if (Win(hwnd) is { } w) Activate(w);
+        if (Win(hwnd) is { } w)
+        {
+            Activate(w);
+        }
+
         return old;
     }
 
@@ -135,8 +190,16 @@ public static partial class User32
         uint old = Ui.Capture;
         Ui.Capture = hwnd;
         // the window that loses the capture is told (MFC controls reset their "pressed" state here)
-        if (old != 0 && old != hwnd && Win(old) is { } w) Send(w, WM_CAPTURECHANGED, 0, hwnd);
-        if (old != hwnd) QueueMouseMove();
+        if (old != 0 && old != hwnd && Win(old) is { } w)
+        {
+            Send(w, WM_CAPTURECHANGED, 0, hwnd);
+        }
+
+        if (old != hwnd)
+        {
+            QueueMouseMove();
+        }
+
         return old;
     }
 
@@ -148,7 +211,11 @@ public static partial class User32
     [Export]
     public static bool SetForegroundWindow(uint hwnd)
     {
-        if (Win(hwnd) is not { } w) return false;
+        if (Win(hwnd) is not { } w)
+        {
+            return false;
+        }
+
         Activate(w);
         return true;
     }

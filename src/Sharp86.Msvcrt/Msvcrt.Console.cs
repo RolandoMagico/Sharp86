@@ -41,7 +41,10 @@ public static partial class Msvcrt
     {
         int c = _getch();
         if (c > 0)
+        {
             putchar(c);
+        }
+
         return c;
     }
 

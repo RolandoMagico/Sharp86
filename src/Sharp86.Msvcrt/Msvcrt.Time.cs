@@ -35,10 +35,16 @@ public static partial class Msvcrt
     public static uint LocalTimeCore(long t, uint dst)
     {
         if (t < 0)
+        {
             return 0;
+        }
+
         var local = DateTimeOffset.FromUnixTimeSeconds(t).ToLocalTime();
         if (dst == 0)
+        {
             dst = D(O_tm);
+        }
+
         WriteTm(dst, local.DateTime, TimeZoneInfo.Local.IsDaylightSavingTime(local));
         return dst;
     }
@@ -46,9 +52,15 @@ public static partial class Msvcrt
     public static uint GmTimeCore(long t, uint dst)
     {
         if (t < 0)
+        {
             return 0;
+        }
+
         if (dst == 0)
+        {
             dst = D(O_tm);
+        }
+
         WriteTm(dst, DateTimeOffset.FromUnixTimeSeconds(t).UtcDateTime, false);
         return dst;
     }
@@ -84,7 +96,10 @@ public static partial class Msvcrt
 
             char c = fmt[++i];
             if (c == '#' && i + 1 < fmt.Length)
+            {
                 c = fmt[++i];
+            }
+
             sb.Append(c switch
             {
                 'a' => t.ToString("ddd", ci),
@@ -115,7 +130,7 @@ public static partial class Msvcrt
                 'X' => t.ToString("HH:mm:ss", ci),
                 'y' => t.ToString("yy", ci),
                 'Y' => t.Year.ToString(),
-                'z' => TimeZoneInfo.Local.GetUtcOffset(t)is var o ? (o < TimeSpan.Zero ? "-" : "+") + o.ToString("hhmm") : "",
+                'z' => TimeZoneInfo.Local.GetUtcOffset(t) is var o ? (o < TimeSpan.Zero ? "-" : "+") + o.ToString("hhmm") : "",
                 'Z' => TimeZoneInfo.Local.StandardName,
                 '%' => "%",
                 'U' => ((t.DayOfYear + 6 - (int)t.DayOfWeek) / 7).ToString("00"),
@@ -129,11 +144,19 @@ public static partial class Msvcrt
 
         string s = sb.ToString();
         if (s.Length + 1 > max)
+        {
             return 0;
+        }
+
         if (wide)
+        {
             M.WriteUtf16(buf, s);
+        }
         else
+        {
             E.WriteAnsiString(buf, s);
+        }
+
         return (uint)s.Length;
     }
 
@@ -197,7 +220,10 @@ public static partial class Msvcrt
     {
         int t = (int)Now();
         if (p != 0)
+        {
             M.Write32(p, (uint)t);
+        }
+
         return t;
     }
 
@@ -356,7 +382,10 @@ public static partial class Msvcrt
     {
         long t = Now();
         if (p != 0)
+        {
             M.Write64(p, (ulong)t);
+        }
+
         return t;
     }
 

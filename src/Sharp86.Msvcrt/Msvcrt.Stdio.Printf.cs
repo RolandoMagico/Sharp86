@@ -19,7 +19,10 @@ public static partial class Msvcrt
         }
 
         if (buf == 0 || count == 0)
+        {
             return standardSnprintf ? b.Length : (count == 0 && buf == 0 ? b.Length : -1);
+        }
+
         if (b.Length < count)
         {
             M.Write(buf, b);
@@ -47,7 +50,10 @@ public static partial class Msvcrt
         }
 
         if (buf == 0 || count == 0)
+        {
             return standard ? s.Length : -1;
+        }
+
         if (s.Length < count)
         {
             M.WriteUtf16(buf, s);

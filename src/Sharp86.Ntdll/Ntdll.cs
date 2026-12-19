@@ -34,7 +34,10 @@ public static partial class Ntdll
     {
         uint i = 0;
         while (i < n && M.Read8(a + i) == M.Read8(b + i))
+        {
             i++;
+        }
+
         return i;
     }
 

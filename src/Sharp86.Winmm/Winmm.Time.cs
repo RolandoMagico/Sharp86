@@ -25,7 +25,14 @@ public static partial class Winmm
             get
             {
                 long now = Now;
-                foreach (var t in Timers.Values) if (t.NextDue <= now) return true;
+                foreach (var t in Timers.Values)
+                {
+                    if (t.NextDue <= now)
+                    {
+                        return true;
+                    }
+                }
+
                 return false;
             }
         }
@@ -35,17 +42,34 @@ public static partial class Winmm
             long now = Now;
             foreach (var t in Timers.Values.Where(t => t.NextDue <= now).ToList())
             {
-                if (!Timers.ContainsKey(t.Id)) continue;
-                if (t.Periodic) t.NextDue = Math.Max(t.NextDue + t.Delay, now - t.Delay * 10L); // catch up, but never burst endlessly
-                else Timers.Remove(t.Id);
+                if (!Timers.ContainsKey(t.Id))
+                {
+                    continue;
+                }
+
+                if (t.Periodic)
+                {
+                    t.NextDue = Math.Max(t.NextDue + t.Delay, now - t.Delay * 10L); // catch up, but never burst endlessly
+                }
+                else
+                {
+                    Timers.Remove(t.Id);
+                }
+
                 const uint TIME_CALLBACK_EVENT_SET = 0x10, TIME_CALLBACK_EVENT_PULSE = 0x20;
                 if ((t.Flags & (TIME_CALLBACK_EVENT_SET | TIME_CALLBACK_EVENT_PULSE)) != 0)
                 {
-                    if (E.Handles.Get(t.Callback) is EventObject ev) ev.Signaled = true;
+                    if (E.Handles.Get(t.Callback) is EventObject ev)
+                    {
+                        ev.Signaled = true;
+                    }
                 }
                 else E.CallGuest(t.Callback, t.Id, 0, t.User, 0, 0);
             }
-            if (Timers.Count == 0) E.Async.Unregister(this);
+            if (Timers.Count == 0)
+            {
+                E.Async.Unregister(this);
+            }
         }
     }
 
@@ -65,7 +89,11 @@ public static partial class Winmm
     [Export]
     public static uint timeGetDevCaps(uint ptc, uint size)
     {
-        if (size < 8) return TIMERR_NOCANDO;
+        if (size < 8)
+        {
+            return TIMERR_NOCANDO;
+        }
+
         M.Write32(ptc, 1);          // wPeriodMin
         M.Write32(ptc + 4, 1000000); // wPeriodMax
         return MMSYSERR_NOERROR;
@@ -75,7 +103,11 @@ public static partial class Winmm
     [Export]
     public static uint timeGetSystemTime(uint pmmt, uint size)
     {
-        if (size < 8) return MMSYSERR_INVALPARAM;
+        if (size < 8)
+        {
+            return MMSYSERR_INVALPARAM;
+        }
+
         M.Write32(pmmt, TIME_MS);
         M.Write32(pmmt + 4, E.TickCount);
         return MMSYSERR_NOERROR;
@@ -93,7 +125,11 @@ public static partial class Winmm
     [Export]
     public static uint timeSetEvent(uint delay, uint resolution, uint callback, uint user, uint flags)
     {
-        if (delay < 1 || delay > 1000000 || callback == 0) return 0;
+        if (delay < 1 || delay > 1000000 || callback == 0)
+        {
+            return 0;
+        }
+
         var t = new MmTimer { Id = Timers.NextId++, Delay = delay, Callback = callback, User = user, Flags = flags, NextDue = TimerQueue.Now + delay };
         Timers.Timers[t.Id] = t;
         E.Async.Register(Timers);

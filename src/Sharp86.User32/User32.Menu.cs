@@ -40,7 +40,11 @@ public static partial class User32
     public static bool CheckMenuRadioItem(uint menu, uint first, uint last, uint check, uint flags)
     {
         var m = Menu(menu);
-        if (m == null) return false;
+        if (m == null)
+        {
+            return false;
+        }
+
         for (uint i = first; i <= last; i++)
             if (FindItem(m, i, flags) is { } at)
             {
@@ -91,8 +95,16 @@ public static partial class User32
     public static uint GetSystemMenu(uint hwnd, bool revert)
     {
         var w = Win(hwnd);
-        if (w == null || revert) return 0;
-        if (w.Props.TryGetValue("sharp86.sysmenu", out uint h)) return h;
+        if (w == null || revert)
+        {
+            return 0;
+        }
+
+        if (w.Props.TryGetValue("sharp86.sysmenu", out uint h))
+        {
+            return h;
+        }
+
         var m = NewMenu(true);
         foreach (var (id, text) in new[] { (0xF120u, "&Restore"), (0xF010u, "&Move"), (0xF000u, "&Size"), (0xF020u, "Mi&nimize"), (0xF030u, "Ma&ximize"), (0u, ""), (0xF060u, "&Close\tAlt+F4") })
             m.Items.Add(new MenuItem { Id = id, Text = text, Flags = id == 0 ? MF_SEPARATOR : 0 });
@@ -113,7 +125,11 @@ public static partial class User32
     public static bool SetMenu(uint hwnd, uint menu)
     {
         var w = Win(hwnd);
-        if (w == null || w.IsChildWindow) return FailB(ERROR_INVALID_WINDOW_HANDLE);
+        if (w == null || w.IsChildWindow)
+        {
+            return FailB(ERROR_INVALID_WINDOW_HANDLE);
+        }
+
         w.Menu = menu;
         EnsureSurface(w);
         Send(w, WM_SIZE, 0, (uint)(w.ClientWidth & 0xFFFF) | ((uint)w.ClientHeight << 16));

@@ -40,7 +40,11 @@ public static partial class User32
             try
             {
                 uint h = Gdi32.CreateDIBSection(0, pbmi, Gdi32.DIB_RGB_COLORS, ppv, 0, 0);
-                if (h == 0) return 0;
+                if (h == 0)
+                {
+                    return 0;
+                }
+
                 bool core = M.Read32(pbmi) == 12;
                 int width = core ? M.Read16(pbmi + 4) : (int)M.Read32(pbmi + 4);
                 int height = Math.Abs(core ? (short)M.Read16(pbmi + 6) : (int)M.Read32(pbmi + 8));
@@ -59,7 +63,11 @@ public static partial class User32
 
     public static uint LoadBitmapCore(uint hInst, uint name, bool wide, bool dibSection = false)
     {
-        if (hInst == 0) return Fail(ERROR_RESOURCE_NAME_NOT_FOUND); // OBM_* system bitmaps are not available
+        if (hInst == 0)
+        {
+            return Fail(ERROR_RESOURCE_NAME_NOT_FOUND); // OBM_* system bitmaps are not available
+        }
+
         var (data, _) = Res.LoadAny(hInst, ResId.FromId(PeResources.RT_BITMAP), Res.Id(name, wide));
         return data == 0 ? Fail(ERROR_RESOURCE_NAME_NOT_FOUND) : BitmapFromPackedDib(data, dibSection);
     }
@@ -68,9 +76,17 @@ public static partial class User32
     public static uint BitmapFromFile(string winPath, bool dibSection = false)
     {
         string host = E.Paths.ToHost(winPath);
-        if (!File.Exists(host)) return Fail(2);
+        if (!File.Exists(host))
+        {
+            return Fail(2);
+        }
+
         byte[] file = File.ReadAllBytes(host);
-        if (file.Length < 54 || file[0] != 'B' || file[1] != 'M') return Fail(13);
+        if (file.Length < 54 || file[0] != 'B' || file[1] != 'M')
+        {
+            return Fail(13);
+        }
+
         uint p = E.ProcessHeap.Alloc((uint)file.Length);
         try
         {

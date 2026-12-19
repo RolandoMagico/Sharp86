@@ -35,9 +35,16 @@ static unsafe partial class HostVm
         else
         {
             p = mmap(null, (nuint)size, PROT_NONE, MAP_PRIVATE | MapAnon | MapNoReserve, -1, 0);
-            if (p == (void*)-1) p = null;
+            if (p == (void*)-1)
+            {
+                p = null;
+            }
         }
-        if (p == null) throw new OutOfMemoryException($"Cannot reserve {size >> 20} MB of address space for the guest (error {Marshal.GetLastPInvokeError()}).");
+        if (p == null)
+        {
+            throw new OutOfMemoryException($"Cannot reserve {size >> 20} MB of address space for the guest (error {Marshal.GetLastPInvokeError()}).");
+        }
+
         return p;
     }
 
@@ -47,19 +54,34 @@ static unsafe partial class HostVm
         bool ok = OperatingSystem.IsWindows()
             ? VirtualAlloc(addr, (nuint)size, MEM_COMMIT, PAGE_READWRITE) != null
             : mprotect(addr, (nuint)size, PROT_READ_WRITE) == 0;
-        if (!ok) throw new OutOfMemoryException($"Cannot commit {size >> 10} KB of guest memory (error {Marshal.GetLastPInvokeError()}).");
+        if (!ok)
+        {
+            throw new OutOfMemoryException($"Cannot commit {size >> 10} KB of guest memory (error {Marshal.GetLastPInvokeError()}).");
+        }
     }
 
     /// <summary>Gives a page-aligned part back to the host; it reads as zero after the next <see cref="Commit"/>.</summary>
     public static void Decommit(void* addr, ulong size)
     {
-        if (OperatingSystem.IsWindows()) VirtualFree(addr, (nuint)size, MEM_DECOMMIT);
-        else mmap(addr, (nuint)size, PROT_NONE, MAP_PRIVATE | MAP_FIXED | MapAnon | MapNoReserve, -1, 0);
+        if (OperatingSystem.IsWindows())
+        {
+            VirtualFree(addr, (nuint)size, MEM_DECOMMIT);
+        }
+        else
+        {
+            mmap(addr, (nuint)size, PROT_NONE, MAP_PRIVATE | MAP_FIXED | MapAnon | MapNoReserve, -1, 0);
+        }
     }
 
     public static void Release(void* addr, ulong size)
     {
-        if (OperatingSystem.IsWindows()) VirtualFree(addr, 0, MEM_RELEASE);
-        else munmap(addr, (nuint)size);
+        if (OperatingSystem.IsWindows())
+        {
+            VirtualFree(addr, 0, MEM_RELEASE);
+        }
+        else
+        {
+            munmap(addr, (nuint)size);
+        }
     }
 }

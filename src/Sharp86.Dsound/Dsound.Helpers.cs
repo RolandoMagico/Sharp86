@@ -13,13 +13,29 @@ public static partial class Dsound
     /// <summary>Reads a WAVEFORMATEX for a sound buffer (8/16-bit PCM, 32-bit float; 1 or 2 channels).</summary>
     public static AudioFormat? ReadFormat(uint p)
     {
-        if (p == 0) return null;
+        if (p == 0)
+        {
+            return null;
+        }
+
         ushort tag = M.Read16(p);
         int ch = M.Read16(p + 2), rate = (int)M.Read32(p + 4), bits = M.Read16(p + 14);
         bool isFloat = tag == 3 || (tag == 0xFFFE && M.Read16(p + 16) >= 22 && M.Read32(p + 24) == 3);
-        if (tag != 1 && tag != 3 && tag != 0xFFFE) return null;
-        if (ch is < 1 or > 2 || rate < DSBFREQUENCY_MIN || rate > DSBFREQUENCY_MAX) return null;
-        if (isFloat ? bits != 32 : bits is not (8 or 16)) return null;
+        if (tag != 1 && tag != 3 && tag != 0xFFFE)
+        {
+            return null;
+        }
+
+        if (ch is < 1 or > 2 || rate < DSBFREQUENCY_MIN || rate > DSBFREQUENCY_MAX)
+        {
+            return null;
+        }
+
+        if (isFloat ? bits != 32 : bits is not (8 or 16))
+        {
+            return null;
+        }
+
         return new AudioFormat(rate, ch, bits, isFloat);
     }
 
@@ -38,18 +54,29 @@ public static partial class Dsound
     public static void WriteFloat(uint p, float v) => M.Write32(p, BitConverter.SingleToUInt32Bits(v));
     public static void WriteVector(uint p, float[] v)
     {
-        for (int i = 0; i < 3; i++) WriteFloat(p + (uint)i * 4, v[i]);
+        for (int i = 0; i < 3; i++)
+        {
+            WriteFloat(p + (uint)i * 4, v[i]);
+        }
     }
 
     /// <summary>Creates a buffer object as described by DSBUFFERDESC.</summary>
     public static uint CreateBuffer(SoundDevice dev, uint desc, uint ppBuffer)
     {
         uint size = M.Read32(desc);
-        if (size < 20) return DSERR_INVALIDPARAM;
+        if (size < 20)
+        {
+            return DSERR_INVALIDPARAM;
+        }
+
         uint flags = M.Read32(desc + 4), bytes = M.Read32(desc + 8), pwfx = M.Read32(desc + 16);
         if ((flags & DSBCAPS_PRIMARYBUFFER) != 0)
         {
-            if (bytes != 0 || pwfx != 0) return DSERR_INVALIDPARAM;
+            if (bytes != 0 || pwfx != 0)
+            {
+                return DSERR_INVALIDPARAM;
+            }
+
             if (dev.Primary != null)
             {
                 dev.Primary.RefCount++;
@@ -65,17 +92,36 @@ public static partial class Dsound
             return DS_OK;
         }
         var format = ReadFormat(pwfx);
-        if (format == null) return DSERR_BADFORMAT;
-        if (bytes < 4 || bytes > 0x0FFFFFFF) return DSERR_INVALIDPARAM;
+        if (format == null)
+        {
+            return DSERR_BADFORMAT;
+        }
+
+        if (bytes < 4 || bytes > 0x0FFFFFFF)
+        {
+            return DSERR_INVALIDPARAM;
+        }
+
         bytes -= bytes % (uint)format.Value.BlockAlign;
         var b = new SoundBuffer
         {
-            Device = dev, Flags = flags | DSBCAPS_LOCSOFTWARE, Format = format.Value, Size = bytes,
-            Frequency = (uint)format.Value.SampleRate, Memory = E.ProcessHeap.Alloc(bytes, true),
+            Device = dev,
+            Flags = flags | DSBCAPS_LOCSOFTWARE,
+            Format = format.Value,
+            Size = bytes,
+            Frequency = (uint)format.Value.SampleRate,
+            Memory = E.ProcessHeap.Alloc(bytes, true),
         };
-        if (b.Memory == 0) return DSERR_OUTOFMEMORY;
+        if (b.Memory == 0)
+        {
+            return DSERR_OUTOFMEMORY;
+        }
         // silence: 8-bit PCM is unsigned
-        if (format.Value.BitsPerSample == 8) M.Fill(b.Memory, 0x80, bytes);
+        if (format.Value.BitsPerSample == 8)
+        {
+            M.Fill(b.Memory, 0x80, bytes);
+        }
+
         M.Write32(ppBuffer, E.Com.Expose(b, "IDirectSoundBuffer"));
         Trace($"buffer created: {bytes} bytes, {format.Value}, flags 0x{flags:X}");
         return DS_OK;
@@ -84,17 +130,31 @@ public static partial class Dsound
     /// <summary>Common part of DirectSoundCreate and DirectSoundCreate8.</summary>
     public static uint CreateDevice(uint guid, uint ppDs, uint outer, bool is8)
     {
-        if (ppDs == 0) return DSERR_INVALIDPARAM;
+        if (ppDs == 0)
+        {
+            return DSERR_INVALIDPARAM;
+        }
+
         M.Write32(ppDs, 0);
-        if (outer != 0) return DSERR_NOAGGREGATION;
+        if (outer != 0)
+        {
+            return DSERR_NOAGGREGATION;
+        }
+
         if (guid != 0)
         {
             var g = ComRegistry.ReadGuid(guid);
             // DSDEVID_DefaultPlayback / DefaultVoicePlayback, or our own device
             if (g != DeviceGuid && g != new Guid("DEF00000-9C6D-47ED-AAF1-4DDA8F2B5C03") && g != new Guid("DEF00002-9C6D-47ED-AAF1-4DDA8F2B5C03"))
+            {
                 return DSERR_NODRIVER;
+            }
         }
-        if (!E.Host.Audio.HasOutputDevice || !Mixer.Instance.Open()) return DSERR_NODRIVER;
+        if (!E.Host.Audio.HasOutputDevice || !Mixer.Instance.Open())
+        {
+            return DSERR_NODRIVER;
+        }
+
         DefineInterfaces();
         var dev = new SoundDevice { Is8 = is8 };
         M.Write32(ppDs, E.Com.Expose(dev, is8 ? "IDirectSound8" : "IDirectSound"));
@@ -105,13 +165,25 @@ public static partial class Dsound
     /// <summary>Calls a DSEnumCallback(A/W) for the primary driver and the single device.</summary>
     public static uint Enumerate(uint callback, uint context, bool wide)
     {
-        if (callback == 0) return DSERR_INVALIDPARAM;
-        if (!E.Host.Audio.HasOutputDevice) return DS_OK;
+        if (callback == 0)
+        {
+            return DSERR_INVALIDPARAM;
+        }
+
+        if (!E.Host.Audio.HasOutputDevice)
+        {
+            return DS_OK;
+        }
+
         uint guid = E.ProcessHeap.Alloc(16);
         ComRegistry.WriteGuid(guid, DeviceGuid);
         uint Str(string s) => wide ? E.AllocUtf16(s) : E.AllocAnsi(s);
         uint empty = Str("");
-        if (E.CallGuest(callback, 0, Str("Primary Sound Driver"), empty, context) == 0) return DS_OK;
+        if (E.CallGuest(callback, 0, Str("Primary Sound Driver"), empty, context) == 0)
+        {
+            return DS_OK;
+        }
+
         E.CallGuest(callback, guid, Str("Sharp86 Audio Output"), Str("sharp86.drv"), context);
         return DS_OK;
     }

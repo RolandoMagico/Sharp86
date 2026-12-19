@@ -14,15 +14,30 @@ public static partial class User32
     public static int DrawTextCore(uint hdc, string text, uint pRect, uint format)
     {
         var dc = Gdi32.GetDc(hdc);
-        if (dc == null || pRect == 0) return 0;
+        if (dc == null || pRect == 0)
+        {
+            return 0;
+        }
+
         var r = Gdi32.ReadRect(pRect);
-        if ((format & DT_NOPREFIX) == 0) text = StripPrefix(text);
-        if ((format & DT_EXPANDTABS) != 0) text = text.Replace("\t", "        ");
+        if ((format & DT_NOPREFIX) == 0)
+        {
+            text = StripPrefix(text);
+        }
+
+        if ((format & DT_EXPANDTABS) != 0)
+        {
+            text = text.Replace("\t", "        ");
+        }
+
         var (cw, ch) = Gdi32.MeasureText(dc, "x");
         int CharsWidth(string s) => Gdi32.MeasureText(dc, s).cx;
 
         var lines = new List<string>();
-        if ((format & DT_SINGLELINE) != 0) lines.Add(text.Replace("\r", "").Replace("\n", " "));
+        if ((format & DT_SINGLELINE) != 0)
+        {
+            lines.Add(text.Replace("\r", "").Replace("\n", " "));
+        }
         else
             foreach (var raw in text.Replace("\r\n", "\n").Split('\n'))
             {
@@ -55,8 +70,14 @@ public static partial class User32
         int y = r.Top;
         if ((format & DT_SINGLELINE) != 0)
         {
-            if ((format & DT_VCENTER) != 0) y = r.Top + (r.Height - ch) / 2;
-            else if ((format & DT_BOTTOM) != 0) y = r.Bottom - ch;
+            if ((format & DT_VCENTER) != 0)
+            {
+                y = r.Top + (r.Height - ch) / 2;
+            }
+            else if ((format & DT_BOTTOM) != 0)
+            {
+                y = r.Bottom - ch;
+            }
         }
         uint savedAlign = dc.S.TextAlign;
         dc.S.TextAlign = Gdi32.TA_LEFT | Gdi32.TA_TOP;
@@ -97,7 +118,11 @@ public static partial class User32
     public static uint GetTabbedTextExtentA(uint hdc, uint text, int count, int tabs, uint tabPositions)
     {
         var dc = Gdi32.GetDc(hdc);
-        if (dc == null) return 0;
+        if (dc == null)
+        {
+            return 0;
+        }
+
         string s = (count < 0 ? ReadText(text, false) : false ? M.ReadUtf16(text, count) : A(text)[..Math.Min(count, A(text).Length)]).Replace("\t", "        ");
         var (cx, cy) = Gdi32.MeasureText(dc, s);
         return (uint)(cx & 0xFFFF) | ((uint)cy << 16);
@@ -108,7 +133,11 @@ public static partial class User32
     public static uint GetTabbedTextExtentW(uint hdc, uint text, int count, int tabs, uint tabPositions)
     {
         var dc = Gdi32.GetDc(hdc);
-        if (dc == null) return 0;
+        if (dc == null)
+        {
+            return 0;
+        }
+
         string s = (count < 0 ? ReadText(text, true) : true ? M.ReadUtf16(text, count) : A(text)[..Math.Min(count, A(text).Length)]).Replace("\t", "        ");
         var (cx, cy) = Gdi32.MeasureText(dc, s);
         return (uint)(cx & 0xFFFF) | ((uint)cy << 16);
@@ -119,8 +148,16 @@ public static partial class User32
     public static bool GrayStringA(uint hdc, uint brush, uint proc, uint data, int count, int x, int y, int cx, int cy)
     {
         var dc = Gdi32.GetDc(hdc);
-        if (dc == null) return false;
-        if (proc != 0) return E.CallGuest(proc, hdc, data, (uint)count) != 0;
+        if (dc == null)
+        {
+            return false;
+        }
+
+        if (proc != 0)
+        {
+            return E.CallGuest(proc, hdc, data, (uint)count) != 0;
+        }
+
         string s = count <= 0 ? A(data) : A(data)[..Math.Min(count, A(data).Length)];
         uint saved = dc.S.TextColor;
         dc.S.TextColor = SysColors[COLOR_GRAYTEXT];
@@ -134,7 +171,11 @@ public static partial class User32
     public static uint TabbedTextOutA(uint hdc, int x, int y, uint text, int count, int tabs, uint tabPositions, int origin)
     {
         var dc = Gdi32.GetDc(hdc);
-        if (dc == null) return 0;
+        if (dc == null)
+        {
+            return 0;
+        }
+
         string s = count < 0 ? ReadText(text, false) : false ? M.ReadUtf16(text, count) : A(text)[..Math.Min(count, A(text).Length)];
         s = s.Replace("\t", "        ");
         Gdi32.DrawExtTextOut(dc, x, y, 0, 0, s, 0);
@@ -147,7 +188,11 @@ public static partial class User32
     public static uint TabbedTextOutW(uint hdc, int x, int y, uint text, int count, int tabs, uint tabPositions, int origin)
     {
         var dc = Gdi32.GetDc(hdc);
-        if (dc == null) return 0;
+        if (dc == null)
+        {
+            return 0;
+        }
+
         string s = count < 0 ? ReadText(text, true) : true ? M.ReadUtf16(text, count) : A(text)[..Math.Min(count, A(text).Length)];
         s = s.Replace("\t", "        ");
         Gdi32.DrawExtTextOut(dc, x, y, 0, 0, s, 0);

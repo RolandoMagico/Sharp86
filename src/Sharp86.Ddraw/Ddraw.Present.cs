@@ -21,24 +21,39 @@ public static partial class Ddraw
 
     public static uint FlipCore(Surface front, uint flags)
     {
-        if (front.Next == null || front.ChainFront != front) return DDERR_NOTFLIPPABLE;
+        if (front.Next == null || front.ChainFront != front)
+        {
+            return DDERR_NOTFLIPPABLE;
+        }
         // rotate the memory: front <- back1 <- back2 … <- front
         var chain = new List<Surface> { front };
-        for (var s = front.Next; s != null && s != front; s = s.Next) chain.Add(s);
+        for (var s = front.Next; s != null && s != front; s = s.Next)
+        {
+            chain.Add(s);
+        }
+
         uint first = chain[0].Memory;
-        for (int i = 0; i < chain.Count - 1; i++) chain[i].Memory = chain[i + 1].Memory;
+        for (int i = 0; i < chain.Count - 1; i++)
+        {
+            chain[i].Memory = chain[i + 1].Memory;
+        }
+
         chain[^1].Memory = first;
         foreach (var s in chain)
         {
             if (s.Dc != 0)
-{
-    E.Handles.Close(s.Dc);
-    s.Dc = 0;
-}
+            {
+                E.Handles.Close(s.Dc);
+                s.Dc = 0;
+            }
             s.Uniqueness++;
         }
         MarkDirty();
-        if ((flags & DDFLIP_NOVSYNC) == 0) WaitVBlank();
+        if ((flags & DDFLIP_NOVSYNC) == 0)
+        {
+            WaitVBlank();
+        }
+
         return DD_OK;
     }
 
@@ -62,14 +77,26 @@ public static partial class Ddraw
     {
         var dd = Current;
         var p = dd?.Primary;
-        if (dd == null || p == null || !_dirty) return;
+        if (dd == null || p == null || !_dirty)
+        {
+            return;
+        }
+
         var w = User32.Win(dd.CoopHwnd) ?? User32.Ui.TopLevel.FirstOrDefault(t => t.Visible);
-        if (w == null) return;
+        if (w == null)
+        {
+            return;
+        }
+
         _dirty = false;
         var target = w.Surface;
         var px = target.EnsurePixels();
         int ox = 0, oy = 0;
-        if (!dd.Exclusive) (ox, oy) = User32.ClientOrigin(w); // windowed: the primary surface is the whole desktop
+        if (!dd.Exclusive)
+        {
+            (ox, oy) = User32.ClientOrigin(w); // windowed: the primary surface is the whole desktop
+        }
+
         uint[] palette = new uint[256];
         if (p.Bpp == 8)
         {
@@ -79,15 +106,29 @@ public static partial class Ddraw
                     uint e = p.Palette.Entries[i];
                     palette[i] = 0xFF000000u | ((e & 0xFF) << 16) | (e & 0xFF00) | ((e >> 16) & 0xFF);
                 }
-            else for (int i = 0; i < 256; i++) palette[i] = 0xFF000000u | (uint)(i * 0x010101);
+            else
+            {
+                for (int i = 0; i < 256; i++)
+                {
+                    palette[i] = 0xFF000000u | (uint)(i * 0x010101);
+                }
+            }
         }
         int bpp = p.Bpp / 8;
         for (int y = 0; y < target.Height; y++)
         {
             int sy = y + oy;
-            if (sy < 0 || sy >= p.Height) continue;
+            if (sy < 0 || sy >= p.Height)
+            {
+                continue;
+            }
+
             int x0 = Math.Max(0, ox), x1 = Math.Min(p.Width, ox + target.Width);
-            if (x1 <= x0) continue;
+            if (x1 <= x0)
+            {
+                continue;
+            }
+
             var row = M.ReadSpan(p.Address(x0, sy), (x1 - x0) * bpp);
             int baseIndex = y * target.Width + (x0 - ox);
             if (bpp == 4)
@@ -99,7 +140,11 @@ public static partial class Ddraw
             if (bpp == 1)
             {
                 var dst = px.AsSpan(baseIndex, x1 - x0);
-                for (int i = 0; i < dst.Length; i++) dst[i] = palette[row[i]];
+                for (int i = 0; i < dst.Length; i++)
+                {
+                    dst[i] = palette[row[i]];
+                }
+
                 continue;
             }
             for (int sx = x0; sx < x1; sx++)
@@ -128,13 +173,25 @@ public static partial class Ddraw
     /// <summary>IDirectDrawSurface::GetDC: a GDI DC whose bitmap is the surface memory (a DIB section).</summary>
     public static uint SurfaceDc(Surface s)
     {
-        if (s.Dc != 0) return s.Dc;
+        if (s.Dc != 0)
+        {
+            return s.Dc;
+        }
+
         var bmp = new Gdi32.GdiBitmap
         {
-            Width = s.Width, Height = s.Height, BitsPerPixel = (ushort)s.Bpp, IsDibSection = true, DibBitsPtr = s.Memory,
-            DibStride = s.Pitch, DibTopDown = true, IsStock = true,
+            Width = s.Width,
+            Height = s.Height,
+            BitsPerPixel = (ushort)s.Bpp,
+            IsDibSection = true,
+            DibBitsPtr = s.Memory,
+            DibStride = s.Pitch,
+            DibTopDown = true,
+            IsStock = true,
             DibCompression = s.Bpp is 16 or 32 ? Gdi32.BI_BITFIELDS : Gdi32.BI_RGB,
-            MaskR = s.Bpp == 8 ? 0 : s.MaskR, MaskG = s.Bpp == 8 ? 0 : s.MaskG, MaskB = s.Bpp == 8 ? 0 : s.MaskB,
+            MaskR = s.Bpp == 8 ? 0 : s.MaskR,
+            MaskG = s.Bpp == 8 ? 0 : s.MaskG,
+            MaskB = s.Bpp == 8 ? 0 : s.MaskB,
         };
         if (s.Bpp == 8)
         {

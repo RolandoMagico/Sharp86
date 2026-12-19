@@ -34,11 +34,23 @@ public static class PeResources
     /// <summary>Address and size of the resource directory, or (0, 0) if the module has none.</summary>
     public static (uint root, uint size) Directory(Memory mem, uint moduleBase)
     {
-        if (mem.Read16(moduleBase) != 0x5A4D) return (0, 0);
+        if (mem.Read16(moduleBase) != 0x5A4D)
+        {
+            return (0, 0);
+        }
+
         uint nt = moduleBase + mem.Read32(moduleBase + 0x3C);
-        if (mem.Read32(nt) != 0x4550) return (0, 0);
+        if (mem.Read32(nt) != 0x4550)
+        {
+            return (0, 0);
+        }
+
         uint opt = nt + 24;
-        if (mem.Read16(opt) != 0x10B || mem.Read32(opt + 92) <= 2) return (0, 0);
+        if (mem.Read16(opt) != 0x10B || mem.Read32(opt + 92) <= 2)
+        {
+            return (0, 0);
+        }
+
         uint rva = mem.Read32(opt + 96 + 2 * 8), size = mem.Read32(opt + 96 + 2 * 8 + 4);
         return rva == 0 ? (0, 0) : (moduleBase + rva, size);
     }
@@ -50,13 +62,29 @@ public static class PeResources
     public static uint Find(Memory mem, uint moduleBase, ResId type, ResId name, ushort lang = 0)
     {
         var (root, _) = Directory(mem, moduleBase);
-        if (root == 0) return 0;
+        if (root == 0)
+        {
+            return 0;
+        }
+
         uint dir = FindEntry(mem, root, root, type, dirWanted: true);
-        if (dir == 0) return 0;
+        if (dir == 0)
+        {
+            return 0;
+        }
+
         dir = FindEntry(mem, root, dir, name, dirWanted: true);
-        if (dir == 0) return 0;
+        if (dir == 0)
+        {
+            return 0;
+        }
+
         uint leaf = lang != 0 ? FindEntry(mem, root, dir, ResId.FromId(lang), dirWanted: false) : 0;
-        if (leaf == 0) leaf = FirstLeaf(mem, root, dir);
+        if (leaf == 0)
+        {
+            leaf = FirstLeaf(mem, root, dir);
+        }
+
         return leaf;
     }
 
@@ -69,9 +97,17 @@ public static class PeResources
     {
         var result = new List<ResId>();
         var (root, _) = Directory(mem, moduleBase);
-        if (root == 0) return result;
+        if (root == 0)
+        {
+            return result;
+        }
+
         uint dir = FindEntry(mem, root, root, type, dirWanted: true);
-        if (dir == 0) return result;
+        if (dir == 0)
+        {
+            return result;
+        }
+
         foreach (var (id, _) in Entries(mem, root, dir)) result.Add(id);
         return result;
     }
@@ -81,11 +117,27 @@ public static class PeResources
     {
         var result = new List<ushort>();
         var (root, _) = Directory(mem, moduleBase);
-        if (root == 0) return result;
+        if (root == 0)
+        {
+            return result;
+        }
+
         uint dir = FindEntry(mem, root, root, type, dirWanted: true);
-        if (dir != 0) dir = FindEntry(mem, root, dir, name, dirWanted: true);
-        if (dir == 0) return result;
-        foreach (var (id, _) in Entries(mem, root, dir)) if (id.IsId) result.Add(id.Id);
+        if (dir != 0)
+        {
+            dir = FindEntry(mem, root, dir, name, dirWanted: true);
+        }
+
+        if (dir == 0)
+        {
+            return result;
+        }
+
+        foreach (var (id, _) in Entries(mem, root, dir)) if (id.IsId)
+        {
+            result.Add(id.Id);
+        }
+
         return result;
     }
 
@@ -120,9 +172,17 @@ public static class PeResources
         {
             bool match = wanted.IsId ? id.IsId && id.Id == wanted.Id
                 : !id.IsId && string.Equals(id.Name, wanted.Name, StringComparison.OrdinalIgnoreCase);
-            if (!match) continue;
+            if (!match)
+            {
+                continue;
+            }
+
             bool isDir = (target & 0x80000000) != 0;
-            if (isDir != dirWanted) return 0;
+            if (isDir != dirWanted)
+            {
+                return 0;
+            }
+
             return root + (target & 0x7FFFFFFF);
         }
         return 0;

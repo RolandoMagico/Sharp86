@@ -127,14 +127,42 @@ public sealed partial class X86Cpu
     void Materialize(uint flags)
     {
         flags &= _lazy;
-        if (flags == 0) return;
+        if (flags == 0)
+        {
+            return;
+        }
+
         uint v = 0;
-        if ((flags & FC) != 0 && LazyCF()) v |= FC;
-        if ((flags & FA) != 0 && LazyAF()) v |= FA;
-        if ((flags & FO) != 0 && LazyOF()) v |= FO;
-        if ((flags & FP) != 0 && Parity[_lr & 0xFF]) v |= FP;
-        if ((flags & FZ) != 0 && _lr == 0) v |= FZ;
-        if ((flags & FS) != 0 && (_lr & _lsign) != 0) v |= FS;
+        if ((flags & FC) != 0 && LazyCF())
+        {
+            v |= FC;
+        }
+
+        if ((flags & FA) != 0 && LazyAF())
+        {
+            v |= FA;
+        }
+
+        if ((flags & FO) != 0 && LazyOF())
+        {
+            v |= FO;
+        }
+
+        if ((flags & FP) != 0 && Parity[_lr & 0xFF])
+        {
+            v |= FP;
+        }
+
+        if ((flags & FZ) != 0 && _lr == 0)
+        {
+            v |= FZ;
+        }
+
+        if ((flags & FS) != 0 && (_lr & _lsign) != 0)
+        {
+            v |= FS;
+        }
+
         _fv = (_fv & ~flags) | v;
         _lazy &= ~flags;
     }
@@ -158,7 +186,11 @@ public sealed partial class X86Cpu
     static bool[] BuildParity()
     {
         var p = new bool[256];
-        for (int i = 0; i < 256; i++) p[i] = (System.Numerics.BitOperations.PopCount((uint)i) & 1) == 0;
+        for (int i = 0; i < 256; i++)
+        {
+            p[i] = (System.Numerics.BitOperations.PopCount((uint)i) & 1) == 0;
+        }
+
         return p;
     }
 
@@ -182,17 +214,61 @@ public sealed partial class X86Cpu
         get
         {
             uint f = 2;
-            if (CF) f |= 1;
-            if (PF) f |= 4;
-            if (AF) f |= 0x10;
-            if (ZF) f |= 0x40;
-            if (SF) f |= 0x80;
-            if (TF) f |= 0x100;
-            if (IF) f |= 0x200;
-            if (DF) f |= 0x400;
-            if (OF) f |= 0x800;
-            if (AC) f |= 0x40000;
-            if (ID) f |= 0x200000;
+            if (CF)
+            {
+                f |= 1;
+            }
+
+            if (PF)
+            {
+                f |= 4;
+            }
+
+            if (AF)
+            {
+                f |= 0x10;
+            }
+
+            if (ZF)
+            {
+                f |= 0x40;
+            }
+
+            if (SF)
+            {
+                f |= 0x80;
+            }
+
+            if (TF)
+            {
+                f |= 0x100;
+            }
+
+            if (IF)
+            {
+                f |= 0x200;
+            }
+
+            if (DF)
+            {
+                f |= 0x400;
+            }
+
+            if (OF)
+            {
+                f |= 0x800;
+            }
+
+            if (AC)
+            {
+                f |= 0x40000;
+            }
+
+            if (ID)
+            {
+                f |= 0x200000;
+            }
+
             return f;
         }
         set
@@ -219,19 +295,29 @@ public sealed partial class X86Cpu
 
     unsafe void LoadCodePage(uint eip)
     {
-        if (!Mem.IsMapped(eip)) Mem.Read8(eip); // raises MemoryFault
+        if (!Mem.IsMapped(eip))
+        {
+            Mem.Read8(eip); // raises MemoryFault
+        }
+
         _codePageBase = eip & ~0xFFFu;
     }
 
-    [MethodImpl(MethodImplOptions.AggressiveInlining)] unsafe byte Fetch8()
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    unsafe byte Fetch8()
     {
         uint eip = Eip;
-        if ((eip & ~0xFFFu) != _codePageBase) LoadCodePage(eip);
+        if ((eip & ~0xFFFu) != _codePageBase)
+        {
+            LoadCodePage(eip);
+        }
+
         Eip = eip + 1;
         return _mem[eip];
     }
 
-    [MethodImpl(MethodImplOptions.AggressiveInlining)] unsafe ushort Fetch16()
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    unsafe ushort Fetch16()
     {
         uint eip = Eip;
         if ((eip & 0xFFF) <= 0xFFE && (eip & ~0xFFFu) == _codePageBase)
@@ -244,7 +330,8 @@ public sealed partial class X86Cpu
         return v;
     }
 
-    [MethodImpl(MethodImplOptions.AggressiveInlining)] unsafe uint Fetch32()
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    unsafe uint Fetch32()
     {
         uint eip = Eip;
         if ((eip & 0xFFF) <= 0xFFC && (eip & ~0xFFFu) == _codePageBase)
@@ -287,34 +374,62 @@ public sealed partial class X86Cpu
     }
     void PushOS(uint v)
     {
-        if (_opSize) Push16((ushort)v); else Push32(v);
+        if (_opSize)
+        {
+            Push16((ushort)v);
+        }
+        else
+        {
+            Push32(v);
+        }
     }
     uint PopOS() => _opSize ? Pop16() : Pop32();
 
-    [MethodImpl(MethodImplOptions.AggressiveInlining)] public uint GetReg(int r, int size) => size switch
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    public uint GetReg(int r, int size) => size switch
     {
         4 => Reg(r),
         2 => Reg(r) & 0xFFFF,
         _ => r < 4 ? Reg(r) & 0xFF : (Reg(r - 4) >> 8) & 0xFF,
     };
 
-    [MethodImpl(MethodImplOptions.AggressiveInlining)] public void SetReg(int r, int size, uint v)
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    public void SetReg(int r, int size, uint v)
     {
         switch (size)
         {
             case 4: Reg(r) = v; break;
             case 2: Reg(r) = (Reg(r) & 0xFFFF0000) | (v & 0xFFFF); break;
             default:
-                if (r < 4) Reg(r) = (Reg(r) & 0xFFFFFF00) | (v & 0xFF);
-                else Reg(r - 4) = (Reg(r - 4) & 0xFFFF00FF) | ((v & 0xFF) << 8);
+                if (r < 4)
+                {
+                    Reg(r) = (Reg(r) & 0xFFFFFF00) | (v & 0xFF);
+                }
+                else
+                {
+                    Reg(r - 4) = (Reg(r - 4) & 0xFFFF00FF) | ((v & 0xFF) << 8);
+                }
+
                 break;
         }
     }
 
     [MethodImpl(MethodImplOptions.AggressiveInlining)] uint ReadMem(uint a, int size) => size == 4 ? Mem.Read32(a) : size == 2 ? Mem.Read16(a) : Mem.Read8(a);
-    [MethodImpl(MethodImplOptions.AggressiveInlining)] void WriteMem(uint a, int size, uint v)
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    void WriteMem(uint a, int size, uint v)
     {
-        if (size == 4) Mem.Write32(a, v); else if (size == 2) Mem.Write16(a, (ushort)v); else Mem.Write8(a, (byte)v);
+        if (size == 4)
+        {
+            Mem.Write32(a, v);
+        }
+        else if (size == 2)
+        {
+            Mem.Write16(a, (ushort)v);
+        }
+        else
+        {
+            Mem.Write8(a, (byte)v);
+        }
     }
 
     void DecodeModRM() => DecodeModRMInline();
@@ -339,7 +454,14 @@ public sealed partial class X86Cpu
             int sib = Fetch8();
             int idx = (sib >> 3) & 7, bas = sib & 7;
             a = idx == 4 ? 0 : Reg(idx) << (sib >> 6);
-            if (bas == 5 && mod == 0) a += Fetch32(); else a += Reg(bas);
+            if (bas == 5 && mod == 0)
+            {
+                a += Fetch32();
+            }
+            else
+            {
+                a += Reg(bas);
+            }
         }
         else if (rm == 5 && mod == 0)
         {
@@ -347,19 +469,37 @@ public sealed partial class X86Cpu
             return;
         }
         else a = Reg(rm);
-        if (mod == 1) a += (uint)(sbyte)Fetch8();
-        else if (mod == 2) a += Fetch32();
+        if (mod == 1)
+        {
+            a += (uint)(sbyte)Fetch8();
+        }
+        else if (mod == 2)
+        {
+            a += Fetch32();
+        }
+
         _ea = a + _seg;
     }
 
     [MethodImpl(MethodImplOptions.AggressiveInlining)] uint ReadE(int size) => _eIsReg ? GetReg(_rm, size) : ReadMem(_ea, size);
-    [MethodImpl(MethodImplOptions.AggressiveInlining)] void WriteE(int size, uint v)
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    void WriteE(int size, uint v)
     {
-        if (_eIsReg) SetReg(_rm, size, v); else WriteMem(_ea, size, v);
+        if (_eIsReg)
+        {
+            SetReg(_rm, size, v);
+        }
+        else
+        {
+            WriteMem(_ea, size, v);
+        }
     }
     void RequireMem()
     {
-        if (_eIsReg) throw Illegal();
+        if (_eIsReg)
+        {
+            throw Illegal();
+        }
     }
 
     GuestException Illegal(string? what = null)
@@ -368,7 +508,10 @@ public sealed partial class X86Cpu
         var bytes = new List<string>();
         try
         {
-            for (int i = 0; i < 8; i++) bytes.Add(Mem.Read8(InstrStart + (uint)i).ToString("X2"));
+            for (int i = 0; i < 8; i++)
+            {
+                bytes.Add(Mem.Read8(InstrStart + (uint)i).ToString("X2"));
+            }
         }
         catch (MemoryFault) { }
         return new GuestException(GuestException.IllegalInstruction,
@@ -386,7 +529,8 @@ public sealed partial class X86Cpu
         _lazy |= FZ | FS | FP;
     }
 
-    [MethodImpl(MethodImplOptions.AggressiveInlining)] uint Add(uint a, uint b, uint c, int size)
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    uint Add(uint a, uint b, uint c, int size)
     {
         uint m = Mask(size);
         a &= m;
@@ -403,7 +547,8 @@ public sealed partial class X86Cpu
         return res;
     }
 
-    [MethodImpl(MethodImplOptions.AggressiveInlining)] uint Sub(uint a, uint b, uint c, int size)
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    uint Sub(uint a, uint b, uint c, int size)
     {
         uint m = Mask(size);
         a &= m;
@@ -420,7 +565,8 @@ public sealed partial class X86Cpu
         return res;
     }
 
-    [MethodImpl(MethodImplOptions.AggressiveInlining)] uint Logic(uint res, int size)
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    uint Logic(uint res, int size)
     {
         uint m = Mask(size);
         res &= m;
@@ -459,7 +605,8 @@ public sealed partial class X86Cpu
         return r;
     }
 
-    [MethodImpl(MethodImplOptions.AggressiveInlining)] bool Cond(int cc)
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    bool Cond(int cc)
     {
         bool r = (cc >> 1) switch
         {
@@ -481,91 +628,103 @@ public sealed partial class X86Cpu
         uint m = Mask(size), sb = Sign(size);
         int bits = size * 8;
         v &= m;
-        if (count == 0) return v;
+        if (count == 0)
+        {
+            return v;
+        }
+
         uint r;
         switch (op)
         {
             case 0: // ROL
-            {
-                int c = count % bits;
-                r = c == 0 ? v : ((v << c) | (v >> (bits - c))) & m;
-                CF = (r & 1) != 0;
-                OF = ((r & sb) != 0) ^ CF;
-                return r;
-            }
+                {
+                    int c = count % bits;
+                    r = c == 0 ? v : ((v << c) | (v >> (bits - c))) & m;
+                    CF = (r & 1) != 0;
+                    OF = ((r & sb) != 0) ^ CF;
+                    return r;
+                }
             case 1: // ROR
-            {
-                int c = count % bits;
-                r = c == 0 ? v : ((v >> c) | (v << (bits - c))) & m;
-                CF = (r & sb) != 0;
-                OF = ((r & sb) != 0) ^ ((r & (sb >> 1)) != 0);
-                return r;
-            }
+                {
+                    int c = count % bits;
+                    r = c == 0 ? v : ((v >> c) | (v << (bits - c))) & m;
+                    CF = (r & sb) != 0;
+                    OF = ((r & sb) != 0) ^ ((r & (sb >> 1)) != 0);
+                    return r;
+                }
             case 2: // RCL
-            {
-                int c = count % (bits + 1);
-                r = v;
-                bool cf = CF;
-                for (int i = 0; i < c; i++)
                 {
-                    bool n = (r & sb) != 0;
-                    r = ((r << 1) | (cf ? 1u : 0u)) & m;
-                    cf = n;
+                    int c = count % (bits + 1);
+                    r = v;
+                    bool cf = CF;
+                    for (int i = 0; i < c; i++)
+                    {
+                        bool n = (r & sb) != 0;
+                        r = ((r << 1) | (cf ? 1u : 0u)) & m;
+                        cf = n;
+                    }
+                    CF = cf;
+                    OF = ((r & sb) != 0) ^ CF;
+                    return r;
                 }
-                CF = cf;
-                OF = ((r & sb) != 0) ^ CF;
-                return r;
-            }
             case 3: // RCR
-            {
-                int c = count % (bits + 1);
-                r = v;
-                bool cf = CF;
-                OF = ((r & sb) != 0) ^ cf;
-                for (int i = 0; i < c; i++)
                 {
-                    bool n = (r & 1) != 0;
-                    r = (r >> 1) | (cf ? sb : 0);
-                    cf = n;
+                    int c = count % (bits + 1);
+                    r = v;
+                    bool cf = CF;
+                    OF = ((r & sb) != 0) ^ cf;
+                    for (int i = 0; i < c; i++)
+                    {
+                        bool n = (r & 1) != 0;
+                        r = (r >> 1) | (cf ? sb : 0);
+                        cf = n;
+                    }
+                    CF = cf;
+                    return r;
                 }
-                CF = cf;
-                return r;
-            }
-            case 4: case 6: // SHL/SAL
+            case 4:
+            case 6: // SHL/SAL
                 r = count < bits ? (v << count) & m : 0;
                 CF = count <= bits && ((v >> (bits - count)) & 1) != 0;
-                OF = ((r & sb) != 0) ^ CF; AF = false;
+                OF = ((r & sb) != 0) ^ CF;
+                AF = false;
                 SetSZP(r, size);
                 return r;
             case 5: // SHR
                 r = count < bits ? v >> count : 0;
                 CF = count <= bits && ((v >> (count - 1)) & 1) != 0;
-                OF = (v & sb) != 0; AF = false;
-                SetSZP(r, size);
-                return r;
-            default: // SAR
-            {
-                int sv = SignExtend(v, size);
-                r = (uint)(sv >> Math.Min(count, 31)) & m;
-                CF = ((sv >> Math.Min(count - 1, 31)) & 1) != 0;
-                OF = false;
+                OF = (v & sb) != 0;
                 AF = false;
                 SetSZP(r, size);
                 return r;
-            }
+            default: // SAR
+                {
+                    int sv = SignExtend(v, size);
+                    r = (uint)(sv >> Math.Min(count, 31)) & m;
+                    CF = ((sv >> Math.Min(count - 1, 31)) & 1) != 0;
+                    OF = false;
+                    AF = false;
+                    SetSZP(r, size);
+                    return r;
+                }
         }
     }
 
     public override string ToString()
     {
         var sb = new System.Text.StringBuilder();
-        for (int i = 0; i < 8; i++) sb.Append($"{RegNames[i]}={R[i]:X8} ");
+        for (int i = 0; i < 8; i++)
+        {
+            sb.Append($"{RegNames[i]}={R[i]:X8} ");
+        }
+
         sb.Append($"EIP={Eip:X8} EFL={Eflags:X8}");
         return sb.ToString();
     }
 
     /// <summary>Executes exactly one instruction.</summary>
-    [MethodImpl(MethodImplOptions.AggressiveInlining)] public void Step()
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    public void Step()
     {
         InstrStart = Eip;
         _seg = 0;
@@ -575,7 +734,11 @@ public sealed partial class X86Cpu
         while (true)
         {
             op = Fetch8();
-            if (IsPrefix[op] == 0) break;
+            if (IsPrefix[op] == 0)
+            {
+                break;
+            }
+
             switch (op)
             {
                 case 0x66: _opSize = true; continue;
@@ -588,7 +751,10 @@ public sealed partial class X86Cpu
             }
             break;
         }
-        if (_opSize || _rep != 0 || !ExecuteFast(op)) Execute(op);
+        if (_opSize || _rep != 0 || !ExecuteFast(op))
+        {
+            Execute(op);
+        }
     }
 
     /// <summary>Runs at most <paramref name="count"/> instructions while EIP stays below <paramref name="limit"/>.</summary>
@@ -604,10 +770,10 @@ public sealed partial class X86Cpu
         try
         {
             while (n < count && Eip < limit)
-{
-    Step();
-    n++;
-}
+            {
+                Step();
+                n++;
+            }
         }
         finally
         {

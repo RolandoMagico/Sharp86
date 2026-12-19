@@ -30,9 +30,17 @@ public static partial class Ddraw
     public static uint CreateSurfaceCore(uint ddSelf, uint desc, uint ppSurface, uint outer)
     {
         var dd = Draw(ddSelf);
-        if (dd == null || desc == 0 || ppSurface == 0) return DDERR_INVALIDPARAMS;
+        if (dd == null || desc == 0 || ppSurface == 0)
+        {
+            return DDERR_INVALIDPARAMS;
+        }
+
         M.Write32(ppSurface, 0);
-        if (outer != 0) return DDERR_NOAGGREGATION;
+        if (outer != 0)
+        {
+            return DDERR_NOAGGREGATION;
+        }
+
         uint flags = M.Read32(desc + 4);
         uint caps = (flags & DDSD_CAPS) != 0 ? M.Read32(desc + 104) : 0;
         int version = VersionOf(ddSelf) is 4 or 7 ? VersionOf(ddSelf) : 1;
@@ -47,7 +55,11 @@ public static partial class Ddraw
         }
         else
         {
-            if ((flags & (DDSD_WIDTH | DDSD_HEIGHT)) != (DDSD_WIDTH | DDSD_HEIGHT)) return DDERR_INVALIDPARAMS;
+            if ((flags & (DDSD_WIDTH | DDSD_HEIGHT)) != (DDSD_WIDTH | DDSD_HEIGHT))
+            {
+                return DDERR_INVALIDPARAMS;
+            }
+
             width = (int)M.Read32(desc + 12);
             height = (int)M.Read32(desc + 8);
             bpp = User32.ScreenBpp;
@@ -55,10 +67,20 @@ public static partial class Ddraw
             {
                 uint pfFlags = M.Read32(desc + 72 + 4);
                 bpp = (int)M.Read32(desc + 72 + 12);
-                if ((pfFlags & DDPF_PALETTEINDEXED8) != 0) bpp = 8;
-                if ((pfFlags & DDPF_FOURCC) != 0) return DDERR_INVALIDPIXELFORMAT;
+                if ((pfFlags & DDPF_PALETTEINDEXED8) != 0)
+                {
+                    bpp = 8;
+                }
+
+                if ((pfFlags & DDPF_FOURCC) != 0)
+                {
+                    return DDERR_INVALIDPIXELFORMAT;
+                }
             }
-            if (width <= 0 || height <= 0 || width > 16384 || height > 16384 || bpp is not (8 or 16 or 24 or 32)) return DDERR_INVALIDPARAMS;
+            if (width <= 0 || height <= 0 || width > 16384 || height > 16384 || bpp is not (8 or 16 or 24 or 32))
+            {
+                return DDERR_INVALIDPARAMS;
+            }
         }
 
         var s = new Surface { Owner = dd, Width = width, Height = height, RefCount = 0 };
@@ -69,12 +91,27 @@ public static partial class Ddraw
             s.MaskG = M.Read32(desc + 72 + 20);
             s.MaskB = M.Read32(desc + 72 + 24);
             s.MaskA = M.Read32(desc + 72 + 28);
-            if (s.MaskR == 0 && s.MaskG == 0 && s.MaskB == 0) SetPixelFormat(s, bpp);
-            if (s.MaskA != 0) s.PfFlags |= DDPF_ALPHAPIXELS;
+            if (s.MaskR == 0 && s.MaskG == 0 && s.MaskB == 0)
+            {
+                SetPixelFormat(s, bpp);
+            }
+
+            if (s.MaskA != 0)
+            {
+                s.PfFlags |= DDPF_ALPHAPIXELS;
+            }
         }
         s.Caps = caps | (primary ? DDSCAPS_VISIBLE | DDSCAPS_FRONTBUFFER : 0) | ((caps & DDSCAPS_SYSTEMMEMORY) == 0 ? DDSCAPS_VIDEOMEMORY | DDSCAPS_LOCALVIDMEM : 0);
-        if (!primary && (caps & (DDSCAPS_TEXTURE | DDSCAPS_ZBUFFER | DDSCAPS_3DDEVICE | DDSCAPS_OFFSCREENPLAIN)) == 0) s.Caps |= DDSCAPS_OFFSCREENPLAIN;
-        if (!Allocate(s)) return DDERR_OUTOFMEMORY;
+        if (!primary && (caps & (DDSCAPS_TEXTURE | DDSCAPS_ZBUFFER | DDSCAPS_3DDEVICE | DDSCAPS_OFFSCREENPLAIN)) == 0)
+        {
+            s.Caps |= DDSCAPS_OFFSCREENPLAIN;
+        }
+
+        if (!Allocate(s))
+        {
+            return DDERR_OUTOFMEMORY;
+        }
+
         if ((flags & DDSD_CKSRCBLT) != 0)
         {
             s.HasSrcKey = true;
@@ -98,11 +135,19 @@ public static partial class Ddraw
                 var b = new Surface { Owner = dd, Width = width, Height = height, RefCount = 1, ChainFront = s };
                 SetPixelFormat(b, bpp);
                 b.Caps = (caps & ~(DDSCAPS_PRIMARYSURFACE | DDSCAPS_FRONTBUFFER | DDSCAPS_VISIBLE)) | (i == 0 ? DDSCAPS_BACKBUFFER : 0) | DDSCAPS_VIDEOMEMORY | DDSCAPS_LOCALVIDMEM;
-                if (!Allocate(b)) return DDERR_OUTOFMEMORY;
+                if (!Allocate(b))
+                {
+                    return DDERR_OUTOFMEMORY;
+                }
+
                 prev.Next = b;
                 prev = b;
             }
-            if (backs > 0) prev.Next = s; // circular chain
+            if (backs > 0)
+            {
+                prev.Next = s; // circular chain
+            }
+
             dd.Primary = s;
             Trace($"primary surface {width}x{height}x{bpp}, {backs} back buffer(s)");
         }
@@ -133,7 +178,11 @@ public static partial class Ddraw
         M.Fill(desc + 4, 0, (v2 ? 124u : 108u) - 4);
         M.Write32(desc, v2 ? 124u : 108u);
         uint flags = DDSD_CAPS | DDSD_HEIGHT | DDSD_WIDTH | DDSD_PITCH | DDSD_PIXELFORMAT;
-        if (surfacePointer != 0) flags |= DDSD_LPSURFACE;
+        if (surfacePointer != 0)
+        {
+            flags |= DDSD_LPSURFACE;
+        }
+
         if (s.HasSrcKey)
         {
             flags |= DDSD_CKSRCBLT;
@@ -147,7 +196,14 @@ public static partial class Ddraw
             M.Write32(desc + 52, s.DestKeyHigh);
         }
         int backs = 0;
-        if (s.IsPrimary) for (var b = s.Next; b != null && b != s; b = b.Next) backs++;
+        if (s.IsPrimary)
+        {
+            for (var b = s.Next; b != null && b != s; b = b.Next)
+            {
+                backs++;
+            }
+        }
+
         if (backs > 0)
         {
             flags |= DDSD_BACKBUFFERCOUNT;

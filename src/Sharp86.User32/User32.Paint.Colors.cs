@@ -29,7 +29,11 @@ public static partial class User32
     /// <summary>The stock brush of a system colour (GetSysColorBrush).</summary>
     public static uint SysColorBrush(int index)
     {
-        if ((uint)index >= SysColors.Length) return 0;
+        if ((uint)index >= SysColors.Length)
+        {
+            return 0;
+        }
+
         _sysBrushes ??= new uint[SysColors.Length];
         if (_sysBrushes[index] == 0 || E.Handles.Get(_sysBrushes[index]) is not Gdi32.GdiBrush)
         {
@@ -43,7 +47,11 @@ public static partial class User32
     /// <summary>Accepts a brush handle or a system colour index + 1 (as in WNDCLASS.hbrBackground).</summary>
     public static Gdi32.GdiBrush? ResolveBrush(uint hbr)
     {
-        if (hbr != 0 && hbr <= (uint)SysColors.Length) hbr = SysColorBrush((int)hbr - 1);
+        if (hbr != 0 && hbr <= (uint)SysColors.Length)
+        {
+            hbr = SysColorBrush((int)hbr - 1);
+        }
+
         return E.Handles.Get(hbr) as Gdi32.GdiBrush;
     }
 
@@ -52,7 +60,11 @@ public static partial class User32
     {
         var dc = Gdi32.GetDc(hdc);
         var brush = ResolveBrush(hbr);
-        if (dc == null || brush == null) return false;
+        if (dc == null || brush == null)
+        {
+            return false;
+        }
+
         var savedBrush = dc.S.Brush;
         int savedRop = dc.S.Rop2;
         dc.S.Brush = brush;
@@ -86,9 +98,20 @@ public static partial class User32
         bool raised = (edge & 0x5) != 0; // BDR_RAISEDOUTER | BDR_RAISEDINNER
         Frame3D(hdc, r, raised ? COLOR_BTNHIGHLIGHT : COLOR_BTNSHADOW, raised ? COLOR_3DDKSHADOW : COLOR_BTNHIGHLIGHT);
         if ((edge & 0xC) != 0 && (edge & 0x3) != 0)
+        {
             Frame3D(hdc, new(r.Left + 1, r.Top + 1, r.Right - 1, r.Bottom - 1), raised ? COLOR_BTNFACE : COLOR_3DDKSHADOW, raised ? COLOR_BTNSHADOW : COLOR_BTNFACE);
-        if ((flags & 0x800) != 0) FillColor(hdc, new(r.Left + 2, r.Top + 2, r.Right - 2, r.Bottom - 2), COLOR_BTNFACE); // BF_MIDDLE
-        if ((flags & 0x2000) != 0) Gdi32.WriteRect(rect, new(r.Left + 2, r.Top + 2, r.Right - 2, r.Bottom - 2));       // BF_ADJUST
+        }
+
+        if ((flags & 0x800) != 0)
+        {
+            FillColor(hdc, new(r.Left + 2, r.Top + 2, r.Right - 2, r.Bottom - 2), COLOR_BTNFACE); // BF_MIDDLE
+        }
+
+        if ((flags & 0x2000) != 0)
+        {
+            Gdi32.WriteRect(rect, new(r.Left + 2, r.Top + 2, r.Right - 2, r.Bottom - 2));       // BF_ADJUST
+        }
+
         return true;
     }
 
@@ -97,23 +120,36 @@ public static partial class User32
     public static bool DrawFocusRect(uint hdc, uint rect)
     {
         var dc = Gdi32.GetDc(hdc);
-        if (dc == null) return false;
+        if (dc == null)
+        {
+            return false;
+        }
+
         var r = Gdi32.ReadRect(rect);
         var a = dc.LpToDp(r.Left, r.Top);
         var b = dc.LpToDp(r.Right - 1, r.Bottom - 1);
         void Xor(int x, int y)
         {
-            if ((x + y) % 2 == 0) dc.Surface.SetPixelBgra(x, y, dc.Surface.GetPixelBgra(x, y) ^ 0x00FFFFFFu);
+            if ((x + y) % 2 == 0)
+            {
+                dc.Surface.SetPixelBgra(x, y, dc.Surface.GetPixelBgra(x, y) ^ 0x00FFFFFFu);
+            }
         }
         for (int x = a.X; x <= b.X; x++)
         {
             Xor(x, a.Y);
-            if (b.Y != a.Y) Xor(x, b.Y);
+            if (b.Y != a.Y)
+            {
+                Xor(x, b.Y);
+            }
         }
         for (int y = a.Y + 1; y < b.Y; y++)
         {
             Xor(a.X, y);
-            if (b.X != a.X) Xor(b.X, y);
+            if (b.X != a.X)
+            {
+                Xor(b.X, y);
+            }
         }
         return true;
     }
@@ -127,7 +163,11 @@ public static partial class User32
     public static int FrameRect(uint hdc, uint rect, uint brush)
     {
         var r = Gdi32.ReadRect(rect);
-        if (r.IsEmpty) return 1;
+        if (r.IsEmpty)
+        {
+            return 1;
+        }
+
         FillRectCore(hdc, new(r.Left, r.Top, r.Right, r.Top + 1), brush);
         FillRectCore(hdc, new(r.Left, r.Bottom - 1, r.Right, r.Bottom), brush);
         FillRectCore(hdc, new(r.Left, r.Top, r.Left + 1, r.Bottom), brush);
@@ -148,13 +188,20 @@ public static partial class User32
     public static bool InvertRect(uint hdc, uint rect)
     {
         var dc = Gdi32.GetDc(hdc);
-        if (dc == null) return false;
+        if (dc == null)
+        {
+            return false;
+        }
+
         var r = Gdi32.ReadRect(rect);
         var a = dc.LpToDp(r.Left, r.Top);
         var b = dc.LpToDp(r.Right, r.Bottom);
         for (int y = Math.Max(0, a.Y); y < Math.Min(dc.Surface.Height, b.Y); y++)
             for (int x = Math.Max(0, a.X); x < Math.Min(dc.Surface.Width, b.X); x++)
+            {
                 dc.Surface.SetPixelBgra(x, y, dc.Surface.GetPixelBgra(x, y) ^ 0x00FFFFFFu);
+            }
+
         return true;
     }
 
@@ -165,7 +212,10 @@ public static partial class User32
         for (int i = 0; i < count; i++)
         {
             int idx = (int)M.Read32(indexes + (uint)i * 4);
-            if ((uint)idx < (uint)SysColors.Length) SysColors[idx] = M.Read32(colors + (uint)i * 4);
+            if ((uint)idx < (uint)SysColors.Length)
+            {
+                SysColors[idx] = M.Read32(colors + (uint)i * 4);
+            }
         }
         return true;
     }

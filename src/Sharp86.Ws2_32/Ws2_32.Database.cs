@@ -18,9 +18,15 @@ public static partial class Ws2_32
     public static IPAddress[]? ResolveLocal(string name)
     {
         if (IPAddress.TryParse(name, out var ip) && (ip.AddressFamily == AddressFamily.InterNetworkV6 || name.Count(c => c == '.') == 3))
+        {
             return [ip];
+        }
+
         if (name.Equals("localhost", StringComparison.OrdinalIgnoreCase) || name.Equals(HostName, StringComparison.OrdinalIgnoreCase))
+        {
             return [IPAddress.Loopback, IPAddress.IPv6Loopback];
+        }
+
         return null;
     }
 
@@ -43,10 +49,25 @@ public static partial class Ws2_32
     /// <summary>Port for a service string: numeric, or a well-known name. Null if unknown.</summary>
     public static int? ServicePort(string? service, int socktype)
     {
-        if (string.IsNullOrEmpty(service)) return 0;
-        if (int.TryParse(service, out int p)) return p is >= 0 and <= 65535 ? p : null;
+        if (string.IsNullOrEmpty(service))
+        {
+            return 0;
+        }
+
+        if (int.TryParse(service, out int p))
+        {
+            return p is >= 0 and <= 65535 ? p : null;
+        }
+
         string proto = socktype == SOCK_DGRAM ? "udp" : "tcp";
-        foreach (var s in Services) if (s.name.Equals(service, StringComparison.OrdinalIgnoreCase) && (socktype == 0 || s.proto == proto)) return s.port;
+        foreach (var s in Services)
+        {
+            if (s.name.Equals(service, StringComparison.OrdinalIgnoreCase) && (socktype == 0 || s.proto == proto))
+            {
+                return s.port;
+            }
+        }
+
         return null;
     }
 
@@ -64,7 +85,11 @@ public static partial class Ws2_32
     /// <summary>Fills the static hostent (h_name, h_aliases, h_addrtype, h_length, h_addr_list) with one IPv4 address.</summary>
     public static uint HostEnt(string name, IPAddress ip)
     {
-        if (_hostent == 0) _hostent = E.ProcessHeap.Alloc(16 + 4 + 8 + 4 + 256, true);
+        if (_hostent == 0)
+        {
+            _hostent = E.ProcessHeap.Alloc(16 + 4 + 8 + 4 + 256, true);
+        }
+
         uint aliases = _hostent + 16, list = aliases + 4, addr = list + 8, nameBuf = addr + 4;
         M.Write32(aliases, 0);
         M.Write(addr, ip.GetAddressBytes());
@@ -82,7 +107,11 @@ public static partial class Ws2_32
     /// <summary>Fills the static protoent (p_name, p_aliases, p_proto).</summary>
     public static uint ProtoEnt(string name, int number)
     {
-        if (_protoent == 0) _protoent = E.ProcessHeap.Alloc(12 + 4 + 32, true);
+        if (_protoent == 0)
+        {
+            _protoent = E.ProcessHeap.Alloc(12 + 4 + 32, true);
+        }
+
         M.Write32(_protoent + 12, 0);
         E.WriteAnsiString(_protoent + 16, name);
         M.Write32(_protoent, _protoent + 16);
@@ -94,7 +123,11 @@ public static partial class Ws2_32
     /// <summary>Fills the static servent (s_name, s_aliases, s_port in network order, s_proto).</summary>
     public static uint ServEnt(string name, int port, string proto)
     {
-        if (_servent == 0) _servent = E.ProcessHeap.Alloc(16 + 4 + 32 + 8, true);
+        if (_servent == 0)
+        {
+            _servent = E.ProcessHeap.Alloc(16 + 4 + 32 + 8, true);
+        }
+
         M.Write32(_servent + 16, 0);
         E.WriteAnsiString(_servent + 20, name);
         E.WriteAnsiString(_servent + 52, proto);
@@ -116,7 +149,11 @@ public static partial class Ws2_32
     /// </summary>
     public static uint GetAddrInfoCore(string? node, string? service, uint hints, uint ppResult, bool wide)
     {
-        if (ppResult == 0) return WSAEINVAL;
+        if (ppResult == 0)
+        {
+            return WSAEINVAL;
+        }
+
         M.Write32(ppResult, 0);
         uint flags = 0;
         int family = AF_UNSPEC, socktype = 0, protocol = 0;
@@ -127,10 +164,21 @@ public static partial class Ws2_32
             socktype = (int)M.Read32(hints + 8);
             protocol = (int)M.Read32(hints + 12);
         }
-        if (family is not (AF_UNSPEC or AF_INET or AF_INET6)) return Err(WSAEAFNOSUPPORT);
-        if (node == null && service == null) return Err(WSAHOST_NOT_FOUND);
+        if (family is not (AF_UNSPEC or AF_INET or AF_INET6))
+        {
+            return Err(WSAEAFNOSUPPORT);
+        }
+
+        if (node == null && service == null)
+        {
+            return Err(WSAHOST_NOT_FOUND);
+        }
+
         int? port = ServicePort(service, socktype);
-        if (port == null) return Err(WSATYPE_NOT_FOUND);
+        if (port == null)
+        {
+            return Err(WSATYPE_NOT_FOUND);
+        }
 
         IPAddress[]? addrs = node == null
             ? (flags & AI_PASSIVE) != 0 ? [IPAddress.Any, IPAddress.IPv6Any] : [IPAddress.Loopback, IPAddress.IPv6Loopback]
@@ -141,7 +189,10 @@ public static partial class Ws2_32
             return Err(WSAHOST_NOT_FOUND);
         }
         addrs = addrs.Where(a => family == AF_UNSPEC || FamilyOf(a) == family).ToArray();
-        if (addrs.Length == 0) return Err(WSAHOST_NOT_FOUND);
+        if (addrs.Length == 0)
+        {
+            return Err(WSAHOST_NOT_FOUND);
+        }
 
         var types = socktype != 0 ? new[] { (socktype, protocol) } : new[] { (SOCK_STREAM, IPPROTO_TCP), (SOCK_DGRAM, IPPROTO_UDP) };
         var allocs = new List<uint>();
@@ -187,29 +238,69 @@ public static partial class Ws2_32
 
     public static void FreeAddrInfoCore(uint ai)
     {
-        if (ai == 0) return;
-        if (AddrInfoAllocations.Remove(ai, out var allocs)) foreach (var a in allocs) E.ProcessHeap.Free(a);
+        if (ai == 0)
+        {
+            return;
+        }
+
+        if (AddrInfoAllocations.Remove(ai, out var allocs))
+        {
+            foreach (var a in allocs)
+            {
+                E.ProcessHeap.Free(a);
+            }
+        }
     }
 
     /// <summary>Common part of getnameinfo and GetNameInfoW (numeric answers, "localhost" for loopback).</summary>
     public static uint GetNameInfoCore(uint sa, uint saLen, uint host, uint hostLen, uint serv, uint servLen, uint flags, bool wide)
     {
         var addr = ReadSockaddr(sa, saLen);
-        if (addr == null) return Err(WSAEAFNOSUPPORT);
+        if (addr == null)
+        {
+            return Err(WSAEAFNOSUPPORT);
+        }
+
         var (ip, port) = addr.Value;
         if (host != 0 && hostLen > 0)
         {
             string name = (flags & NI_NUMERICHOST) == 0 && IPAddress.IsLoopback(ip) ? "localhost" : ip.ToString();
-            if ((flags & NI_NAMEREQD) != 0 && name == ip.ToString()) return Err(WSAHOST_NOT_FOUND);
-            if (name.Length + 1 > hostLen) return Err(WSAEFAULT);
-            if (wide) M.WriteUtf16(host, name); else E.WriteAnsiString(host, name);
+            if ((flags & NI_NAMEREQD) != 0 && name == ip.ToString())
+            {
+                return Err(WSAHOST_NOT_FOUND);
+            }
+
+            if (name.Length + 1 > hostLen)
+            {
+                return Err(WSAEFAULT);
+            }
+
+            if (wide)
+            {
+                M.WriteUtf16(host, name);
+            }
+            else
+            {
+                E.WriteAnsiString(host, name);
+            }
         }
         if (serv != 0 && servLen > 0)
         {
             string proto = (flags & NI_DGRAM) != 0 ? "udp" : "tcp";
             string s = (flags & NI_NUMERICSERV) == 0 && Services.FirstOrDefault(x => x.port == port && x.proto == proto).name is string n ? n : port.ToString();
-            if (s.Length + 1 > servLen) return Err(WSAEFAULT);
-            if (wide) M.WriteUtf16(serv, s); else E.WriteAnsiString(serv, s);
+            if (s.Length + 1 > servLen)
+            {
+                return Err(WSAEFAULT);
+            }
+
+            if (wide)
+            {
+                M.WriteUtf16(serv, s);
+            }
+            else
+            {
+                E.WriteAnsiString(serv, s);
+            }
         }
         E.LastError = 0;
         return 0;
@@ -237,9 +328,17 @@ public static partial class Ws2_32
     [Export, Ordinal(51)]
     public static uint gethostbyaddr(uint addr, int len, int type)
     {
-        if (addr == 0 || type != AF_INET || len < 4) return FailNull(WSAEFAULT);
+        if (addr == 0 || type != AF_INET || len < 4)
+        {
+            return FailNull(WSAEFAULT);
+        }
+
         var ip = new System.Net.IPAddress(M.ReadBytes(addr, 4));
-        if (!System.Net.IPAddress.IsLoopback(ip)) return FailNull(WSAHOST_NOT_FOUND);
+        if (!System.Net.IPAddress.IsLoopback(ip))
+        {
+            return FailNull(WSAHOST_NOT_FOUND);
+        }
+
         return HostEnt("localhost", ip);
     }
 
@@ -263,7 +362,11 @@ public static partial class Ws2_32
     {
         // The real host name of the Mac is returned
         string host = Environment.MachineName is { Length: > 0 } n ? n : "localhost";
-        if (name == 0 || nameLen <= host.Length) return SocketError(WSAEFAULT);
+        if (name == 0 || nameLen <= host.Length)
+        {
+            return SocketError(WSAEFAULT);
+        }
+
         E.WriteAnsiString(name, host);
         return 0;
     }
@@ -281,7 +384,11 @@ public static partial class Ws2_32
     public static uint getprotobyname(uint name)
     {
         string n = A(name);
-        foreach (var (pn, num) in Protocols) if (pn.Equals(n, StringComparison.OrdinalIgnoreCase)) return ProtoEnt(pn, num);
+        foreach (var (pn, num) in Protocols) if (pn.Equals(n, StringComparison.OrdinalIgnoreCase))
+        {
+            return ProtoEnt(pn, num);
+        }
+
         return FailNull(WSANO_DATA);
     }
 
@@ -289,7 +396,11 @@ public static partial class Ws2_32
     [Export, Ordinal(54)]
     public static uint getprotobynumber(int number)
     {
-        foreach (var (pn, num) in Protocols) if (num == number) return ProtoEnt(pn, num);
+        foreach (var (pn, num) in Protocols) if (num == number)
+        {
+            return ProtoEnt(pn, num);
+        }
+
         return FailNull(WSANO_DATA);
     }
 
@@ -300,7 +411,10 @@ public static partial class Ws2_32
         string n = A(name), p = proto == 0 ? "" : A(proto);
         foreach (var s in Services)
             if (s.name.Equals(n, StringComparison.OrdinalIgnoreCase) && (p.Length == 0 || s.proto.Equals(p, StringComparison.OrdinalIgnoreCase)))
+            {
                 return ServEnt(s.name, s.port, s.proto);
+            }
+
         return FailNull(WSANO_DATA);
     }
 
@@ -312,7 +426,10 @@ public static partial class Ws2_32
         string p = proto == 0 ? "" : A(proto);
         foreach (var s in Services)
             if (s.port == hostPort && (p.Length == 0 || s.proto.Equals(p, StringComparison.OrdinalIgnoreCase)))
+            {
                 return ServEnt(s.name, s.port, s.proto);
+            }
+
         return FailNull(WSANO_DATA);
     }
 }

@@ -21,12 +21,19 @@ public static partial class User32
         if (hInst == 0 && (name >> 16) == 0)
         {
             if (!_stockIcons.TryGetValue((cursor, name), out uint h) || E.Handles.Get(h) is not IconObject)
+            {
                 _stockIcons[(cursor, name)] = h = E.Handles.Add(new IconObject { Cursor = cursor, Name = "#" + name });
+            }
+
             return h;
         }
         var id = Res.Id(name, wide);
         ushort type = cursor ? PeResources.RT_GROUP_CURSOR : PeResources.RT_GROUP_ICON;
-        if (Res.Find(hInst, ResId.FromId(type), id) == 0) return Fail(ERROR_RESOURCE_NAME_NOT_FOUND);
+        if (Res.Find(hInst, ResId.FromId(type), id) == 0)
+        {
+            return Fail(ERROR_RESOURCE_NAME_NOT_FOUND);
+        }
+
         return E.Handles.Add(new IconObject { Cursor = cursor, Name = id.ToString() });
     }
 
@@ -92,7 +99,11 @@ public static partial class User32
     [Export]
     public static bool GetCursorPos(uint pt)
     {
-        if (pt == 0) return false;
+        if (pt == 0)
+        {
+            return false;
+        }
+
         PumpInput();
         M.Write32(pt, (uint)Ui.CursorX);
         M.Write32(pt + 4, (uint)Ui.CursorY);

@@ -11,7 +11,11 @@ public static partial class User32
     {
         get
         {
-            if (!E.State.TryGetValue("user32.clipboard", out var c)) E.State["user32.clipboard"] = c = new Dictionary<uint, uint>();
+            if (!E.State.TryGetValue("user32.clipboard", out var c))
+            {
+                E.State["user32.clipboard"] = c = new Dictionary<uint, uint>();
+            }
+
             return (Dictionary<uint, uint>)c;
         }
     }
@@ -19,7 +23,11 @@ public static partial class User32
     public static uint RegisteredClipboardFormat(string name)
     {
         var ui = Ui;
-        if (!ui.RegisteredMessages.TryGetValue("clipboard:" + name, out uint id)) ui.RegisteredMessages["clipboard:" + name] = id = ui.NextMessage++;
+        if (!ui.RegisteredMessages.TryGetValue("clipboard:" + name, out uint id))
+        {
+            ui.RegisteredMessages["clipboard:" + name] = id = ui.NextMessage++;
+        }
+
         return id;
     }
 

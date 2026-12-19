@@ -10,7 +10,11 @@ public static partial class User32
     {
         if (index >= 0)
         {
-            if (index + 4 > w.Extra.Length) return Fail(1413); // ERROR_INVALID_INDEX
+            if (index + 4 > w.Extra.Length)
+            {
+                return Fail(1413); // ERROR_INVALID_INDEX
+            }
+
             return BitConverter.ToUInt32(w.Extra, index);
         }
         return index switch
@@ -31,7 +35,11 @@ public static partial class User32
         uint old = GetLong(w, index);
         if (index >= 0)
         {
-            if (index + 4 > w.Extra.Length) return Fail(1413);
+            if (index + 4 > w.Extra.Length)
+            {
+                return Fail(1413);
+            }
+
             BitConverter.TryWriteBytes(w.Extra.AsSpan(index), value);
             return old;
         }
@@ -39,14 +47,22 @@ public static partial class User32
         {
             case GWL_WNDPROC: w.WndProc = value; w.Wide = wide; break;
             case GWL_HINSTANCE: w.Instance = value; break;
-            case GWL_HWNDPARENT: if (!w.IsChildWindow) w.Owner = value; break;
+            case GWL_HWNDPARENT:
+                if (!w.IsChildWindow)
+                {
+                    w.Owner = value;
+                }
+                break;
             case GWL_ID: w.Id = value; break;
             case GWL_STYLE:
                 bool vis = w.Visible;
                 w.Style = value;
                 if (vis != w.Visible)
                 {
-                    if (w.Visible) Invalidate(w, null, true);
+                    if (w.Visible)
+                    {
+                        Invalidate(w, null, true);
+                    }
                 }
                 EnsureSurface(w);
                 break;
@@ -81,7 +97,11 @@ public static partial class User32
     public static int GetWindowTextA(uint hwnd, uint buf, int max)
     {
         var w = Win(hwnd);
-        if (w == null || max <= 0) return 0;
+        if (w == null || max <= 0)
+        {
+            return 0;
+        }
+
         return (int)Send(w, WM_GETTEXT, (uint)max, buf, false);
     }
 
@@ -98,7 +118,11 @@ public static partial class User32
     public static int GetWindowTextW(uint hwnd, uint buf, int max)
     {
         var w = Win(hwnd);
-        if (w == null || max <= 0) return 0;
+        if (w == null || max <= 0)
+        {
+            return 0;
+        }
+
         return (int)Send(w, WM_GETTEXT, (uint)max, buf, true);
     }
 
@@ -127,7 +151,11 @@ public static partial class User32
     public static bool SetPropA(uint hwnd, uint name, uint value)
     {
         var w = Win(hwnd);
-        if (w == null) return FailB(ERROR_INVALID_WINDOW_HANDLE);
+        if (w == null)
+        {
+            return FailB(ERROR_INVALID_WINDOW_HANDLE);
+        }
+
         w.Props[(name >> 16) == 0 ? "#" + name : ReadText(name, false)] = value;
         return true;
     }
@@ -137,7 +165,11 @@ public static partial class User32
     public static bool SetPropW(uint hwnd, uint name, uint value)
     {
         var w = Win(hwnd);
-        if (w == null) return FailB(ERROR_INVALID_WINDOW_HANDLE);
+        if (w == null)
+        {
+            return FailB(ERROR_INVALID_WINDOW_HANDLE);
+        }
+
         w.Props[(name >> 16) == 0 ? "#" + name : ReadText(name, true)] = value;
         return true;
     }
@@ -163,7 +195,11 @@ public static partial class User32
     public static uint SetWindowWord(uint hwnd, int index, uint value)
     {
         var w = Win(hwnd);
-        if (w == null || index < 0 || index + 2 > w.Extra.Length) return Fail(1413);
+        if (w == null || index < 0 || index + 2 > w.Extra.Length)
+        {
+            return Fail(1413);
+        }
+
         uint old = BitConverter.ToUInt16(w.Extra, index);
         BitConverter.TryWriteBytes(w.Extra.AsSpan(index), (ushort)value);
         return old;

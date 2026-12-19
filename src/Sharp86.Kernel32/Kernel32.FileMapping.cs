@@ -24,7 +24,11 @@ public static partial class Kernel32
     {
         get
         {
-            if (!E.State.TryGetValue("kernel32.mappings", out var d)) E.State["kernel32.mappings"] = d = new Dictionary<string, MappingObject>(StringComparer.OrdinalIgnoreCase);
+            if (!E.State.TryGetValue("kernel32.mappings", out var d))
+            {
+                E.State["kernel32.mappings"] = d = new Dictionary<string, MappingObject>(StringComparer.OrdinalIgnoreCase);
+            }
+
             return (Dictionary<string, MappingObject>)d;
         }
     }
@@ -39,29 +43,49 @@ public static partial class Kernel32
             E.LastError = 183; // ERROR_ALREADY_EXISTS
             return h;
         }
-        if (sizeHigh != 0) return Fail(ERROR_NOT_ENOUGH_MEMORY);
+        if (sizeHigh != 0)
+        {
+            return Fail(ERROR_NOT_ENOUGH_MEMORY);
+        }
+
         var m = new MappingObject { Protect = protect & 0xFF, Name = name };
         m.Writable = m.Protect is 0x04 or 0x40; // PAGE_READWRITE, PAGE_EXECUTE_READWRITE
         if (hFile != 0xFFFFFFFF)
         {
             var f = E.Handles.Get<FileObject>(hFile);
-            if (f?.Stream == null) return Fail(ERROR_INVALID_HANDLE);
+            if (f?.Stream == null)
+            {
+                return Fail(ERROR_INVALID_HANDLE);
+            }
+
             long len = f.Stream.Length;
             if (sizeLow == 0)
             {
-                if (len == 0) return Fail(1006); // ERROR_FILE_INVALID
+                if (len == 0)
+                {
+                    return Fail(1006); // ERROR_FILE_INVALID
+                }
+
                 sizeLow = (uint)len;
             }
             else if (sizeLow > len)
             {
-                if (!m.Writable) return Fail(8); // the file would have to grow
+                if (!m.Writable)
+                {
+                    return Fail(8); // the file would have to grow
+                }
+
                 f.Stream.SetLength(sizeLow);
             }
             m.File = f;
         }
         else if (sizeLow == 0) return Fail(ERROR_INVALID_PARAMETER);
         m.Size = sizeLow;
-        if (name != null) NamedMappings[name] = m;
+        if (name != null)
+        {
+            NamedMappings[name] = m;
+        }
+
         AllMappings.Add(m);
         E.LastError = 0;
         return E.Handles.Add(m);
@@ -69,12 +93,24 @@ public static partial class Kernel32
 
     public static uint MapViewCore(uint hMapping, uint access, uint offset, uint size)
     {
-        if (E.Handles.Get(hMapping) is not MappingObject m) return Fail(ERROR_INVALID_HANDLE);
-        if (offset > m.Size || (size != 0 && (ulong)offset + size > m.Size)) return Fail(8); // ERROR_NOT_ENOUGH_MEMORY
+        if (E.Handles.Get(hMapping) is not MappingObject m)
+        {
+            return Fail(ERROR_INVALID_HANDLE);
+        }
+
+        if (offset > m.Size || (size != 0 && (ulong)offset + size > m.Size))
+        {
+            return Fail(8); // ERROR_NOT_ENOUGH_MEMORY
+        }
+
         if (m.View == 0)
         {
             m.View = E.Space.Allocate(0, m.Size, true, 0x04);
-            if (m.View == 0) return Fail(ERROR_NOT_ENOUGH_MEMORY);
+            if (m.View == 0)
+            {
+                return Fail(ERROR_NOT_ENOUGH_MEMORY);
+            }
+
             if (m.File?.Stream is { } s)
             {
                 var buf = new byte[m.Size];
@@ -84,7 +120,11 @@ public static partial class Kernel32
                 while (read < buf.Length)
                 {
                     int n = s.Read(buf, read, buf.Length - read);
-                    if (n <= 0) break;
+                    if (n <= 0)
+                    {
+                        break;
+                    }
+
                     read += n;
                 }
                 s.Position = pos;
@@ -99,7 +139,11 @@ public static partial class Kernel32
 
     public static void FlushMapping(MappingObject m)
     {
-        if (!m.Writable || m.File?.Stream is not { } s || m.View == 0) return;
+        if (!m.Writable || m.File?.Stream is not { } s || m.View == 0)
+        {
+            return;
+        }
+
         long pos = s.Position;
         s.Position = 0;
         s.Write(M.ReadBytes(m.View, (int)m.Size));
@@ -110,7 +154,11 @@ public static partial class Kernel32
     public static bool UnmapViewCore(uint addr)
     {
         var m = MappingAt(addr);
-        if (m == null) return FailB(487); // ERROR_INVALID_ADDRESS
+        if (m == null)
+        {
+            return FailB(487); // ERROR_INVALID_ADDRESS
+        }
+
         FlushMapping(m);
         if (--m.Views <= 0 && m.File != null)
         {
@@ -123,7 +171,11 @@ public static partial class Kernel32
 
     public static uint OpenFileMappingCore(string name)
     {
-        if (!NamedMappings.TryGetValue(name, out var m)) return Fail(ERROR_FILE_NOT_FOUND);
+        if (!NamedMappings.TryGetValue(name, out var m))
+        {
+            return Fail(ERROR_FILE_NOT_FOUND);
+        }
+
         return E.Handles.Add(m);
     }
 
@@ -142,7 +194,11 @@ public static partial class Kernel32
     public static bool FlushViewOfFile(uint address, uint size)
     {
         var m = MappingAt(address);
-        if (m == null) return FailB(487);
+        if (m == null)
+        {
+            return FailB(487);
+        }
+
         FlushMapping(m);
         return true;
     }

@@ -35,7 +35,11 @@ public sealed class MonoGameAudio : IHostAudio
 
     public IAudioStream? OpenStream(AudioFormat format)
     {
-        if (!_available || format.SampleRate is < 8000 or > 48000 || format.Channels < 1) return new TimedNullStream(format);
+        if (!_available || format.SampleRate is < 8000 or > 48000 || format.Channels < 1)
+        {
+            return new TimedNullStream(format);
+        }
+
         try
         {
             return new MonoGameStream(format);
@@ -48,7 +52,11 @@ public sealed class MonoGameAudio : IHostAudio
 
     public bool PlayWave(byte[] wav, bool loop, bool wait)
     {
-        if (!_available) return _fallback.PlayWave(wav, loop, wait);
+        if (!_available)
+        {
+            return _fallback.PlayWave(wav, loop, wait);
+        }
+
         try
         {
             StopSound();
@@ -56,7 +64,11 @@ public sealed class MonoGameAudio : IHostAudio
             _sound = effect.CreateInstance();
             _sound.IsLooped = loop;
             _sound.Play();
-            if (wait && !loop) Thread.Sleep(effect.Duration);
+            if (wait && !loop)
+            {
+                Thread.Sleep(effect.Duration);
+            }
+
             return true;
         }
         catch (Exception)
@@ -78,7 +90,11 @@ public sealed class MonoGameAudio : IHostAudio
     /// <summary>Lets MonoGame recycle played buffers when no window runs (console programs with sound).</summary>
     internal static void Dispatch()
     {
-        if (GameLoopRunning) return;
+        if (GameLoopRunning)
+        {
+            return;
+        }
+
         lock (DispatchLock)
         {
             try
@@ -135,9 +151,16 @@ sealed class MonoGameStream : IAudioStream
     {
         _timing.Submit(pcm);
         byte[] data = Convert(pcm);
-        if (data.Length == 0) return;
+        if (data.Length == 0)
+        {
+            return;
+        }
+
         _instance.SubmitBuffer(data);
-        if (!_paused && _instance.State != SoundState.Playing) _instance.Play();
+        if (!_paused && _instance.State != SoundState.Playing)
+        {
+            _instance.Play();
+        }
     }
 
     /// <summary>Converts any PCM format to 16-bit little-endian with one or two channels.</summary>
@@ -145,7 +168,11 @@ sealed class MonoGameStream : IAudioStream
     {
         var f = Format;
         int frames = pcm.Length / f.BlockAlign;
-        if (f.BitsPerSample == 16 && !f.IsFloat && f.Channels == _outChannels) return pcm[..(frames * f.BlockAlign)].ToArray();
+        if (f.BitsPerSample == 16 && !f.IsFloat && f.Channels == _outChannels)
+        {
+            return pcm[..(frames * f.BlockAlign)].ToArray();
+        }
+
         var output = new byte[frames * _outChannels * 2];
         int bytesPerSample = f.BitsPerSample / 8;
         for (int i = 0; i < frames; i++)
@@ -177,7 +204,10 @@ sealed class MonoGameStream : IAudioStream
     {
         _paused = false;
         _timing.Resume();
-        if (_instance.PendingBufferCount > 0) _instance.Resume();
+        if (_instance.PendingBufferCount > 0)
+        {
+            _instance.Resume();
+        }
     }
 
     public void Reset()

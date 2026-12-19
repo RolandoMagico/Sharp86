@@ -19,8 +19,16 @@ public static partial class Shlwapi
             double q = l < 0.5 ? l * (1 + s) : l + s - l * s, p = 2 * l - q;
             double Hue(double t)
             {
-                if (t < 0) t += 1;
-                if (t > 1) t -= 1;
+                if (t < 0)
+                {
+                    t += 1;
+                }
+
+                if (t > 1)
+                {
+                    t -= 1;
+                }
+
                 return t < 1 / 6.0 ? p + (q - p) * 6 * t : t < 0.5 ? q : t < 2 / 3.0 ? p + (q - p) * (2 / 3.0 - t) * 6 : p;
             }
             r = Hue(h + 1 / 3.0);
@@ -46,12 +54,30 @@ public static partial class Shlwapi
             s = l <= 120 ? (diff * 240 + sum / 2) / sum : (diff * 240 + (510 - sum) / 2) / (510 - sum);
             double hue = r == max ? (double)(g - b) / diff : g == max ? 2 + (double)(b - r) / diff : 4 + (double)(r - g) / diff;
             h = (int)Math.Round(hue * 40);
-            if (h < 0) h += 240;
-            if (h >= 240) h -= 240;
+            if (h < 0)
+            {
+                h += 240;
+            }
+
+            if (h >= 240)
+            {
+                h -= 240;
+            }
         }
-        if (pHue != 0) M.Write16(pHue, (ushort)h);
-        if (pLum != 0) M.Write16(pLum, (ushort)l);
-        if (pSat != 0) M.Write16(pSat, (ushort)s);
+        if (pHue != 0)
+        {
+            M.Write16(pHue, (ushort)h);
+        }
+
+        if (pLum != 0)
+        {
+            M.Write16(pLum, (ushort)l);
+        }
+
+        if (pSat != 0)
+        {
+            M.Write16(pSat, (ushort)s);
+        }
     }
 
     [Export]
@@ -122,8 +148,8 @@ public static partial class Shlwapi
     }
 
     [Export]
-    public static int StrToIntA(uint s) => int.TryParse(new string (A(s).TakeWhile(c => char.IsDigit(c) || c == '-').ToArray()), out var v) ? v : 0;
+    public static int StrToIntA(uint s) => int.TryParse(new string(A(s).TakeWhile(c => char.IsDigit(c) || c == '-').ToArray()), out var v) ? v : 0;
 
     [Export]
-    public static int StrToIntW(uint s) => int.TryParse(new string (U(s).TakeWhile(c => char.IsDigit(c) || c == '-').ToArray()), out var v) ? v : 0;
+    public static int StrToIntW(uint s) => int.TryParse(new string(U(s).TakeWhile(c => char.IsDigit(c) || c == '-').ToArray()), out var v) ? v : 0;
 }

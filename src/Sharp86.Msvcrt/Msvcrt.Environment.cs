@@ -22,12 +22,20 @@ public static partial class Msvcrt
     {
         int eq = s.IndexOf('=');
         if (eq <= 0)
+        {
             return -1;
+        }
+
         string k = s[..eq], v = s[(eq + 1)..];
         if (v.Length == 0)
+        {
             E.Environment.Remove(k);
+        }
         else
+        {
             E.Environment[k] = v;
+        }
+
         RebuildEnviron();
         return 0;
     }
@@ -39,10 +47,16 @@ public static partial class Msvcrt
     {
         string n = A(name);
         if (!E.Environment.TryGetValue(n, out var v))
+        {
             return 0;
+        }
+
         string key = n.ToUpperInvariant() + "=" + v;
         if (!EnvCache.TryGetValue(key, out var p))
+        {
             EnvCache[key] = p = Kernel32.AllocAnsiCp(v);
+        }
+
         return p;
     }
 
@@ -52,18 +66,33 @@ public static partial class Msvcrt
         if (!E.Environment.TryGetValue(A(name), out var v))
         {
             if (pLen != 0)
+            {
                 M.Write32(pLen, 0);
+            }
+
             if (buf != 0 && size > 0)
+            {
                 M.Write8(buf, 0);
+            }
+
             return 0;
         }
 
         if (pLen != 0)
+        {
             M.Write32(pLen, (uint)v.Length + 1);
+        }
+
         if (buf == 0 || size == 0)
+        {
             return 0;
+        }
+
         if (size < v.Length + 1)
+        {
             return 34;
+        }
+
         E.WriteAnsiString(buf, v);
         return 0;
     }
@@ -75,13 +104,19 @@ public static partial class Msvcrt
         {
             M.Write32(pBuf, 0);
             if (pLen != 0)
+            {
                 M.Write32(pLen, 0);
+            }
+
             return 0;
         }
 
         M.Write32(pBuf, Kernel32.AllocAnsiCp(v));
         if (pLen != 0)
+        {
             M.Write32(pLen, (uint)v.Length + 1);
+        }
+
         return 0;
     }
 
@@ -122,10 +157,16 @@ public static partial class Msvcrt
     {
         string n = U(name);
         if (!E.Environment.TryGetValue(n, out var v))
+        {
             return 0;
+        }
+
         string key = "W:" + n.ToUpperInvariant() + "=" + v;
         if (!EnvCache.TryGetValue(key, out var p))
+        {
             EnvCache[key] = p = E.AllocUtf16(v);
+        }
+
         return p;
     }
 

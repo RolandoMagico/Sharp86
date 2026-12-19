@@ -81,27 +81,45 @@ public static partial class Ddraw
 
     public static void DefineInterfaces()
     {
-        foreach (var i in DrawInterfaces.Concat(SurfaceInterfaces)) E.Com.Define(i);
+        foreach (var i in DrawInterfaces.Concat(SurfaceInterfaces))
+        {
+            E.Com.Define(i);
+        }
+
         E.Com.Define(IDirectDrawPalette);
         E.Com.Define(IDirectDrawClipper);
     }
 
     public static void Trace(string message)
     {
-        if (E.Options.Trace) E.Log("[ddraw] " + message);
+        if (E.Options.Trace)
+        {
+            E.Log("[ddraw] " + message);
+        }
     }
 
     // ------------------------------------------------------------------ creation
 
     public static uint CreateDirectDraw(uint guid, uint ppDD, uint outer, string iface)
     {
-        if (ppDD == 0) return DDERR_INVALIDPARAMS;
+        if (ppDD == 0)
+        {
+            return DDERR_INVALIDPARAMS;
+        }
+
         M.Write32(ppDD, 0);
-        if (outer != 0) return DDERR_NOAGGREGATION;
+        if (outer != 0)
+        {
+            return DDERR_NOAGGREGATION;
+        }
+
         if (guid > 2) // DDCREATE_HARDWAREONLY = 2, DDCREATE_EMULATIONONLY = 1; otherwise a device GUID
         {
             var g = ComRegistry.ReadGuid(guid);
-            if (g != Guid.Empty && g != DeviceGuid) return DDERR_INVALIDPARAMS;
+            if (g != Guid.Empty && g != DeviceGuid)
+            {
+                return DDERR_INVALIDPARAMS;
+            }
         }
         DefineInterfaces();
         var dd = new DirectDraw();
@@ -124,7 +142,11 @@ public static partial class Ddraw
     [Export]
     public static uint DirectDrawCreateClipper(uint flags, uint ppClipper, uint outer)
     {
-        if (ppClipper == 0) return DDERR_INVALIDPARAMS;
+        if (ppClipper == 0)
+        {
+            return DDERR_INVALIDPARAMS;
+        }
+
         DefineInterfaces();
         M.Write32(ppClipper, E.Com.Expose(new Clipper(), "IDirectDrawClipper"));
         return DD_OK;
@@ -134,7 +156,11 @@ public static partial class Ddraw
     [Export]
     public static uint DirectDrawCreateEx(uint guid, uint ppDD, uint iid, uint outer)
     {
-        if (iid == 0 || ComRegistry.ReadGuid(iid) != IDirectDraw7.Iid) return DDERR_INVALIDPARAMS;
+        if (iid == 0 || ComRegistry.ReadGuid(iid) != IDirectDraw7.Iid)
+        {
+            return DDERR_INVALIDPARAMS;
+        }
+
         return CreateDirectDraw(guid, ppDD, outer, "IDirectDraw7");
     }
 
@@ -142,7 +168,11 @@ public static partial class Ddraw
     [Export]
     public static uint DirectDrawEnumerateA(uint callback, uint context)
     {
-        if (callback == 0) return DDERR_INVALIDPARAMS;
+        if (callback == 0)
+        {
+            return DDERR_INVALIDPARAMS;
+        }
+
         uint desc = User32.AllocText("Primary Display Driver", false);
         uint name = User32.AllocText("display", false);
         try
@@ -161,7 +191,11 @@ public static partial class Ddraw
     [Export]
     public static uint DirectDrawEnumerateExA(uint callback, uint context, uint flags)
     {
-        if (callback == 0) return DDERR_INVALIDPARAMS;
+        if (callback == 0)
+        {
+            return DDERR_INVALIDPARAMS;
+        }
+
         uint desc = User32.AllocText("Primary Display Driver", false);
         uint name = User32.AllocText("display", false);
         try
@@ -180,7 +214,11 @@ public static partial class Ddraw
     [Export]
     public static uint DirectDrawEnumerateExW(uint callback, uint context, uint flags)
     {
-        if (callback == 0) return DDERR_INVALIDPARAMS;
+        if (callback == 0)
+        {
+            return DDERR_INVALIDPARAMS;
+        }
+
         uint desc = E.AllocUtf16("Primary Display Driver");
         uint name = E.AllocUtf16("display");
         try
@@ -199,7 +237,11 @@ public static partial class Ddraw
     [Export]
     public static uint DirectDrawEnumerateW(uint callback, uint context)
     {
-        if (callback == 0) return DDERR_INVALIDPARAMS;
+        if (callback == 0)
+        {
+            return DDERR_INVALIDPARAMS;
+        }
+
         uint desc = E.AllocUtf16("Primary Display Driver");
         uint name = E.AllocUtf16("display");
         try

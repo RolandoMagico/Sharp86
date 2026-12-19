@@ -44,9 +44,12 @@ public static partial class User32
                 using var p = Process.Start(psi)!;
                 string output = p.StandardOutput.ReadToEnd();
                 p.WaitForExit();
-                foreach (var(label, id)in buttons)
+                foreach (var (label, id) in buttons)
                     if (output.Contains("button returned:" + label))
+                    {
                         return id;
+                    }
+
                 return buttons.Any(b => b.id == IDCANCEL) ? IDCANCEL : buttons[^1].id; // Esc/cancel
             }
             catch
@@ -56,7 +59,10 @@ public static partial class User32
 
         E.Console.WriteText(true, $"\n┌─ {caption} ─\n│ {text.Replace("\n", "\n│ ")}\n└─ [{string.Join("] [", buttons.Select(b => b.label))}]\n");
         if (buttons.Length == 1 || Console.IsInputRedirected)
+        {
             return buttons[0].id;
+        }
+
         E.Console.WriteText(true, "Choice (1-" + buttons.Length + "): ");
         string? line = Console.ReadLine();
         return int.TryParse(line, out int n) && n >= 1 && n <= buttons.Length ? buttons[n - 1].id : buttons[0].id;

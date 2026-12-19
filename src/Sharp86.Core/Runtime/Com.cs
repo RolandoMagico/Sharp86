@@ -55,7 +55,11 @@ public sealed class ComRegistry(Emulator emu)
     /// <summary>Returns a guest pointer for the object exposed as the given interface (creating it on first use).</summary>
     public uint Expose(ComObject obj, string iface)
     {
-        if (obj.Pointers.TryGetValue(iface, out uint p)) return p;
+        if (obj.Pointers.TryGetValue(iface, out uint p))
+        {
+            return p;
+        }
+
         uint vtbl = VTable(iface);
         p = emu.ProcessHeap.Alloc(16, true);
         emu.Mem.Write32(p, vtbl);
@@ -82,7 +86,11 @@ public sealed class ComRegistry(Emulator emu)
 
     uint VTable(string name)
     {
-        if (_vtables.TryGetValue(name, out uint vt)) return vt;
+        if (_vtables.TryGetValue(name, out uint vt))
+        {
+            return vt;
+        }
+
         var iface = _interfaces.GetValueOrDefault(name) ?? throw new InvalidOperationException($"COM interface {name} is not defined");
         vt = emu.ProcessHeap.Alloc((uint)iface.Methods.Length * 4, true);
         for (int i = 0; i < iface.Methods.Length; i++)
@@ -90,8 +98,16 @@ public sealed class ComRegistry(Emulator emu)
             string method = iface.Methods[i];
             // Own implementation, otherwise the generic IUnknown methods, otherwise a stub that reports the missing method
             uint addr = emu.Api.Resolve(iface.Dll, $"{name}::{method}", false);
-            if (addr == 0 && i < 3) addr = emu.Api.Resolve(ComDll, $"IUnknown::{method}", false);
-            if (addr == 0) addr = emu.Api.Resolve(iface.Dll, $"{name}::{method}", true);
+            if (addr == 0 && i < 3)
+            {
+                addr = emu.Api.Resolve(ComDll, $"IUnknown::{method}", false);
+            }
+
+            if (addr == 0)
+            {
+                addr = emu.Api.Resolve(iface.Dll, $"{name}::{method}", true);
+            }
+
             emu.Mem.Write32(vt + (uint)i * 4, addr);
         }
         _vtables[name] = vt;
@@ -112,13 +128,21 @@ public static class ComUnknown
     [ComMethod("IUnknown", "QueryInterface")]
     public static uint QueryInterface(uint self, uint riid, uint ppv)
     {
-        if (ppv == 0) return ComRegistry.E_POINTER;
+        if (ppv == 0)
+        {
+            return ComRegistry.E_POINTER;
+        }
+
         var obj = E.Com.Get(self);
         Guid iid = ComRegistry.ReadGuid(riid);
         string? iface = obj == null ? null : iid == ComRegistry.IID_IUnknown ? obj.Pointers.First().Key : obj.InterfaceFor(iid);
         if (obj == null || iface == null)
         {
-            if (E.Options.Trace) E.Log($"[com] QueryInterface({iid}) -> E_NOINTERFACE");
+            if (E.Options.Trace)
+            {
+                E.Log($"[com] QueryInterface({iid}) -> E_NOINTERFACE");
+            }
+
             M.Write32(ppv, 0);
             return ComRegistry.E_NOINTERFACE;
         }
@@ -138,8 +162,16 @@ public static class ComUnknown
     public static uint Release(uint self)
     {
         var obj = E.Com.Get(self);
-        if (obj == null) return 0;
-        if (--obj.RefCount > 0) return (uint)obj.RefCount;
+        if (obj == null)
+        {
+            return 0;
+        }
+
+        if (--obj.RefCount > 0)
+        {
+            return (uint)obj.RefCount;
+        }
+
         obj.OnFinalRelease();
         E.Com.Destroy(obj);
         return 0;

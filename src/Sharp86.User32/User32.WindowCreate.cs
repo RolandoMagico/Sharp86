@@ -10,11 +10,29 @@ public static partial class User32
     public static (int l, int t, int r, int b) NcInsets(uint style, uint exStyle, bool hasMenu)
     {
         int border = 0;
-        if ((style & WS_THICKFRAME) != 0) border = 8;
-        else if ((style & WS_DLGFRAME) != 0 || (exStyle & WS_EX_DLGMODALFRAME) != 0) border = 3;
-        else if ((style & WS_BORDER) != 0) border = 1;
-        if ((exStyle & WS_EX_CLIENTEDGE) != 0) border += 2;
-        if ((exStyle & WS_EX_STATICEDGE) != 0) border += 1;
+        if ((style & WS_THICKFRAME) != 0)
+        {
+            border = 8;
+        }
+        else if ((style & WS_DLGFRAME) != 0 || (exStyle & WS_EX_DLGMODALFRAME) != 0)
+        {
+            border = 3;
+        }
+        else if ((style & WS_BORDER) != 0)
+        {
+            border = 1;
+        }
+
+        if ((exStyle & WS_EX_CLIENTEDGE) != 0)
+        {
+            border += 2;
+        }
+
+        if ((exStyle & WS_EX_STATICEDGE) != 0)
+        {
+            border += 1;
+        }
+
         int top = border + ((style & WS_CAPTION) == WS_CAPTION ? 23 : 0) + (hasMenu ? 20 : 0);
         int right = border + ((style & WS_VSCROLL) != 0 ? 17 : 0);
         int bottom = border + ((style & WS_HSCROLL) != 0 ? 17 : 0);
@@ -38,17 +56,27 @@ public static partial class User32
         if (hParent != 0 && hParent != DesktopHandle && hParent != HWND_MESSAGE)
         {
             parent = Win(hParent);
-            if (parent == null) return Fail(ERROR_INVALID_WINDOW_HANDLE);
+            if (parent == null)
+            {
+                return Fail(ERROR_INVALID_WINDOW_HANDLE);
+            }
         }
         bool child = (style & WS_CHILD) != 0;
-        if (child && parent == null) return Fail(ERROR_TLW_WITH_WSCHILD);
+        if (child && parent == null)
+        {
+            return Fail(ERROR_TLW_WITH_WSCHILD);
+        }
+
         uint owner = 0;
         if (!child)
         {
             owner = parent != null ? TopLevelOf(parent).Handle : 0;
             parent = null;
             style |= WS_CLIPSIBLINGS;
-            if ((style & WS_POPUP) == 0) style |= WS_CAPTION;
+            if ((style & WS_POPUP) == 0)
+            {
+                style |= WS_CAPTION;
+            }
         }
 
         if (x == CW_USEDEFAULT)
@@ -64,25 +92,56 @@ public static partial class User32
 
         var w = new Window
         {
-            Class = cls, Style = style & ~WS_VISIBLE, ExStyle = exStyle, Parent = parent, Owner = owner,
-            X = x, Y = y, Width = Math.Max(0, width), Height = Math.Max(0, height),
-            Instance = hInstance, WndProc = cls.WndProc, Wide = cls.System ? wide : cls.Wide,
-            Extra = new byte[Math.Max(0, cls.WndExtra)], Text = ReadText(windowName, wide),
-            Id = child ? hMenu : 0, Menu = child ? 0 : hMenu,
+            Class = cls,
+            Style = style & ~WS_VISIBLE,
+            ExStyle = exStyle,
+            Parent = parent,
+            Owner = owner,
+            X = x,
+            Y = y,
+            Width = Math.Max(0, width),
+            Height = Math.Max(0, height),
+            Instance = hInstance,
+            WndProc = cls.WndProc,
+            Wide = cls.System ? wide : cls.Wide,
+            Extra = new byte[Math.Max(0, cls.WndExtra)],
+            Text = ReadText(windowName, wide),
+            Id = child ? hMenu : 0,
+            Menu = child ? 0 : hMenu,
         };
-        if (!child && w.Menu == 0 && cls.MenuName != 0) w.Menu = LoadMenuCore(hInstance, cls.MenuName, cls.Wide);
+        if (!child && w.Menu == 0 && cls.MenuName != 0)
+        {
+            w.Menu = LoadMenuCore(hInstance, cls.MenuName, cls.Wide);
+        }
+
         w.Handle = E.Handles.Add(w);
-        if (parent != null) parent.Children.Add(w); else ui.TopLevel.Insert(0, w);
+        if (parent != null)
+        {
+            parent.Children.Add(w);
+        }
+        else
+        {
+            ui.TopLevel.Insert(0, w);
+        }
+
         EnsureSurface(w);
         beforeCreate?.Invoke(w);
-        if (ui.FirstWindowTicks < 0) ui.FirstWindowTicks = Environment.TickCount64;
+        if (ui.FirstWindowTicks < 0)
+        {
+            ui.FirstWindowTicks = Environment.TickCount64;
+        }
+
         Trace($"CreateWindowEx(\"{cls.Name}\", \"{w.Text}\", style=0x{style:X8}, {x},{y} {width}x{height}) -> 0x{w.Handle:X}");
 
         // CREATESTRUCT: lpCreateParams, hInstance, hMenu, hwndParent, cy, cx, y, x, style, lpszName, lpszClass, dwExStyle
         uint cs = E.ProcessHeap.Alloc(48, true);
         uint nameCopy = AllocText(w.Text, w.Wide), classCopy = className >> 16 == 0 ? className : AllocText(cls.Name, w.Wide);
         uint[] fields = [param, hInstance, hMenu, hParent, (uint)w.Height, (uint)w.Width, (uint)y, (uint)x, style, nameCopy, classCopy, exStyle];
-        for (int i = 0; i < fields.Length; i++) M.Write32(cs + (uint)i * 4, fields[i]);
+        for (int i = 0; i < fields.Length; i++)
+        {
+            M.Write32(cs + (uint)i * 4, fields[i]);
+        }
+
         try
         {
             if (HasHooks(WH_CBT))
@@ -114,23 +173,42 @@ public static partial class User32
             if ((int)Send(w, WM_CREATE, 0, cs) == -1 || w.Destroyed)
             {
                 Trace("  WM_CREATE returned -1");
-                if (!w.Destroyed) DestroyWindowCore(w);
+                if (!w.Destroyed)
+                {
+                    DestroyWindowCore(w);
+                }
+
                 return 0;
             }
         }
         finally
         {
             E.ProcessHeap.Free(nameCopy);
-            if (classCopy != className) E.ProcessHeap.Free(classCopy);
+            if (classCopy != className)
+            {
+                E.ProcessHeap.Free(classCopy);
+            }
+
             E.ProcessHeap.Free(cs);
         }
 
         Send(w, WM_SIZE, 0, (uint)(w.ClientWidth & 0xFFFF) | ((uint)w.ClientHeight << 16));
         Send(w, WM_MOVE, 0, MoveParam(w));
         if (child && (exStyle & WS_EX_NOPARENTNOTIFY) == 0 && parent != null)
+        {
             Send(parent, WM_PARENTNOTIFY, WM_CREATE | (w.Id << 16), w.Handle);
-        if ((style & WS_VISIBLE) != 0 && !w.Destroyed) ShowWindowCore(w, SW_SHOW);
-        if ((style & WS_MAXIMIZE) != 0) w.Style |= WS_MAXIMIZE;
+        }
+
+        if ((style & WS_VISIBLE) != 0 && !w.Destroyed)
+        {
+            ShowWindowCore(w, SW_SHOW);
+        }
+
+        if ((style & WS_MAXIMIZE) != 0)
+        {
+            w.Style |= WS_MAXIMIZE;
+        }
+
         return w.Destroyed ? 0 : w.Handle;
     }
 
@@ -148,34 +226,83 @@ public static partial class User32
 
     public static void DestroyWindowCore(Window w, bool sendMessages = true)
     {
-        if (w.Destroying || w.Destroyed) return;
+        if (w.Destroying || w.Destroyed)
+        {
+            return;
+        }
+
         w.Destroying = true;
         var ui = Ui;
         Trace($"DestroyWindow(0x{w.Handle:X} \"{w.Text}\")");
         w.Style &= ~WS_VISIBLE;
         if (sendMessages && w.IsChildWindow && (w.ExStyle & WS_EX_NOPARENTNOTIFY) == 0)
+        {
             Send(w.Parent!, WM_PARENTNOTIFY, WM_DESTROY | (w.Id << 16), w.Handle);
-        if (sendMessages && HasHooks(WH_CBT)) CallHooks(WH_CBT, HCBT_DESTROYWND, w.Handle, 0);
-        if (sendMessages) Send(w, WM_DESTROY, 0, 0);
-        foreach (var c in w.Children.ToArray()) DestroyWindowCore(c, sendMessages);
-        foreach (var o in ui.TopLevel.Where(t => t.Owner == w.Handle).ToArray()) DestroyWindowCore(o, sendMessages);
-        if (sendMessages) Send(w, WM_NCDESTROY, 0, 0);
+        }
+
+        if (sendMessages && HasHooks(WH_CBT))
+        {
+            CallHooks(WH_CBT, HCBT_DESTROYWND, w.Handle, 0);
+        }
+
+        if (sendMessages)
+        {
+            Send(w, WM_DESTROY, 0, 0);
+        }
+
+        foreach (var c in w.Children.ToArray())
+        {
+            DestroyWindowCore(c, sendMessages);
+        }
+
+        foreach (var o in ui.TopLevel.Where(t => t.Owner == w.Handle).ToArray())
+        {
+            DestroyWindowCore(o, sendMessages);
+        }
+
+        if (sendMessages)
+        {
+            Send(w, WM_NCDESTROY, 0, 0);
+        }
 
         ui.Timers.RemoveAll(t => t.Hwnd == w.Handle);
         for (var n = ui.Posted.First; n != null;)
         {
             var next = n.Next;
-            if (n.Value.Hwnd == w.Handle) ui.Posted.Remove(n);
+            if (n.Value.Hwnd == w.Handle)
+            {
+                ui.Posted.Remove(n);
+            }
+
             n = next;
         }
-        if (ui.Focus == w.Handle) ui.Focus = 0;
-        if (ui.Capture == w.Handle) ui.Capture = 0;
-        if (w.IsChildWindow) w.Parent!.Children.Remove(w); else ui.TopLevel.Remove(w);
+        if (ui.Focus == w.Handle)
+        {
+            ui.Focus = 0;
+        }
+
+        if (ui.Capture == w.Handle)
+        {
+            ui.Capture = 0;
+        }
+
+        if (w.IsChildWindow)
+        {
+            w.Parent!.Children.Remove(w);
+        }
+        else
+        {
+            ui.TopLevel.Remove(w);
+        }
+
         if (ui.Active == w.Handle)
         {
             ui.Active = 0;
             var next = ui.TopLevel.FirstOrDefault(t => t.Visible);
-            if (next != null) Activate(next);
+            if (next != null)
+            {
+                Activate(next);
+            }
         }
         foreach (var dc in ui.WindowDcs.Where(kv => kv.Value == w).Select(kv => kv.Key).ToArray())
         {
@@ -196,7 +323,11 @@ public static partial class User32
     [Export]
     public static bool AdjustWindowRectEx(uint rect, uint style, bool menu, uint exStyle)
     {
-        if ((style & (WS_POPUP | WS_CHILD)) == 0) style |= WS_CAPTION;
+        if ((style & (WS_POPUP | WS_CHILD)) == 0)
+        {
+            style |= WS_CAPTION;
+        }
+
         var (l, t, r, b) = NcInsets(style & ~(WS_VSCROLL | WS_HSCROLL), exStyle, menu);
         var rc = Gdi32.ReadRect(rect);
         Gdi32.WriteRect(rect, new(rc.Left - l, rc.Top - t, rc.Right + r, rc.Bottom + b));
@@ -216,7 +347,11 @@ public static partial class User32
     public static bool DestroyWindow(uint hwnd)
     {
         var w = Win(hwnd);
-        if (w == null) return FailB(ERROR_INVALID_WINDOW_HANDLE);
+        if (w == null)
+        {
+            return FailB(ERROR_INVALID_WINDOW_HANDLE);
+        }
+
         DestroyWindowCore(w);
         return true;
     }

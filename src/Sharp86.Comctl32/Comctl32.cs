@@ -17,7 +17,11 @@ public static partial class Comctl32
 
     public static bool Initialize()
     {
-        foreach (var c in ControlClasses) User32.RegisterSystemClass(c);
+        foreach (var c in ControlClasses)
+        {
+            User32.RegisterSystemClass(c);
+        }
+
         return true;
     }
 

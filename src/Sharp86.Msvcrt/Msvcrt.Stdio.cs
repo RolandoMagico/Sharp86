@@ -71,9 +71,14 @@ public static partial class Msvcrt
     {
         EnsureInit();
         if (file == 0)
+        {
             return null;
+        }
+
         if (Files.TryGetValue(file, out var e))
+        {
             return Fds.GetValueOrDefault(e.fd);
+        }
         // unknown FILE*: read the descriptor from the struct
         return M.IsMapped(file + 16) ? Fds.GetValueOrDefault((int)M.Read32(file + 16)) : null;
     }
@@ -88,7 +93,10 @@ public static partial class Msvcrt
     {
         var fd = FdOf(f);
         if (fd == null)
+        {
             return false;
+        }
+
         return FdWrite(fd, data);
     }
 
@@ -99,7 +107,10 @@ public static partial class Msvcrt
         EnsureInit();
         var fd = OpenFd(winPath, mode);
         if (fd == null)
+        {
             return 0;
+        }
+
         bool read = mode.Contains('r') || mode.Contains('+'), write = !mode.StartsWith('r') || mode.Contains('+');
         return NewFile(NewFd(fd), (read ? IOREAD : 0) | (write ? IOWRT : 0) | (mode.Contains('+') ? IORW : 0));
     }
@@ -108,11 +119,17 @@ public static partial class Msvcrt
     {
         var fd = FdOf(f);
         if (fd?.Stream == null || !fd.Stream.CanSeek)
+        {
             return -1;
+        }
+
         fd.Stream.Flush();
         fd.Stream.Seek(off, (SeekOrigin)origin);
         if (Files.TryGetValue(f, out var e))
+        {
             Files[f] = (e.fd, -1);
+        }
+
         SetFlag(f, IOEOF, false);
         return 0;
     }
@@ -121,10 +138,16 @@ public static partial class Msvcrt
     {
         var fd = FdOf(f);
         if (fd?.Stream == null || !fd.Stream.CanSeek)
+        {
             return -1;
+        }
+
         long p = fd.Stream.Position;
         if (Files.TryGetValue(f, out var e) && e.unget >= 0)
+        {
             p--;
+        }
+
         return p;
     }
 
@@ -137,7 +160,10 @@ public static partial class Msvcrt
     public static int fclose(uint f)
     {
         if (!Files.TryGetValue(f, out var e))
+        {
             return EOF;
+        }
+
         if (e.fd > 2)
         {
             Fds.GetValueOrDefault(e.fd)?.Stream?.Dispose();
@@ -163,15 +189,23 @@ public static partial class Msvcrt
         {
             E.Console.Flush();
             foreach (var fd in Fds.Values)
+            {
                 fd.Stream?.Flush();
+            }
+
             return 0;
         }
 
         var d = FdOf(f);
         if (d?.Console != null)
+        {
             E.Console.Flush();
+        }
         else
+        {
             d?.Stream?.Flush();
+        }
+
         return 0;
     }
 
@@ -198,10 +232,16 @@ public static partial class Msvcrt
     {
         uint total = size * count;
         if (total == 0)
+        {
             return 0;
+        }
+
         var fd = FdOf(f);
         if (fd == null)
+        {
             return 0;
+        }
+
         uint n = 0;
         if (Files.TryGetValue(f, out var e) && e.unget >= 0)
         {
@@ -215,11 +255,16 @@ public static partial class Msvcrt
             var tmp = new byte[total - n];
             int got = 0, r;
             while (got < tmp.Length && (r = fd.Stream.Read(tmp, got, tmp.Length - got)) > 0)
+            {
                 got += r;
+            }
+
             M.Write(buf + n, tmp.AsSpan(0, got));
             n += (uint)got;
             if (n < total)
+            {
                 SetFlag(f, IOEOF, true);
+            }
         }
         else
         {
@@ -244,7 +289,10 @@ public static partial class Msvcrt
     {
         var fd = OpenFd(A(name), M.ReadAnsi(mode));
         if (fd == null)
+        {
             return 0;
+        }
+
         if (Files.TryGetValue(f, out var e))
         {
             Fds.GetValueOrDefault(e.fd)?.Stream?.Dispose();
@@ -270,7 +318,10 @@ public static partial class Msvcrt
     {
         uint total = size * count;
         if (total == 0)
+        {
             return 0;
+        }
+
         if (!FileWrite(f, M.ReadBytes(buf, (int)total)))
         {
             SetFlag(f, IOERR, true);
@@ -339,7 +390,10 @@ public static partial class Msvcrt
     {
         EnsureInit();
         if (!Fds.ContainsKey(fd))
+        {
             return 0;
+        }
+
         string m = M.ReadAnsi(mode);
         return NewFile(fd, m.StartsWith('r') && !m.Contains('+') ? IOREAD : IOWRT | IOREAD);
     }

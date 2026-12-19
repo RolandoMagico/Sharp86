@@ -86,14 +86,20 @@ public static partial class Gdi32
                 ? (int)Math.Round((wy - S.WinOrgY) * S.VpExtY / S.WinExtY + S.VpOrgY)
                 : (int)Math.Round(wy - S.WinOrgY + S.VpOrgY);
             if ((S.Layout & 1) != 0) // LAYOUT_RTL
+            {
                 dx = Surface.Width - 1 - dx;
+            }
+
             return new(dx, dy);
         }
 
         public GdiPoint DpToLp(int dx, int dy)
         {
             if ((S.Layout & 1) != 0)
+            {
                 dx = Surface.Width - 1 - dx;
+            }
+
             double wx = S.VpExtX != 0 ? (double)(dx - S.VpOrgX) * S.WinExtX / S.VpExtX + S.WinOrgX : dx;
             double wy = S.VpExtY != 0 ? (double)(dy - S.VpOrgY) * S.WinExtY / S.VpExtY + S.WinOrgY : dy;
             if (S.GraphicsMode == GM_ADVANCED)

@@ -56,7 +56,10 @@ public static partial class Msvcrt
     {
         uint r = _controlfp(value, mask);
         if (pCur != 0)
+        {
             M.Write32(pCur, r);
+        }
+
         return 0;
     }
 
@@ -72,9 +75,14 @@ public static partial class Msvcrt
     public static void _statusfp2(uint a, uint b)
     {
         if (a != 0)
+        {
             M.Write32(a, 0);
+        }
+
         if (b != 0)
+        {
             M.Write32(b, 0);
+        }
     }
 
     [Export]
@@ -82,9 +90,15 @@ public static partial class Msvcrt
     {
         _controlfp(value, mask);
         if (px87 != 0)
+        {
             M.Write32(px87, _fpcw);
+        }
+
         if (psse != 0)
+        {
             M.Write32(psse, _fpcw);
+        }
+
         return 1;
     }
 

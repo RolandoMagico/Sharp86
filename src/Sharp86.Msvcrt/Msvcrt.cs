@@ -14,7 +14,10 @@ public static partial class Msvcrt
     public static void EnsureInit()
     {
         if (_inited)
+        {
             return;
+        }
+
         _inited = true;
         _data = E.ProcessHeap.Alloc(0x1000, true);
         InitStdio();
@@ -39,12 +42,18 @@ public static partial class Msvcrt
         // ctype tables ("C" locale); _ctype[0] is EOF, _pctype points to _ctype+1
         uint ct = _data + O_ctype;
         for (int c = 0; c < 256; c++)
+        {
             M.Write16(ct + 2 + (uint)c * 2, CType(c));
+        }
+
         M.Write32(_data + O_pctype, ct + 2);
         M.Write32(_data + O_pctype_ptr, ct + 2);
         uint wct = _data + O_wctype;
         for (int c = 0; c < 256; c++)
+        {
             M.Write16(wct + (uint)c * 2, CType(c));
+        }
+
         M.Write32(_data + O_pwctype, wct);
         // Time zone
         var tz = TimeZoneInfo.Local;
@@ -62,10 +71,15 @@ public static partial class Msvcrt
         M.Write8(empty, 0);
         M.Write8(chmax, 127);
         for (uint i = 0; i < 10; i++)
+        {
             M.Write32(_data + O_lconv + i * 4, empty);
+        }
+
         M.Write32(_data + O_lconv, dot);
         for (uint i = 0; i < 8; i++)
+        {
             M.Write8(_data + O_lconv + 40 + i, 127);
+        }
     }
 
     public static string Abbrev(string name) => name.Length <= 15 ? name : string.Concat(name.Split(' ').Where(w => w.Length > 0).Select(w => w[0]));
@@ -74,7 +88,10 @@ public static partial class Msvcrt
     {
         uint arr = E.ProcessHeap.Alloc((uint)(items.Count + 1) * 4, true);
         for (int i = 0; i < items.Count; i++)
+        {
             M.Write32(arr + (uint)i * 4, wide ? E.AllocUtf16(items[i]) : Kernel32.AllocAnsiCp(items[i]));
+        }
+
         return arr;
     }
 
@@ -151,7 +168,9 @@ public static partial class Msvcrt
         {
             uint fn = M.Read32(p);
             if (fn != 0 && fn != 0xFFFFFFFF)
+            {
                 E.CallGuest(fn);
+            }
         }
     }
 
@@ -165,7 +184,9 @@ public static partial class Msvcrt
             {
                 uint r = E.CallGuest(fn);
                 if (r != 0)
+                {
                     return (int)r;
+                }
             }
         }
 

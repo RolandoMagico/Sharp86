@@ -15,13 +15,22 @@ public static partial class Msvcrt
         uint adjectives = M.Read32(handler);
         uint hType = M.Read32(handler + 4);
         if (hType == 0 || M.Read8(hType + 8) == 0)
+        {
             return true; // catch(...)
+        }
+
         uint cType = M.Read32(catchable + 4);
         if (hType != cType && M.ReadAnsi(hType + 8) != M.ReadAnsi(cType + 8))
+        {
             return false;
+        }
+
         uint props = M.Read32(catchable);
         if ((props & 2) != 0 && (adjectives & 8) == 0)
+        {
             return false; // catchable by reference only
+        }
+
         return true;
     }
 
@@ -59,9 +68,13 @@ public static partial class Msvcrt
             {
                 CPU.R[X86Cpu.ECX] = dst; // thiscall copy constructor
                 if ((props & 4) != 0)
+                {
                     E.CallGuest(copy, src, 1);
+                }
                 else
+                {
                     E.CallGuest(copy, src);
+                }
             }
         }
 
@@ -113,7 +126,10 @@ public static partial class Msvcrt
             uint action = M.Read32(entry + 4);
             M.Write32(rn + 8, (uint)next);
             if (action != 0)
+            {
                 CallWithFrame(action, rn + 12);
+            }
+
             state = next;
         }
 
@@ -193,24 +209,36 @@ public static partial class Msvcrt
         uint funcInfo = CPU.R[X86Cpu.EAX];
         uint magic = M.Read32(funcInfo) & 0x1FFFFFFF;
         if (magic < 0x19930520 || magic > 0x19930522)
+        {
             return ContinueSearch;
+        }
+
         int maxState = (int)M.Read32(funcInfo + 4);
         uint unwindMap = M.Read32(funcInfo + 8);
         uint nTry = M.Read32(funcInfo + 12), tryMap = M.Read32(funcInfo + 16);
         if ((M.Read32(rec + 4) & EXCEPTION_UNWINDING) != 0)
         {
             if (maxState > 0)
+            {
                 FrameUnwindToState(rn, unwindMap, -1);
+            }
+
             return ContinueSearch;
         }
 
         if (M.Read32(rec) != CxxExceptionCode || nTry == 0)
+        {
             return ContinueSearch;
+        }
+
         uint obj = M.Read32(rec + 24), throwInfo = M.Read32(rec + 28);
         if (throwInfo == 0) // "throw;" – rethrow the current exception
         {
             if (CurrentExceptions.Count == 0)
+            {
                 return ContinueSearch;
+            }
+
             (obj, throwInfo) = CurrentExceptions.Peek();
             M.Write32(rec + 24, obj);
             M.Write32(rec + 28, throwInfo);
@@ -224,7 +252,10 @@ public static partial class Msvcrt
             uint entry = tryMap + t * 20;
             int tryLow = (int)M.Read32(entry), tryHigh = (int)M.Read32(entry + 4);
             if (state < tryLow || state > tryHigh)
+            {
                 continue;
+            }
+
             uint nCatches = M.Read32(entry + 12), handlers = M.Read32(entry + 16);
             for (uint h = 0; h < nCatches; h++)
             {
@@ -233,7 +264,10 @@ public static partial class Msvcrt
                 {
                     uint ct = M.Read32(cta + 4 + (uint)k * 4);
                     if (!TypeMatches(ht, ct))
+                    {
                         continue;
+                    }
+
                     CatchIt(c, rec, rn, unwindMap, entry, ht, ct, obj, throwInfo);
                     return 0; // not reached: control has been transferred
                 }
@@ -263,7 +297,10 @@ public static partial class Msvcrt
     public static void __std_exception_destroy(uint p)
     {
         if (M.Read8(p + 4) != 0)
+        {
             free(M.Read32(p));
+        }
+
         M.Write32(p, 0);
         M.Write8(p + 4, 0);
     }
@@ -281,7 +318,10 @@ public static partial class Msvcrt
     {
         uint h = 2166136261;
         for (uint p = a + 5; M.Read8(p) != 0; p++)
+        {
             h = (h ^ M.Read8(p)) * 16777619;
+        }
+
         return h;
     }
 

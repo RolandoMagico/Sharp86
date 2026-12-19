@@ -22,7 +22,11 @@ public sealed class MonoGameDisplay : IHostDisplay
     public void Present(ReadOnlySpan<uint> argb, int width, int height, string title)
     {
         int n = width * height;
-        if (_spare.Length != n) _spare = new uint[n];
+        if (_spare.Length != n)
+        {
+            _spare = new uint[n];
+        }
+
         SwapRedBlue(argb[..n], _spare); // outside the lock: the window thread never holds _spare
         lock (_lock)
         {
@@ -48,7 +52,9 @@ public sealed class MonoGameDisplay : IHostDisplay
         {
             var mask = System.Runtime.Intrinsics.Vector128.Create((byte)2, 1, 0, 3, 6, 5, 4, 7, 10, 9, 8, 11, 14, 13, 12, 15);
             for (; i + 16 <= s.Length; i += 16)
+            {
                 System.Runtime.Intrinsics.Vector128.CopyTo(System.Runtime.Intrinsics.Vector128.Shuffle(System.Runtime.Intrinsics.Vector128.Create(s.Slice(i, 16)), mask), d.Slice(i, 16));
+            }
         }
         for (; i < s.Length; i += 4)
         {
@@ -70,7 +76,11 @@ public sealed class MonoGameDisplay : IHostDisplay
             width = _width;
             height = _height;
             title = _title;
-            if (_version == version || _width == 0) return false;
+            if (_version == version || _width == 0)
+            {
+                return false;
+            }
+
             (buffer, _frame) = (_frame, buffer);
             version = _version;
             return true;

@@ -12,7 +12,10 @@ public static partial class Msvcrt
     {
         int n = 3;
         while (Fds.ContainsKey(n))
+        {
             n++;
+        }
+
         Fds[n] = fd;
         return n;
     }
@@ -26,9 +29,15 @@ public static partial class Msvcrt
         }
 
         if (fd.Stream == null || !fd.Stream.CanWrite)
+        {
             return false;
+        }
+
         if (fd.Append)
+        {
             fd.Stream.Seek(0, SeekOrigin.End);
+        }
+
         fd.Stream.Write(data);
         return true;
     }
@@ -57,7 +66,10 @@ public static partial class Msvcrt
                 _ => throw new ArgumentException(),
             };
             if (mode[0] == 'a')
+            {
                 fs.Seek(0, SeekOrigin.End);
+            }
+
             return new CrtFd
             {
                 Stream = fs,
@@ -70,7 +82,10 @@ public static partial class Msvcrt
         {
             SetErrno(ex is FileNotFoundException or DirectoryNotFoundException ? 2 : ex is UnauthorizedAccessException ? 13 : ex is IOException && File.Exists(host) ? 17 : 22);
             if (E.Options.Trace)
+            {
                 E.Log($"[crt] fopen(\"{winPath}\" -> \"{host}\", \"{mode}\"): {ex.Message}");
+            }
+
             return null;
         }
     }
@@ -84,7 +99,10 @@ public static partial class Msvcrt
         FileMode mode = create ? (excl ? FileMode.CreateNew : trunc ? FileMode.Create : FileMode.OpenOrCreate) : trunc ? FileMode.Truncate : FileMode.Open;
         FileAccess fa = acc == 0 ? FileAccess.Read : acc == 1 ? FileAccess.Write : FileAccess.ReadWrite;
         if (fa == FileAccess.Read && mode != FileMode.Open)
+        {
             fa = FileAccess.ReadWrite;
+        }
+
         try
         {
             var fs = new FileStream(host, mode, fa, FileShare.ReadWrite | FileShare.Delete);
@@ -138,7 +156,10 @@ public static partial class Msvcrt
     public static int _close(int fd)
     {
         if (fd <= 2)
+        {
             return 0;
+        }
+
         if (!Fds.Remove(fd, out var d))
         {
             SetErrno(9);
@@ -168,7 +189,10 @@ public static partial class Msvcrt
     {
         EnsureInit();
         if (!Fds.TryGetValue(a, out var d))
+        {
             return -1;
+        }
+
         Fds[b] = d;
         return 0;
     }
@@ -191,11 +215,20 @@ public static partial class Msvcrt
     {
         EnsureInit();
         if (fd == 0)
+        {
             return E.StdIn;
+        }
+
         if (fd == 1)
+        {
             return E.StdOut;
+        }
+
         if (fd == 2)
+        {
             return E.StdErr;
+        }
+
         if (!Fds.TryGetValue(fd, out var d))
         {
             SetErrno(9);
@@ -229,13 +262,25 @@ public static partial class Msvcrt
         EnsureInit();
         var fo = E.Handles.Get<FileObject>(h);
         if (fo == null)
+        {
             return -1;
+        }
+
         if (h == E.StdOut)
+        {
             return 1;
+        }
+
         if (h == E.StdErr)
+        {
             return 2;
+        }
+
         if (h == E.StdIn)
+        {
             return 0;
+        }
+
         return NewFd(new CrtFd { Stream = fo.Stream, Console = fo.Console, HostPath = fo.HostPath, Text = (flags & 0x8000) == 0 });
     }
 
@@ -252,9 +297,14 @@ public static partial class Msvcrt
         var tmp = new byte[n];
         int got;
         if (d.Console != null)
+        {
             got = E.Console.Read(tmp, crlf: false);
+        }
         else
+        {
             got = d.Stream?.Read(tmp, 0, (int)n) ?? 0;
+        }
+
         M.Write(buf, tmp.AsSpan(0, got));
         return got;
     }
@@ -264,7 +314,10 @@ public static partial class Msvcrt
     {
         EnsureInit();
         if (!Fds.TryGetValue(fd, out var d))
+        {
             return -1;
+        }
+
         int old = d.Text ? 0x4000 : 0x8000;
         d.Text = (mode & 0x8000) == 0;
         return old;

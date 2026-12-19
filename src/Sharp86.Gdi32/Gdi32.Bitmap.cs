@@ -13,7 +13,11 @@ public static partial class Gdi32
         for (int y = 0; y < bmp.Height; y++)
         {
             int rowOff = y * stride;
-            if (rowOff >= total) break;
+            if (rowOff >= total)
+            {
+                break;
+            }
+
             for (int x = 0; x < bmp.Width; x++)
             {
                 if (bmp.BitsPerPixel == 32 && rowOff + x * 4 + 3 < total)
@@ -41,7 +45,11 @@ public static partial class Gdi32
     [Export]
     public static uint CreateBitmap(int width, int height, uint planes, uint bitCount, uint pBits)
     {
-        if (width < 0 || height < 0) return 0;
+        if (width < 0 || height < 0)
+        {
+            return 0;
+        }
+
         int w = Math.Max(1, width), h = Math.Max(1, height);
         ushort bpp = (ushort)(bitCount == 0 ? 1 : bitCount);
         var bmp = new GdiBitmap { Width = w, Height = h, Planes = (ushort)Math.Max(1u, planes), BitsPerPixel = bpp };
@@ -57,7 +65,11 @@ public static partial class Gdi32
     [Export]
     public static uint CreateBitmapIndirect(uint pbm)
     {
-        if (pbm == 0) return 0;
+        if (pbm == 0)
+        {
+            return 0;
+        }
+
         int w = (int)M.Read32(pbm + 4);
         int h = (int)M.Read32(pbm + 8);
         ushort planes = M.Read16(pbm + 16);
@@ -70,7 +82,11 @@ public static partial class Gdi32
     public static uint CreateCompatibleBitmap(uint hdc, int cx, int cy)
     {
         var dc = GetDc(hdc);
-        if (dc == null || cx < 0 || cy < 0) return 0;
+        if (dc == null || cx < 0 || cy < 0)
+        {
+            return 0;
+        }
+
         ushort bpp = dc.IsMemory ? dc.Surface.BitsPerPixel : (ushort)32;
         var bmp = new GdiBitmap { Width = Math.Max(1, cx), Height = Math.Max(1, cy), Planes = 1, BitsPerPixel = bpp };
         bmp.Handle = E.Handles.Add(bmp);
@@ -81,10 +97,18 @@ public static partial class Gdi32
     public static int GetBitmapBits(uint hbm, int cb, uint pBits)
     {
         var bmp = E.Handles.Get<GdiBitmap>(hbm);
-        if (bmp == null) return 0;
+        if (bmp == null)
+        {
+            return 0;
+        }
+
         int stride = bmp.WidthBytes;
         int total = stride * bmp.Height;
-        if (pBits == 0) return total;
+        if (pBits == 0)
+        {
+            return total;
+        }
+
         int written = 0;
         for (int y = 0; y < bmp.Height && written < cb; y++)
         {
@@ -112,7 +136,9 @@ public static partial class Gdi32
                     {
                         int x = byteIdx * 8 + bit;
                         if (x < bmp.Width && (bmp.GetPixelBgra(x, y) & 0xFFFFFF) != 0)
+                        {
                             val |= (byte)(0x80 >> bit);
+                        }
                     }
                 }
                 M.Write8(pBits + (uint)written, val);
@@ -126,7 +152,11 @@ public static partial class Gdi32
     public static bool GetBitmapDimensionEx(uint hbm, uint psz)
     {
         var bmp = E.Handles.Get<GdiBitmap>(hbm);
-        if (bmp == null || psz == 0) return false;
+        if (bmp == null || psz == 0)
+        {
+            return false;
+        }
+
         WriteSize(psz, bmp.DimWidth, bmp.DimHeight);
         return true;
     }
@@ -135,7 +165,11 @@ public static partial class Gdi32
     public static int SetBitmapBits(uint hbm, int cb, uint pBits)
     {
         var bmp = E.Handles.Get<GdiBitmap>(hbm);
-        if (bmp == null || pBits == 0 || cb <= 0) return 0;
+        if (bmp == null || pBits == 0 || cb <= 0)
+        {
+            return 0;
+        }
+
         return WriteBitsToBitmap(bmp, pBits, cb);
     }
 
@@ -143,8 +177,16 @@ public static partial class Gdi32
     public static bool SetBitmapDimensionEx(uint hbm, int w, int h, uint psz)
     {
         var bmp = E.Handles.Get<GdiBitmap>(hbm);
-        if (bmp == null) return false;
-        if (psz != 0) WriteSize(psz, bmp.DimWidth, bmp.DimHeight);
+        if (bmp == null)
+        {
+            return false;
+        }
+
+        if (psz != 0)
+        {
+            WriteSize(psz, bmp.DimWidth, bmp.DimHeight);
+        }
+
         bmp.DimWidth = w;
         bmp.DimHeight = h;
         return true;

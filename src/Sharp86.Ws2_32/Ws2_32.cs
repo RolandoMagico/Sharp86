@@ -52,13 +52,20 @@ public static partial class Ws2_32
     /// <summary>Writes a line to the API trace (only with --trace).</summary>
     public static void Trace(string message)
     {
-        if (E.Options.Trace) E.Log("[winsock] " + message);
+        if (E.Options.Trace)
+        {
+            E.Log("[winsock] " + message);
+        }
     }
 
     /// <summary>Per-function static buffer in guest memory (like the CRT's static result buffers).</summary>
     public static uint StaticBuffer(string key, uint size)
     {
-        if (!E.State.TryGetValue("winsock:" + key, out var p)) E.State["winsock:" + key] = p = E.ProcessHeap.Alloc(size, true);
+        if (!E.State.TryGetValue("winsock:" + key, out var p))
+        {
+            E.State["winsock:" + key] = p = E.ProcessHeap.Alloc(size, true);
+        }
+
         return (uint)p;
     }
 }

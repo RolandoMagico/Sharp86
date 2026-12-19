@@ -9,7 +9,11 @@ public static partial class Gdi32
     [Export]
     public static bool CombineTransform(uint pOut, uint p1, uint p2)
     {
-        if (pOut == 0 || p1 == 0 || p2 == 0) return false;
+        if (pOut == 0 || p1 == 0 || p2 == 0)
+        {
+            return false;
+        }
+
         float F(uint b, uint off) => BitConverter.UInt32BitsToSingle(M.Read32(b + off));
         float a11 = F(p1, 0), a12 = F(p1, 4), a21 = F(p1, 8), a22 = F(p1, 12), adx = F(p1, 16), ady = F(p1, 20);
         float b11 = F(p2, 0), b12 = F(p2, 4), b21 = F(p2, 8), b22 = F(p2, 12), bdx = F(p2, 16), bdy = F(p2, 20);
@@ -27,7 +31,11 @@ public static partial class Gdi32
     public static bool DPtoLP(uint hdc, uint pPts, int count)
     {
         var dc = GetDc(hdc);
-        if (dc == null || pPts == 0 || count < 0) return false;
+        if (dc == null || pPts == 0 || count < 0)
+        {
+            return false;
+        }
+
         for (int i = 0; i < count; i++)
         {
             uint addr = pPts + (uint)i * 8;
@@ -48,7 +56,11 @@ public static partial class Gdi32
     public static bool GetViewportExtEx(uint hdc, uint psz)
     {
         var dc = GetDc(hdc);
-        if (dc == null || psz == 0) return false;
+        if (dc == null || psz == 0)
+        {
+            return false;
+        }
+
         WriteSize(psz, dc.S.VpExtX, dc.S.VpExtY);
         return true;
     }
@@ -57,7 +69,11 @@ public static partial class Gdi32
     public static bool GetViewportOrgEx(uint hdc, uint ppt)
     {
         var dc = GetDc(hdc);
-        if (dc == null || ppt == 0) return false;
+        if (dc == null || ppt == 0)
+        {
+            return false;
+        }
+
         WritePoint(ppt, dc.S.VpOrgX, dc.S.VpOrgY);
         return true;
     }
@@ -66,7 +82,11 @@ public static partial class Gdi32
     public static bool GetWindowExtEx(uint hdc, uint psz)
     {
         var dc = GetDc(hdc);
-        if (dc == null || psz == 0) return false;
+        if (dc == null || psz == 0)
+        {
+            return false;
+        }
+
         WriteSize(psz, dc.S.WinExtX, dc.S.WinExtY);
         return true;
     }
@@ -75,7 +95,11 @@ public static partial class Gdi32
     public static bool GetWindowOrgEx(uint hdc, uint ppt)
     {
         var dc = GetDc(hdc);
-        if (dc == null || ppt == 0) return false;
+        if (dc == null || ppt == 0)
+        {
+            return false;
+        }
+
         WritePoint(ppt, dc.S.WinOrgX, dc.S.WinOrgY);
         return true;
     }
@@ -84,7 +108,11 @@ public static partial class Gdi32
     public static bool GetWorldTransform(uint hdc, uint pXform)
     {
         var dc = GetDc(hdc);
-        if (dc == null || pXform == 0) return false;
+        if (dc == null || pXform == 0)
+        {
+            return false;
+        }
+
         void Wf(uint off, float v) => M.Write32(pXform + off, BitConverter.SingleToUInt32Bits(v));
         Wf(0, dc.S.M11);
         Wf(4, dc.S.M12);
@@ -99,7 +127,11 @@ public static partial class Gdi32
     public static bool LPtoDP(uint hdc, uint pPts, int count)
     {
         var dc = GetDc(hdc);
-        if (dc == null || pPts == 0 || count < 0) return false;
+        if (dc == null || pPts == 0 || count < 0)
+        {
+            return false;
+        }
+
         for (int i = 0; i < count; i++)
         {
             uint addr = pPts + (uint)i * 8;
@@ -114,7 +146,11 @@ public static partial class Gdi32
     public static bool ModifyWorldTransform(uint hdc, uint pXform, uint mode)
     {
         var dc = GetDc(hdc);
-        if (dc == null || dc.S.GraphicsMode != GM_ADVANCED) return false;
+        if (dc == null || dc.S.GraphicsMode != GM_ADVANCED)
+        {
+            return false;
+        }
+
         if (mode == MWT_IDENTITY)
         {
             dc.S.M11 = 1f;
@@ -125,7 +161,11 @@ public static partial class Gdi32
             dc.S.Dy = 0f;
             return true;
         }
-        if (pXform == 0) return false;
+        if (pXform == 0)
+        {
+            return false;
+        }
+
         float F(uint off) => BitConverter.UInt32BitsToSingle(M.Read32(pXform + off));
         float a11 = F(0), a12 = F(4), a21 = F(8), a22 = F(12), adx = F(16), ady = F(20);
         if (mode == MWT_LEFTMULTIPLY)
@@ -167,8 +207,16 @@ public static partial class Gdi32
     public static bool OffsetViewportOrgEx(uint hdc, int x, int y, uint ppt)
     {
         var dc = GetDc(hdc);
-        if (dc == null) return false;
-        if (ppt != 0) WritePoint(ppt, dc.S.VpOrgX, dc.S.VpOrgY);
+        if (dc == null)
+        {
+            return false;
+        }
+
+        if (ppt != 0)
+        {
+            WritePoint(ppt, dc.S.VpOrgX, dc.S.VpOrgY);
+        }
+
         dc.S.VpOrgX += x;
         dc.S.VpOrgY += y;
         return true;
@@ -178,8 +226,16 @@ public static partial class Gdi32
     public static bool OffsetWindowOrgEx(uint hdc, int x, int y, uint ppt)
     {
         var dc = GetDc(hdc);
-        if (dc == null) return false;
-        if (ppt != 0) WritePoint(ppt, dc.S.WinOrgX, dc.S.WinOrgY);
+        if (dc == null)
+        {
+            return false;
+        }
+
+        if (ppt != 0)
+        {
+            WritePoint(ppt, dc.S.WinOrgX, dc.S.WinOrgY);
+        }
+
         dc.S.WinOrgX += x;
         dc.S.WinOrgY += y;
         return true;
@@ -189,8 +245,16 @@ public static partial class Gdi32
     public static bool ScaleViewportExtEx(uint hdc, int xn, int xd, int yn, int yd, uint psz)
     {
         var dc = GetDc(hdc);
-        if (dc == null || xd == 0 || yd == 0) return false;
-        if (psz != 0) WriteSize(psz, dc.S.VpExtX, dc.S.VpExtY);
+        if (dc == null || xd == 0 || yd == 0)
+        {
+            return false;
+        }
+
+        if (psz != 0)
+        {
+            WriteSize(psz, dc.S.VpExtX, dc.S.VpExtY);
+        }
+
         if (dc.S.MapMode is MM_ISOTROPIC or MM_ANISOTROPIC && xn != 0 && yn != 0)
         {
             dc.S.VpExtX = dc.S.VpExtX * xn / xd;
@@ -203,8 +267,16 @@ public static partial class Gdi32
     public static bool ScaleWindowExtEx(uint hdc, int xn, int xd, int yn, int yd, uint psz)
     {
         var dc = GetDc(hdc);
-        if (dc == null || xd == 0 || yd == 0) return false;
-        if (psz != 0) WriteSize(psz, dc.S.WinExtX, dc.S.WinExtY);
+        if (dc == null || xd == 0 || yd == 0)
+        {
+            return false;
+        }
+
+        if (psz != 0)
+        {
+            WriteSize(psz, dc.S.WinExtX, dc.S.WinExtY);
+        }
+
         if (dc.S.MapMode is MM_ISOTROPIC or MM_ANISOTROPIC && xn != 0 && yn != 0)
         {
             dc.S.WinExtX = dc.S.WinExtX * xn / xd;
@@ -217,7 +289,11 @@ public static partial class Gdi32
     public static int SetGraphicsMode(uint hdc, int mode)
     {
         var dc = GetDc(hdc);
-        if (dc == null || mode is not (GM_COMPATIBLE or GM_ADVANCED)) return 0;
+        if (dc == null || mode is not (GM_COMPATIBLE or GM_ADVANCED))
+        {
+            return 0;
+        }
+
         int prev = dc.S.GraphicsMode;
         dc.S.GraphicsMode = mode;
         return prev;
@@ -227,7 +303,11 @@ public static partial class Gdi32
     public static int SetMapMode(uint hdc, int mode)
     {
         var dc = GetDc(hdc);
-        if (dc == null || mode < MM_TEXT || mode > MM_ANISOTROPIC) return 0;
+        if (dc == null || mode < MM_TEXT || mode > MM_ANISOTROPIC)
+        {
+            return 0;
+        }
+
         int prev = dc.S.MapMode;
         dc.S.MapMode = mode;
         switch (mode)
@@ -246,8 +326,16 @@ public static partial class Gdi32
     public static bool SetViewportExtEx(uint hdc, int x, int y, uint psz)
     {
         var dc = GetDc(hdc);
-        if (dc == null) return false;
-        if (psz != 0) WriteSize(psz, dc.S.VpExtX, dc.S.VpExtY);
+        if (dc == null)
+        {
+            return false;
+        }
+
+        if (psz != 0)
+        {
+            WriteSize(psz, dc.S.VpExtX, dc.S.VpExtY);
+        }
+
         if (dc.S.MapMode is MM_ISOTROPIC or MM_ANISOTROPIC && x != 0 && y != 0)
         {
             dc.S.VpExtX = x;
@@ -260,8 +348,16 @@ public static partial class Gdi32
     public static bool SetViewportOrgEx(uint hdc, int x, int y, uint ppt)
     {
         var dc = GetDc(hdc);
-        if (dc == null) return false;
-        if (ppt != 0) WritePoint(ppt, dc.S.VpOrgX, dc.S.VpOrgY);
+        if (dc == null)
+        {
+            return false;
+        }
+
+        if (ppt != 0)
+        {
+            WritePoint(ppt, dc.S.VpOrgX, dc.S.VpOrgY);
+        }
+
         dc.S.VpOrgX = x;
         dc.S.VpOrgY = y;
         return true;
@@ -271,8 +367,16 @@ public static partial class Gdi32
     public static bool SetWindowExtEx(uint hdc, int x, int y, uint psz)
     {
         var dc = GetDc(hdc);
-        if (dc == null) return false;
-        if (psz != 0) WriteSize(psz, dc.S.WinExtX, dc.S.WinExtY);
+        if (dc == null)
+        {
+            return false;
+        }
+
+        if (psz != 0)
+        {
+            WriteSize(psz, dc.S.WinExtX, dc.S.WinExtY);
+        }
+
         if (dc.S.MapMode is MM_ISOTROPIC or MM_ANISOTROPIC && x != 0 && y != 0)
         {
             dc.S.WinExtX = x;
@@ -285,8 +389,16 @@ public static partial class Gdi32
     public static bool SetWindowOrgEx(uint hdc, int x, int y, uint ppt)
     {
         var dc = GetDc(hdc);
-        if (dc == null) return false;
-        if (ppt != 0) WritePoint(ppt, dc.S.WinOrgX, dc.S.WinOrgY);
+        if (dc == null)
+        {
+            return false;
+        }
+
+        if (ppt != 0)
+        {
+            WritePoint(ppt, dc.S.WinOrgX, dc.S.WinOrgY);
+        }
+
         dc.S.WinOrgX = x;
         dc.S.WinOrgY = y;
         return true;
@@ -296,10 +408,18 @@ public static partial class Gdi32
     public static bool SetWorldTransform(uint hdc, uint pXform)
     {
         var dc = GetDc(hdc);
-        if (dc == null || pXform == 0 || dc.S.GraphicsMode != GM_ADVANCED) return false;
+        if (dc == null || pXform == 0 || dc.S.GraphicsMode != GM_ADVANCED)
+        {
+            return false;
+        }
+
         float F(uint off) => BitConverter.UInt32BitsToSingle(M.Read32(pXform + off));
         float m11 = F(0), m12 = F(4), m21 = F(8), m22 = F(12), dx = F(16), dy = F(20);
-        if (Math.Abs(m11 * m22 - m12 * m21) < 1e-12f) return false;
+        if (Math.Abs(m11 * m22 - m12 * m21) < 1e-12f)
+        {
+            return false;
+        }
+
         dc.S.M11 = m11;
         dc.S.M12 = m12;
         dc.S.M21 = m21;

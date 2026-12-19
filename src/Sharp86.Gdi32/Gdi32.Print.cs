@@ -7,7 +7,7 @@ namespace Sharp86.Dlls;
 public static partial class Gdi32
 {
     [Export]
-public static int AbortDoc(uint hdc) => GetDc(hdc) != null ? 1 : -1;
+    public static int AbortDoc(uint hdc) => GetDc(hdc) != null ? 1 : -1;
 
     [Export]
     public static int ChoosePixelFormat(uint hdc, uint ppfd) => GetDc(hdc) != null && ppfd != 0 ? 1 : 0;
@@ -15,7 +15,11 @@ public static int AbortDoc(uint hdc) => GetDc(hdc) != null ? 1 : -1;
     [Export]
     public static int DescribePixelFormat(uint hdc, int iPixelFormat, uint nBytes, uint ppfd)
     {
-        if (GetDc(hdc) == null) return 0;
+        if (GetDc(hdc) == null)
+        {
+            return 0;
+        }
+
         if (ppfd != 0 && nBytes >= 40)
         {
             M.Fill(ppfd, 0, 40);
@@ -39,43 +43,47 @@ public static int AbortDoc(uint hdc) => GetDc(hdc) != null ? 1 : -1;
     }
 
     [Export]
-public static int DrawEscape(uint hdc, int esc, int cbIn, uint lpszIn) => 0;
+    public static int DrawEscape(uint hdc, int esc, int cbIn, uint lpszIn) => 0;
 
     [Export]
-public static int EndDoc(uint hdc) => GetDc(hdc) != null ? 1 : -1;
+    public static int EndDoc(uint hdc) => GetDc(hdc) != null ? 1 : -1;
 
     [Export]
-public static int EndPage(uint hdc) => GetDc(hdc) != null ? 1 : -1;
+    public static int EndPage(uint hdc) => GetDc(hdc) != null ? 1 : -1;
 
     [Export]
-public static int Escape(uint hdc, int esc, int cIn, uint pvIn, uint pvOut) => 0;
+    public static int Escape(uint hdc, int esc, int cIn, uint pvIn, uint pvOut) => 0;
 
     [Export]
-public static int ExtEscape(uint hdc, int esc, int cbIn, uint lpszIn, int cbOut, uint lpszOut) => 0;
+    public static int ExtEscape(uint hdc, int esc, int cbIn, uint lpszIn, int cbOut, uint lpszOut) => 0;
 
     [Export]
     public static int GetPixelFormat(uint hdc) => GetDc(hdc)?.PixelFormat ?? 0;
 
     [Export]
-public static int SetAbortProc(uint hdc, uint proc) => GetDc(hdc) != null ? 1 : -1;
+    public static int SetAbortProc(uint hdc, uint proc) => GetDc(hdc) != null ? 1 : -1;
 
     [Export]
     public static bool SetPixelFormat(uint hdc, int format, uint ppfd)
     {
         var dc = GetDc(hdc);
-        if (dc == null || format <= 0) return false;
+        if (dc == null || format <= 0)
+        {
+            return false;
+        }
+
         dc.PixelFormat = format;
         return true;
     }
 
     [Export]
-public static int StartDocA(uint hdc, uint lpdi) => GetDc(hdc) != null ? 1 : -1;
+    public static int StartDocA(uint hdc, uint lpdi) => GetDc(hdc) != null ? 1 : -1;
 
     [Export]
-public static int StartDocW(uint hdc, uint lpdi) => GetDc(hdc) != null ? 1 : -1;
+    public static int StartDocW(uint hdc, uint lpdi) => GetDc(hdc) != null ? 1 : -1;
 
     [Export]
-public static int StartPage(uint hdc) => GetDc(hdc) != null ? 1 : -1;
+    public static int StartPage(uint hdc) => GetDc(hdc) != null ? 1 : -1;
 
     [Export]
     public static bool SwapBuffers(uint hdc) => GetDc(hdc) != null;

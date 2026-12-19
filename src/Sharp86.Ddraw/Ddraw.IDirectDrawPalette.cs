@@ -10,7 +10,11 @@ public static partial class Ddraw
     [ComMethod("IDirectDrawPalette", "GetCaps")]
     public static uint IDirectDrawPalette_GetCaps(uint self, uint pCaps)
     {
-        if (pCaps != 0) M.Write32(pCaps, Pal(self)?.Caps ?? 0);
+        if (pCaps != 0)
+        {
+            M.Write32(pCaps, Pal(self)?.Caps ?? 0);
+        }
+
         return DD_OK;
     }
 
@@ -19,8 +23,16 @@ public static partial class Ddraw
     public static uint IDirectDrawPalette_GetEntries(uint self, uint flags, uint start, uint count, uint entries)
     {
         var p = Pal(self);
-        if (p == null || entries == 0 || start + count > 256) return DDERR_INVALIDPARAMS;
-        for (uint i = 0; i < count; i++) M.Write32(entries + i * 4, p.Entries[start + i]);
+        if (p == null || entries == 0 || start + count > 256)
+        {
+            return DDERR_INVALIDPARAMS;
+        }
+
+        for (uint i = 0; i < count; i++)
+        {
+            M.Write32(entries + i * 4, p.Entries[start + i]);
+        }
+
         return DD_OK;
     }
 
@@ -33,14 +45,26 @@ public static partial class Ddraw
     public static uint IDirectDrawPalette_SetEntries(uint self, uint flags, uint start, uint count, uint entries)
     {
         var p = Pal(self);
-        if (p == null || entries == 0 || start + count > 256) return DDERR_INVALIDPARAMS;
-        for (uint i = 0; i < count; i++) p.Entries[start + i] = M.Read32(entries + i * 4);
-        if (Current?.Primary?.Palette == p) MarkDirty();
+        if (p == null || entries == 0 || start + count > 256)
+        {
+            return DDERR_INVALIDPARAMS;
+        }
+
+        for (uint i = 0; i < count; i++)
+        {
+            p.Entries[start + i] = M.Read32(entries + i * 4);
+        }
+
+        if (Current?.Primary?.Palette == p)
+        {
+            MarkDirty();
+        }
+
         foreach (var s in new[] { Current?.Primary }) if (s?.Dc != 0 && s?.Palette == p)
-{
-    E.Handles.Close(s!.Dc);
-    s.Dc = 0;
-}
+        {
+            E.Handles.Close(s!.Dc);
+            s.Dc = 0;
+        }
         return DD_OK;
     }
 }

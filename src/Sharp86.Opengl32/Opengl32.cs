@@ -65,7 +65,11 @@ public static partial class Opengl32
     [Export]
     public static void glGenTextures(int n, uint textures)
     {
-        for (int i = 0; i < n; i++) M.Write32(textures + (uint)i * 4, (uint)(i + 1));
+        for (int i = 0; i < n; i++)
+        {
+            M.Write32(textures + (uint)i * 4, (uint)(i + 1));
+        }
+
         ;
     }
 

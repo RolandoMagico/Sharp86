@@ -43,7 +43,11 @@ public static class W
     public static uint OutA(string s, uint buf, uint size)
     {
         var b = Emulator.Ansi.GetBytes(s);
-        if (buf == 0 || size < b.Length + 1) return (uint)b.Length + 1;
+        if (buf == 0 || size < b.Length + 1)
+        {
+            return (uint)b.Length + 1;
+        }
+
         M.Write(buf, b);
         M.Write8(buf + (uint)b.Length, 0);
         return (uint)b.Length;
@@ -51,7 +55,11 @@ public static class W
 
     public static uint OutW(string s, uint buf, uint size)
     {
-        if (buf == 0 || size < s.Length + 1) return (uint)s.Length + 1;
+        if (buf == 0 || size < s.Length + 1)
+        {
+            return (uint)s.Length + 1;
+        }
+
         M.WriteUtf16(buf, s);
         return (uint)s.Length;
     }
@@ -59,7 +67,11 @@ public static class W
     /// <summary>Copies with truncation (GetModuleFileName semantics).</summary>
     public static uint OutTruncA(string s, uint buf, uint size)
     {
-        if (size == 0) return 0;
+        if (size == 0)
+        {
+            return 0;
+        }
+
         var b = Emulator.Ansi.GetBytes(s);
         int n = Math.Min(b.Length, (int)size - 1);
         M.Write(buf, b.AsSpan(0, n));
@@ -74,7 +86,11 @@ public static class W
 
     public static uint OutTruncW(string s, uint buf, uint size)
     {
-        if (size == 0) return 0;
+        if (size == 0)
+        {
+            return 0;
+        }
+
         int n = Math.Min(s.Length, (int)size - 1);
         M.WriteUtf16(buf, s[..n]);
         if (n < s.Length)

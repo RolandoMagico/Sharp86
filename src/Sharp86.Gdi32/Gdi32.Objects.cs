@@ -80,14 +80,33 @@ public static partial class Gdi32
         {
             get
             {
-                if (Rects.Count == 0) return new(0, 0, 0, 0);
+                if (Rects.Count == 0)
+                {
+                    return new(0, 0, 0, 0);
+                }
+
                 int l = int.MaxValue, t = int.MaxValue, r = int.MinValue, b = int.MinValue;
                 foreach (var x in Rects)
                 {
-                    if (x.Left < l) l = x.Left;
-                    if (x.Top < t) t = x.Top;
-                    if (x.Right > r) r = x.Right;
-                    if (x.Bottom > b) b = x.Bottom;
+                    if (x.Left < l)
+                    {
+                        l = x.Left;
+                    }
+
+                    if (x.Top < t)
+                    {
+                        t = x.Top;
+                    }
+
+                    if (x.Right > r)
+                    {
+                        r = x.Right;
+                    }
+
+                    if (x.Bottom > b)
+                    {
+                        b = x.Bottom;
+                    }
                 }
                 return new(l, t, r, b);
             }
@@ -96,14 +115,26 @@ public static partial class Gdi32
         public bool ContainsPoint(int x, int y)
         {
             for (int i = 0; i < Rects.Count; i++)
-                if (Rects[i].Contains(x, y)) return true;
+            {
+                if (Rects[i].Contains(x, y))
+                {
+                    return true;
+                }
+            }
+
             return false;
         }
 
         public bool IntersectsRect(GdiRect r)
         {
             for (int i = 0; i < Rects.Count; i++)
-                if (!Rects[i].Intersect(r).IsEmpty) return true;
+            {
+                if (!Rects[i].Intersect(r).IsEmpty)
+                {
+                    return true;
+                }
+            }
+
             return false;
         }
 

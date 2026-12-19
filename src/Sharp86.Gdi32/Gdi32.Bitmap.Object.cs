@@ -35,23 +35,41 @@ public static partial class Gdi32
             if (Pixels == null)
             {
                 Pixels = new uint[Math.Max(1, Width * Height)];
-                if (BitsPerPixel == 1) Array.Fill(Pixels, 0xFF000000u);
+                if (BitsPerPixel == 1)
+                {
+                    Array.Fill(Pixels, 0xFF000000u);
+                }
             }
             return Pixels;
         }
 
         public uint GetPixelBgra(int x, int y)
         {
-            if ((uint)x >= (uint)Width || (uint)y >= (uint)Height) return 0;
+            if ((uint)x >= (uint)Width || (uint)y >= (uint)Height)
+            {
+                return 0;
+            }
+
             if (IsDibSection && DibBitsPtr != 0)
+            {
                 return ReadDibPixel(x, y);
-            if (Pixels == null) return BitsPerPixel == 1 ? 0xFF000000u : 0u;
+            }
+
+            if (Pixels == null)
+            {
+                return BitsPerPixel == 1 ? 0xFF000000u : 0u;
+            }
+
             return Pixels[y * Width + x];
         }
 
         public void SetPixelBgra(int x, int y, uint bgra)
         {
-            if ((uint)x >= (uint)Width || (uint)y >= (uint)Height) return;
+            if ((uint)x >= (uint)Width || (uint)y >= (uint)Height)
+            {
+                return;
+            }
+
             if (IsDibSection && DibBitsPtr != 0)
             {
                 WriteDibPixel(x, y, bgra);
@@ -77,35 +95,38 @@ public static partial class Gdi32
                 case 32:
                     uint v32 = M.Read32(row + (uint)x * 4);
                     if (DibCompression == BI_BITFIELDS)
+                    {
                         return UnpackBitfields(v32, MaskR, MaskG, MaskB);
+                    }
+
                     return (v32 & 0xFF000000u) == 0 ? (v32 | 0xFF000000u) : v32;
                 case 24:
-                {
-                    uint p = row + (uint)x * 3;
-                    byte b = M.Read8(p), g = M.Read8(p + 1), r = M.Read8(p + 2);
-                    return 0xFF000000u | ((uint)r << 16) | ((uint)g << 8) | b;
-                }
+                    {
+                        uint p = row + (uint)x * 3;
+                        byte b = M.Read8(p), g = M.Read8(p + 1), r = M.Read8(p + 2);
+                        return 0xFF000000u | ((uint)r << 16) | ((uint)g << 8) | b;
+                    }
                 case 16:
-                {
-                    ushort v16 = M.Read16(row + (uint)x * 2);
-                    return DibCompression == BI_BITFIELDS
-                        ? UnpackBitfields(v16, MaskR, MaskG, MaskB)
-                        : UnpackBitfields(v16, 0x7C00, 0x03E0, 0x001F);
-                }
+                    {
+                        ushort v16 = M.Read16(row + (uint)x * 2);
+                        return DibCompression == BI_BITFIELDS
+                            ? UnpackBitfields(v16, MaskR, MaskG, MaskB)
+                            : UnpackBitfields(v16, 0x7C00, 0x03E0, 0x001F);
+                    }
                 case 8:
                     return PaletteColor(M.Read8(row + (uint)x));
                 case 4:
-                {
-                    byte b = M.Read8(row + (uint)(x >> 1));
-                    int idx = (x & 1) == 0 ? (b >> 4) & 0xF : b & 0xF;
-                    return PaletteColor(idx);
-                }
+                    {
+                        byte b = M.Read8(row + (uint)(x >> 1));
+                        int idx = (x & 1) == 0 ? (b >> 4) & 0xF : b & 0xF;
+                        return PaletteColor(idx);
+                    }
                 case 1:
-                {
-                    byte b = M.Read8(row + (uint)(x >> 3));
-                    int idx = (b >> (7 - (x & 7))) & 1;
-                    return PaletteColor(idx);
-                }
+                    {
+                        byte b = M.Read8(row + (uint)(x >> 3));
+                        int idx = (b >> (7 - (x & 7))) & 1;
+                        return PaletteColor(idx);
+                    }
                 default:
                     return 0xFF000000u;
             }
@@ -122,48 +143,56 @@ public static partial class Gdi32
                         : bgra);
                     break;
                 case 24:
-                {
-                    uint p = row + (uint)x * 3;
-                    M.Write8(p, (byte)bgra);
-                    M.Write8(p + 1, (byte)(bgra >> 8));
-                    M.Write8(p + 2, (byte)(bgra >> 16));
-                    break;
-                }
+                    {
+                        uint p = row + (uint)x * 3;
+                        M.Write8(p, (byte)bgra);
+                        M.Write8(p + 1, (byte)(bgra >> 8));
+                        M.Write8(p + 2, (byte)(bgra >> 16));
+                        break;
+                    }
                 case 16:
-                {
-                    uint v = DibCompression == BI_BITFIELDS
-                        ? PackBitfields(bgra, MaskR, MaskG, MaskB)
-                        : PackBitfields(bgra, 0x7C00, 0x03E0, 0x001F);
-                    M.Write16(row + (uint)x * 2, (ushort)v);
-                    break;
-                }
+                    {
+                        uint v = DibCompression == BI_BITFIELDS
+                            ? PackBitfields(bgra, MaskR, MaskG, MaskB)
+                            : PackBitfields(bgra, 0x7C00, 0x03E0, 0x001F);
+                        M.Write16(row + (uint)x * 2, (ushort)v);
+                        break;
+                    }
                 case 8:
                     M.Write8(row + (uint)x, (byte)NearestPaletteIndex(bgra));
                     break;
                 case 4:
-                {
-                    uint p = row + (uint)(x >> 1);
-                    byte old = M.Read8(p);
-                    byte idx = (byte)(NearestPaletteIndex(bgra) & 0xF);
-                    M.Write8(p, (byte)((x & 1) == 0 ? ((old & 0x0F) | (idx << 4)) : ((old & 0xF0) | idx)));
-                    break;
-                }
+                    {
+                        uint p = row + (uint)(x >> 1);
+                        byte old = M.Read8(p);
+                        byte idx = (byte)(NearestPaletteIndex(bgra) & 0xF);
+                        M.Write8(p, (byte)((x & 1) == 0 ? ((old & 0x0F) | (idx << 4)) : ((old & 0xF0) | idx)));
+                        break;
+                    }
                 case 1:
-                {
-                    uint p = row + (uint)(x >> 3);
-                    byte old = M.Read8(p);
-                    int bit = 7 - (x & 7);
-                    int idx = NearestPaletteIndex(bgra) & 1;
-                    M.Write8(p, (byte)(idx != 0 ? (old | (1 << bit)) : (old & ~(1 << bit))));
-                    break;
-                }
+                    {
+                        uint p = row + (uint)(x >> 3);
+                        byte old = M.Read8(p);
+                        int bit = 7 - (x & 7);
+                        int idx = NearestPaletteIndex(bgra) & 1;
+                        M.Write8(p, (byte)(idx != 0 ? (old | (1 << bit)) : (old & ~(1 << bit))));
+                        break;
+                    }
             }
         }
 
         uint PaletteColor(int idx)
         {
-            if (DibPalette != null && (uint)idx < (uint)DibPalette.Length) return DibPalette[idx];
-            if (BitsPerPixel == 1) return idx == 0 ? 0xFF000000u : 0xFFFFFFFFu;
+            if (DibPalette != null && (uint)idx < (uint)DibPalette.Length)
+            {
+                return DibPalette[idx];
+            }
+
+            if (BitsPerPixel == 1)
+            {
+                return idx == 0 ? 0xFF000000u : 0xFFFFFFFFu;
+            }
+
             uint g = (uint)(idx & 0xFF);
             return 0xFF000000u | (g << 16) | (g << 8) | g;
         }
@@ -186,7 +215,10 @@ public static partial class Gdi32
                 {
                     bestDist = d;
                     best = i;
-                    if (d == 0) break;
+                    if (d == 0)
+                    {
+                        break;
+                    }
                 }
             }
             return best;

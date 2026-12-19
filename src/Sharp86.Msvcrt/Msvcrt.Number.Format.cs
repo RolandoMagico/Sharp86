@@ -10,7 +10,10 @@ public static partial class Msvcrt
     public static string ToRadix(ulong v, int radix)
     {
         if (v == 0)
+        {
             return "0";
+        }
+
         var sb = new StringBuilder();
         while (v > 0)
         {
@@ -36,7 +39,7 @@ public static partial class Msvcrt
         int dec;
         if (v == 0)
         {
-            s = new string ('0', Math.Max(digits, 1));
+            s = new string('0', Math.Max(digits, 1));
             dec = fixedMode ? 1 : 0;
         }
         else
@@ -48,7 +51,9 @@ public static partial class Msvcrt
             s = e[..ePos].Replace(".", "");
             dec = int.Parse(e[(ePos + 1)..]) + 1;
             if (nd == 0)
+            {
                 s = "";
+            }
         }
 
         M.Write32(pDec, (uint)dec);

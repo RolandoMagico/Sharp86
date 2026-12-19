@@ -8,8 +8,16 @@ public static partial class User32
 {
     public static WndClass? FindClass(uint namePtr, bool wide)
     {
-        if (namePtr == 0) return null;
-        if ((namePtr >> 16) == 0) return Ui.Classes.Values.FirstOrDefault(c => c.Atom == (ushort)namePtr);
+        if (namePtr == 0)
+        {
+            return null;
+        }
+
+        if ((namePtr >> 16) == 0)
+        {
+            return Ui.Classes.Values.FirstOrDefault(c => c.Atom == (ushort)namePtr);
+        }
+
         return Ui.Classes.GetValueOrDefault(wide ? U(namePtr) : A(namePtr));
     }
 
@@ -19,13 +27,25 @@ public static partial class User32
 
     public static uint GetClassLongCore(WndClass c, int index)
     {
-        if (index >= 0) return index + 4 <= c.Extra.Length ? BitConverter.ToUInt32(c.Extra, index) : Fail(1413);
+        if (index >= 0)
+        {
+            return index + 4 <= c.Extra.Length ? BitConverter.ToUInt32(c.Extra, index) : Fail(1413);
+        }
+
         return index switch
         {
-            GCL_MENUNAME => c.MenuName, GCL_HBRBACKGROUND => c.Background, GCL_HCURSOR => c.Cursor,
-            GCL_HICON => c.Icon, GCL_HMODULE => c.Instance, GCL_CBWNDEXTRA => (uint)c.WndExtra,
-            GCL_CBCLSEXTRA => (uint)c.ClsExtra, GCL_WNDPROC => c.WndProc, GCL_STYLE => c.Style,
-            GCW_ATOM => c.Atom, GCL_HICONSM => c.IconSm, _ => Fail(1413),
+            GCL_MENUNAME => c.MenuName,
+            GCL_HBRBACKGROUND => c.Background,
+            GCL_HCURSOR => c.Cursor,
+            GCL_HICON => c.Icon,
+            GCL_HMODULE => c.Instance,
+            GCL_CBWNDEXTRA => (uint)c.WndExtra,
+            GCL_CBCLSEXTRA => (uint)c.ClsExtra,
+            GCL_WNDPROC => c.WndProc,
+            GCL_STYLE => c.Style,
+            GCW_ATOM => c.Atom,
+            GCL_HICONSM => c.IconSm,
+            _ => Fail(1413),
         };
     }
 
@@ -34,7 +54,11 @@ public static partial class User32
         uint old = GetClassLongCore(c, index);
         if (index >= 0)
         {
-            if (index + 4 > c.Extra.Length) return Fail(1413);
+            if (index + 4 > c.Extra.Length)
+            {
+                return Fail(1413);
+            }
+
             BitConverter.TryWriteBytes(c.Extra.AsSpan(index), v);
             return old;
         }
@@ -72,10 +96,19 @@ public static partial class User32
         }
         var c = new WndClass
         {
-            Name = name, Atom = ui.NextAtom++, Style = M.Read32(p), WndProc = M.Read32(p + 4),
-            ClsExtra = Math.Clamp((int)M.Read32(p + 8), 0, 40), WndExtra = Math.Clamp((int)M.Read32(p + 12), 0, 40),
-            Instance = M.Read32(p + 16), Icon = M.Read32(p + 20), Cursor = M.Read32(p + 24),
-            Background = M.Read32(p + 28), MenuName = M.Read32(p + 32), IconSm = ex ? M.Read32(p + 40) : 0, Wide = wide,
+            Name = name,
+            Atom = ui.NextAtom++,
+            Style = M.Read32(p),
+            WndProc = M.Read32(p + 4),
+            ClsExtra = Math.Clamp((int)M.Read32(p + 8), 0, 40),
+            WndExtra = Math.Clamp((int)M.Read32(p + 12), 0, 40),
+            Instance = M.Read32(p + 16),
+            Icon = M.Read32(p + 20),
+            Cursor = M.Read32(p + 24),
+            Background = M.Read32(p + 28),
+            MenuName = M.Read32(p + 32),
+            IconSm = ex ? M.Read32(p + 40) : 0,
+            Wide = wide,
         };
         c.Extra = new byte[c.ClsExtra];
         if (c.MenuName >> 16 != 0)
@@ -92,10 +125,22 @@ public static partial class User32
     public static bool GetClassInfoCore(uint className, uint p, bool ex, bool wide)
     {
         var c = FindClass(className, wide);
-        if (c == null) return FailB(ERROR_CLASS_DOES_NOT_EXIST);
+        if (c == null)
+        {
+            return FailB(ERROR_CLASS_DOES_NOT_EXIST);
+        }
+
         uint[] f = [c.Style, c.WndProc, (uint)c.ClsExtra, (uint)c.WndExtra, c.Instance, c.Icon, c.Cursor, c.Background, c.MenuName, className];
-        for (int i = 0; i < f.Length; i++) M.Write32(p + (uint)i * 4, f[i]);
-        if (ex) M.Write32(p + 40, c.IconSm);
+        for (int i = 0; i < f.Length; i++)
+        {
+            M.Write32(p + (uint)i * 4, f[i]);
+        }
+
+        if (ex)
+        {
+            M.Write32(p + 40, c.IconSm);
+        }
+
         return true;
     }
 
@@ -166,8 +211,16 @@ public static partial class User32
     public static uint SetClassWord(uint hwnd, int index, uint value)
     {
         var w = Win(hwnd);
-        if (w == null) return Fail(ERROR_INVALID_WINDOW_HANDLE);
-        if (index < 0 || index + 2 > w.Class.Extra.Length) return Fail(1413);
+        if (w == null)
+        {
+            return Fail(ERROR_INVALID_WINDOW_HANDLE);
+        }
+
+        if (index < 0 || index + 2 > w.Class.Extra.Length)
+        {
+            return Fail(1413);
+        }
+
         uint old = BitConverter.ToUInt16(w.Class.Extra, index);
         BitConverter.TryWriteBytes(w.Class.Extra.AsSpan(index), (ushort)value);
         return old;
@@ -178,8 +231,16 @@ public static partial class User32
     public static bool UnregisterClassA(uint name, uint hInstance)
     {
         var c = FindClass(name, false);
-        if (c == null || c.System) return FailB(ERROR_CLASS_DOES_NOT_EXIST);
-        if (AllWindows().Any(w => w.Class == c)) return FailB(1412); // ERROR_CLASS_HAS_WINDOWS
+        if (c == null || c.System)
+        {
+            return FailB(ERROR_CLASS_DOES_NOT_EXIST);
+        }
+
+        if (AllWindows().Any(w => w.Class == c))
+        {
+            return FailB(1412); // ERROR_CLASS_HAS_WINDOWS
+        }
+
         Ui.Classes.Remove(c.Name);
         return true;
     }
@@ -189,8 +250,16 @@ public static partial class User32
     public static bool UnregisterClassW(uint name, uint hInstance)
     {
         var c = FindClass(name, true);
-        if (c == null || c.System) return FailB(ERROR_CLASS_DOES_NOT_EXIST);
-        if (AllWindows().Any(w => w.Class == c)) return FailB(1412); // ERROR_CLASS_HAS_WINDOWS
+        if (c == null || c.System)
+        {
+            return FailB(ERROR_CLASS_DOES_NOT_EXIST);
+        }
+
+        if (AllWindows().Any(w => w.Class == c))
+        {
+            return FailB(1412); // ERROR_CLASS_HAS_WINDOWS
+        }
+
         Ui.Classes.Remove(c.Name);
         return true;
     }

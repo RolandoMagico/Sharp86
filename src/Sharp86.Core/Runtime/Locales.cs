@@ -102,8 +102,22 @@ public static class Locales
     public static LocaleData? ByLcid(uint lcid)
     {
         lcid &= 0xFFFF;
-        foreach (var l in All) if (l.Lcid == lcid) return l;
-        foreach (var l in All) if ((l.Lcid & 0x3FF) == (lcid & 0x3FF) && (lcid & 0xFC00) is 0 or 0x400) return l;
+        foreach (var l in All)
+        {
+            if (l.Lcid == lcid)
+            {
+                return l;
+            }
+        }
+
+        foreach (var l in All)
+        {
+            if ((l.Lcid & 0x3FF) == (lcid & 0x3FF) && (lcid & 0xFC00) is 0 or 0x400)
+            {
+                return l;
+            }
+        }
+
         return null;
     }
 
@@ -113,20 +127,43 @@ public static class Locales
     /// </summary>
     public static LocaleData? ByName(string? name)
     {
-        if (string.IsNullOrWhiteSpace(name)) return null;
+        if (string.IsNullOrWhiteSpace(name))
+        {
+            return null;
+        }
+
         string n = name.Trim().Split('.', '@')[0].Replace('_', '-');
-        if (n is "C" or "POSIX") return null;
+        if (n is "C" or "POSIX")
+        {
+            return null;
+        }
+
         var parts = n.Split('-');
         string lang = parts[0].ToLowerInvariant();
-        if (lang is "no" or "nn") lang = "nb";
+        if (lang is "no" or "nn")
+        {
+            lang = "nb";
+        }
+
         string? region = parts.Length > 1 ? parts[^1].ToUpperInvariant() : null;
-        if (region != null && region.Length != 2) region = null; // e.g. "zh-Hans"
+        if (region != null && region.Length != 2)
+        {
+            region = null; // e.g. "zh-Hans"
+        }
+
         LocaleData? first = null;
         foreach (var l in All)
         {
-            if (l.LanguageCode != lang) continue;
+            if (l.LanguageCode != lang)
+            {
+                continue;
+            }
+
             first ??= l;
-            if (region != null && l.CountryIso == region) return l;
+            if (region != null && l.CountryIso == region)
+            {
+                return l;
+            }
         }
         return first;
     }
@@ -140,13 +177,20 @@ public static class Locales
         foreach (var v in new[] { "LC_ALL", "LC_MESSAGES", "LANG" })
         {
             string? s = Environment.GetEnvironmentVariable(v);
-            if (string.IsNullOrEmpty(s) || s is "C" or "POSIX" || s.StartsWith("C.")) continue;
+            if (string.IsNullOrEmpty(s) || s is "C" or "POSIX" || s.StartsWith("C."))
+            {
+                continue;
+            }
+
             return ByName(s) ?? EnUs;
         }
         if (OperatingSystem.IsMacOS())
         {
             var l = ByName(ReadMacDefault("AppleLocale"));
-            if (l != null) return l;
+            if (l != null)
+            {
+                return l;
+            }
         }
         return EnUs;
     }
@@ -158,7 +202,11 @@ public static class Locales
             var psi = new System.Diagnostics.ProcessStartInfo("/usr/bin/defaults", ["read", "-g", key])
             { RedirectStandardOutput = true, RedirectStandardError = true, UseShellExecute = false };
             using var p = System.Diagnostics.Process.Start(psi);
-            if (p == null) return null;
+            if (p == null)
+            {
+                return null;
+            }
+
             string output = p.StandardOutput.ReadToEnd().Trim();
             return p.WaitForExit(2000) && p.ExitCode == 0 ? output : null;
         }

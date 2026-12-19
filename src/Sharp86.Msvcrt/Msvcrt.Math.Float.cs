@@ -86,14 +86,26 @@ public static partial class Msvcrt
     public static int _fpclass(double x)
     {
         if (double.IsNaN(x))
+        {
             return 2;
+        }
+
         bool neg = double.IsNegative(x);
         if (double.IsInfinity(x))
+        {
             return neg ? 4 : 0x200;
+        }
+
         if (x == 0)
+        {
             return neg ? 0x20 : 0x40;
+        }
+
         if (double.IsSubnormal(x))
+        {
             return neg ? 0x10 : 0x80;
+        }
+
         return neg ? 8 : 0x100;
     }
 

@@ -8,7 +8,11 @@ public static partial class User32
 {
     public static Window TopLevelOf(Window w)
     {
-        while (w.IsChildWindow) w = w.Parent!;
+        while (w.IsChildWindow)
+        {
+            w = w.Parent!;
+        }
+
         return w;
     }
 
@@ -18,20 +22,37 @@ public static partial class User32
     public static IEnumerable<Window> AllWindows()
     {
         foreach (var t in Ui.TopLevel.ToArray())
-            foreach (var w in Tree(t)) yield return w;
+        {
+            foreach (var w in Tree(t))
+            {
+                yield return w;
+            }
+        }
     }
 
     public static IEnumerable<Window> Tree(Window w)
     {
         yield return w;
         foreach (var c in w.Children.ToArray())
-            foreach (var d in Tree(c)) yield return d;
+        {
+            foreach (var d in Tree(c))
+            {
+                yield return d;
+            }
+        }
     }
 
     /// <summary>True if the window and all its parents are visible.</summary>
     public static bool ReallyVisible(Window w)
     {
-        for (Window? p = w; p != null; p = p.IsChildWindow ? p.Parent : null) if (!p.Visible) return false;
+        for (Window? p = w; p != null; p = p.IsChildWindow ? p.Parent : null)
+        {
+            if (!p.Visible)
+            {
+                return false;
+            }
+        }
+
         return true;
     }
 
@@ -50,13 +71,25 @@ public static partial class User32
             start = i < 0 ? list.Count : i + 1;
         }
         var c = cls != 0 ? FindClass(cls, wide) : null;
-        if (cls != 0 && c == null) return null;
+        if (cls != 0 && c == null)
+        {
+            return null;
+        }
+
         string? t = title != 0 ? ReadText(title, wide) : null;
         for (int i = start; i < list.Count; i++)
         {
             var w = list[i];
-            if (c != null && w.Class != c) continue;
-            if (t != null && !string.Equals(w.Text, t, StringComparison.Ordinal)) continue;
+            if (c != null && w.Class != c)
+            {
+                continue;
+            }
+
+            if (t != null && !string.Equals(w.Text, t, StringComparison.Ordinal))
+            {
+                continue;
+            }
+
             return w;
         }
         return null;
@@ -69,10 +102,24 @@ public static partial class User32
     public static uint ChildWindowFromPoint(uint hwnd, int x, int y)
     {
         var w = Win(hwnd);
-        if (w == null) return 0;
-        if (x < 0 || y < 0 || x >= w.ClientWidth || y >= w.ClientHeight) return 0;
+        if (w == null)
+        {
+            return 0;
+        }
+
+        if (x < 0 || y < 0 || x >= w.ClientWidth || y >= w.ClientHeight)
+        {
+            return 0;
+        }
+
         foreach (var c in w.Children)
-            if (x >= c.X && y >= c.Y && x < c.X + c.Width && y < c.Y + c.Height) return c.Handle;
+        {
+            if (x >= c.X && y >= c.Y && x < c.X + c.Width && y < c.Y + c.Height)
+            {
+                return c.Handle;
+            }
+        }
+
         return hwnd;
     }
 
@@ -87,7 +134,13 @@ public static partial class User32
         var p = Win(parent);
         var list = p != null ? Tree(p).Skip(1).ToArray() : AllWindows().Where(w => w.IsChildWindow).ToArray();
         foreach (var w in list)
-            if (!w.Destroyed && E.CallGuest(proc, w.Handle, lParam) == 0) break;
+        {
+            if (!w.Destroyed && E.CallGuest(proc, w.Handle, lParam) == 0)
+            {
+                break;
+            }
+        }
+
         return true;
     }
 
@@ -96,7 +149,13 @@ public static partial class User32
     public static bool EnumThreadWindows(uint threadId, uint proc, uint lParam)
     {
         foreach (var w in Ui.TopLevel.ToArray())
-            if (!w.Destroyed && E.CallGuest(proc, w.Handle, lParam) == 0) break;
+        {
+            if (!w.Destroyed && E.CallGuest(proc, w.Handle, lParam) == 0)
+            {
+                break;
+            }
+        }
+
         return true;
     }
 
@@ -105,7 +164,13 @@ public static partial class User32
     public static bool EnumWindows(uint proc, uint lParam)
     {
         foreach (var w in Ui.TopLevel.ToArray())
-            if (!w.Destroyed && E.CallGuest(proc, w.Handle, lParam) == 0) break;
+        {
+            if (!w.Destroyed && E.CallGuest(proc, w.Handle, lParam) == 0)
+            {
+                break;
+            }
+        }
+
         return true;
     }
 
@@ -130,14 +195,22 @@ public static partial class User32
     public static uint GetAncestor(uint hwnd, uint flags)
     {
         var w = Win(hwnd);
-        if (w == null) return 0;
+        if (w == null)
+        {
+            return 0;
+        }
+
         switch (flags)
         {
             case 1: return w.IsChildWindow ? w.Parent!.Handle : DesktopHandle;   // GA_PARENT
             case 2: return TopLevelOf(w).Handle;                                  // GA_ROOT
             default:                                                              // GA_ROOTOWNER
                 var t = TopLevelOf(w);
-                while (Win(t.Owner) is { } o) t = TopLevelOf(o);
+                while (Win(t.Owner) is { } o)
+                {
+                    t = TopLevelOf(o);
+                }
+
                 return t.Handle;
         }
     }
@@ -150,8 +223,16 @@ public static partial class User32
     public static uint GetParent(uint hwnd)
     {
         var w = Win(hwnd);
-        if (w == null) return Fail(ERROR_INVALID_WINDOW_HANDLE);
-        if (w.IsChildWindow) return w.Parent!.Handle;
+        if (w == null)
+        {
+            return Fail(ERROR_INVALID_WINDOW_HANDLE);
+        }
+
+        if (w.IsChildWindow)
+        {
+            return w.Parent!.Handle;
+        }
+
         return (w.Style & WS_POPUP) != 0 ? w.Owner : 0;
     }
 
@@ -163,9 +244,17 @@ public static partial class User32
     [Export]
     public static uint GetWindow(uint hwnd, uint cmd)
     {
-        if (hwnd == DesktopHandle) return cmd == 5 ? Ui.TopLevel.FirstOrDefault()?.Handle ?? 0 : 0;
+        if (hwnd == DesktopHandle)
+        {
+            return cmd == 5 ? Ui.TopLevel.FirstOrDefault()?.Handle ?? 0 : 0;
+        }
+
         var w = Win(hwnd);
-        if (w == null) return Fail(ERROR_INVALID_WINDOW_HANDLE);
+        if (w == null)
+        {
+            return Fail(ERROR_INVALID_WINDOW_HANDLE);
+        }
+
         var sib = Siblings(w).ToList();
         int i = sib.IndexOf(w);
         return cmd switch
@@ -185,8 +274,16 @@ public static partial class User32
     [Export]
     public static uint GetWindowThreadProcessId(uint hwnd, uint pProcessId)
     {
-        if (Win(hwnd) == null && hwnd != DesktopHandle) return Fail(ERROR_INVALID_WINDOW_HANDLE);
-        if (pProcessId != 0) M.Write32(pProcessId, E.ProcessId);
+        if (Win(hwnd) == null && hwnd != DesktopHandle)
+        {
+            return Fail(ERROR_INVALID_WINDOW_HANDLE);
+        }
+
+        if (pProcessId != 0)
+        {
+            M.Write32(pProcessId, E.ProcessId);
+        }
+
         return E.ThreadId;
     }
 
@@ -215,11 +312,27 @@ public static partial class User32
     public static uint SetParent(uint hwnd, uint newParent)
     {
         var w = Win(hwnd);
-        if (w == null) return Fail(ERROR_INVALID_WINDOW_HANDLE);
+        if (w == null)
+        {
+            return Fail(ERROR_INVALID_WINDOW_HANDLE);
+        }
+
         var np = newParent == 0 || newParent == DesktopHandle ? null : Win(newParent);
-        if (newParent != 0 && newParent != DesktopHandle && np == null) return Fail(ERROR_INVALID_WINDOW_HANDLE);
+        if (newParent != 0 && newParent != DesktopHandle && np == null)
+        {
+            return Fail(ERROR_INVALID_WINDOW_HANDLE);
+        }
+
         uint old = w.IsChildWindow ? w.Parent!.Handle : DesktopHandle;
-        if (w.IsChildWindow) w.Parent!.Children.Remove(w); else Ui.TopLevel.Remove(w);
+        if (w.IsChildWindow)
+        {
+            w.Parent!.Children.Remove(w);
+        }
+        else
+        {
+            Ui.TopLevel.Remove(w);
+        }
+
         w.Parent = np;
         // as on Windows, the window goes to the top of the new parent's z-order
         if (np != null)

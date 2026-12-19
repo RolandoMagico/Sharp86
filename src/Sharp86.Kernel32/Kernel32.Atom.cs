@@ -13,7 +13,11 @@ public static partial class Kernel32
 
         public ushort Add(string name)
         {
-            if (name.StartsWith('#') && ushort.TryParse(name.AsSpan(1), out ushort id) && id is > 0 and < 0xC000) return id;
+            if (name.StartsWith('#') && ushort.TryParse(name.AsSpan(1), out ushort id) && id is > 0 and < 0xC000)
+            {
+                return id;
+            }
+
             foreach (var (a, e) in Atoms)
                 if (string.Equals(e.name, name, StringComparison.OrdinalIgnoreCase))
                 {
@@ -27,8 +31,16 @@ public static partial class Kernel32
 
         public ushort Find(string name)
         {
-            if (name.StartsWith('#') && ushort.TryParse(name.AsSpan(1), out ushort id) && id is > 0 and < 0xC000) return id;
-            foreach (var (a, e) in Atoms) if (string.Equals(e.name, name, StringComparison.OrdinalIgnoreCase)) return a;
+            if (name.StartsWith('#') && ushort.TryParse(name.AsSpan(1), out ushort id) && id is > 0 and < 0xC000)
+            {
+                return id;
+            }
+
+            foreach (var (a, e) in Atoms) if (string.Equals(e.name, name, StringComparison.OrdinalIgnoreCase))
+            {
+                return a;
+            }
+
             return 0;
         }
 
@@ -36,9 +48,25 @@ public static partial class Kernel32
 
         public bool Delete(ushort atom)
         {
-            if (atom < 0xC000) return atom != 0;
-            if (!Atoms.TryGetValue(atom, out var e)) return false;
-            if (e.refs <= 1) Atoms.Remove(atom); else Atoms[atom] = (e.name, e.refs - 1);
+            if (atom < 0xC000)
+            {
+                return atom != 0;
+            }
+
+            if (!Atoms.TryGetValue(atom, out var e))
+            {
+                return false;
+            }
+
+            if (e.refs <= 1)
+            {
+                Atoms.Remove(atom);
+            }
+            else
+            {
+                Atoms[atom] = (e.name, e.refs - 1);
+            }
+
             return true;
         }
     }
@@ -46,7 +74,11 @@ public static partial class Kernel32
     public static AtomTable Atoms(bool global)
     {
         string key = global ? "kernel32.globalatoms" : "kernel32.localatoms";
-        if (!E.State.TryGetValue(key, out var t)) E.State[key] = t = new AtomTable();
+        if (!E.State.TryGetValue(key, out var t))
+        {
+            E.State[key] = t = new AtomTable();
+        }
+
         return (AtomTable)t;
     }
 
@@ -67,9 +99,25 @@ public static partial class Kernel32
     public static uint GetAtomNameCore(uint atom, uint buf, int size, bool wide, bool global)
     {
         string? n = Atoms(global).Name((ushort)atom);
-        if (n == null || size <= 0) return Fail(ERROR_INVALID_HANDLE);
-        if (n.Length > size - 1) n = n[..(size - 1)];
-        if (wide) M.WriteUtf16(buf, n); else E.WriteAnsiString(buf, n);
+        if (n == null || size <= 0)
+        {
+            return Fail(ERROR_INVALID_HANDLE);
+        }
+
+        if (n.Length > size - 1)
+        {
+            n = n[..(size - 1)];
+        }
+
+        if (wide)
+        {
+            M.WriteUtf16(buf, n);
+        }
+        else
+        {
+            E.WriteAnsiString(buf, n);
+        }
+
         return (uint)n.Length;
     }
 
@@ -92,7 +140,11 @@ public static partial class Kernel32
     public static uint FindAtomA(uint name)
     {
         var atom = Atoms(false).Find(AtomArg(name, false));
-        if (atom == 0) E.LastError = ERROR_FILE_NOT_FOUND;
+        if (atom == 0)
+        {
+            E.LastError = ERROR_FILE_NOT_FOUND;
+        }
+
         return atom;
     }
 
@@ -101,7 +153,11 @@ public static partial class Kernel32
     public static uint FindAtomW(uint name)
     {
         var atom = Atoms(false).Find(AtomArg(name, true));
-        if (atom == 0) E.LastError = ERROR_FILE_NOT_FOUND;
+        if (atom == 0)
+        {
+            E.LastError = ERROR_FILE_NOT_FOUND;
+        }
+
         return atom;
     }
 
@@ -130,7 +186,11 @@ public static partial class Kernel32
     public static uint GlobalFindAtomA(uint name)
     {
         var atom = Atoms(true).Find(AtomArg(name, false));
-        if (atom == 0) E.LastError = ERROR_FILE_NOT_FOUND;
+        if (atom == 0)
+        {
+            E.LastError = ERROR_FILE_NOT_FOUND;
+        }
+
         return atom;
     }
 
@@ -139,7 +199,11 @@ public static partial class Kernel32
     public static uint GlobalFindAtomW(uint name)
     {
         var atom = Atoms(true).Find(AtomArg(name, true));
-        if (atom == 0) E.LastError = ERROR_FILE_NOT_FOUND;
+        if (atom == 0)
+        {
+            E.LastError = ERROR_FILE_NOT_FOUND;
+        }
+
         return atom;
     }
 

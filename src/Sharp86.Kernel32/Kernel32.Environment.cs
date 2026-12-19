@@ -26,7 +26,10 @@ public static partial class Kernel32
         string r = ExpandEnv(A(src));
         uint need = (uint)Emulator.Ansi.GetByteCount(r) + 1;
         if (dst != 0 && size >= need)
+        {
             OutA(r, dst, size);
+        }
+
         return need;
     }
 
@@ -36,7 +39,10 @@ public static partial class Kernel32
         string r = ExpandEnv(U(src));
         uint need = (uint)r.Length + 1;
         if (dst != 0 && size >= need)
+        {
             M.WriteUtf16(dst, r);
+        }
+
         return need;
     }
 
@@ -50,7 +56,10 @@ public static partial class Kernel32
     public static uint GetCommandLineA()
     {
         if (!E.State.TryGetValue("cmdA", out var p))
+        {
             E.State["cmdA"] = p = AllocAnsiCp(E.CommandLine);
+        }
+
         return (uint)p;
     }
 
@@ -58,7 +67,10 @@ public static partial class Kernel32
     public static uint GetCommandLineW()
     {
         if (!E.State.TryGetValue("cmdW", out var p))
+        {
             E.State["cmdW"] = p = E.AllocUtf16(E.CommandLine);
+        }
+
         return (uint)p;
     }
 
@@ -114,9 +126,14 @@ public static partial class Kernel32
     public static bool SetEnvironmentVariableA(uint name, uint value)
     {
         if (value == 0)
+        {
             E.Environment.Remove(A(name));
+        }
         else
+        {
             E.Environment[A(name)] = A(value);
+        }
+
         return true;
     }
 
@@ -124,9 +141,14 @@ public static partial class Kernel32
     public static bool SetEnvironmentVariableW(uint name, uint value)
     {
         if (value == 0)
+        {
             E.Environment.Remove(U(name));
+        }
         else
+        {
             E.Environment[U(name)] = U(value);
+        }
+
         return true;
     }
 }

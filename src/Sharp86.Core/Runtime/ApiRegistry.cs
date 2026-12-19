@@ -126,11 +126,17 @@ public sealed class ApiRegistry
         // The core itself contributes the generic COM methods (IUnknown)
         foreach (var type in apiAssemblies.Append(typeof(ApiRegistry).Assembly).Distinct().SelectMany(a => a.GetTypes()))
         {
-            if (type.GetCustomAttribute<DllAttribute>() is not { } d) continue;
+            if (type.GetCustomAttribute<DllAttribute>() is not { } d)
+            {
+                continue;
+            }
+
             string dll = NormalizeDll(d.Name);
             BuiltinDlls.Add(dll);
             foreach (var m in type.GetMethods(BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Static | BindingFlags.DeclaredOnly))
+            {
                 Register(dll, d.Cdecl, m);
+            }
         }
     }
 
@@ -140,19 +146,49 @@ public sealed class ApiRegistry
         var exports = m.GetCustomAttributes<ExportAttribute>().ToArray();
         // COM methods are only reachable through vtables, under the name "Interface::Method"
         var names = m.GetCustomAttributes<ComMethodAttribute>().Select(c => c.ExportName).ToList();
-        if (exports.Length == 0 && names.Count == 0) return;
-        if (!m.IsPublic) throw new InvalidOperationException($"Exported function {m.DeclaringType!.Name}.{m.Name} is not public");
-        if (names.Count == 0) names.AddRange(exports.Select(e => e.Name ?? m.Name));
+        if (exports.Length == 0 && names.Count == 0)
+        {
+            return;
+        }
+
+        if (!m.IsPublic)
+        {
+            throw new InvalidOperationException($"Exported function {m.DeclaringType!.Name}.{m.Name} is not public");
+        }
+
+        if (names.Count == 0)
+        {
+            names.AddRange(exports.Select(e => e.Name ?? m.Name));
+        }
         // Imports by ordinal arrive as "#<n>"; they are only valid for the DLL that defines them
-        if (m.GetCustomAttribute<OrdinalAttribute>() is { } ordinal) names.Add("#" + ordinal.Ordinal);
+        if (m.GetCustomAttribute<OrdinalAttribute>() is { } ordinal)
+        {
+            names.Add("#" + ordinal.Ordinal);
+        }
+
         bool cdecl = m.GetCustomAttribute<CdeclAttribute>() != null || (cdeclDefault && m.GetCustomAttribute<StdcallAttribute>() == null);
         foreach (var n in names)
         {
-            if (!_methods.TryAdd((dll, n), m)) throw new InvalidOperationException($"{dll}!{n} is exported more than once");
+            if (!_methods.TryAdd((dll, n), m))
+            {
+                throw new InvalidOperationException($"{dll}!{n} is exported more than once");
+            }
+
             _cdecl[(dll, n)] = cdecl;
-            if (n.StartsWith('#')) continue;
-            if (!_byName.TryGetValue(n, out var l)) _byName[n] = l = [];
-            if (!l.Contains(dll)) l.Add(dll);
+            if (n.StartsWith('#'))
+            {
+                continue;
+            }
+
+            if (!_byName.TryGetValue(n, out var l))
+            {
+                _byName[n] = l = [];
+            }
+
+            if (!l.Contains(dll))
+            {
+                l.Add(dll);
+            }
         }
     }
 
@@ -165,11 +201,22 @@ public sealed class ApiRegistry
     public static string NormalizeDll(string dll)
     {
         string d = dll.ToLowerInvariant();
-        if (!d.EndsWith(".dll") && !d.EndsWith(".drv") && !d.EndsWith(".exe")) d += ".dll";
+        if (!d.EndsWith(".dll") && !d.EndsWith(".drv") && !d.EndsWith(".exe"))
+        {
+            d += ".dll";
+        }
+
         if (d.StartsWith("api-ms-win-crt-") || d == "ucrtbase.dll" || d == "ucrtbased.dll" || d.StartsWith("msvcr")
             || d.StartsWith("vcruntime") || d == "crtdll.dll")
+        {
             return "msvcrt.dll";
-        if (d.StartsWith("api-ms-win-core-") || d.StartsWith("ext-ms-win-") || d == "kernelbase.dll") return "kernel32.dll";
+        }
+
+        if (d.StartsWith("api-ms-win-core-") || d.StartsWith("ext-ms-win-") || d == "kernelbase.dll")
+        {
+            return "kernel32.dll";
+        }
+
         return d;
     }
 
@@ -184,7 +231,10 @@ public sealed class ApiRegistry
     bool FindMethod(string dll, string name, out MethodInfo m, out string actualDll)
     {
         actualDll = dll;
-        if (_methods.TryGetValue((dll, name), out m!)) return true;
+        if (_methods.TryGetValue((dll, name), out m!))
+        {
+            return true;
+        }
         // Common forwardings (kernel32 -> ntdll etc.) and functions of the same name in other DLLs
         if (!name.StartsWith('#') && _byName.TryGetValue(name, out var dlls))
         {
@@ -199,10 +249,18 @@ public sealed class ApiRegistry
     public uint Resolve(string dll, string name, bool allowStub)
     {
         string nd = NormalizeDll(dll);
-        if (_resolved.TryGetValue((nd, name), out var e)) return e.Address;
+        if (_resolved.TryGetValue((nd, name), out var e))
+        {
+            return e.Address;
+        }
+
         if (!FindMethod(nd, name, out var m, out var actual))
         {
-            if (!allowStub) return 0;
+            if (!allowStub)
+            {
+                return 0;
+            }
+
             e = NewThunk(dll, name);
             _resolved[(nd, name)] = e;
             return e.Address;
@@ -245,7 +303,11 @@ public sealed class ApiRegistry
 
     public ApiEntry? EntryAt(uint addr)
     {
-        if (addr < ThunkBase) return null;
+        if (addr < ThunkBase)
+        {
+            return null;
+        }
+
         uint id = (addr - ThunkBase) / ThunkStride;
         return id < _thunks.Count ? _thunks[(int)id] : null;
     }
@@ -254,14 +316,24 @@ public sealed class ApiRegistry
     public void Dispatch(uint eip)
     {
         // Deliver due asynchronous callbacks (timers, audio) before the call, like a thread switch
-        if (_emu.Async.Active) _emu.Async.Service();
+        if (_emu.Async.Active)
+        {
+            _emu.Async.Service();
+        }
+
         var cpu = _emu.Cpu;
         var e = EntryAt(eip);
         uint esp = cpu.R[X86Cpu.ESP];
         uint ret = _emu.Mem.Read32(esp);
         if (e == null || (eip - ThunkBase) % ThunkStride != 0)
+        {
             throw new GuestException(GuestException.AccessViolation, $"Jump to invalid address 0x{eip:X8} (caller 0x{ret:X8})", 8, eip);
-        if (e.Method == null) throw new UnimplementedApiException(e.FullName, ret);
+        }
+
+        if (e.Method == null)
+        {
+            throw new UnimplementedApiException(e.FullName, ret);
+        }
 
         CallCount++;
         uint argBase = esp + 4;
@@ -308,8 +380,16 @@ public sealed class ApiRegistry
             default: throw new InvalidOperationException($"Return type {result.GetType()} not supported");
         }
 
-        if (Trace) TraceCall(e, args, result, ret);
-        if (call.ControlTransferred) return;
+        if (Trace)
+        {
+            TraceCall(e, args, result, ret);
+        }
+
+        if (call.ControlTransferred)
+        {
+            return;
+        }
+
         cpu.R[X86Cpu.ESP] = argBase + (e.Cdecl ? 0u : (uint)e.ArgBytes);
         cpu.Eip = ret;
     }

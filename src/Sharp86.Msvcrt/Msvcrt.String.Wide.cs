@@ -21,7 +21,10 @@ public static partial class Msvcrt
     public static int wcscat_s(uint d, uint size, uint s)
     {
         if (M.WcsLen(d) + M.WcsLen(s) + 1 > size)
+        {
             return 34;
+        }
+
         wcscat(d, s);
         return 0;
     }
@@ -29,13 +32,18 @@ public static partial class Msvcrt
     [Export]
     public static uint wcschr(uint s, uint c)
     {
-        for (uint p = s;; p += 2)
+        for (uint p = s; ; p += 2)
         {
             ushort x = M.Read16(p);
             if (x == (ushort)c)
+            {
                 return p;
+            }
+
             if (x == 0)
+            {
                 return 0;
+            }
         }
     }
 
@@ -59,7 +67,10 @@ public static partial class Msvcrt
         if (t.Length + 1 > size)
         {
             if (size > 0)
+            {
                 M.Write16(d, 0);
+            }
+
             return 34;
         }
 
@@ -73,7 +84,10 @@ public static partial class Msvcrt
         string t = U(s), st = U(set);
         uint n = 0;
         while (n < t.Length && !st.Contains(t[(int)n]))
+        {
             n++;
+        }
+
         return n;
     }
 
@@ -85,7 +99,10 @@ public static partial class Msvcrt
     {
         string t = U(s);
         if (t.Length > n)
+        {
             t = t[..(int)n];
+        }
+
         M.WriteUtf16(d + (uint)M.WcsLen(d) * 2, t);
         return d;
     }
@@ -109,11 +126,16 @@ public static partial class Msvcrt
             ushort c = M.Read16(s + i * 2);
             M.Write16(d + i * 2, c);
             if (c == 0)
+            {
                 break;
+            }
         }
 
         for (; i < n; i++)
+        {
             M.Write16(d + i * 2, 0);
+        }
+
         return d;
     }
 
@@ -131,7 +153,10 @@ public static partial class Msvcrt
     {
         uint n = 0;
         while (n < max && M.Read16(s + n * 2) != 0)
+        {
             n++;
+        }
+
         return n;
     }
 
@@ -147,13 +172,18 @@ public static partial class Msvcrt
     public static uint wcsrchr(uint s, uint c)
     {
         uint r = 0;
-        for (uint p = s;; p += 2)
+        for (uint p = s; ; p += 2)
         {
             ushort x = M.Read16(p);
             if (x == (ushort)c)
+            {
                 r = p;
+            }
+
             if (x == 0)
+            {
                 return r;
+            }
         }
     }
 
@@ -163,7 +193,10 @@ public static partial class Msvcrt
         string t = U(s), st = U(set);
         uint n = 0;
         while (n < t.Length && st.Contains(t[(int)n]))
+        {
             n++;
+        }
+
         return n;
     }
 
@@ -180,12 +213,21 @@ public static partial class Msvcrt
         // UCRT signature with context (3rd parameter); msvcrt ignores it
         uint state = ctx != 0 && M.IsMapped(ctx) ? M.Read32(ctx) : _wcstokState;
         if (s == 0)
+        {
             s = state;
+        }
+
         if (s == 0)
+        {
             return 0;
+        }
+
         string d = U(delim);
         while (M.Read16(s) != 0 && d.Contains((char)M.Read16(s)))
+        {
             s += 2;
+        }
+
         if (M.Read16(s) == 0)
         {
             state = 0;
@@ -194,7 +236,10 @@ public static partial class Msvcrt
         {
             uint e = s;
             while (M.Read16(e) != 0 && !d.Contains((char)M.Read16(e)))
+            {
                 e += 2;
+            }
+
             if (M.Read16(e) == 0)
                 state = 0;
             else
@@ -205,9 +250,14 @@ public static partial class Msvcrt
         }
 
         if (ctx != 0 && M.IsMapped(ctx))
+        {
             M.Write32(ctx, state);
+        }
         else
+        {
             _wcstokState = state;
+        }
+
         return M.Read16(s) == 0 ? 0 : s;
     }
 
@@ -232,7 +282,10 @@ public static partial class Msvcrt
     public static uint wmemset(uint d, uint c, uint n)
     {
         for (uint i = 0; i < n; i++)
+        {
             M.Write16(d + i * 2, (ushort)c);
+        }
+
         return d;
     }
 
@@ -281,7 +334,7 @@ public static partial class Msvcrt
     {
         var a = U(s).ToCharArray();
         Array.Reverse(a);
-        M.WriteUtf16(s, new string (a));
+        M.WriteUtf16(s, new string(a));
         return s;
     }
 

@@ -29,7 +29,10 @@ public static partial class Dsound
 
     public static void Trace(string message)
     {
-        if (E.Options.Trace) E.Log("[dsound] " + message);
+        if (E.Options.Trace)
+        {
+            E.Log("[dsound] " + message);
+        }
     }
 
     // ------------------------------------------------------------------ COM interfaces
@@ -58,7 +61,10 @@ public static partial class Dsound
 
     public static void DefineInterfaces()
     {
-        foreach (var i in All) E.Com.Define(i);
+        foreach (var i in All)
+        {
+            E.Com.Define(i);
+        }
     }
 
     // ------------------------------------------------------------------ exported functions
@@ -67,7 +73,11 @@ public static partial class Dsound
     [Export, Ordinal(6)]
     public static uint DirectSoundCaptureCreate(uint guid, uint ppDsc, uint outer)
     {
-        if (ppDsc != 0) M.Write32(ppDsc, 0);
+        if (ppDsc != 0)
+        {
+            M.Write32(ppDsc, 0);
+        }
+
         return DSERR_NODRIVER;
     }
 
@@ -75,7 +85,11 @@ public static partial class Dsound
     [Export, Ordinal(12)]
     public static uint DirectSoundCaptureCreate8(uint guid, uint ppDsc, uint outer)
     {
-        if (ppDsc != 0) M.Write32(ppDsc, 0);
+        if (ppDsc != 0)
+        {
+            M.Write32(ppDsc, 0);
+        }
+
         return DSERR_NODRIVER;
     }
 
@@ -107,7 +121,14 @@ public static partial class Dsound
     [Export, Ordinal(10)]
     public static uint DirectSoundFullDuplexCreate(uint captureGuid, uint renderGuid, uint captureDesc, uint renderDesc, uint hwnd, uint level, uint ppFullDuplex, uint ppCapture, uint ppRender, uint outer)
     {
-        foreach (var p in new[] { ppFullDuplex, ppCapture, ppRender }) if (p != 0) M.Write32(p, 0);
+        foreach (var p in new[] { ppFullDuplex, ppCapture, ppRender })
+        {
+            if (p != 0)
+            {
+                M.Write32(p, 0);
+            }
+        }
+
         return DSERR_NODRIVER;
     }
 
@@ -119,7 +140,11 @@ public static partial class Dsound
     [Export, Ordinal(5)]
     public static uint DllGetClassObject(uint clsid, uint iid, uint ppv)
     {
-        if (ppv != 0) M.Write32(ppv, 0);
+        if (ppv != 0)
+        {
+            M.Write32(ppv, 0);
+        }
+
         return CLASS_E_CLASSNOTAVAILABLE;
     }
 
@@ -127,7 +152,11 @@ public static partial class Dsound
     [Export, Ordinal(9)]
     public static uint GetDeviceID(uint src, uint dest)
     {
-        if (dest == 0) return DSERR_INVALIDPARAM;
+        if (dest == 0)
+        {
+            return DSERR_INVALIDPARAM;
+        }
+
         Sharp86.Runtime.ComRegistry.WriteGuid(dest, DeviceGuid);
         return DS_OK;
     }

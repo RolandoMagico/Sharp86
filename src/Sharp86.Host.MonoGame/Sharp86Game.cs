@@ -42,7 +42,10 @@ sealed class Sharp86Game : Game
         Window.TextInput += (_, e) =>
         {
             // control characters (Backspace, Enter, Tab, Escape) are produced from the key events instead
-            if (e.Character >= ' ' && e.Character != '\x7F') _display.Enqueue(new InputEvent(InputKind.Char, Char: e.Character));
+            if (e.Character >= ' ' && e.Character != '\x7F')
+            {
+                _display.Enqueue(new InputEvent(InputKind.Char, Char: e.Character));
+            }
         };
     }
 
@@ -57,7 +60,11 @@ sealed class Sharp86Game : Game
         }
         TakeFrame();
         UpdateFullscreen();
-        if (IsActive) PollKeyboard();
+        if (IsActive)
+        {
+            PollKeyboard();
+        }
+
         PollMouse();
         base.Update(gameTime);
     }
@@ -71,7 +78,11 @@ sealed class Sharp86Game : Game
             _userFullscreen = null; // a new request of the program wins over an earlier Alt+Enter
         }
         bool want = _userFullscreen ?? (_programFullscreen && !_windowed);
-        if (want == _fullscreen || _frameW == 0) return;
+        if (want == _fullscreen || _frameW == 0)
+        {
+            return;
+        }
+
         _fullscreen = want;
         if (want)
         {
@@ -100,7 +111,11 @@ sealed class Sharp86Game : Game
 
     void TakeFrame()
     {
-        if (!_display.TryTakeFrame(ref _version, ref _pixels, out int w, out int h, out string title)) return;
+        if (!_display.TryTakeFrame(ref _version, ref _pixels, out int w, out int h, out string title))
+        {
+            return;
+        }
+
         if (w != _frameW || h != _frameH || _texture == null)
         {
             _frameW = w;
@@ -115,7 +130,10 @@ sealed class Sharp86Game : Game
         }
         _texture.SetData(_pixels);
         string caption = string.IsNullOrEmpty(title) ? "Sharp86" : title + " – Sharp86";
-        if (Window.Title != caption) Window.Title = caption;
+        if (Window.Title != caption)
+        {
+            Window.Title = caption;
+        }
     }
 
     void PollKeyboard()
@@ -132,10 +150,19 @@ sealed class Sharp86Game : Game
                 } // Alt+Enter: window <-> fullscreen
                 _display.Enqueue(new InputEvent(InputKind.KeyDown, (int)k));
                 char c = k switch { Keys.Back => '\b', Keys.Enter => '\r', Keys.Tab => '\t', Keys.Escape => '\x1B', _ => '\0' };
-                if (c != '\0') _display.Enqueue(new InputEvent(InputKind.Char, Char: c));
+                if (c != '\0')
+                {
+                    _display.Enqueue(new InputEvent(InputKind.Char, Char: c));
+                }
             }
         foreach (var k in _keys.GetPressedKeys())
-            if (!now.IsKeyDown(k) && !(k == Keys.Enter && alt)) _display.Enqueue(new InputEvent(InputKind.KeyUp, (int)k));
+        {
+            if (!now.IsKeyDown(k) && !(k == Keys.Enter && alt))
+            {
+                _display.Enqueue(new InputEvent(InputKind.KeyUp, (int)k));
+            }
+        }
+
         _keys = now;
     }
 
@@ -163,7 +190,10 @@ sealed class Sharp86Game : Game
         int fy = Math.Clamp((m.Y - _dest.Y) * _frameH / _dest.Height, 0, _frameH - 1);
         var client = Window.ClientBounds;
         if (MouseLog && (m.X != _mouse.X || m.Y != _mouse.Y))
+        {
             Console.Error.WriteLine($"mouse {m.X},{m.Y} client {client} back {GraphicsDevice.PresentationParameters.BackBufferWidth}x{GraphicsDevice.PresentationParameters.BackBufferHeight} dest {_dest} full {_fullscreen} mode {GraphicsAdapter.DefaultAdapter.CurrentDisplayMode.Width}x{GraphicsAdapter.DefaultAdapter.CurrentDisplayMode.Height}");
+        }
+
         bool inside = relative || (m.X >= 0 && m.Y >= 0 && m.X < client.Width && m.Y < client.Height);
         if (m.X != _mouse.X || m.Y != _mouse.Y)
         {
@@ -174,19 +204,32 @@ sealed class Sharp86Game : Game
             _fracX -= dx;
             _fracY -= dy;
             if (inside && (!relative || dx != 0 || dy != 0))
+            {
                 _display.Enqueue(new InputEvent(InputKind.MouseMove, 0, fx, fy, DX: dx, DY: dy));
+            }
         }
         void Button(ButtonState now, ButtonState before, int index)
         {
-            if (now == before) return;
-            if (now == ButtonState.Pressed && !inside) return;
+            if (now == before)
+            {
+                return;
+            }
+
+            if (now == ButtonState.Pressed && !inside)
+            {
+                return;
+            }
+
             _display.Enqueue(new InputEvent(now == ButtonState.Pressed ? InputKind.MouseDown : InputKind.MouseUp, index, fx, fy));
         }
         Button(m.LeftButton, _mouse.LeftButton, 0);
         Button(m.RightButton, _mouse.RightButton, 1);
         Button(m.MiddleButton, _mouse.MiddleButton, 2);
         if (m.ScrollWheelValue != _mouse.ScrollWheelValue && inside)
+        {
             _display.Enqueue(new InputEvent(InputKind.Wheel, m.ScrollWheelValue - _mouse.ScrollWheelValue, fx, fy));
+        }
+
         _mouse = m;
         if (relative)
         {

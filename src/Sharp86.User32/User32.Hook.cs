@@ -30,7 +30,11 @@ public static partial class User32
     {
         get
         {
-            if (!E.State.TryGetValue("user32.hooks", out var h)) E.State["user32.hooks"] = h = new Dictionary<int, List<HookObject>>();
+            if (!E.State.TryGetValue("user32.hooks", out var h))
+            {
+                E.State["user32.hooks"] = h = new Dictionary<int, List<HookObject>>();
+            }
+
             return (Dictionary<int, List<HookObject>>)h;
         }
     }
@@ -41,11 +45,19 @@ public static partial class User32
 
     public static uint SetHook(int type, uint proc, uint module, uint thread, bool wide)
     {
-        if (type < WH_MSGFILTER || type > WH_MOUSE_LL || proc == 0) return Fail(1426); // ERROR_INVALID_HOOK_FILTER
+        if (type < WH_MSGFILTER || type > WH_MOUSE_LL || proc == 0)
+        {
+            return Fail(1426); // ERROR_INVALID_HOOK_FILTER
+        }
+
         var h = new HookObject { Type = type, Proc = proc, Module = module, Thread = thread, Wide = wide };
         h.Handle = E.Handles.Add(h);
         var table = HookTable;
-        if (!table.TryGetValue(type, out var list)) table[type] = list = [];
+        if (!table.TryGetValue(type, out var list))
+        {
+            table[type] = list = [];
+        }
+
         list.Insert(0, h);
         Trace($"SetWindowsHookEx(type={type}, proc=0x{proc:X8}) -> 0x{h.Handle:X}");
         return h.Handle;
@@ -53,9 +65,17 @@ public static partial class User32
 
     public static bool Unhook(uint hhook)
     {
-        if (E.Handles.Get(hhook) is not HookObject h || h.Removed) return FailB(1404); // ERROR_INVALID_HOOK_HANDLE
+        if (E.Handles.Get(hhook) is not HookObject h || h.Removed)
+        {
+            return FailB(1404); // ERROR_INVALID_HOOK_HANDLE
+        }
+
         h.Removed = true;
-        if (HookTable.TryGetValue(h.Type, out var list)) list.Remove(h);
+        if (HookTable.TryGetValue(h.Type, out var list))
+        {
+            list.Remove(h);
+        }
+
         E.Handles.Close(hhook);
         return true;
     }
@@ -63,17 +83,33 @@ public static partial class User32
     /// <summary>Calls the first hook of a type (it passes the call on with CallNextHookEx).</summary>
     public static uint CallHooks(int type, int code, uint wp, uint lp)
     {
-        if (!HookTable.TryGetValue(type, out var list) || list.Count == 0) return 0;
+        if (!HookTable.TryGetValue(type, out var list) || list.Count == 0)
+        {
+            return 0;
+        }
+
         return E.CallGuest(list[0].Proc, (uint)code, wp, lp);
     }
 
     /// <summary>CallNextHookEx: calls the hook after <paramref name="hhook"/> in its chain.</summary>
     public static uint CallNextHook(uint hhook, int code, uint wp, uint lp)
     {
-        if (E.Handles.Get(hhook) is not HookObject h) return 0;
-        if (!HookTable.TryGetValue(h.Type, out var list)) return 0;
+        if (E.Handles.Get(hhook) is not HookObject h)
+        {
+            return 0;
+        }
+
+        if (!HookTable.TryGetValue(h.Type, out var list))
+        {
+            return 0;
+        }
+
         int i = list.IndexOf(h);
-        if (i < 0 || i + 1 >= list.Count) return 0;
+        if (i < 0 || i + 1 >= list.Count)
+        {
+            return 0;
+        }
+
         return E.CallGuest(list[i + 1].Proc, (uint)code, wp, lp);
     }
 
@@ -83,13 +119,20 @@ public static partial class User32
     /// <summary>WH_GETMESSAGE for a message that was just copied to the guest MSG at <paramref name="pMsg"/>.</summary>
     public static void GetMessageHook(uint pMsg, bool removed)
     {
-        if (pMsg != 0 && HasHooks(WH_GETMESSAGE)) CallHooks(WH_GETMESSAGE, 0, removed ? 1u : 0u, pMsg);
+        if (pMsg != 0 && HasHooks(WH_GETMESSAGE))
+        {
+            CallHooks(WH_GETMESSAGE, 0, removed ? 1u : 0u, pMsg);
+        }
     }
 
     /// <summary>WH_SYSMSGFILTER and WH_MSGFILTER; true if a hook processed the message.</summary>
     public static bool MsgFilter(uint pMsg, int code)
     {
-        if (HasHooks(WH_SYSMSGFILTER) && CallHooks(WH_SYSMSGFILTER, code, 0, pMsg) != 0) return true;
+        if (HasHooks(WH_SYSMSGFILTER) && CallHooks(WH_SYSMSGFILTER, code, 0, pMsg) != 0)
+        {
+            return true;
+        }
+
         return HasHooks(WH_MSGFILTER) && CallHooks(WH_MSGFILTER, code, 0, pMsg) != 0;
     }
 
@@ -131,7 +174,11 @@ public static partial class User32
     [Export]
     public static bool UnhookWindowsHook(int type, uint proc)
     {
-        if (HookObjects(type).FirstOrDefault(h => h.Proc == proc) is { } hook) return Unhook(hook.Handle);
+        if (HookObjects(type).FirstOrDefault(h => h.Proc == proc) is { } hook)
+        {
+            return Unhook(hook.Handle);
+        }
+
         return false;
     }
 

@@ -11,7 +11,10 @@ public static partial class Msvcrt
     {
         string str = wide ? U(s) : M.ReadAnsi(s);
         if (str.Length > max)
+        {
             str = str[..max];
+        }
+
         return CFormat.FromString(str);
     }
 

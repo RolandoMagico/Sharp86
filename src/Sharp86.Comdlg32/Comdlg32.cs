@@ -42,8 +42,16 @@ public static partial class Comdlg32
         string name = A(file).Replace('/', '\\');
         name = name[(name.LastIndexOf('\\') + 1)..];
         name = name[(name.LastIndexOf(':') + 1)..];
-        if (name.Length == 0 || name.IndexOfAny(['*', '?', '<', '>', '|']) >= 0) return -1;
-        if (buf == 0 || size <= (uint)name.Length) return name.Length + 1;
+        if (name.Length == 0 || name.IndexOfAny(['*', '?', '<', '>', '|']) >= 0)
+        {
+            return -1;
+        }
+
+        if (buf == 0 || size <= (uint)name.Length)
+        {
+            return name.Length + 1;
+        }
+
         E.WriteAnsiString(buf, name);
         return 0;
     }
@@ -55,8 +63,16 @@ public static partial class Comdlg32
         string name = U(file).Replace('/', '\\');
         name = name[(name.LastIndexOf('\\') + 1)..];
         name = name[(name.LastIndexOf(':') + 1)..];
-        if (name.Length == 0 || name.IndexOfAny(['*', '?', '<', '>', '|']) >= 0) return -1;
-        if (buf == 0 || size <= (uint)name.Length) return name.Length + 1;
+        if (name.Length == 0 || name.IndexOfAny(['*', '?', '<', '>', '|']) >= 0)
+        {
+            return -1;
+        }
+
+        if (buf == 0 || size <= (uint)name.Length)
+        {
+            return name.Length + 1;
+        }
+
         M.WriteUtf16(buf, name);
         return 0;
     }

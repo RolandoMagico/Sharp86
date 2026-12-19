@@ -67,7 +67,11 @@ public sealed class BlockJit
             while (n < count)
             {
                 uint eip = cpu.Eip;
-                if (eip >= limit) break;
+                if (eip >= limit)
+                {
+                    break;
+                }
+
                 var fn = Lookup(eip);
                 if (fn != null)
                 {
@@ -94,7 +98,11 @@ public sealed class BlockJit
     BlockFn? Lookup(uint eip)
     {
         ref var e = ref _cache[Slot(eip)];
-        if (e.Eip == eip && (e.Fn != null || e.Interpret)) return e.Fn;
+        if (e.Eip == eip && (e.Fn != null || e.Interpret))
+        {
+            return e.Fn;
+        }
+
         if (_blocks.TryGetValue(eip, out var fn))
         {
             e.Eip = eip;
@@ -108,9 +116,17 @@ public sealed class BlockJit
             _hitEip[h] = eip;
             _hits[h] = 0;
         }
-        if (++_hits[h] < Threshold) return null;
+        if (++_hits[h] < Threshold)
+        {
+            return null;
+        }
+
         fn = _failed.Contains(eip) || _interpretOnly.Contains(eip >> 12) ? null : Compile(eip);
-        if (fn == null) _failed.Add(eip);
+        if (fn == null)
+        {
+            _failed.Add(eip);
+        }
+
         e.Eip = eip;
         e.Fn = fn;
         e.Interpret = fn == null;
@@ -123,12 +139,20 @@ public sealed class BlockJit
         try
         {
             var fn = _compiler.Compile(eip, a => _mem.IsMapped(a) && !_interpretOnly.Contains(a >> 12));
-            if (fn == null) return null;
+            if (fn == null)
+            {
+                return null;
+            }
+
             var insns = _compiler.Insns;
             uint first = eip >> 12, last = (insns[^1].Next - 1) >> 12;
             for (uint p = first; p <= last; p++)
             {
-                if (!_pageBlocks.TryGetValue(p, out var list)) _pageBlocks[p] = list = [];
+                if (!_pageBlocks.TryGetValue(p, out var list))
+                {
+                    _pageBlocks[p] = list = [];
+                }
+
                 list.Add(eip);
                 _mem.MarkCode(p);
             }
@@ -139,7 +163,10 @@ public sealed class BlockJit
         catch (Exception ex) when (ex is not OutOfMemoryException)
         {
             if (Environment.GetEnvironmentVariable("SHARP86_JITLOG") == "1")
+            {
                 Console.Error.WriteLine($"sharp86: jit failed at 0x{eip:X8}: {ex.Message}");
+            }
+
             return null;
         }
         finally
@@ -151,12 +178,21 @@ public sealed class BlockJit
     void DropRange(uint first, uint last)
     {
         // The pages are gone: new code may be loaded there later
-        foreach (uint p in _pageBlocks.Keys.Where(p => p >= first && p <= last).ToList()) DropPage(p, rewrite: false);
+        foreach (uint p in _pageBlocks.Keys.Where(p => p >= first && p <= last).ToList())
+        {
+            DropPage(p, rewrite: false);
+        }
+
         _pageRewrites.Keys.Where(p => p >= first && p <= last).ToList().ForEach(p => _pageRewrites.Remove(p));
         _interpretOnly.RemoveWhere(p => p >= first && p <= last);
         _failed.RemoveWhere(a => a >> 12 >= first && a >> 12 <= last);
         for (int i = 0; i < _cache.Length; i++)
-            if (_cache[i].Interpret && _cache[i].Eip >> 12 >= first && _cache[i].Eip >> 12 <= last) _cache[i] = default;
+        {
+            if (_cache[i].Interpret && _cache[i].Eip >> 12 >= first && _cache[i].Eip >> 12 <= last)
+            {
+                _cache[i] = default;
+            }
+        }
     }
 
     /// <summary>Forgets all blocks that use code on a page.</summary>
@@ -166,7 +202,11 @@ public sealed class BlockJit
         {
             foreach (uint eip in list)
             {
-                if (!_blocks.Remove(eip)) continue;
+                if (!_blocks.Remove(eip))
+                {
+                    continue;
+                }
+
                 BlocksDropped++;
                 ref var e = ref _cache[Slot(eip)];
                 if (e.Eip == eip)
@@ -180,7 +220,11 @@ public sealed class BlockJit
         if (rewrite)
         {
             _pageRewrites.TryGetValue(page, out int k);
-            if (++k > MaxPageRewrites) _interpretOnly.Add(page);
+            if (++k > MaxPageRewrites)
+            {
+                _interpretOnly.Add(page);
+            }
+
             _pageRewrites[page] = k;
         }
     }

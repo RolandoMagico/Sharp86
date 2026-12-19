@@ -22,7 +22,11 @@ public static partial class Ws2_32
     [Export]
     public static bool WSAResetEvent(uint ev)
     {
-        if (E.Handles.Get(ev) is not EventObject e) return FailB(WSA_INVALID_HANDLE);
+        if (E.Handles.Get(ev) is not EventObject e)
+        {
+            return FailB(WSA_INVALID_HANDLE);
+        }
+
         e.Signaled = false;
         return true;
     }
@@ -31,7 +35,11 @@ public static partial class Ws2_32
     [Export]
     public static bool WSASetEvent(uint ev)
     {
-        if (E.Handles.Get(ev) is not EventObject e) return FailB(WSA_INVALID_HANDLE);
+        if (E.Handles.Get(ev) is not EventObject e)
+        {
+            return FailB(WSA_INVALID_HANDLE);
+        }
+
         e.Signaled = true;
         return true;
     }
@@ -40,7 +48,11 @@ public static partial class Ws2_32
     [Export]
     public static uint WSAWaitForMultipleEvents(uint count, uint events, bool waitAll, uint timeout, bool alertable)
     {
-        if (count == 0 || count > 64 || events == 0) return Fail(WSAEINVAL) | WSA_WAIT_FAILED;
+        if (count == 0 || count > 64 || events == 0)
+        {
+            return Fail(WSAEINVAL) | WSA_WAIT_FAILED;
+        }
+
         var hs = Enumerable.Range(0, (int)count).Select(i => M.Read32(events + (uint)i * 4)).ToArray();
         if (hs.Any(h => E.Handles.Get(h) is not EventObject))
         {
@@ -53,20 +65,24 @@ public static partial class Ws2_32
             if (waitAll)
             {
                 if (hs.All(IsSignaled))
-{
-    hit = 0;
-    return true;
-}
+                {
+                    hit = 0;
+                    return true;
+                }
                 return false;
             }
             for (int i = 0; i < hs.Length; i++) if (IsSignaled(hs[i]))
-{
-    hit = i;
-    return true;
-}
+            {
+                hit = i;
+                return true;
+            }
             return false;
         }
-        if (Check()) return WSA_WAIT_EVENT_0 + (uint)hit;
+        if (Check())
+        {
+            return WSA_WAIT_EVENT_0 + (uint)hit;
+        }
+
         if (timeout == WSA_INFINITE && !E.Async.Active)
         {
             E.Log("sharp86: WSAWaitForMultipleEvents(INFINITE) would wait forever (no socket can signal the events).");

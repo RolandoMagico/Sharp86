@@ -47,7 +47,8 @@ public sealed class MonoGameHost : IHost
             {
                 _finished.Set();
             }
-        }, 256 * 1024 * 1024) { Name = "Sharp86 emulator", IsBackground = true };
+        }, 256 * 1024 * 1024)
+        { Name = "Sharp86 emulator", IsBackground = true };
         thread.Start();
 
         // wait until the program shows something or ends
@@ -84,7 +85,11 @@ public sealed class MonoGameHost : IHost
             }
         }
         _finished.Wait();
-        if (failure != null) System.Runtime.ExceptionServices.ExceptionDispatchInfo.Capture(failure).Throw();
+        if (failure != null)
+        {
+            System.Runtime.ExceptionServices.ExceptionDispatchInfo.Capture(failure).Throw();
+        }
+
         return code;
     }
 }

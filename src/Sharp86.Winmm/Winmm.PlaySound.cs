@@ -21,8 +21,13 @@ public static partial class Winmm
         {
             string alias = (char)(psz >> 8) switch
             {
-                '*' => "SystemAsterisk", '?' => "SystemQuestion", 'H' => "SystemHand", '!' => "SystemExclamation",
-                'S' => "SystemStart", 'E' => "SystemExit", _ => "SystemDefault",
+                '*' => "SystemAsterisk",
+                '?' => "SystemQuestion",
+                'H' => "SystemHand",
+                '!' => "SystemExclamation",
+                'S' => "SystemStart",
+                'E' => "SystemExit",
+                _ => "SystemDefault",
             };
             played = Audio.PlaySystemSound(alias, wait);
         }
@@ -41,16 +46,34 @@ public static partial class Winmm
         else
         {
             string name = wide ? U(psz) : A(psz);
-            if ((flags & SND_FILENAME) == 0) played = Audio.PlaySystemSound(name, wait);
+            if ((flags & SND_FILENAME) == 0)
+            {
+                played = Audio.PlaySystemSound(name, wait);
+            }
+
             if (!played && (flags & SND_ALIAS) == 0)
             {
                 string host = E.Paths.ToHost(name);
-                if (!File.Exists(host) && !Path.HasExtension(host)) host = E.Paths.ToHost(name + ".wav");
-                if (File.Exists(host)) played = Audio.PlayWave(File.ReadAllBytes(host), loop, wait);
-                else Trace($"PlaySound(\"{name}\"): file not found ({host})");
+                if (!File.Exists(host) && !Path.HasExtension(host))
+                {
+                    host = E.Paths.ToHost(name + ".wav");
+                }
+
+                if (File.Exists(host))
+                {
+                    played = Audio.PlayWave(File.ReadAllBytes(host), loop, wait);
+                }
+                else
+                {
+                    Trace($"PlaySound(\"{name}\"): file not found ({host})");
+                }
             }
         }
-        if (!played && (flags & SND_NODEFAULT) == 0) Audio.PlaySystemSound(".Default", wait);
+        if (!played && (flags & SND_NODEFAULT) == 0)
+        {
+            Audio.PlaySystemSound(".Default", wait);
+        }
+
         return played;
     }
 

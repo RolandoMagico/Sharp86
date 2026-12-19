@@ -7,7 +7,11 @@ public static partial class Gdi32
 {
     public static uint[]? DecodeDibBits(GdiDc? dc, uint pbmi, uint pBits, out DibHeaderInfo info)
     {
-        if (!ReadDibHeader(pbmi, out info) || pBits == 0) return null;
+        if (!ReadDibHeader(pbmi, out info) || pBits == 0)
+        {
+            return null;
+        }
+
         var pal = ReadDibPalette(dc, pbmi, info, DIB_RGB_COLORS);
         int w = info.Width, h = info.Height;
         var pixels = new uint[w * h];
@@ -48,7 +52,11 @@ public static partial class Gdi32
 
     static uint PaletteLookup(uint[]? pal, int idx)
     {
-        if (pal != null && (uint)idx < (uint)pal.Length) return pal[idx];
+        if (pal != null && (uint)idx < (uint)pal.Length)
+        {
+            return pal[idx];
+        }
+
         return idx == 0 ? 0xFF000000u : 0xFFFFFFFFu;
     }
 
@@ -65,7 +73,11 @@ public static partial class Gdi32
                 {
                     int idx = is4 ? ((i & 1) == 0 ? (val >> 4) & 0xF : val & 0xF) : val;
                     int dstY = topDown ? y : (h - 1 - y);
-                    if ((uint)dstY < (uint)h) pixels[dstY * w + x] = PaletteLookup(pal, idx);
+                    if ((uint)dstY < (uint)h)
+                    {
+                        pixels[dstY * w + x] = PaletteLookup(pal, idx);
+                    }
+
                     x++;
                 }
             }
@@ -90,15 +102,25 @@ public static partial class Gdi32
                     {
                         byte b = (i & 1) == 0 ? M.Read8(p) : M.Read8(p++);
                         idx = (i & 1) == 0 ? (b >> 4) & 0xF : b & 0xF;
-                        if (i == abs - 1 && (i & 1) == 0) p++;
+                        if (i == abs - 1 && (i & 1) == 0)
+                        {
+                            p++;
+                        }
                     }
                     else idx = M.Read8(p++);
                     int dstY = topDown ? y : (h - 1 - y);
-                    if (x < w && (uint)dstY < (uint)h) pixels[dstY * w + x] = PaletteLookup(pal, idx);
+                    if (x < w && (uint)dstY < (uint)h)
+                    {
+                        pixels[dstY * w + x] = PaletteLookup(pal, idx);
+                    }
+
                     x++;
                 }
                 int bytesRead = is4 ? (abs + 1) / 2 : abs;
-                if ((bytesRead & 1) != 0) p++;
+                if ((bytesRead & 1) != 0)
+                {
+                    p++;
+                }
             }
         }
     }
@@ -109,7 +131,11 @@ public static partial class Gdi32
     {
         static uint Extract(uint v, uint m)
         {
-            if (m == 0) return 0;
+            if (m == 0)
+            {
+                return 0;
+            }
+
             int shift = System.Numerics.BitOperations.TrailingZeroCount(m);
             int bits = System.Numerics.BitOperations.PopCount(m);
             uint val = (v & m) >> shift;
@@ -122,7 +148,11 @@ public static partial class Gdi32
     {
         static uint Insert(uint c, uint m)
         {
-            if (m == 0) return 0;
+            if (m == 0)
+            {
+                return 0;
+            }
+
             int shift = System.Numerics.BitOperations.TrailingZeroCount(m);
             int bits = System.Numerics.BitOperations.PopCount(m);
             uint max = (1u << bits) - 1;
@@ -149,7 +179,11 @@ public static partial class Gdi32
     public static bool ReadDibHeader(uint pbmi, out DibHeaderInfo info)
     {
         info = default;
-        if (pbmi == 0) return false;
+        if (pbmi == 0)
+        {
+            return false;
+        }
+
         uint sz = M.Read32(pbmi);
         if (sz == 12) // BITMAPCOREHEADER
         {
@@ -162,7 +196,11 @@ public static partial class Gdi32
             info.BitCount = M.Read16(pbmi + 10);
             return info.Width > 0 && info.Height > 0;
         }
-        if (sz < 40) return false;
+        if (sz < 40)
+        {
+            return false;
+        }
+
         info.HeaderSize = (int)sz;
         info.Width = (int)M.Read32(pbmi + 4);
         int rawH = (int)M.Read32(pbmi + 8);
@@ -178,7 +216,10 @@ public static partial class Gdi32
             info.MaskR = M.Read32(maskOff);
             info.MaskG = M.Read32(maskOff + 4);
             info.MaskB = M.Read32(maskOff + 8);
-            if (sz == 40) info.HeaderSize += 12;
+            if (sz == 40)
+            {
+                info.HeaderSize += 12;
+            }
         }
         else if (info.BitCount == 16)
         {
@@ -197,7 +238,11 @@ public static partial class Gdi32
 
     public static uint[]? ReadDibPalette(GdiDc? dc, uint pbmi, in DibHeaderInfo info, uint usage)
     {
-        if (info.BitCount > 8) return null;
+        if (info.BitCount > 8)
+        {
+            return null;
+        }
+
         int nColors = info.ClrUsed != 0 ? (int)Math.Min(info.ClrUsed, 256u) : (1 << info.BitCount);
         uint palPtr = pbmi + (uint)info.HeaderSize;
         var pal = new uint[nColors];

@@ -11,7 +11,10 @@ public static partial class Msvcrt
         int i = 0;
         overflow = false;
         while (i < s.Length && char.IsWhiteSpace(s[i]))
+        {
             i++;
+        }
+
         bool neg = false;
         if (i < s.Length && (s[i] == '+' || s[i] == '-'))
         {
@@ -32,10 +35,16 @@ public static partial class Msvcrt
         {
             int d = char.IsAsciiDigit(s[i]) ? s[i] - '0' : char.IsAsciiLetter(s[i]) ? char.ToLowerInvariant(s[i]) - 'a' + 10 : 99;
             if (d >= radix)
+            {
                 break;
+            }
+
             ulong nv = unchecked(v * (ulong)radix + (ulong)d);
             if (nv / (ulong)radix != v && !overflow)
+            {
                 overflow = true;
+            }
+
             v = nv;
             i++;
         }
@@ -48,7 +57,9 @@ public static partial class Msvcrt
     public static void EndPtr(uint pEnd, uint s, int consumed, int charSize)
     {
         if (pEnd != 0)
+        {
             M.Write32(pEnd, s + (uint)(consumed * charSize));
+        }
     }
 
     // ------------------------------------------------------------------ exported functions
@@ -65,7 +76,7 @@ public static partial class Msvcrt
     [Export]
     public static double strtod(uint s, uint pEnd)
     {
-        var(v, n) = CFormat.ParseDoublePrefix(AnsiAt(s));
+        var (v, n) = CFormat.ParseDoublePrefix(AnsiAt(s));
         EndPtr(pEnd, s, n, 1);
         return v;
     }
@@ -107,7 +118,7 @@ public static partial class Msvcrt
     [Export]
     public static double wcstod(uint s, uint pEnd)
     {
-        var(v, n) = CFormat.ParseDoublePrefix(U(s));
+        var (v, n) = CFormat.ParseDoublePrefix(U(s));
         EndPtr(pEnd, s, n, 2);
         return v;
     }

@@ -34,9 +34,14 @@ public static partial class Msvcrt
         {
             string ha = E.Paths.ToHost(a), hb = E.Paths.ToHost(b);
             if (Directory.Exists(ha))
+            {
                 Directory.Move(ha, hb);
+            }
             else
+            {
                 File.Move(ha, hb, false);
+            }
+
             return 0;
         }
         catch (FileNotFoundException)
@@ -55,7 +60,10 @@ public static partial class Msvcrt
     {
         string h = E.Paths.ToHost(w);
         if (File.Exists(h) || Directory.Exists(h))
+        {
             return 0;
+        }
+
         SetErrno(2);
         return -1;
     }
@@ -111,7 +119,10 @@ public static partial class Msvcrt
     {
         string full = Kernel32.FullWinPath(A(path));
         if (buf == 0)
+        {
             return Kernel32.AllocAnsiCp(full);
+        }
+
         E.WriteAnsiString(buf, full);
         return buf;
     }
@@ -121,7 +132,10 @@ public static partial class Msvcrt
     {
         string cwd = E.Paths.ToWin(Directory.GetCurrentDirectory());
         if (buf == 0)
+        {
             return Kernel32.AllocAnsiCp(cwd);
+        }
+
         if (Emulator.Ansi.GetByteCount(cwd) + 1 > size)
         {
             SetErrno(34);
@@ -149,23 +163,33 @@ public static partial class Msvcrt
         {
             sb.Append(A(drive));
             if (!sb.ToString().EndsWith(':'))
+            {
                 sb.Append(':');
+            }
         }
 
         if (dir != 0 && M.Read8(dir) != 0)
         {
             sb.Append(A(dir));
             if (sb[^1] != '\\' && sb[^1] != '/')
+            {
                 sb.Append('\\');
+            }
         }
 
         if (fname != 0)
+        {
             sb.Append(A(fname));
+        }
+
         if (ext != 0 && M.Read8(ext) != 0)
         {
             string e = A(ext);
             if (!e.StartsWith('.'))
+            {
                 sb.Append('.');
+            }
+
             sb.Append(e);
         }
 
@@ -197,13 +221,24 @@ public static partial class Msvcrt
         int dot = file.LastIndexOf('.');
         string fn = dot >= 0 ? file[..dot] : file, ex = dot >= 0 ? file[dot..] : "";
         if (drive != 0)
+        {
             E.WriteAnsiString(drive, d);
+        }
+
         if (dir != 0)
+        {
             E.WriteAnsiString(dir, di);
+        }
+
         if (fname != 0)
+        {
             E.WriteAnsiString(fname, fn);
+        }
+
         if (ext != 0)
+        {
             E.WriteAnsiString(ext, ex);
+        }
     }
 
     [Export]
@@ -233,7 +268,10 @@ public static partial class Msvcrt
     {
         string cwd = E.Paths.ToWin(Directory.GetCurrentDirectory());
         if (buf == 0)
+        {
             return E.AllocUtf16(cwd);
+        }
+
         if (cwd.Length + 1 > size)
         {
             SetErrno(34);

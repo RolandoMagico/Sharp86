@@ -26,7 +26,11 @@ public static partial class Kernel32
         dtf.DateSeparator = "/"; // separators in a Windows picture are literal characters
         dtf.TimeSeparator = ":";
         string netFmt = fmt.Replace("gg", "g");
-        if (netFmt.Length == 1) netFmt = "%" + netFmt; // a single letter is a standard format in .NET
+        if (netFmt.Length == 1)
+        {
+            netFmt = "%" + netFmt; // a single letter is a standard format in .NET
+        }
+
         try
         {
             return t.ToString(netFmt, dtf);
@@ -40,7 +44,10 @@ public static partial class Kernel32
     public static int FormatOut(string s, uint buf, int size, bool wide)
     {
         if (size == 0)
+        {
             return s.Length + 1;
+        }
+
         if (size < s.Length + 1)
         {
             E.LastError = ERROR_INSUFFICIENT_BUFFER;
@@ -48,9 +55,14 @@ public static partial class Kernel32
         }
 
         if (wide)
+        {
             M.WriteUtf16(buf, s);
+        }
         else
+        {
             E.WriteAnsiString(buf, s);
+        }
+
         return s.Length + 1;
     }
 

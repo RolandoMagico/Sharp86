@@ -74,7 +74,10 @@ public static partial class Gdi32
 
     public static void Trace(string message)
     {
-        if (E.Options.Trace) E.Log("[gdi32] " + message);
+        if (E.Options.Trace)
+        {
+            E.Log("[gdi32] " + message);
+        }
     }
 
     // ------------------------------------------------------------------ Color helpers
@@ -217,20 +220,31 @@ public static partial class Gdi32
         get
         {
             if (!E.State.TryGetValue("gdi32", out var s))
+            {
                 E.State["gdi32"] = s = new GdiState();
+            }
+
             return (GdiState)s;
         }
     }
 
     public static GdiDc? GetDc(uint hdc)
     {
-        if (hdc == ScreenDcHandle) return State.ScreenDc;
+        if (hdc == ScreenDcHandle)
+        {
+            return State.ScreenDc;
+        }
+
         return E.Handles.Get<GdiDc>(hdc);
     }
 
     public static GdiObject? GetObj(uint h)
     {
-        if (h == ScreenDcHandle) return State.ScreenDc;
+        if (h == ScreenDcHandle)
+        {
+            return State.ScreenDc;
+        }
+
         return E.Handles.Get<GdiObject>(h);
     }
 }

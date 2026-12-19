@@ -9,7 +9,10 @@ public static partial class Gdi32
     public static bool PolyTextOutImpl(uint hdc, uint ppt, int nstrings, bool wide)
     {
         var dc = GetDc(hdc);
-        if (dc == null || ppt == 0 || nstrings < 0) return false;
+        if (dc == null || ppt == 0 || nstrings < 0)
+        {
+            return false;
+        }
         // POLYTEXTA/W is 40 bytes on 32-bit x86
         for (int i = 0; i < nstrings; i++)
         {
@@ -27,12 +30,24 @@ public static partial class Gdi32
 
     public static string ReadText(uint ptr, int count, bool wide)
     {
-        if (ptr == 0 || count == 0) return "";
-        if (count < 0) return wide ? U(ptr) : A(ptr);
+        if (ptr == 0 || count == 0)
+        {
+            return "";
+        }
+
+        if (count < 0)
+        {
+            return wide ? U(ptr) : A(ptr);
+        }
+
         if (wide)
         {
             var chars = new char[count];
-            for (int i = 0; i < count; i++) chars[i] = (char)M.Read16(ptr + (uint)i * 2);
+            for (int i = 0; i < count; i++)
+            {
+                chars[i] = (char)M.Read16(ptr + (uint)i * 2);
+            }
+
             return new string(chars);
         }
         return Sharp86.Runtime.Emulator.Ansi.GetString(M.ReadBytes(ptr, count));
@@ -58,13 +73,25 @@ public static partial class Gdi32
 
         int drawX = dp.X;
         uint hAlign = dc.S.TextAlign & (TA_LEFT | TA_RIGHT | TA_CENTER);
-        if (hAlign == TA_RIGHT) drawX -= totalW;
-        else if (hAlign == TA_CENTER) drawX -= totalW / 2;
+        if (hAlign == TA_RIGHT)
+        {
+            drawX -= totalW;
+        }
+        else if (hAlign == TA_CENTER)
+        {
+            drawX -= totalW / 2;
+        }
 
         int drawY = dp.Y;
         uint vAlign = dc.S.TextAlign & (TA_TOP | TA_BOTTOM | TA_BASELINE);
-        if (vAlign == TA_BOTTOM) drawY -= chH;
-        else if (vAlign == TA_BASELINE) drawY -= (int)Math.Round(chH * 13.0 / 16.0);
+        if (vAlign == TA_BOTTOM)
+        {
+            drawY -= chH;
+        }
+        else if (vAlign == TA_BASELINE)
+        {
+            drawY -= (int)Math.Round(chH * 13.0 / 16.0);
+        }
 
         GdiRect? clipRect = null;
         if (pRect != 0)
@@ -79,9 +106,17 @@ public static partial class Gdi32
                 var clamped = devR.Intersect(new(0, 0, dc.Surface.Width, dc.Surface.Height));
                 for (int ry = clamped.Top; ry < clamped.Bottom; ry++)
                     for (int rx = clamped.Left; rx < clamped.Right; rx++)
-                        if (IsPointVisible(dc, rx, ry)) dc.Surface.SetPixelBgra(rx, ry, bk);
+                    {
+                        if (IsPointVisible(dc, rx, ry))
+                        {
+                            dc.Surface.SetPixelBgra(rx, ry, bk);
+                        }
+                    }
             }
-            if ((options & ETO_CLIPPED) != 0) clipRect = devR;
+            if ((options & ETO_CLIPPED) != 0)
+            {
+                clipRect = devR;
+            }
         }
 
         uint fg = ColorRefToBgra(dc.S.TextColor);
@@ -105,8 +140,15 @@ public static partial class Gdi32
                 {
                     int dx = curX + px + slant;
                     int dy = drawY + py;
-                    if (clipRect is GdiRect cr && !cr.Contains(dx, dy)) continue;
-                    if (!IsPointVisible(dc, dx, dy)) continue;
+                    if (clipRect is GdiRect cr && !cr.Contains(dx, dy))
+                    {
+                        continue;
+                    }
+
+                    if (!IsPointVisible(dc, dx, dy))
+                    {
+                        continue;
+                    }
 
                     bool on = false;
                     if (px < chW)
@@ -114,10 +156,18 @@ public static partial class Gdi32
                         int srcX = px * 8 / chW;
                         on = (rowBits & (0x80 >> srcX)) != 0;
                         if (!on && bold && px > 0)
+                        {
                             on = (rowBits & (0x80 >> ((px - 1) * 8 / chW))) != 0;
+                        }
                     }
-                    if (on) dc.Surface.SetPixelBgra(dx, dy, fg);
-                    else if (opaque) dc.Surface.SetPixelBgra(dx, dy, bg);
+                    if (on)
+                    {
+                        dc.Surface.SetPixelBgra(dx, dy, fg);
+                    }
+                    else if (opaque)
+                    {
+                        dc.Surface.SetPixelBgra(dx, dy, bg);
+                    }
                 }
             }
             if (dc.S.Font.Underline != 0)
@@ -125,14 +175,18 @@ public static partial class Gdi32
                 int uy = drawY + Math.Min(chH - 1, (int)Math.Round(chH * 14.0 / 16.0));
                 for (int px = 0; px < adv; px++)
                     if ((clipRect == null || clipRect.Value.Contains(curX + px, uy)) && IsPointVisible(dc, curX + px, uy))
+                    {
                         dc.Surface.SetPixelBgra(curX + px, uy, fg);
+                    }
             }
             if (dc.S.Font.StrikeOut != 0)
             {
                 int sy = drawY + chH / 2;
                 for (int px = 0; px < adv; px++)
                     if ((clipRect == null || clipRect.Value.Contains(curX + px, sy)) && IsPointVisible(dc, curX + px, sy))
+                    {
                         dc.Surface.SetPixelBgra(curX + px, sy, fg);
+                    }
             }
             curX += adv;
         }
@@ -152,7 +206,11 @@ public static partial class Gdi32
     public static bool ExtTextOutA(uint hdc, int x, int y, uint options, uint pRect, uint pStr, uint c, uint pDx)
     {
         var dc = GetDc(hdc);
-        if (dc == null) return false;
+        if (dc == null)
+        {
+            return false;
+        }
+
         return DrawExtTextOut(dc, x, y, options, pRect, ReadText(pStr, (int)c, wide: false), pDx);
     }
 
@@ -160,7 +218,11 @@ public static partial class Gdi32
     public static bool ExtTextOutW(uint hdc, int x, int y, uint options, uint pRect, uint pStr, uint c, uint pDx)
     {
         var dc = GetDc(hdc);
-        if (dc == null) return false;
+        if (dc == null)
+        {
+            return false;
+        }
+
         return DrawExtTextOut(dc, x, y, options, pRect, ReadText(pStr, (int)c, wide: true), pDx);
     }
 
@@ -180,7 +242,11 @@ public static partial class Gdi32
     public static uint SetTextAlign(uint hdc, uint align)
     {
         var dc = GetDc(hdc);
-        if (dc == null) return HGDI_ERROR;
+        if (dc == null)
+        {
+            return HGDI_ERROR;
+        }
+
         uint prev = dc.S.TextAlign;
         dc.S.TextAlign = align;
         return prev;
@@ -190,7 +256,11 @@ public static partial class Gdi32
     public static int SetTextCharacterExtra(uint hdc, int extra)
     {
         var dc = GetDc(hdc);
-        if (dc == null) return unchecked((int)0x80000000);
+        if (dc == null)
+        {
+            return unchecked((int)0x80000000);
+        }
+
         int prev = dc.S.TextCharExtra;
         dc.S.TextCharExtra = extra;
         return prev;
@@ -200,7 +270,11 @@ public static partial class Gdi32
     public static bool SetTextJustification(uint hdc, int extra, int count)
     {
         var dc = GetDc(hdc);
-        if (dc == null) return false;
+        if (dc == null)
+        {
+            return false;
+        }
+
         dc.S.TextBreakExtra = extra;
         dc.S.TextBreakCount = count;
         return true;
@@ -210,7 +284,11 @@ public static partial class Gdi32
     public static bool TextOutA(uint hdc, int x, int y, uint pStr, int c)
     {
         var dc = GetDc(hdc);
-        if (dc == null) return false;
+        if (dc == null)
+        {
+            return false;
+        }
+
         return DrawExtTextOut(dc, x, y, 0, 0, ReadText(pStr, c, wide: false), 0);
     }
 
@@ -218,7 +296,11 @@ public static partial class Gdi32
     public static bool TextOutW(uint hdc, int x, int y, uint pStr, int c)
     {
         var dc = GetDc(hdc);
-        if (dc == null) return false;
+        if (dc == null)
+        {
+            return false;
+        }
+
         return DrawExtTextOut(dc, x, y, 0, 0, ReadText(pStr, c, wide: true), 0);
     }
 }

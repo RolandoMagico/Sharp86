@@ -17,7 +17,11 @@ public static partial class Oleaut32
     public static uint AllocBstr(byte[] bytes)
     {
         uint p = E.ProcessHeap.Alloc((uint)bytes.Length + 6);
-        if (p == 0) return 0;
+        if (p == 0)
+        {
+            return 0;
+        }
+
         M.Write32(p, (uint)bytes.Length);
         M.Write(p + 4, bytes);
         M.Write16(p + 4 + (uint)bytes.Length, 0);
@@ -28,18 +32,27 @@ public static partial class Oleaut32
 
     public static void FreeBstr(uint b)
     {
-        if (b != 0) E.ProcessHeap.Free(b - 4);
+        if (b != 0)
+        {
+            E.ProcessHeap.Free(b - 4);
+        }
     }
 
     public static string BstrText(uint b) => b == 0 ? "" : M.ReadUtf16(b, (int)(M.Read32(b - 4) / 2));
 
     static void Release(uint unk)
     {
-        if (unk != 0) E.CallGuest(M.Read32(M.Read32(unk) + 8), unk);
+        if (unk != 0)
+        {
+            E.CallGuest(M.Read32(M.Read32(unk) + 8), unk);
+        }
     }
     static void AddRef(uint unk)
     {
-        if (unk != 0) E.CallGuest(M.Read32(M.Read32(unk) + 4), unk);
+        if (unk != 0)
+        {
+            E.CallGuest(M.Read32(M.Read32(unk) + 4), unk);
+        }
     }
 
     public static uint Clear(uint v)
@@ -47,8 +60,14 @@ public static partial class Oleaut32
         ushort vt = M.Read16(v);
         if ((vt & VT_BYREF) == 0)
         {
-            if (vt == VT_BSTR) FreeBstr(M.Read32(v + 8));
-            else if (vt is VT_UNKNOWN or VT_DISPATCH) Release(M.Read32(v + 8));
+            if (vt == VT_BSTR)
+            {
+                FreeBstr(M.Read32(v + 8));
+            }
+            else if (vt is VT_UNKNOWN or VT_DISPATCH)
+            {
+                Release(M.Read32(v + 8));
+            }
         }
         M.Write16(v, VT_EMPTY);
         return S_OK;
@@ -56,13 +75,24 @@ public static partial class Oleaut32
 
     public static uint Copy(uint dst, uint src)
     {
-        if (dst == src) return S_OK;
+        if (dst == src)
+        {
+            return S_OK;
+        }
+
         var raw = M.ReadBytes(src, 16);
         Clear(dst);
         M.Write(dst, raw);
         ushort vt = M.Read16(src);
-        if (vt == VT_BSTR) M.Write32(dst + 8, M.Read32(src + 8) == 0 ? 0 : AllocBstr(BstrText(M.Read32(src + 8))));
-        else if (vt is VT_UNKNOWN or VT_DISPATCH) AddRef(M.Read32(src + 8));
+        if (vt == VT_BSTR)
+        {
+            M.Write32(dst + 8, M.Read32(src + 8) == 0 ? 0 : AllocBstr(BstrText(M.Read32(src + 8))));
+        }
+        else if (vt is VT_UNKNOWN or VT_DISPATCH)
+        {
+            AddRef(M.Read32(src + 8));
+        }
+
         return S_OK;
     }
 
@@ -70,7 +100,11 @@ public static partial class Oleaut32
     public static uint ChangeType(uint dst, uint src, ushort vt)
     {
         ushort from = M.Read16(src);
-        if (from == vt) return Copy(dst, src);
+        if (from == vt)
+        {
+            return Copy(dst, src);
+        }
+
         double d;
         string? s = null;
         switch (from)
@@ -91,10 +125,23 @@ public static partial class Oleaut32
                 s = BstrText(M.Read32(src + 8));
                 if (!double.TryParse(s, System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out d))
                 {
-                    if (vt != VT_BOOL) return vt == VT_BSTR ? Copy(dst, src) : DISP_E_TYPEMISMATCH;
-                    if (s.Equals("true", StringComparison.OrdinalIgnoreCase)) d = -1;
-                    else if (s.Equals("false", StringComparison.OrdinalIgnoreCase)) d = 0;
-                    else return DISP_E_TYPEMISMATCH;
+                    if (vt != VT_BOOL)
+                    {
+                        return vt == VT_BSTR ? Copy(dst, src) : DISP_E_TYPEMISMATCH;
+                    }
+
+                    if (s.Equals("true", StringComparison.OrdinalIgnoreCase))
+                    {
+                        d = -1;
+                    }
+                    else if (s.Equals("false", StringComparison.OrdinalIgnoreCase))
+                    {
+                        d = 0;
+                    }
+                    else
+                    {
+                        return DISP_E_TYPEMISMATCH;
+                    }
                 }
                 break;
             default: return DISP_E_TYPEMISMATCH;
@@ -105,12 +152,48 @@ public static partial class Oleaut32
         M.Fill(dst, 0, 16);
         switch (vt)
         {
-            case VT_I1: if (!Range(sbyte.MinValue, sbyte.MaxValue)) return DISP_E_OVERFLOW; M.Write8(dst + 8, (byte)l); break;
-            case VT_UI1: if (!Range(0, byte.MaxValue)) return DISP_E_OVERFLOW; M.Write8(dst + 8, (byte)l); break;
-            case VT_I2: if (!Range(short.MinValue, short.MaxValue)) return DISP_E_OVERFLOW; M.Write16(dst + 8, (ushort)l); break;
-            case VT_UI2: if (!Range(0, ushort.MaxValue)) return DISP_E_OVERFLOW; M.Write16(dst + 8, (ushort)l); break;
-            case VT_I4 or VT_INT: if (!Range(int.MinValue, int.MaxValue)) return DISP_E_OVERFLOW; M.Write32(dst + 8, (uint)l); break;
-            case VT_UI4 or VT_UINT: if (!Range(0, uint.MaxValue)) return DISP_E_OVERFLOW; M.Write32(dst + 8, (uint)l); break;
+            case VT_I1:
+                if (!Range(sbyte.MinValue, sbyte.MaxValue))
+                {
+                    return DISP_E_OVERFLOW;
+                }
+                M.Write8(dst + 8, (byte)l);
+                break;
+            case VT_UI1:
+                if (!Range(0, byte.MaxValue))
+                {
+                    return DISP_E_OVERFLOW;
+                }
+                M.Write8(dst + 8, (byte)l);
+                break;
+            case VT_I2:
+                if (!Range(short.MinValue, short.MaxValue))
+                {
+                    return DISP_E_OVERFLOW;
+                }
+                M.Write16(dst + 8, (ushort)l);
+                break;
+            case VT_UI2:
+                if (!Range(0, ushort.MaxValue))
+                {
+                    return DISP_E_OVERFLOW;
+                }
+                M.Write16(dst + 8, (ushort)l);
+                break;
+            case VT_I4 or VT_INT:
+                if (!Range(int.MinValue, int.MaxValue))
+                {
+                    return DISP_E_OVERFLOW;
+                }
+                M.Write32(dst + 8, (uint)l);
+                break;
+            case VT_UI4 or VT_UINT:
+                if (!Range(0, uint.MaxValue))
+                {
+                    return DISP_E_OVERFLOW;
+                }
+                M.Write32(dst + 8, (uint)l);
+                break;
             case VT_I8 or VT_UI8: M.Write64(dst + 8, (ulong)l); break;
             case VT_R4: M.Write32(dst + 8, (uint)BitConverter.SingleToInt32Bits((float)d)); break;
             case VT_R8: M.Write64(dst + 8, (ulong)BitConverter.DoubleToInt64Bits(d)); break;

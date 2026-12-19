@@ -10,9 +10,16 @@ public static partial class Kernel32
     // ------------------------------------------------------------------ INI files (GetPrivateProfileString & co.)
     public static string IniPath(string? file)
     {
-        if (string.IsNullOrEmpty(file)) file = "win.ini";
+        if (string.IsNullOrEmpty(file))
+        {
+            file = "win.ini";
+        }
+
         if (!file.Contains('\\') && !file.Contains('/'))
+        {
             file = @"C:\windows\" + file;
+        }
+
         return E.Paths.ToHost(file);
     }
 
@@ -20,7 +27,10 @@ public static partial class Kernel32
     {
         var result = new List<(string, List<(string, string)>)>();
         if (!File.Exists(path))
+        {
             return result;
+        }
+
         List<(string, string)>? cur = null;
         foreach (var raw in File.ReadAllLines(path, Emulator.Ansi))
         {
@@ -35,7 +45,10 @@ public static partial class Kernel32
                 int eq = line.IndexOf('=');
                 string v = line[(eq + 1)..].Trim();
                 if (v.Length >= 2 && v[0] == '"' && v[^1] == '"')
+                {
                     v = v[1..^1];
+                }
+
                 cur.Add((line[..eq].Trim(), v));
             }
         }
@@ -47,12 +60,21 @@ public static partial class Kernel32
     {
         var ini = ReadIni(IniPath(file));
         if (app == null)
+        {
             return string.Join("\0", ini.Select(s => s.section)) + (ini.Count > 0 ? "\0" : "");
+        }
+
         var sec = ini.FirstOrDefault(s => string.Equals(s.section, app, StringComparison.OrdinalIgnoreCase));
         if (sec.entries == null)
+        {
             return def;
+        }
+
         if (key == null)
+        {
             return string.Join("\0", sec.entries.Select(e => e.key)) + (sec.entries.Count > 0 ? "\0" : "");
+        }
+
         var hit = sec.entries.FirstOrDefault(e => string.Equals(e.key, key, StringComparison.OrdinalIgnoreCase));
         return hit.key != null ? hit.value : def;
     }
@@ -60,19 +82,31 @@ public static partial class Kernel32
     public static uint IniOut(string value, uint buf, uint size, bool wide, bool multi)
     {
         if (size == 0)
+        {
             return 0;
+        }
+
         int n = Math.Min(value.Length, (int)size - (multi ? 2 : 1));
         string s = value[..Math.Max(n, 0)];
         if (wide)
+        {
             M.WriteUtf16(buf, s);
+        }
         else
+        {
             E.WriteAnsiString(buf, s);
+        }
+
         if (multi)
         {
             if (wide)
+            {
                 M.Write16(buf + (uint)(s.Length + 1) * 2, 0);
+            }
             else
+            {
                 M.Write8(buf + (uint)s.Length + 1, 0);
+            }
         }
 
         return (uint)s.Length;
@@ -86,7 +120,9 @@ public static partial class Kernel32
         if (key == null)
         {
             if (idx >= 0)
+            {
                 ini.RemoveAt(idx);
+            }
         }
         else
         {
@@ -101,7 +137,9 @@ public static partial class Kernel32
             if (value == null)
             {
                 if (k >= 0)
+                {
                     entries.RemoveAt(k);
+                }
             }
             else if (k >= 0)
                 entries[k] = (key, value);
@@ -110,10 +148,10 @@ public static partial class Kernel32
         }
 
         var sb = new StringBuilder();
-        foreach (var(s, e)in ini)
+        foreach (var (s, e) in ini)
         {
             sb.Append('[').Append(s).Append("]\r\n");
-            foreach (var(k, v)in e)
+            foreach (var (k, v) in e)
                 sb.Append(k).Append('=').Append(v).Append("\r\n");
         }
 
@@ -168,10 +206,14 @@ public static partial class Kernel32
     {
         string section = A(app);
         var entries = new List<string>();
-        for (uint p = data; ; )
+        for (uint p = data; ;)
         {
             string line = A(p);
-            if (line.Length == 0) break;
+            if (line.Length == 0)
+            {
+                break;
+            }
+
             entries.Add(line);
             p += (uint)(line.Length + 1) * 1u;
         }
@@ -180,7 +222,10 @@ public static partial class Kernel32
         foreach (var e in entries)
         {
             int eq = e.IndexOf('=');
-            if (eq > 0) IniWrite(section, e[..eq], e[(eq + 1)..], ini);
+            if (eq > 0)
+            {
+                IniWrite(section, e[..eq], e[(eq + 1)..], ini);
+            }
         }
         return true;
     }
@@ -191,10 +236,14 @@ public static partial class Kernel32
     {
         string section = U(app);
         var entries = new List<string>();
-        for (uint p = data; ; )
+        for (uint p = data; ;)
         {
             string line = U(p);
-            if (line.Length == 0) break;
+            if (line.Length == 0)
+            {
+                break;
+            }
+
             entries.Add(line);
             p += (uint)(line.Length + 1) * 2u;
         }
@@ -203,7 +252,10 @@ public static partial class Kernel32
         foreach (var e in entries)
         {
             int eq = e.IndexOf('=');
-            if (eq > 0) IniWrite(section, e[..eq], e[(eq + 1)..], ini);
+            if (eq > 0)
+            {
+                IniWrite(section, e[..eq], e[(eq + 1)..], ini);
+            }
         }
         return true;
     }

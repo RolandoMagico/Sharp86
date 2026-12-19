@@ -42,7 +42,10 @@ public static partial class Msvcrt
     {
         E.RunAtExit();
         foreach (var t in OnExitTables.Keys.ToList())
+        {
             _execute_onexit_table(t);
+        }
+
         fflush(0);
         throw new ProcessExitException(code);
     }
@@ -62,9 +65,15 @@ public static partial class Msvcrt
         }
 
         if (h == 1)
+        {
             return 0; // SIG_IGN
+        }
+
         if (sig == 22)
+        {
             abort();
+        }
+
         throw new ProcessExitException(3);
     }
 
@@ -80,22 +89,33 @@ public static partial class Msvcrt
     public static int system(uint cmd)
     {
         if (cmd == 0)
+        {
             return 1;
+        }
+
         string c = A(cmd).Trim();
         E.Console.Flush();
         switch (c.ToLowerInvariant())
         {
             case "cls":
                 if (!Console.IsOutputRedirected)
+                {
                     E.Console.WriteText(false, "\u001b[2J\u001b[H");
+                }
+
                 return 0;
             case "pause":
                 E.Console.WriteText(false, "Press any key to continue . . . ");
                 E.Console.Flush();
                 if (!Console.IsInputRedirected)
+                {
                     Console.ReadKey(true);
+                }
                 else
+                {
                     Console.In.Read();
+                }
+
                 E.Console.WriteText(false, "\n");
                 return 0;
         }
@@ -107,7 +127,10 @@ public static partial class Msvcrt
         }
 
         if (c.StartsWith("title ", StringComparison.OrdinalIgnoreCase) || c.StartsWith("color ", StringComparison.OrdinalIgnoreCase) || c.StartsWith("chcp", StringComparison.OrdinalIgnoreCase))
+        {
             return 0;
+        }
+
         E.Log($"sharp86: system(\"{c}\") – Windows commands are not executed.");
         SetErrno(2);
         return -1;
@@ -125,7 +148,10 @@ public static partial class Msvcrt
     {
         E.RunAtExit();
         foreach (var t in OnExitTables.Keys.ToList())
+        {
             _execute_onexit_table(t);
+        }
+
         fflush(0);
     }
 
@@ -149,9 +175,15 @@ public static partial class Msvcrt
     public static int _execute_onexit_table(uint t)
     {
         if (!OnExitTables.Remove(t, out var l))
+        {
             return 0;
+        }
+
         for (int i = l.Count - 1; i >= 0; i--)
+        {
             E.CallGuest(l[i]);
+        }
+
         return 0;
     }
 
@@ -197,7 +229,10 @@ public static partial class Msvcrt
     public static int _register_onexit_function(uint t, uint fn)
     {
         if (!OnExitTables.TryGetValue(t, out var l))
+        {
             OnExitTables[t] = l = [];
+        }
+
         l.Add(fn);
         return 0;
     }

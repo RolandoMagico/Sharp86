@@ -18,25 +18,55 @@ public static partial class Kernel32
     {
         ushort f = 0;
         if (char.IsUpper(c))
+        {
             f |= 1;
+        }
+
         if (char.IsLower(c))
+        {
             f |= 2;
+        }
+
         if (char.IsDigit(c) && c < 128)
+        {
             f |= 4;
+        }
+
         if (char.IsWhiteSpace(c))
+        {
             f |= 8;
+        }
+
         if (char.IsPunctuation(c) || char.IsSymbol(c))
+        {
             f |= 0x10;
+        }
+
         if (char.IsControl(c))
+        {
             f |= 0x20;
+        }
+
         if (c == ' ' || c == '\t')
+        {
             f |= 0x40;
+        }
+
         if (char.IsAsciiHexDigit(c))
+        {
             f |= 0x80;
+        }
+
         if (char.IsLetter(c))
+        {
             f |= 0x100;
+        }
+
         if (c != 0 || true)
+        {
             f |= 0x200;
+        }
+
         return f;
     }
 
@@ -48,14 +78,20 @@ public static partial class Kernel32
         {
             var key = Encoding.BigEndianUnicode.GetBytes(s.ToUpperInvariant().TrimEnd('\0')).Concat(new byte[] { 0 }).ToArray();
             if (dstLen == 0)
+            {
                 return key.Length;
+            }
+
             M.Write(dst, key.AsSpan(0, Math.Min(key.Length, dstLen)));
             return key.Length;
         }
 
         string r = MapString(flags, s);
         if (dstLen == 0)
+        {
             return r.Length;
+        }
+
         if (r.Length > dstLen)
         {
             E.LastError = ERROR_INSUFFICIENT_BUFFER;
@@ -128,7 +164,10 @@ public static partial class Kernel32
     {
         string s = len < 0 ? A(src) + "\0" : Emulator.Ansi.GetString(M.ReadBytes(src, len));
         for (int i = 0; i < s.Length; i++)
+        {
             M.Write16(dst + (uint)i * 2, type == 1 ? CType1(s[i]) : (ushort)0);
+        }
+
         return true;
     }
 
@@ -143,7 +182,10 @@ public static partial class Kernel32
     {
         string s = len < 0 ? M.ReadUtf16(src) + "\0" : M.ReadUtf16(src, len).PadRight(len, '\0');
         for (int i = 0; i < s.Length; i++)
+        {
             M.Write16(dst + (uint)i * 2, type == 1 ? CType1(s[i]) : (ushort)0);
+        }
+
         return true;
     }
 
@@ -162,7 +204,10 @@ public static partial class Kernel32
         string s = len < 0 ? A(src) + "\0" : Emulator.Ansi.GetString(M.ReadBytes(src, len));
         var b = Emulator.Ansi.GetBytes(MapString(flags, s));
         if (dstLen == 0)
+        {
             return b.Length;
+        }
+
         if (b.Length > dstLen)
         {
             E.LastError = ERROR_INSUFFICIENT_BUFFER;
@@ -216,7 +261,10 @@ public static partial class Kernel32
     public static uint lstrcpynA(uint d, uint s, int n)
     {
         if (n <= 0)
+        {
             return d;
+        }
+
         int len = Math.Min(M.StrLen(s), n - 1);
         M.Write(d, M.ReadBytes(s, len));
         M.Write8(d + (uint)len, 0);
@@ -227,10 +275,16 @@ public static partial class Kernel32
     public static uint lstrcpynW(uint d, uint s, int n)
     {
         if (n <= 0)
+        {
             return d;
+        }
+
         string str = U(s);
         if (str.Length > n - 1)
+        {
             str = str[..(n - 1)];
+        }
+
         M.WriteUtf16(d, str);
         return d;
     }
@@ -262,7 +316,10 @@ public static partial class Kernel32
             bytes = M.ReadBytes(src, srcLen);
         string s = CpEncoding(cp).GetString(bytes);
         if (dstLen == 0)
+        {
             return s.Length;
+        }
+
         if (s.Length > dstLen)
         {
             E.LastError = ERROR_INSUFFICIENT_BUFFER;
@@ -291,9 +348,15 @@ public static partial class Kernel32
         }
 
         if (usedDef != 0)
+        {
             M.Write32(usedDef, used ? 1u : 0u);
+        }
+
         if (dstLen == 0)
+        {
             return bytes.Length;
+        }
+
         if (bytes.Length > dstLen)
         {
             E.LastError = ERROR_INSUFFICIENT_BUFFER;

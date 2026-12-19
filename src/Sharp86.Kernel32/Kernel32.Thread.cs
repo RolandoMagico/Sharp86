@@ -26,7 +26,10 @@ public static partial class Kernel32
         };
         uint h = E.Handles.Add(t);
         if (pId != 0)
+        {
             M.Write32(pId, t.Id);
+        }
+
         E.State["thread:" + h] = (start, param);
         if ((flags & 4) != 0)
         {
@@ -47,9 +50,12 @@ public static partial class Kernel32
     public static void RunThread(uint h)
     {
         var t = (ThreadObject)E.Handles.Get(h)!;
-        var(start, param) = ((uint, uint))E.State["thread:" + h];
+        var (start, param) = ((uint, uint))E.State["thread:" + h];
         if (E.Options.Trace)
+        {
             E.Log($"[thread] thread 0x{t.Id:X} is executed sequentially (start 0x{start:X8})");
+        }
+
         uint stack = E.Space.Allocate(0, 0x40000, true, 0x04, AddressSpace.MEM_PRIVATE, "thread-stack");
         var saved = (uint[])CPU.R.Clone();
         uint savedEip = CPU.Eip;
@@ -83,7 +89,10 @@ public static partial class Kernel32
     public static void ExitThread(uint code)
     {
         if (_threadDepth > 0)
+        {
             throw new ThreadExit(code);
+        }
+
         throw new ProcessExitException((int)code);
     }
 
@@ -108,7 +117,10 @@ public static partial class Kernel32
     public static bool FlsSetValue(uint i, uint v)
     {
         if (i >= Fls.Count)
+        {
             return FailB(ERROR_INVALID_PARAMETER);
+        }
+
         Fls[(int)i] = v;
         return true;
     }
@@ -122,7 +134,7 @@ public static partial class Kernel32
     [Export]
     public static bool GetExitCodeThread(uint h, uint p)
     {
-        if (E.Handles.Get(h)is not ThreadObject t)
+        if (E.Handles.Get(h) is not ThreadObject t)
         {
             M.Write32(p, 259);
             return h == 0xFFFFFFFE;
@@ -180,7 +192,10 @@ public static partial class Kernel32
     public static bool SetThreadErrorMode(uint mode, uint old)
     {
         if (old != 0)
+        {
             M.Write32(old, 0);
+        }
+
         return true;
     }
 
@@ -231,7 +246,10 @@ public static partial class Kernel32
     public static bool TlsFree(uint i)
     {
         if (i < 64)
+        {
             TlsUsed[i] = false;
+        }
+
         return i < 64;
     }
 
@@ -239,7 +257,10 @@ public static partial class Kernel32
     public static uint TlsGetValue(uint i)
     {
         if (i >= 64)
+        {
             return Fail(ERROR_INVALID_PARAMETER);
+        }
+
         E.LastError = 0;
         return M.Read32(E.TebAddr + TlsSlots + i * 4);
     }
@@ -248,7 +269,10 @@ public static partial class Kernel32
     public static bool TlsSetValue(uint i, uint v)
     {
         if (i >= 64)
+        {
             return FailB(ERROR_INVALID_PARAMETER);
+        }
+
         M.Write32(E.TebAddr + TlsSlots + i * 4, v);
         return true;
     }

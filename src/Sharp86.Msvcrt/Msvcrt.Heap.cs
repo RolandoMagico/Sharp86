@@ -14,7 +14,9 @@ public static partial class Msvcrt
     public static void free(uint p)
     {
         if (p != 0 && !E.ProcessHeap.Free(p))
+        {
             Kernel32.OwnerHeap(p)?.Free(p);
+        }
     }
 
     [Export]
@@ -22,7 +24,10 @@ public static partial class Msvcrt
     {
         uint p = E.ProcessHeap.Alloc(size);
         if (p == 0)
+        {
             SetErrno(12);
+        }
+
         return p;
     }
 
@@ -42,17 +47,25 @@ public static partial class Msvcrt
     public static void _aligned_free(uint p)
     {
         if (p != 0)
+        {
             E.ProcessHeap.Free(M.Read32(p - 4));
+        }
     }
 
     [Export]
     public static uint _aligned_malloc(uint size, uint align)
     {
         if (align < 4)
+        {
             align = 4;
+        }
+
         uint raw = E.ProcessHeap.Alloc(size + align + 4);
         if (raw == 0)
+        {
             return 0;
+        }
+
         uint p = (raw + 4 + align - 1) & ~(align - 1);
         M.Write32(p - 4, raw);
         return p;
@@ -65,7 +78,10 @@ public static partial class Msvcrt
     public static uint _aligned_realloc(uint p, uint size, uint align)
     {
         if (p == 0)
+        {
             return _aligned_malloc(size, align);
+        }
+
         uint n = _aligned_malloc(size, align);
         uint raw = M.Read32(p - 4);
         uint old = E.ProcessHeap.Size(raw) - (p - raw);

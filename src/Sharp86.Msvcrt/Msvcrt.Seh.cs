@@ -29,7 +29,10 @@ public static partial class Msvcrt
                 {
                     int result = (int)CallWithFrame(filter, framePtr);
                     if (result < 0)
+                    {
                         return ContinueExecution; // EXCEPTION_CONTINUE_EXECUTION
+                    }
+
                     if (result > 0) // EXCEPTION_EXECUTE_HANDLER
                     {
                         E.Unwind(frame, rec);
@@ -68,7 +71,7 @@ public static partial class Msvcrt
         }
     }
 
-    public 
+    public
     /// <summary>Runs the __finally blocks down to the target level.</summary>
     static void LocalUnwind(uint frame, uint targetLevel, uint records, uint framePtr)
     {
@@ -77,11 +80,16 @@ public static partial class Msvcrt
         {
             uint level = M.Read32(frame + 12);
             if (level == targetLevel || level == 0xFFFFFFFF || level == 0xFFFFFFFE)
+            {
                 break;
+            }
+
             uint entry = records + level * 12;
             M.Write32(frame + 12, M.Read32(entry));
             if (M.Read32(entry + 4) == 0)
+            {
                 CallWithFrame(M.Read32(entry + 8), framePtr); // __finally
+            }
         }
     }
 
@@ -98,7 +106,10 @@ public static partial class Msvcrt
         CPU.Eip = M.Read32(buf + 20);
         uint reg = M.Read32(buf + 24);
         if (reg != 0)
+        {
             M.Write32(E.TebAddr, reg);
+        }
+
         CPU.R[X86Cpu.EAX] = val == 0 ? 1u : (uint)val;
         c.ControlTransferred = true;
     }

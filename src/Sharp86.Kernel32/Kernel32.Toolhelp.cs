@@ -28,7 +28,11 @@ public static partial class Kernel32
             s.Processes.Add((Explorer, 0, "explorer.exe", 1));
             s.Processes.Add((E.ProcessId, Explorer, Path.GetFileName(E.MainModule.HostPath), 1));
         }
-        if ((flags & TH32CS_SNAPTHREAD) != 0) s.Threads.Add((E.ThreadId, E.ProcessId));
+        if ((flags & TH32CS_SNAPTHREAD) != 0)
+        {
+            s.Threads.Add((E.ThreadId, E.ProcessId));
+        }
+
         if ((flags & (TH32CS_SNAPMODULE | TH32CS_SNAPMODULE32)) != 0 && (pid == 0 || pid == E.ProcessId))
             foreach (var m in E.Modules)
             {
@@ -41,9 +45,21 @@ public static partial class Kernel32
     /// <summary>Fills a PROCESSENTRY32(W) with the next process.</summary>
     public static bool NextProcess(uint h, uint pe, bool first, bool wide)
     {
-        if (E.Handles.Get(h) is not Snapshot s) return FailB(ERROR_INVALID_HANDLE);
-        if (first) s.ProcessIndex = 0;
-        if (s.ProcessIndex >= s.Processes.Count) return FailB(ERROR_NO_MORE_FILES);
+        if (E.Handles.Get(h) is not Snapshot s)
+        {
+            return FailB(ERROR_INVALID_HANDLE);
+        }
+
+        if (first)
+        {
+            s.ProcessIndex = 0;
+        }
+
+        if (s.ProcessIndex >= s.Processes.Count)
+        {
+            return FailB(ERROR_NO_MORE_FILES);
+        }
+
         var (pid, parent, exe, threads) = s.Processes[s.ProcessIndex++];
         uint size = M.Read32(pe);
         // dwSize, cntUsage, th32ProcessID, th32DefaultHeapID, th32ModuleID, cntThreads, th32ParentProcessID, pcPriClassBase, dwFlags, szExeFile[260]
@@ -52,16 +68,36 @@ public static partial class Kernel32
         M.Write32(pe + 20, (uint)threads);
         M.Write32(pe + 24, parent);
         M.Write32(pe + 28, 8);
-        if (wide) M.WriteUtf16(pe + 36, exe); else E.WriteAnsiString(pe + 36, exe);
+        if (wide)
+        {
+            M.WriteUtf16(pe + 36, exe);
+        }
+        else
+        {
+            E.WriteAnsiString(pe + 36, exe);
+        }
+
         return true;
     }
 
     /// <summary>Fills a MODULEENTRY32(W) with the next module.</summary>
     public static bool NextModule(uint h, uint me, bool first, bool wide)
     {
-        if (E.Handles.Get(h) is not Snapshot s) return FailB(ERROR_INVALID_HANDLE);
-        if (first) s.ModuleIndex = 0;
-        if (s.ModuleIndex >= s.Modules.Count) return FailB(ERROR_NO_MORE_FILES);
+        if (E.Handles.Get(h) is not Snapshot s)
+        {
+            return FailB(ERROR_INVALID_HANDLE);
+        }
+
+        if (first)
+        {
+            s.ModuleIndex = 0;
+        }
+
+        if (s.ModuleIndex >= s.Modules.Count)
+        {
+            return FailB(ERROR_NO_MORE_FILES);
+        }
+
         var (name, path, baseAddr, size) = s.Modules[s.ModuleIndex++];
         uint cs = wide ? 2u : 1u;
         // dwSize, th32ModuleID, th32ProcessID, GlblcntUsage, ProccntUsage, modBaseAddr, modBaseSize, hModule, szModule[256], szExePath[260]
@@ -89,9 +125,21 @@ public static partial class Kernel32
     /// <summary>Fills a THREADENTRY32 with the next thread.</summary>
     public static bool NextThread(uint h, uint te, bool first)
     {
-        if (E.Handles.Get(h) is not Snapshot s) return FailB(ERROR_INVALID_HANDLE);
-        if (first) s.ThreadIndex = 0;
-        if (s.ThreadIndex >= s.Threads.Count) return FailB(ERROR_NO_MORE_FILES);
+        if (E.Handles.Get(h) is not Snapshot s)
+        {
+            return FailB(ERROR_INVALID_HANDLE);
+        }
+
+        if (first)
+        {
+            s.ThreadIndex = 0;
+        }
+
+        if (s.ThreadIndex >= s.Threads.Count)
+        {
+            return FailB(ERROR_NO_MORE_FILES);
+        }
+
         var (tid, pid) = s.Threads[s.ThreadIndex++];
         // dwSize, cntUsage, th32ThreadID, th32OwnerProcessID, tpBasePri, tpDeltaPri, dwFlags
         M.Fill(te + 4, 0, 24);

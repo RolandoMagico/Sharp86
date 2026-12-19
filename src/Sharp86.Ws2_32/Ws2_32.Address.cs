@@ -30,11 +30,23 @@ public static partial class Ws2_32
     /// <summary>Reads a sockaddr_in/sockaddr_in6; null for other families or a too small length.</summary>
     public static (IPAddress ip, int port)? ReadSockaddr(uint p, uint len)
     {
-        if (p == 0 || len < 16) return null;
+        if (p == 0 || len < 16)
+        {
+            return null;
+        }
+
         ushort family = M.Read16(p);
         int port = (ushort)IPAddress.NetworkToHostOrder((short)M.Read16(p + 2));
-        if (family == AF_INET) return (new IPAddress(M.ReadBytes(p + 4, 4)), port);
-        if (family == AF_INET6 && len >= 24) return (new IPAddress(M.ReadBytes(p + 8, 16), len >= 28 ? M.Read32(p + 24) : 0), port);
+        if (family == AF_INET)
+        {
+            return (new IPAddress(M.ReadBytes(p + 4, 4)), port);
+        }
+
+        if (family == AF_INET6 && len >= 24)
+        {
+            return (new IPAddress(M.ReadBytes(p + 8, 16), len >= 28 ? M.Read32(p + 24) : 0), port);
+        }
+
         return null;
     }
 
@@ -43,7 +55,11 @@ public static partial class Ws2_32
     {
         bool v6 = ip.AddressFamily == AddressFamily.InterNetworkV6;
         string a = ip.ToString();
-        if (port == 0) return a;
+        if (port == 0)
+        {
+            return a;
+        }
+
         return v6 ? $"[{a}]:{port}" : $"{a}:{port}";
     }
 
@@ -56,22 +72,44 @@ public static partial class Ws2_32
         if (s.StartsWith('['))
         {
             int close = s.IndexOf(']');
-            if (close < 0) return null;
+            if (close < 0)
+            {
+                return null;
+            }
+
             host = s[1..close];
             if (close + 1 < s.Length)
             {
-                if (s[close + 1] != ':' || !int.TryParse(s[(close + 2)..], out port)) return null;
+                if (s[close + 1] != ':' || !int.TryParse(s[(close + 2)..], out port))
+                {
+                    return null;
+                }
             }
         }
         else if (s.Count(c => c == ':') == 1)
         {
             int colon = s.IndexOf(':');
             host = s[..colon];
-            if (!int.TryParse(s[(colon + 1)..], out port)) return null;
+            if (!int.TryParse(s[(colon + 1)..], out port))
+            {
+                return null;
+            }
         }
-        if (port is < 0 or > 65535 || !IPAddress.TryParse(host, out var ip)) return null;
-        if (family != AF_UNSPEC && FamilyOf(ip) != family) return null;
-        if (ip.AddressFamily == AddressFamily.InterNetwork && host.Count(c => c == '.') != 3) return null;
+        if (port is < 0 or > 65535 || !IPAddress.TryParse(host, out var ip))
+        {
+            return null;
+        }
+
+        if (family != AF_UNSPEC && FamilyOf(ip) != family)
+        {
+            return null;
+        }
+
+        if (ip.AddressFamily == AddressFamily.InterNetwork && host.Count(c => c == '.') != 3)
+        {
+            return null;
+        }
+
         return (ip, port);
     }
 
@@ -83,8 +121,16 @@ public static partial class Ws2_32
             E.LastError = WSAEAFNOSUPPORT;
             return -1;
         }
-        if (!IPAddress.TryParse(text, out var ip) || FamilyOf(ip) != family) return 0;
-        if (family == AF_INET && (text.Count(c => c == '.') != 3 || text.Split('.').Any(p => p.Length == 0 || p.Length > 3 || !p.All(char.IsAsciiDigit)))) return 0;
+        if (!IPAddress.TryParse(text, out var ip) || FamilyOf(ip) != family)
+        {
+            return 0;
+        }
+
+        if (family == AF_INET && (text.Count(c => c == '.') != 3 || text.Split('.').Any(p => p.Length == 0 || p.Length > 3 || !p.All(char.IsAsciiDigit))))
+        {
+            return 0;
+        }
+
         M.Write(dst, ip.GetAddressBytes());
         return 1;
     }
@@ -92,8 +138,16 @@ public static partial class Ws2_32
     /// <summary>inet_ntop: the text form of an IPv4/IPv6 address, or null.</summary>
     public static string? NtopCore(int family, uint src)
     {
-        if (family == AF_INET) return new IPAddress(M.ReadBytes(src, 4)).ToString();
-        if (family == AF_INET6) return new IPAddress(M.ReadBytes(src, 16)).ToString();
+        if (family == AF_INET)
+        {
+            return new IPAddress(M.ReadBytes(src, 4)).ToString();
+        }
+
+        if (family == AF_INET6)
+        {
+            return new IPAddress(M.ReadBytes(src, 16)).ToString();
+        }
+
         E.LastError = WSAEAFNOSUPPORT;
         return null;
     }
@@ -102,14 +156,26 @@ public static partial class Ws2_32
     public static uint? ParseIPv4(string s)
     {
         s = s.Trim();
-        if (s.Length == 0) return null;
+        if (s.Length == 0)
+        {
+            return null;
+        }
+
         var parts = s.Split('.');
-        if (parts.Length > 4) return null;
+        if (parts.Length > 4)
+        {
+            return null;
+        }
+
         var values = new ulong[parts.Length];
         for (int i = 0; i < parts.Length; i++)
         {
             string p = parts[i];
-            if (p.Length == 0) return null;
+            if (p.Length == 0)
+            {
+                return null;
+            }
+
             try
             {
                 values[i] = p.StartsWith("0x", StringComparison.OrdinalIgnoreCase) ? Convert.ToUInt64(p[2..], 16)
@@ -127,8 +193,19 @@ public static partial class Ws2_32
             3 => values[0] << 24 | values[1] << 16 | values[2],
             _ => values[0] << 24 | values[1] << 16 | values[2] << 8 | values[3],
         };
-        for (int i = 0; i < parts.Length - 1; i++) if (values[i] > 255) return null;
-        if (host > uint.MaxValue) return null;
+        for (int i = 0; i < parts.Length - 1; i++)
+        {
+            if (values[i] > 255)
+            {
+                return null;
+            }
+        }
+
+        if (host > uint.MaxValue)
+        {
+            return null;
+        }
+
         return System.Buffers.Binary.BinaryPrimitives.ReverseEndianness((uint)host);
     }
 
@@ -147,8 +224,16 @@ public static partial class Ws2_32
     public static uint InetNtopW(int family, uint src, uint buffer, uint size)
     {
         string? s = NtopCore(family, src);
-        if (s == null) return 0;
-        if (buffer == 0 || size < s.Length + 1) return FailNull(WSAEINVAL);
+        if (s == null)
+        {
+            return 0;
+        }
+
+        if (buffer == 0 || size < s.Length + 1)
+        {
+            return FailNull(WSAEINVAL);
+        }
+
         M.WriteUtf16(buffer, s);
         return buffer;
     }
@@ -176,8 +261,16 @@ public static partial class Ws2_32
     public static uint inet_ntop(int family, uint src, uint buffer, uint size)
     {
         string? s = NtopCore(family, src);
-        if (s == null) return 0;
-        if (buffer == 0 || size < s.Length + 1) return FailNull(WSAEINVAL);
+        if (s == null)
+        {
+            return 0;
+        }
+
+        if (buffer == 0 || size < s.Length + 1)
+        {
+            return FailNull(WSAEINVAL);
+        }
+
         E.WriteAnsiString(buffer, s);
         return buffer;
     }
@@ -199,7 +292,11 @@ public static partial class Ws2_32
     public static int WSAAddressToStringA(uint addr, uint addrLength, uint protocolInfo, uint output, uint pLength)
     {
         var parsed = ReadSockaddr(addr, addrLength);
-        if (parsed == null || pLength == 0) return SocketError(WSAEINVAL);
+        if (parsed == null || pLength == 0)
+        {
+            return SocketError(WSAEINVAL);
+        }
+
         string s = AddressToString(parsed.Value.ip, parsed.Value.port);
         if (output == 0 || M.Read32(pLength) < s.Length + 1)
         {
@@ -216,7 +313,11 @@ public static partial class Ws2_32
     public static int WSAAddressToStringW(uint addr, uint addrLength, uint protocolInfo, uint output, uint pLength)
     {
         var parsed = ReadSockaddr(addr, addrLength);
-        if (parsed == null || pLength == 0) return SocketError(WSAEINVAL);
+        if (parsed == null || pLength == 0)
+        {
+            return SocketError(WSAEINVAL);
+        }
+
         string s = AddressToString(parsed.Value.ip, parsed.Value.port);
         if (output == 0 || M.Read32(pLength) < s.Length + 1)
         {
@@ -248,9 +349,17 @@ public static partial class Ws2_32
     [Export]
     public static int WSAStringToAddressA(uint text, int family, uint protocolInfo, uint addr, uint pLength)
     {
-        if (text == 0 || addr == 0 || pLength == 0) return SocketError(WSAEFAULT);
+        if (text == 0 || addr == 0 || pLength == 0)
+        {
+            return SocketError(WSAEFAULT);
+        }
+
         var parsed = ParseAddressString(A(text), family);
-        if (parsed == null) return SocketError(WSAEINVAL);
+        if (parsed == null)
+        {
+            return SocketError(WSAEINVAL);
+        }
+
         uint need = FamilyOf(parsed.Value.ip) == AF_INET6 ? 28u : 16u;
         if (M.Read32(pLength) < need)
         {
@@ -265,9 +374,17 @@ public static partial class Ws2_32
     [Export]
     public static int WSAStringToAddressW(uint text, int family, uint protocolInfo, uint addr, uint pLength)
     {
-        if (text == 0 || addr == 0 || pLength == 0) return SocketError(WSAEFAULT);
+        if (text == 0 || addr == 0 || pLength == 0)
+        {
+            return SocketError(WSAEFAULT);
+        }
+
         var parsed = ParseAddressString(U(text), family);
-        if (parsed == null) return SocketError(WSAEINVAL);
+        if (parsed == null)
+        {
+            return SocketError(WSAEINVAL);
+        }
+
         uint need = FamilyOf(parsed.Value.ip) == AF_INET6 ? 28u : 16u;
         if (M.Read32(pLength) < need)
         {

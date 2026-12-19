@@ -55,7 +55,11 @@ public static partial class Ws2_32
     [Export, Ordinal(116)]
     public static int WSACleanup()
     {
-        if (StartupCount == 0) return SocketError(WSANOTINITIALISED);
+        if (StartupCount == 0)
+        {
+            return SocketError(WSANOTINITIALISED);
+        }
+
         StartupCount--;
         return 0;
     }
@@ -81,7 +85,11 @@ public static partial class Ws2_32
     public static int WSAStartup(uint versionRequested, uint data)
     {
         byte major = (byte)versionRequested, minor = (byte)(versionRequested >> 8);
-        if (major < 1 || (major == 1 && minor < 1)) return (int)WSAVERNOTSUPPORTED;
+        if (major < 1 || (major == 1 && minor < 1))
+        {
+            return (int)WSAVERNOTSUPPORTED;
+        }
+
         ushort version = major > 2 || (major == 2 && minor > 2) ? (ushort)0x0202 : (ushort)versionRequested;
         if (data != 0)
         {
@@ -108,7 +116,14 @@ public static partial class Ws2_32
     {
         // fd_set: u_int fd_count; SOCKET fd_array[]
         uint count = M.Read32(set);
-        for (uint i = 0; i < Math.Min(count, 1024u); i++) if (M.Read32(set + 4 + i * 4) == s) return 1;
+        for (uint i = 0; i < Math.Min(count, 1024u); i++)
+        {
+            if (M.Read32(set + 4 + i * 4) == s)
+            {
+                return 1;
+            }
+        }
+
         return 0;
     }
 }

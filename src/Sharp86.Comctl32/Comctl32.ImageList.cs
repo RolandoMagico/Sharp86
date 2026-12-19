@@ -53,9 +53,21 @@ public static partial class Comctl32
     public static bool ImageList_GetIconSize(uint h, uint pcx, uint pcy)
     {
         var l = List(h);
-        if (l == null) return false;
-        if (pcx != 0) M.Write32(pcx, (uint)l.Cx);
-        if (pcy != 0) M.Write32(pcy, (uint)l.Cy);
+        if (l == null)
+        {
+            return false;
+        }
+
+        if (pcx != 0)
+        {
+            M.Write32(pcx, (uint)l.Cx);
+        }
+
+        if (pcy != 0)
+        {
+            M.Write32(pcy, (uint)l.Cy);
+        }
+
         return true;
     }
 
@@ -84,8 +96,24 @@ public static partial class Comctl32
     public static bool ImageList_Remove(uint h, int index)
     {
         var l = List(h);
-        if (l == null) return false;
-        if (index < 0) l.Count = 0; else if (index < l.Count) l.Count--; else return false;
+        if (l == null)
+        {
+            return false;
+        }
+
+        if (index < 0)
+        {
+            l.Count = 0;
+        }
+        else if (index < l.Count)
+        {
+            l.Count--;
+        }
+        else
+        {
+            return false;
+        }
+
         return true;
     }
 
@@ -94,8 +122,16 @@ public static partial class Comctl32
     public static int ImageList_ReplaceIcon(uint h, int index, uint icon)
     {
         var l = List(h);
-        if (l == null) return -1;
-        if (index < 0) return l.Count++;
+        if (l == null)
+        {
+            return -1;
+        }
+
+        if (index < 0)
+        {
+            return l.Count++;
+        }
+
         return index < l.Count ? index : -1;
     }
 
@@ -104,7 +140,11 @@ public static partial class Comctl32
     public static uint ImageList_SetBkColor(uint h, uint color)
     {
         var l = List(h);
-        if (l == null) return 0xFFFFFFFF;
+        if (l == null)
+        {
+            return 0xFFFFFFFF;
+        }
+
         uint old = l.BkColor;
         l.BkColor = color;
         return old;
@@ -115,7 +155,11 @@ public static partial class Comctl32
     public static bool ImageList_SetIconSize(uint h, int cx, int cy)
     {
         var l = List(h);
-        if (l == null) return false;
+        if (l == null)
+        {
+            return false;
+        }
+
         l.Cx = cx;
         l.Cy = cy;
         l.Count = 0;

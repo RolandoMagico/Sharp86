@@ -153,7 +153,10 @@ public static partial class User32
             DefDlgW = E.Api.Resolve("user32.dll", "DefDlgProcW", false);
             ControlProc = E.Api.Resolve(PseudoDll, "ControlWindowProc", false);
             foreach (var name in new[] { "BUTTON", "EDIT", "STATIC", "LISTBOX", "COMBOBOX", "SCROLLBAR", "MDICLIENT", "ComboLBox" })
+            {
                 Classes[name] = new WndClass { Name = name, Atom = NextAtom++, WndProc = ControlProc, Wide = true, System = true, Style = CS_PARENTDC, Cursor = 1 };
+            }
+
             Classes["#32770"] = new WndClass { Name = "#32770", Atom = 0x8002, WndProc = DefDlgW, Wide = true, System = true, WndExtra = 30, Background = 16 };
         }
     }
@@ -165,21 +168,32 @@ public static partial class User32
     {
         get
         {
-            if (!E.State.TryGetValue("user32.ui", out var s)) E.State["user32.ui"] = s = new UiState();
+            if (!E.State.TryGetValue("user32.ui", out var s))
+            {
+                E.State["user32.ui"] = s = new UiState();
+            }
+
             return (UiState)s;
         }
     }
 
     public static void Trace(string message)
     {
-        if (E.Options.Trace) E.Log("[user32] " + message);
+        if (E.Options.Trace)
+        {
+            E.Log("[user32] " + message);
+        }
     }
 
     /// <summary>Registers a system window class served by the built-in control procedure (e.g. comctl32's controls).</summary>
     public static void RegisterSystemClass(string name)
     {
         var ui = Ui;
-        if (ui.Classes.ContainsKey(name)) return;
+        if (ui.Classes.ContainsKey(name))
+        {
+            return;
+        }
+
         ui.Classes[name] = new WndClass { Name = name, Atom = ui.NextAtom++, WndProc = ui.ControlProc, Wide = true, System = true, Style = CS_PARENTDC, Cursor = 1 };
     }
 

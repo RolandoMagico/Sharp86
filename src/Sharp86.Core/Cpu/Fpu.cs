@@ -41,18 +41,45 @@ public sealed partial class X86Cpu
     void SetCC(bool c0, bool c1, bool c2, bool c3)
     {
         _fswFlags = (ushort)(_fswFlags & ~(C0 | C1 | C2 | C3));
-        if (c0) _fswFlags |= C0;
-        if (c1) _fswFlags |= C1;
-        if (c2) _fswFlags |= C2;
-        if (c3) _fswFlags |= C3;
+        if (c0)
+        {
+            _fswFlags |= C0;
+        }
+
+        if (c1)
+        {
+            _fswFlags |= C1;
+        }
+
+        if (c2)
+        {
+            _fswFlags |= C2;
+        }
+
+        if (c3)
+        {
+            _fswFlags |= C3;
+        }
     }
 
     void FCompare(double a, double b)
     {
-        if (double.IsNaN(a) || double.IsNaN(b)) SetCC(true, false, true, true);
-        else if (a > b) SetCC(false, false, false, false);
-        else if (a < b) SetCC(true, false, false, false);
-        else SetCC(false, false, false, true);
+        if (double.IsNaN(a) || double.IsNaN(b))
+        {
+            SetCC(true, false, true, true);
+        }
+        else if (a > b)
+        {
+            SetCC(false, false, false, false);
+        }
+        else if (a < b)
+        {
+            SetCC(true, false, false, false);
+        }
+        else
+        {
+            SetCC(false, false, false, true);
+        }
     }
 
     void FCompareEflags(double a, double b)
@@ -88,9 +115,17 @@ public sealed partial class X86Cpu
 
     long ToInt(double v, bool truncate, long min, long max, long indefinite)
     {
-        if (double.IsNaN(v)) return indefinite;
+        if (double.IsNaN(v))
+        {
+            return indefinite;
+        }
+
         double r = truncate ? Math.Truncate(v) : RoundByControl(v);
-        if (r < min || r > max) return indefinite;
+        if (r < min || r > max)
+        {
+            return indefinite;
+        }
+
         return (long)r;
     }
 
@@ -111,9 +146,19 @@ public sealed partial class X86Cpu
         bool neg = (sexp & 0x8000) != 0;
         int exp = sexp & 0x7FFF;
         double v;
-        if (exp == 0 && mant == 0) v = 0;
-        else if (exp == 0x7FFF) v = (mant & 0x7FFFFFFFFFFFFFFF) == 0 ? double.PositiveInfinity : double.NaN;
-        else v = Math.ScaleB((double)mant, exp - 16383 - 63);
+        if (exp == 0 && mant == 0)
+        {
+            v = 0;
+        }
+        else if (exp == 0x7FFF)
+        {
+            v = (mant & 0x7FFFFFFFFFFFFFFF) == 0 ? double.PositiveInfinity : double.NaN;
+        }
+        else
+        {
+            v = Math.ScaleB((double)mant, exp - 16383 - 63);
+        }
+
         return neg ? -v : v;
     }
 
@@ -123,8 +168,16 @@ public sealed partial class X86Cpu
         ushort sign = (ushort)((bits >> 63) != 0 ? 0x8000 : 0);
         int exp = (int)((bits >> 52) & 0x7FF);
         ulong frac = bits & 0xFFFFFFFFFFFFF;
-        if (exp == 0 && frac == 0) return (0, sign);
-        if (exp == 0x7FF) return (0x8000000000000000 | (frac << 11), (ushort)(sign | 0x7FFF));
+        if (exp == 0 && frac == 0)
+        {
+            return (0, sign);
+        }
+
+        if (exp == 0x7FF)
+        {
+            return (0x8000000000000000 | (frac << 11), (ushort)(sign | 0x7FFF));
+        }
+
         if (exp == 0)
         {
             int lz = BitOperations.LeadingZeroCount(frac);
@@ -154,10 +207,23 @@ public sealed partial class X86Cpu
         for (int i = 0; i < 8; i++)
         {
             int tag;
-            if (_stEmpty[i]) tag = 3;
-            else if (_st[i] == 0) tag = 1;
-            else if (double.IsNaN(_st[i]) || double.IsInfinity(_st[i])) tag = 2;
-            else tag = 0;
+            if (_stEmpty[i])
+            {
+                tag = 3;
+            }
+            else if (_st[i] == 0)
+            {
+                tag = 1;
+            }
+            else if (double.IsNaN(_st[i]) || double.IsInfinity(_st[i]))
+            {
+                tag = 2;
+            }
+            else
+            {
+                tag = 0;
+            }
+
             tw |= (ushort)(tag << (i * 2));
         }
         return tw;
@@ -165,7 +231,10 @@ public sealed partial class X86Cpu
 
     void SetTagWord(ushort tw)
     {
-        for (int i = 0; i < 8; i++) _stEmpty[i] = ((tw >> (i * 2)) & 3) == 3;
+        for (int i = 0; i < 8; i++)
+        {
+            _stEmpty[i] = ((tw >> (i * 2)) & 3) == 3;
+        }
     }
 
     void FInit()
@@ -185,7 +254,10 @@ public sealed partial class X86Cpu
         Mem.Write32(a, FpuControl);
         Mem.Write32(a + 4, FpuStatus);
         Mem.Write32(a + 8, TagWord());
-        for (uint i = 12; i < 28; i += 4) Mem.Write32(a + i, 0);
+        for (uint i = 12; i < 28; i += 4)
+        {
+            Mem.Write32(a + i, 0);
+        }
     }
 
     void FLoadEnv(uint a)
@@ -203,12 +275,26 @@ public sealed partial class X86Cpu
         Mem.Write16(a, FpuControl);
         Mem.Write16(a + 2, FpuStatus);
         byte ftw = 0;
-        for (int i = 0; i < 8; i++) if (!_stEmpty[i]) ftw |= (byte)(1 << i);
+        for (int i = 0; i < 8; i++)
+        {
+            if (!_stEmpty[i])
+            {
+                ftw |= (byte)(1 << i);
+            }
+        }
+
         Mem.Write8(a + 4, ftw);
         Mem.Write32(a + 24, Mxcsr);
         Mem.Write32(a + 28, 0xFFFF);
-        for (int i = 0; i < 8; i++) WriteExtended(a + 32 + (uint)i * 16, ST(i));
-        for (int i = 0; i < 8; i++) Mem.Write(a + 160 + (uint)i * 16, Xmm(i));
+        for (int i = 0; i < 8; i++)
+        {
+            WriteExtended(a + 32 + (uint)i * 16, ST(i));
+        }
+
+        for (int i = 0; i < 8; i++)
+        {
+            Mem.Write(a + 160 + (uint)i * 16, Xmm(i));
+        }
     }
 
     void FxRstor(uint a)
@@ -219,9 +305,20 @@ public sealed partial class X86Cpu
         _fswFlags = (ushort)(sw & ~0x3800);
         byte ftw = Mem.Read8(a + 4);
         Mxcsr = Mem.Read32(a + 24);
-        for (int i = 0; i < 8; i++) ST(i) = ReadExtended(a + 32 + (uint)i * 16);
-        for (int i = 0; i < 8; i++) _stEmpty[i] = (ftw & (1 << i)) == 0;
-        for (int i = 0; i < 8; i++) Mem.Read(a + 160 + (uint)i * 16, Xmm(i));
+        for (int i = 0; i < 8; i++)
+        {
+            ST(i) = ReadExtended(a + 32 + (uint)i * 16);
+        }
+
+        for (int i = 0; i < 8; i++)
+        {
+            _stEmpty[i] = (ftw & (1 << i)) == 0;
+        }
+
+        for (int i = 0; i < 8; i++)
+        {
+            Mem.Read(a + 160 + (uint)i * 16, Xmm(i));
+        }
     }
 
     [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.AggressiveOptimization)]
@@ -269,18 +366,26 @@ public sealed partial class X86Cpu
                         case 2: WriteF64(a, ST(0)); return;
                         case 3: WriteF64(a, FpuPop()); return;
                         case 4:
-                        {
-                            FLoadEnv(a);
-                            for (int k = 0; k < 8; k++) ST(k) = ReadExtended(a + 28 + (uint)k * 10);
-                            return;
-                        }
+                            {
+                                FLoadEnv(a);
+                                for (int k = 0; k < 8; k++)
+                                {
+                                    ST(k) = ReadExtended(a + 28 + (uint)k * 10);
+                                }
+
+                                return;
+                            }
                         case 6:
-                        {
-                            FStoreEnv(a);
-                            for (int k = 0; k < 8; k++) WriteExtended(a + 28 + (uint)k * 10, ST(k));
-                            FInit();
-                            return;
-                        }
+                            {
+                                FStoreEnv(a);
+                                for (int k = 0; k < 8; k++)
+                                {
+                                    WriteExtended(a + 28 + (uint)k * 10, ST(k));
+                                }
+
+                                FInit();
+                                return;
+                            }
                         case 7: Mem.Write16(a, FpuStatus); return;
                     }
                     break;
@@ -318,43 +423,51 @@ public sealed partial class X86Cpu
                 return;
             case 0xDC:
             case 0xDE:
-            {
-                if (reg == 2 || reg == 3)
                 {
-                    if (op == 0xDE && reg == 3 && i == 1)
+                    if (reg == 2 || reg == 3)
                     {
-                        FCompare(ST(0), ST(1));
-                        FpuPop();
-                        FpuPop();
+                        if (op == 0xDE && reg == 3 && i == 1)
+                        {
+                            FCompare(ST(0), ST(1));
+                            FpuPop();
+                            FpuPop();
+                            return;
+                        } // FCOMPP
+                        FCompare(ST(0), ST(i));
+                        if (reg == 3)
+                        {
+                            FpuPop();
+                        }
+
                         return;
-                    } // FCOMPP
-                    FCompare(ST(0), ST(i));
-                    if (reg == 3) FpuPop();
+                    }
+                    int r2 = reg switch { 4 => 5, 5 => 4, 6 => 7, 7 => 6, _ => reg };
+                    ST(i) = Arith(r2, ST(i), ST(0));
+                    if (op == 0xDE)
+                    {
+                        FpuPop();
+                    }
+
                     return;
                 }
-                int r2 = reg switch { 4 => 5, 5 => 4, 6 => 7, 7 => 6, _ => reg };
-                ST(i) = Arith(r2, ST(i), ST(0));
-                if (op == 0xDE) FpuPop();
-                return;
-            }
             case 0xD9:
                 switch (reg)
                 {
                     case 0:
-                {
-                    double v = ST(i);
-                    FpuPush(v);
-                    return;
-                }
+                        {
+                            double v = ST(i);
+                            FpuPush(v);
+                            return;
+                        }
                     case 1: (ST(0), ST(i)) = (ST(i), ST(0)); return;
                     case 2: return; // FNOP
                     case 3:
-                {
-                    double v = ST(0);
-                    ST(i) = v;
-                    FpuPop();
-                    return;
-                }
+                        {
+                            double v = ST(0);
+                            ST(i) = v;
+                            FpuPop();
+                            return;
+                        }
                 }
                 switch (0xC0 | (reg << 3) | i)
                 {
@@ -371,58 +484,59 @@ public sealed partial class X86Cpu
                     case 0xEE: FpuPush(0.0); return;
                     case 0xF0: ST(0) = Math.Pow(2, ST(0)) - 1; return;
                     case 0xF1:
-                {
-                    double x = FpuPop();
-                    ST(0) = ST(0) * Math.Log2(x);
-                    return;
-                }
-                    case 0xF2: ST(0) = Math.Tan(ST(0)); FpuPush(1.0); SetCC(false, false, false, false); return;
-                    case 0xF3:
-                {
-                    double x = FpuPop();
-                    ST(0) = Math.Atan2(ST(0), x);
-                    return;
-                }
-                    case 0xF4:
-                    {
-                        double v = ST(0);
-                        if (v == 0)
                         {
-                            ST(0) = double.NegativeInfinity;
-                            FpuPush(v);
+                            double x = FpuPop();
+                            ST(0) = ST(0) * Math.Log2(x);
                             return;
                         }
-                        int e = Math.ILogB(v);
-                        ST(0) = e;
-                        FpuPush(Math.ScaleB(v, -e));
-                        return;
-                    }
-                    case 0xF5: case 0xF8:
-                    {
-                        double a = ST(0), b = ST(1);
-                        double q = Math.Truncate(a / b);
-                        ST(0) = (reg << 3 | i) == 0x35 ? Math.IEEERemainder(a, b) : a % b;
-                        long qi = double.IsFinite(q) ? (long)Math.Abs(q) : 0;
-                        SetCC((qi & 4) != 0, (qi & 1) != 0, false, (qi & 2) != 0);
-                        return;
-                    }
+                    case 0xF2: ST(0) = Math.Tan(ST(0)); FpuPush(1.0); SetCC(false, false, false, false); return;
+                    case 0xF3:
+                        {
+                            double x = FpuPop();
+                            ST(0) = Math.Atan2(ST(0), x);
+                            return;
+                        }
+                    case 0xF4:
+                        {
+                            double v = ST(0);
+                            if (v == 0)
+                            {
+                                ST(0) = double.NegativeInfinity;
+                                FpuPush(v);
+                                return;
+                            }
+                            int e = Math.ILogB(v);
+                            ST(0) = e;
+                            FpuPush(Math.ScaleB(v, -e));
+                            return;
+                        }
+                    case 0xF5:
+                    case 0xF8:
+                        {
+                            double a = ST(0), b = ST(1);
+                            double q = Math.Truncate(a / b);
+                            ST(0) = (reg << 3 | i) == 0x35 ? Math.IEEERemainder(a, b) : a % b;
+                            long qi = double.IsFinite(q) ? (long)Math.Abs(q) : 0;
+                            SetCC((qi & 4) != 0, (qi & 1) != 0, false, (qi & 2) != 0);
+                            return;
+                        }
                     case 0xF6: _top = (_top - 1) & 7; return;
                     case 0xF7: _top = (_top + 1) & 7; return;
                     case 0xF9:
-                {
-                    double x = FpuPop();
-                    ST(0) = ST(0) * Math.Log2(x + 1);
-                    return;
-                }
+                        {
+                            double x = FpuPop();
+                            ST(0) = ST(0) * Math.Log2(x + 1);
+                            return;
+                        }
                     case 0xFA: ST(0) = Math.Sqrt(ST(0)); return;
                     case 0xFB:
-                {
-                    double v = ST(0);
-                    ST(0) = Math.Sin(v);
-                    FpuPush(Math.Cos(v));
-                    SetCC(false, false, false, false);
-                    return;
-                }
+                        {
+                            double v = ST(0);
+                            ST(0) = Math.Sin(v);
+                            FpuPush(Math.Cos(v));
+                            SetCC(false, false, false, false);
+                            return;
+                        }
                     case 0xFC: ST(0) = RoundByControl(ST(0)); return;
                     case 0xFD: ST(0) = Math.ScaleB(ST(0), (int)Math.Truncate(ST(1))); return;
                     case 0xFE: ST(0) = Math.Sin(ST(0)); SetCC(false, false, false, false); return;
@@ -432,27 +546,68 @@ public sealed partial class X86Cpu
             case 0xDA:
                 switch (reg)
                 {
-                    case 0: if (CF) ST(0) = ST(i); return;
-                    case 1: if (ZF) ST(0) = ST(i); return;
-                    case 2: if (CF || ZF) ST(0) = ST(i); return;
-                    case 3: if (PF) ST(0) = ST(i); return;
-                    case 5: if (i == 1)
-{
-    FCompare(ST(0), ST(1));
-    FpuPop();
-    FpuPop();
-    return;
-}
-                    break;
+                    case 0:
+                        if (CF)
+                        {
+                            ST(0) = ST(i);
+                        }
+                        return;
+                    case 1:
+                        if (ZF)
+                        {
+                            ST(0) = ST(i);
+                        }
+                        return;
+                    case 2:
+                        if (CF || ZF)
+                        {
+                            ST(0) = ST(i);
+                        }
+                        return;
+                    case 3:
+                        if (PF)
+                        {
+                            ST(0) = ST(i);
+                        }
+                        return;
+                    case 5:
+                        if (i == 1)
+                        {
+                            FCompare(ST(0), ST(1));
+                            FpuPop();
+                            FpuPop();
+                            return;
+                        }
+                        break;
                 }
                 break;
             case 0xDB:
                 switch (reg)
                 {
-                    case 0: if (!CF) ST(0) = ST(i); return;
-                    case 1: if (!ZF) ST(0) = ST(i); return;
-                    case 2: if (!CF && !ZF) ST(0) = ST(i); return;
-                    case 3: if (!PF) ST(0) = ST(i); return;
+                    case 0:
+                        if (!CF)
+                        {
+                            ST(0) = ST(i);
+                        }
+                        return;
+                    case 1:
+                        if (!ZF)
+                        {
+                            ST(0) = ST(i);
+                        }
+                        return;
+                    case 2:
+                        if (!CF && !ZF)
+                        {
+                            ST(0) = ST(i);
+                        }
+                        return;
+                    case 3:
+                        if (!PF)
+                        {
+                            ST(0) = ST(i);
+                        }
+                        return;
                     case 4:
                         if (i == 2)
                         {
@@ -481,12 +636,13 @@ public sealed partial class X86Cpu
             case 0xDF:
                 switch (reg)
                 {
-                    case 4: if (i == 0)
-{
-    SetReg(EAX, 2, FpuStatus);
-    return;
-}
-                    break;
+                    case 4:
+                        if (i == 0)
+                        {
+                            SetReg(EAX, 2, FpuStatus);
+                            return;
+                        }
+                        break;
                     case 5: case 6: FCompareEflags(ST(0), ST(i)); FpuPop(); return; // FUCOMIP / FCOMIP
                     case 0: _stEmpty[(_top + i) & 7] = true; FpuPop(); return; // FFREEP
                 }
@@ -515,11 +671,29 @@ public sealed partial class X86Cpu
     {
         double v = ST(0);
         bool neg = double.IsNegative(v);
-        if (_stEmpty[_top]) SetCC(true, neg, false, true);
-        else if (double.IsNaN(v)) SetCC(true, neg, false, false);
-        else if (double.IsInfinity(v)) SetCC(true, neg, true, false);
-        else if (v == 0) SetCC(false, neg, false, true);
-        else if (double.IsSubnormal(v)) SetCC(false, neg, true, true);
-        else SetCC(false, neg, true, false);
+        if (_stEmpty[_top])
+        {
+            SetCC(true, neg, false, true);
+        }
+        else if (double.IsNaN(v))
+        {
+            SetCC(true, neg, false, false);
+        }
+        else if (double.IsInfinity(v))
+        {
+            SetCC(true, neg, true, false);
+        }
+        else if (v == 0)
+        {
+            SetCC(false, neg, false, true);
+        }
+        else if (double.IsSubnormal(v))
+        {
+            SetCC(false, neg, true, true);
+        }
+        else
+        {
+            SetCC(false, neg, true, false);
+        }
     }
 }

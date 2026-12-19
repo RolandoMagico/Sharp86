@@ -37,7 +37,11 @@ public static partial class Gdi32
         bool closed = false;
         void Flush()
         {
-            if (cur.Count > 0) contours.Add(([.. cur], closed));
+            if (cur.Count > 0)
+            {
+                contours.Add(([.. cur], closed));
+            }
+
             cur.Clear();
             closed = false;
         }
@@ -64,7 +68,10 @@ public static partial class Gdi32
                 i += 2;
                 pt = dc.PathPoints[i];
             }
-            if ((pt.Type & PT_CLOSEFIGURE) != 0) closed = true;
+            if ((pt.Type & PT_CLOSEFIGURE) != 0)
+            {
+                closed = true;
+            }
         }
         Flush();
         return contours;
@@ -72,13 +79,24 @@ public static partial class Gdi32
 
     public static void RecordPathPolyline(GdiDc dc, ReadOnlySpan<GdiPoint> pts, bool closed, bool moveFirst)
     {
-        if (pts.Length == 0) return;
+        if (pts.Length == 0)
+        {
+            return;
+        }
+
         if (moveFirst)
+        {
             dc.PathPoints.Add(new PathPoint { X = pts[0].X, Y = pts[0].Y, Type = PT_MOVETO });
+        }
+
         for (int i = moveFirst ? 1 : 0; i < pts.Length; i++)
         {
             byte t = PT_LINETO;
-            if (closed && i == pts.Length - 1) t |= PT_CLOSEFIGURE;
+            if (closed && i == pts.Length - 1)
+            {
+                t |= PT_CLOSEFIGURE;
+            }
+
             dc.PathPoints.Add(new PathPoint { X = pts[i].X, Y = pts[i].Y, Type = t });
         }
     }
@@ -89,7 +107,11 @@ public static partial class Gdi32
     public static bool AbortPath(uint hdc)
     {
         var dc = GetDc(hdc);
-        if (dc == null) return false;
+        if (dc == null)
+        {
+            return false;
+        }
+
         dc.PathOpen = false;
         dc.PathReady = false;
         dc.PathPoints.Clear();
@@ -100,7 +122,11 @@ public static partial class Gdi32
     public static bool BeginPath(uint hdc)
     {
         var dc = GetDc(hdc);
-        if (dc == null) return false;
+        if (dc == null)
+        {
+            return false;
+        }
+
         dc.PathPoints.Clear();
         dc.PathOpen = true;
         dc.PathReady = false;
@@ -111,7 +137,11 @@ public static partial class Gdi32
     public static bool CloseFigure(uint hdc)
     {
         var dc = GetDc(hdc);
-        if (dc == null || !dc.PathOpen || dc.PathPoints.Count == 0) return false;
+        if (dc == null || !dc.PathOpen || dc.PathPoints.Count == 0)
+        {
+            return false;
+        }
+
         var last = dc.PathPoints[^1];
         last.Type |= PT_CLOSEFIGURE;
         dc.PathPoints[^1] = last;
@@ -122,7 +152,11 @@ public static partial class Gdi32
     public static bool EndPath(uint hdc)
     {
         var dc = GetDc(hdc);
-        if (dc == null || !dc.PathOpen) return false;
+        if (dc == null || !dc.PathOpen)
+        {
+            return false;
+        }
+
         dc.PathOpen = false;
         dc.PathReady = true;
         return true;
@@ -132,7 +166,11 @@ public static partial class Gdi32
     public static bool FillPath(uint hdc)
     {
         var dc = GetDc(hdc);
-        if (dc == null || !dc.PathReady) return false;
+        if (dc == null || !dc.PathReady)
+        {
+            return false;
+        }
+
         var contours = ExtractPathContours(dc).Select(c => c.pts).ToArray();
         FillPolygonDevice(dc, contours, dc.S.PolyFillMode);
         dc.PathReady = false;
@@ -144,7 +182,11 @@ public static partial class Gdi32
     public static bool FlattenPath(uint hdc)
     {
         var dc = GetDc(hdc);
-        if (dc == null || !dc.PathReady) return false;
+        if (dc == null || !dc.PathReady)
+        {
+            return false;
+        }
+
         var contours = ExtractPathContours(dc);
         dc.PathPoints.Clear();
         foreach (var (pts, closed) in contours) RecordPathPolyline(dc, pts, closed, moveFirst: true);
@@ -155,7 +197,11 @@ public static partial class Gdi32
     public static bool GetMiterLimit(uint hdc, uint pLimit)
     {
         var dc = GetDc(hdc);
-        if (dc == null || pLimit == 0) return false;
+        if (dc == null || pLimit == 0)
+        {
+            return false;
+        }
+
         M.Write32(pLimit, BitConverter.SingleToUInt32Bits(dc.S.MiterLimit));
         return true;
     }
@@ -164,10 +210,22 @@ public static partial class Gdi32
     public static int GetPath(uint hdc, uint pPts, uint pTypes, int cpt)
     {
         var dc = GetDc(hdc);
-        if (dc == null || !dc.PathReady) return -1;
+        if (dc == null || !dc.PathReady)
+        {
+            return -1;
+        }
+
         int n = dc.PathPoints.Count;
-        if (cpt == 0) return n;
-        if (cpt < n || pPts == 0 || pTypes == 0) return -1;
+        if (cpt == 0)
+        {
+            return n;
+        }
+
+        if (cpt < n || pPts == 0 || pTypes == 0)
+        {
+            return -1;
+        }
+
         for (int i = 0; i < n; i++)
         {
             var pt = dc.PathPoints[i];
@@ -182,7 +240,11 @@ public static partial class Gdi32
     public static bool SelectClipPath(uint hdc, int mode)
     {
         var dc = GetDc(hdc);
-        if (dc == null || !dc.PathReady) return false;
+        if (dc == null || !dc.PathReady)
+        {
+            return false;
+        }
+
         var contours = ExtractPathContours(dc).Select(c => c.pts).ToArray();
         uint hrgn = RasterizeContours(contours, dc.S.PolyFillMode);
         int res = ExtSelectClipRgn(hdc, hrgn, mode);
@@ -196,8 +258,16 @@ public static partial class Gdi32
     public static bool SetMiterLimit(uint hdc, float limit, uint pOldLimit)
     {
         var dc = GetDc(hdc);
-        if (dc == null) return false;
-        if (pOldLimit != 0) M.Write32(pOldLimit, BitConverter.SingleToUInt32Bits(dc.S.MiterLimit));
+        if (dc == null)
+        {
+            return false;
+        }
+
+        if (pOldLimit != 0)
+        {
+            M.Write32(pOldLimit, BitConverter.SingleToUInt32Bits(dc.S.MiterLimit));
+        }
+
         dc.S.MiterLimit = limit;
         return true;
     }
@@ -206,7 +276,11 @@ public static partial class Gdi32
     public static bool StrokeAndFillPath(uint hdc)
     {
         var dc = GetDc(hdc);
-        if (dc == null || !dc.PathReady) return false;
+        if (dc == null || !dc.PathReady)
+        {
+            return false;
+        }
+
         var extracted = ExtractPathContours(dc);
         FillPolygonDevice(dc, extracted.Select(c => c.pts).ToArray(), dc.S.PolyFillMode);
         foreach (var (pts, closed) in extracted) DrawPolylineDevice(dc, pts, closed);
@@ -219,7 +293,11 @@ public static partial class Gdi32
     public static bool StrokePath(uint hdc)
     {
         var dc = GetDc(hdc);
-        if (dc == null || !dc.PathReady) return false;
+        if (dc == null || !dc.PathReady)
+        {
+            return false;
+        }
+
         foreach (var (pts, closed) in ExtractPathContours(dc))
             DrawPolylineDevice(dc, pts, closed);
         dc.PathReady = false;

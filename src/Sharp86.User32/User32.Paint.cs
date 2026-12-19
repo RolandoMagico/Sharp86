@@ -18,12 +18,19 @@ public static partial class User32
             return;
         }
         var s = w.Surface;
-        if (s.Width == cw && s.Height == ch) return;
+        if (s.Width == cw && s.Height == ch)
+        {
+            return;
+        }
+
         var old = s.EnsurePixels();
         var px = new uint[cw * ch];
         Array.Fill(px, 0xFFFFFFFFu);
         for (int y = 0; y < Math.Min(ch, s.Height); y++)
+        {
             Array.Copy(old, y * s.Width, px, y * cw, Math.Min(cw, s.Width));
+        }
+
         s.Pixels = px;
         s.Width = cw;
         s.Height = ch;
@@ -35,7 +42,11 @@ public static partial class User32
     {
         var client = ClientRect(w);
         var r = rect is { } rr ? rr.Normalized().Intersect(client) : client;
-        if (r.IsEmpty) return;
+        if (r.IsEmpty)
+        {
+            return;
+        }
+
         w.Update = w.NeedsPaint && !w.Update.IsEmpty
             ? new Gdi32.GdiRect(Math.Min(w.Update.Left, r.Left), Math.Min(w.Update.Top, r.Top), Math.Max(w.Update.Right, r.Right), Math.Max(w.Update.Bottom, r.Bottom))
             : r;
@@ -48,7 +59,10 @@ public static partial class User32
         if (rect is { } r)
         {
             r = r.Normalized();
-            if (!(r.Left <= w.Update.Left && r.Top <= w.Update.Top && r.Right >= w.Update.Right && r.Bottom >= w.Update.Bottom)) return;
+            if (!(r.Left <= w.Update.Left && r.Top <= w.Update.Top && r.Right >= w.Update.Right && r.Bottom >= w.Update.Bottom))
+            {
+                return;
+            }
         }
         w.NeedsPaint = false;
         w.NeedsErase = false;
@@ -60,21 +74,41 @@ public static partial class User32
     {
         var ui = Ui;
         bool own = (w.Class.Style & (CS_OWNDC | CS_CLASSDC)) != 0;
-        if (own && w.OwnDc != 0) return w.OwnDc;
+        if (own && w.OwnDc != 0)
+        {
+            return w.OwnDc;
+        }
+
         var dc = new Gdi32.GdiDc();
         Gdi32.State.InitDcDefaults(dc, w.Surface);
-        if (w.Font != 0 && E.Handles.Get(w.Font) is Gdi32.GdiFont f) dc.S.Font = f;
+        if (w.Font != 0 && E.Handles.Get(w.Font) is Gdi32.GdiFont f)
+        {
+            dc.S.Font = f;
+        }
+
         dc.Handle = E.Handles.Add(dc);
         ui.WindowDcs[dc.Handle] = w;
-        if (own) w.OwnDc = dc.Handle;
+        if (own)
+        {
+            w.OwnDc = dc.Handle;
+        }
+
         return dc.Handle;
     }
 
     public static int ReleaseDcCore(uint hdc)
     {
         var ui = Ui;
-        if (!ui.WindowDcs.TryGetValue(hdc, out var w)) return hdc == Gdi32.ScreenDcHandle ? 1 : 0;
-        if (w.OwnDc == hdc) return 1;
+        if (!ui.WindowDcs.TryGetValue(hdc, out var w))
+        {
+            return hdc == Gdi32.ScreenDcHandle ? 1 : 0;
+        }
+
+        if (w.OwnDc == hdc)
+        {
+            return 1;
+        }
+
         ui.WindowDcs.Remove(hdc);
         E.Handles.Close(hdc);
         return 1;
@@ -131,8 +165,16 @@ public static partial class User32
     public static bool GetUpdateRect(uint hwnd, uint rect, bool erase)
     {
         var w = Win(hwnd);
-        if (w == null) return false;
-        if (rect != 0) Gdi32.WriteRect(rect, w.NeedsPaint ? w.Update : default);
+        if (w == null)
+        {
+            return false;
+        }
+
+        if (rect != 0)
+        {
+            Gdi32.WriteRect(rect, w.NeedsPaint ? w.Update : default);
+        }
+
         return w.NeedsPaint;
     }
 
@@ -151,11 +193,19 @@ public static partial class User32
         Gdi32.GdiRect? r = rect != 0 ? Gdi32.ReadRect(rect) : null;
         if (hwnd == 0)
         {
-            foreach (var w in AllWindows()) Invalidate(w, null, erase);
+            foreach (var w in AllWindows())
+            {
+                Invalidate(w, null, erase);
+            }
+
             return true;
         }
         var win = Win(hwnd);
-        if (win == null) return FailB(ERROR_INVALID_WINDOW_HANDLE);
+        if (win == null)
+        {
+            return FailB(ERROR_INVALID_WINDOW_HANDLE);
+        }
+
         Invalidate(win, r, erase);
         return true;
     }
@@ -181,11 +231,27 @@ public static partial class User32
         Gdi32.GdiRect? r = rect != 0 ? Gdi32.ReadRect(rect) : null;
         foreach (var x in list)
         {
-            if ((flags & RDW_INVALIDATE) != 0) Invalidate(x, x.Handle == hwnd ? r : null, (flags & RDW_ERASE) != 0);
-            if ((flags & RDW_VALIDATE) != 0) Validate(x, null);
+            if ((flags & RDW_INVALIDATE) != 0)
+            {
+                Invalidate(x, x.Handle == hwnd ? r : null, (flags & RDW_ERASE) != 0);
+            }
+
+            if ((flags & RDW_VALIDATE) != 0)
+            {
+                Validate(x, null);
+            }
         }
         if ((flags & (RDW_UPDATENOW | RDW_ERASENOW)) != 0)
-            foreach (var x in list) if (x.NeedsPaint && ReallyVisible(x)) Send(x, WM_PAINT, 0, 0);
+        {
+            foreach (var x in list)
+            {
+                if (x.NeedsPaint && ReallyVisible(x))
+                {
+                    Send(x, WM_PAINT, 0, 0);
+                }
+            }
+        }
+
         return true;
     }
 
@@ -201,7 +267,11 @@ public static partial class User32
     [Export]
     public static bool ScrollWindow(uint hwnd, int dx, int dy, uint rect, uint clip)
     {
-        if (Win(hwnd) is not { } w) return false;
+        if (Win(hwnd) is not { } w)
+        {
+            return false;
+        }
+
         Invalidate(w, null, true);
         return true;
     }
@@ -211,9 +281,17 @@ public static partial class User32
     public static int ScrollWindowEx(uint hwnd, int dx, int dy, uint rect, uint clip, uint rgnUpdate, uint rectUpdate, uint flags)
     {
         var w = Win(hwnd);
-        if (w == null) return 0;
+        if (w == null)
+        {
+            return 0;
+        }
+
         Invalidate(w, null, (flags & 0x4) != 0);
-        if (rectUpdate != 0) Gdi32.WriteRect(rectUpdate, ClientRect(w));
+        if (rectUpdate != 0)
+        {
+            Gdi32.WriteRect(rectUpdate, ClientRect(w));
+        }
+
         return 2;
     }
 
@@ -222,8 +300,16 @@ public static partial class User32
     public static bool UpdateWindow(uint hwnd)
     {
         var w = Win(hwnd);
-        if (w == null) return FailB(ERROR_INVALID_WINDOW_HANDLE);
-        if (w.NeedsPaint && ReallyVisible(w)) Send(w, WM_PAINT, 0, 0);
+        if (w == null)
+        {
+            return FailB(ERROR_INVALID_WINDOW_HANDLE);
+        }
+
+        if (w.NeedsPaint && ReallyVisible(w))
+        {
+            Send(w, WM_PAINT, 0, 0);
+        }
+
         return true;
     }
 
@@ -232,7 +318,11 @@ public static partial class User32
     public static bool ValidateRect(uint hwnd, uint rect)
     {
         var w = Win(hwnd);
-        if (w == null) return FailB(ERROR_INVALID_WINDOW_HANDLE);
+        if (w == null)
+        {
+            return FailB(ERROR_INVALID_WINDOW_HANDLE);
+        }
+
         Validate(w, rect != 0 ? Gdi32.ReadRect(rect) : null);
         return true;
     }

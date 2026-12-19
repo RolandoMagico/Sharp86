@@ -66,7 +66,11 @@ static class Decoder
             while (true)
             {
                 op = Next();
-                if (++prefixes > 14) return null;
+                if (++prefixes > 14)
+                {
+                    return null;
+                }
+
                 switch (op)
                 {
                     case 0x66: d.OpSize = true; continue;
@@ -114,18 +118,46 @@ static class Decoder
                         byte sib = Next();
                         d.Scale = sib >> 6;
                         int idx = (sib >> 3) & 7, bas = sib & 7;
-                        if (idx != 4) d.Index = idx;
-                        if (bas == 5 && d.Mod == 0) d.Disp = Read32(mem, ref p); else d.Base = bas;
+                        if (idx != 4)
+                        {
+                            d.Index = idx;
+                        }
+
+                        if (bas == 5 && d.Mod == 0)
+                        {
+                            d.Disp = Read32(mem, ref p);
+                        }
+                        else
+                        {
+                            d.Base = bas;
+                        }
                     }
                     else if (d.Rm == 5 && d.Mod == 0) d.Disp = Read32(mem, ref p);
                     else d.Base = d.Rm;
-                    if (d.Mod == 1) d.Disp += (uint)(sbyte)Next();
-                    else if (d.Mod == 2) d.Disp += Read32(mem, ref p);
+                    if (d.Mod == 1)
+                    {
+                        d.Disp += (uint)(sbyte)Next();
+                    }
+                    else if (d.Mod == 2)
+                    {
+                        d.Disp += Read32(mem, ref p);
+                    }
                 }
                 // Group 3: TEST has an immediate, the other forms do not
-                if (op == 0xF6 && d.Reg <= 1) imm = 1;
-                if (op == 0xF7 && d.Reg <= 1) imm = d.OpSize ? 2 : 4;
-                if (op == 0xFF && d.Reg >= 2 && d.Reg <= 5) d.ControlFlow = true;
+                if (op == 0xF6 && d.Reg <= 1)
+                {
+                    imm = 1;
+                }
+
+                if (op == 0xF7 && d.Reg <= 1)
+                {
+                    imm = d.OpSize ? 2 : 4;
+                }
+
+                if (op == 0xFF && d.Reg >= 2 && d.Reg <= 5)
+                {
+                    d.ControlFlow = true;
+                }
             }
 
             switch (imm)

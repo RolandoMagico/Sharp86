@@ -31,7 +31,13 @@ public static partial class Wsock32
     [Export, Ordinal(1142)]
     public static void GetAcceptExSockaddrs(uint buf, uint recvLen, uint localLen, uint remoteLen, uint localAddr, uint localAddrLen, uint remoteAddr, uint remoteAddrLen)
     {
-        foreach (var p in new[] { localAddr, localAddrLen, remoteAddr, remoteAddrLen }) if (p != 0) M.Write32(p, 0);
+        foreach (var p in new[] { localAddr, localAddrLen, remoteAddr, remoteAddrLen })
+        {
+            if (p != 0)
+            {
+                M.Write32(p, 0);
+            }
+        }
     }
 
     /// <summary>Returns the peer address. Stub: returns SOCKET_ERROR. Forwards to ws2_32!getpeername, as on Windows.</summary>

@@ -14,9 +14,16 @@ public static partial class User32
 
     public static void WriteMsg(uint p, Msg m)
     {
-        if (p == 0) return;
+        if (p == 0)
+        {
+            return;
+        }
+
         uint[] f = [m.Hwnd, m.Message, m.WParam, m.LParam, m.Time, (uint)m.X, (uint)m.Y];
-        for (int i = 0; i < f.Length; i++) M.Write32(p + (uint)i * 4, f[i]);
+        for (int i = 0; i < f.Length; i++)
+        {
+            M.Write32(p + (uint)i * 4, f[i]);
+        }
     }
 
     public static Msg ReadMsg(uint p) => new(M.Read32(p), M.Read32(p + 4), M.Read32(p + 8), M.Read32(p + 12),
@@ -41,7 +48,10 @@ public static partial class User32
                 if (remove)
                 {
                     ui.Posted.Remove(n);
-                    if (m.Message is >= 0x100 and <= 0x2FF) Trace($"input message 0x{m.Message:X} taken for 0x{m.Hwnd:X} (lParam 0x{m.LParam:X})");
+                    if (m.Message is >= 0x100 and <= 0x2FF)
+                    {
+                        Trace($"input message 0x{m.Message:X} taken for 0x{m.Hwnd:X} (lParam 0x{m.LParam:X})");
+                    }
                 }
                 ui.Last = m;
                 return true;
@@ -49,7 +59,11 @@ public static partial class User32
         if (ui.QuitPosted)
         {
             m = new Msg(0, WM_QUIT, ui.QuitCode, 0, E.TickCount, ui.CursorX, ui.CursorY);
-            if (remove) ui.QuitPosted = false;
+            if (remove)
+            {
+                ui.QuitPosted = false;
+            }
+
             ui.Last = m;
             return true;
         }
@@ -68,7 +82,11 @@ public static partial class User32
                 if (t.Due <= now && HwndOk(t.Hwnd))
                 {
                     m = new Msg(t.Hwnd, WM_TIMER, t.Id, t.Proc, E.TickCount, ui.CursorX, ui.CursorY);
-                    if (remove) t.Due = now + Math.Max(10, t.Interval);
+                    if (remove)
+                    {
+                        t.Due = now + Math.Max(10, t.Interval);
+                    }
+
                     ui.Last = m;
                     return true;
                 }
@@ -79,7 +97,14 @@ public static partial class User32
 
     public static bool IsDescendant(Window w, uint ancestor)
     {
-        for (var p = w; p.IsChildWindow; p = p.Parent!) if (p.Parent!.Handle == ancestor) return true;
+        for (var p = w; p.IsChildWindow; p = p.Parent!)
+        {
+            if (p.Parent!.Handle == ancestor)
+            {
+                return true;
+            }
+        }
+
         return false;
     }
 
@@ -90,7 +115,11 @@ public static partial class User32
         var ui = Ui;
         while (true)
         {
-            if (TryGetMessage(hwnd, min, max, remove, out var m)) return m;
+            if (TryGetMessage(hwnd, min, max, remove, out var m))
+            {
+                return m;
+            }
+
             E.Console.Flush();
             long now = Environment.TickCount64;
             if (InteractiveDisplay)
@@ -109,7 +138,11 @@ public static partial class User32
                 E.Async.WaitUntil(() => ui.Posted.Count > 0 || ui.QuitPosted, (uint)Math.Clamp(next - now, 0, 1000));
                 continue;
             }
-            if (E.Async.Active && E.Async.WaitUntil(() => ui.Posted.Count > 0 || ui.QuitPosted, 1000)) continue;
+            if (E.Async.Active && E.Async.WaitUntil(() => ui.Posted.Count > 0 || ui.QuitPosted, 1000))
+            {
+                continue;
+            }
+
             if (!(idle ?? OnIdle)())
             {
                 E.Log("sharp86: GetMessage would wait forever (no windows, timers or posted messages left) – ending the program.");
@@ -122,7 +155,11 @@ public static partial class User32
     {
         var ui = Ui;
         uint ms = E.Options.CloseAfterMs;
-        if (ms == 0 || ui.CloseAfterDone || ui.FirstWindowTicks < 0) return long.MaxValue;
+        if (ms == 0 || ui.CloseAfterDone || ui.FirstWindowTicks < 0)
+        {
+            return long.MaxValue;
+        }
+
         return ui.FirstWindowTicks + ms;
     }
 
@@ -139,12 +176,20 @@ public static partial class User32
             }
             return;
         }
-        if (CloseAfterDeadline() > Environment.TickCount64) return;
+        if (CloseAfterDeadline() > Environment.TickCount64)
+        {
+            return;
+        }
+
         ui.CloseAfterDone = true;
         ui.CloseAfterAt = Environment.TickCount64;
         TakeScreenshot();
         var main = ui.TopLevel.FirstOrDefault(t => t.Owner == 0 && t.Visible) ?? ui.TopLevel.FirstOrDefault();
-        if (main == null) return;
+        if (main == null)
+        {
+            return;
+        }
+
         E.Log($"sharp86: --close-after reached – closing \"{main.Text}\" (WM_CLOSE).");
         ui.AutoClosed.Add(main.Handle);
         Post(main.Handle, WM_CLOSE, 0, 0);
@@ -156,7 +201,11 @@ public static partial class User32
         TakeScreenshot();
         var target = ui.TopLevel.FirstOrDefault(t => t.Visible && !ui.AutoClosed.Contains(t.Handle))
             ?? ui.TopLevel.FirstOrDefault(t => !ui.AutoClosed.Contains(t.Handle));
-        if (target == null) return false;
+        if (target == null)
+        {
+            return false;
+        }
+
         ui.AutoClosed.Add(target.Handle);
         E.Log($"sharp86: \"{target.Text}\" waits for user input, which a headless run cannot provide – closing the window (WM_CLOSE).");
         Post(target.Handle, WM_CLOSE, 0, 0);
@@ -166,9 +215,16 @@ public static partial class User32
     public static uint DispatchCore(Msg m, bool wide)
     {
         if (m.Message == WM_TIMER && m.LParam != 0)
+        {
             return E.CallGuest(m.LParam, m.Hwnd, WM_TIMER, m.WParam, E.TickCount);
+        }
+
         var w = Win(m.Hwnd);
-        if (w == null) return 0;
+        if (w == null)
+        {
+            return 0;
+        }
+
         uint r = Send(w, m.Message, m.WParam, m.LParam, wide);
         return r;
     }
@@ -176,11 +232,18 @@ public static partial class User32
     public static uint SetTimerCore(uint hwnd, uint id, uint ms, uint proc)
     {
         var ui = Ui;
-        if (hwnd != 0 && Win(hwnd) == null) return Fail(ERROR_INVALID_WINDOW_HANDLE);
+        if (hwnd != 0 && Win(hwnd) == null)
+        {
+            return Fail(ERROR_INVALID_WINDOW_HANDLE);
+        }
+
         if (hwnd == 0)
         {
             var existing = id != 0 ? ui.Timers.FirstOrDefault(t => t.Hwnd == 0 && t.Id == id) : null;
-            if (existing == null) id = ui.NextTimerId++;
+            if (existing == null)
+            {
+                id = ui.NextTimerId++;
+            }
         }
         ui.Timers.RemoveAll(t => t.Hwnd == hwnd && t.Id == id);
         ui.Timers.Add(new WinTimer { Hwnd = hwnd, Id = id, Proc = proc, Interval = Math.Max(10, ms), Due = Environment.TickCount64 + Math.Max(10, ms) });
@@ -199,8 +262,12 @@ public static partial class User32
     {
         var m = WaitMessageCore(hwnd, min, max);
         WriteMsg(pMsg, m);
-    GetMessageHook(pMsg, true);
-    if (m.Message != WM_QUIT) m = ReadMsg(pMsg);
+        GetMessageHook(pMsg, true);
+        if (m.Message != WM_QUIT)
+        {
+            m = ReadMsg(pMsg);
+        }
+
         return m.Message == WM_QUIT ? 0 : 1;
     }
 
@@ -222,8 +289,12 @@ public static partial class User32
     {
         var m = WaitMessageCore(hwnd, min, max);
         WriteMsg(pMsg, m);
-    GetMessageHook(pMsg, true);
-    if (m.Message != WM_QUIT) m = ReadMsg(pMsg);
+        GetMessageHook(pMsg, true);
+        if (m.Message != WM_QUIT)
+        {
+            m = ReadMsg(pMsg);
+        }
+
         return m.Message == WM_QUIT ? 0 : 1;
     }
 
@@ -233,9 +304,21 @@ public static partial class User32
     {
         var ui = Ui;
         uint s = 0;
-        if (ui.Posted.Count > 0 || ui.QuitPosted) s |= 0x8;                                         // QS_POSTMESSAGE
-        if (ui.Timers.Any(t => t.Due <= Environment.TickCount64)) s |= 0x10;                       // QS_TIMER
-        if (AllWindows().Any(w => w.NeedsPaint && ReallyVisible(w))) s |= 0x20;                    // QS_PAINT
+        if (ui.Posted.Count > 0 || ui.QuitPosted)
+        {
+            s |= 0x8;                                         // QS_POSTMESSAGE
+        }
+
+        if (ui.Timers.Any(t => t.Due <= Environment.TickCount64))
+        {
+            s |= 0x10;                       // QS_TIMER
+        }
+
+        if (AllWindows().Any(w => w.NeedsPaint && ReallyVisible(w)))
+        {
+            s |= 0x20;                    // QS_PAINT
+        }
+
         s &= flags;
         return (s << 16) | s;
     }
@@ -262,15 +345,34 @@ public static partial class User32
             if (waitAll ? count > 0 && signaled.All(s => s) : signaled.Any(s => s))
             {
                 int i = Array.IndexOf(signaled, true);
-                foreach (var h in waitAll ? hs : [hs[i]]) if (E.Handles.Get(h) is EventObject { ManualReset: false } e) e.Signaled = false;
+                foreach (var h in waitAll ? hs : [hs[i]])
+                {
+                    if (E.Handles.Get(h) is EventObject { ManualReset: false } e)
+                    {
+                        e.Signaled = false;
+                    }
+                }
+
                 return (uint)(waitAll ? 0 : i);
             }
-            if (TryGetMessage(0, 0, 0, false, out _)) return count;
+            if (TryGetMessage(0, 0, 0, false, out _))
+            {
+                return count;
+            }
+
             long now = Environment.TickCount64;
-            if (now >= deadline) return 258; // WAIT_TIMEOUT
+            if (now >= deadline)
+            {
+                return 258; // WAIT_TIMEOUT
+            }
+
             E.Console.Flush();
             bool canWake = ui.Timers.Count > 0 || E.Async.Active || deadline != long.MaxValue || InteractiveDisplay;
-            if (!canWake && !OnIdle()) return 0xFFFFFFFF;
+            if (!canWake && !OnIdle())
+            {
+                return 0xFFFFFFFF;
+            }
+
             E.Async.WaitUntil(() => ui.Posted.Count > 0 || ui.QuitPosted || E.Host.Display.HasInput, (uint)Math.Clamp(Math.Min(deadline, now + 10) - now, 1, 10));
         }
     }
@@ -280,9 +382,13 @@ public static partial class User32
     public static bool PeekMessageA(uint pMsg, uint hwnd, uint min, uint max, uint flags)
     {
         E.Async.Service();
-        if (!TryGetMessage(hwnd, min, max, (flags & PM_REMOVE) != 0, out var m)) return false;
+        if (!TryGetMessage(hwnd, min, max, (flags & PM_REMOVE) != 0, out var m))
+        {
+            return false;
+        }
+
         WriteMsg(pMsg, m);
-    GetMessageHook(pMsg, (flags & PM_REMOVE) != 0);
+        GetMessageHook(pMsg, (flags & PM_REMOVE) != 0);
         return true;
     }
 
@@ -291,9 +397,13 @@ public static partial class User32
     public static bool PeekMessageW(uint pMsg, uint hwnd, uint min, uint max, uint flags)
     {
         E.Async.Service();
-        if (!TryGetMessage(hwnd, min, max, (flags & PM_REMOVE) != 0, out var m)) return false;
+        if (!TryGetMessage(hwnd, min, max, (flags & PM_REMOVE) != 0, out var m))
+        {
+            return false;
+        }
+
         WriteMsg(pMsg, m);
-    GetMessageHook(pMsg, (flags & PM_REMOVE) != 0);
+        GetMessageHook(pMsg, (flags & PM_REMOVE) != 0);
         return true;
     }
 
@@ -303,10 +413,18 @@ public static partial class User32
     {
         if (hwnd == HWND_BROADCAST)
         {
-            foreach (var t in Ui.TopLevel) Post(t.Handle, msg, wp, lp);
+            foreach (var t in Ui.TopLevel)
+            {
+                Post(t.Handle, msg, wp, lp);
+            }
+
             return true;
         }
-        if (hwnd != 0 && Win(hwnd) == null) return FailB(ERROR_INVALID_WINDOW_HANDLE);
+        if (hwnd != 0 && Win(hwnd) == null)
+        {
+            return FailB(ERROR_INVALID_WINDOW_HANDLE);
+        }
+
         Post(hwnd, msg, wp, lp);
         return true;
     }
@@ -317,10 +435,18 @@ public static partial class User32
     {
         if (hwnd == HWND_BROADCAST)
         {
-            foreach (var t in Ui.TopLevel) Post(t.Handle, msg, wp, lp);
+            foreach (var t in Ui.TopLevel)
+            {
+                Post(t.Handle, msg, wp, lp);
+            }
+
             return true;
         }
-        if (hwnd != 0 && Win(hwnd) == null) return FailB(ERROR_INVALID_WINDOW_HANDLE);
+        if (hwnd != 0 && Win(hwnd) == null)
+        {
+            return FailB(ERROR_INVALID_WINDOW_HANDLE);
+        }
+
         Post(hwnd, msg, wp, lp);
         return true;
     }
