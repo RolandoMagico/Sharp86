@@ -30,8 +30,8 @@ public static partial class User32
 
         RaiseBeforeScreenshot(); // e.g. DirectDraw copies its primary surface into the window
         var (mx, my) = WindowOrigin(main);
-        int W = Math.Max(1, main.Width), H = Math.Max(1, main.Height);
-        if (canvas == null || canvas.Width != W || canvas.Height != H)
+        int w = Math.Max(1, main.Width), h = Math.Max(1, main.Height);
+        if (canvas == null || canvas.Width != w || canvas.Height != h)
         {
             if (canvasDc != 0)
             {
@@ -44,7 +44,7 @@ public static partial class User32
                 E.Handles.Close(canvas.Handle);
             }
 
-            canvas = new Gdi32.GdiBitmap { Width = W, Height = H, BitsPerPixel = 32, IsStock = true };
+            canvas = new Gdi32.GdiBitmap { Width = w, Height = h, BitsPerPixel = 32, IsStock = true };
             canvas.Handle = E.Handles.Add(canvas);
             var dc = new Gdi32.GdiDc();
             Gdi32.State.InitDcDefaults(dc, canvas);
@@ -69,7 +69,7 @@ public static partial class User32
             }
 
             var (tx, ty) = WindowOrigin(t);
-            if (tx >= mx + W || ty >= my + H || tx + t.Width <= mx || ty + t.Height <= my)
+            if (tx >= mx + w || ty >= my + h || tx + t.Width <= mx || ty + t.Height <= my)
             {
                 continue;
             }
