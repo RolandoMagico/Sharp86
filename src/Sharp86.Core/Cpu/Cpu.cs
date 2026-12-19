@@ -601,7 +601,8 @@ public sealed partial class X86Cpu
             }
         }
         catch (MemoryFault) { }
-        return new GuestException(GuestException.IllegalInstruction,
+        return new GuestException(
+            GuestException.IllegalInstruction,
             $"Unsupported/invalid instruction at 0x{this.InstrStart:X8}: {string.Join(' ', bytes)}{(what != null ? " (" + what + ")" : string.Empty)}");
     }
 
