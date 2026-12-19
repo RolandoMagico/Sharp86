@@ -35,10 +35,13 @@ public sealed class OrdinalAttribute(ushort ordinal) : Attribute
     public ushort Ordinal { get; } = ordinal;
 }
 
-[AttributeUsage(AttributeTargets.Method)] public sealed class CdeclAttribute : Attribute;
-[AttributeUsage(AttributeTargets.Method)] public sealed class StdcallAttribute : Attribute;
+[AttributeUsage(AttributeTargets.Method)]
+public sealed class CdeclAttribute : Attribute;
+[AttributeUsage(AttributeTargets.Method)]
+public sealed class StdcallAttribute : Attribute;
 /// <summary>Data export: the method (with one ApiCall parameter) returns the guest address of the variable (e.g. msvcrt!_iob).</summary>
-[AttributeUsage(AttributeTargets.Method)] public sealed class DataExportAttribute : Attribute;
+[AttributeUsage(AttributeTargets.Method)]
+public sealed class DataExportAttribute : Attribute;
 
 public sealed class UnimplementedApiException(string api, uint caller)
     : Exception($"Unimplemented Windows API called: {api} (caller 0x{caller:X8})")

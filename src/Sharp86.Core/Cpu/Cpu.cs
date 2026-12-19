@@ -367,11 +367,14 @@ public sealed partial class X86Cpu
         Eip = eip + 4;
         return v;
     }
-    [MethodImpl(MethodImplOptions.AggressiveInlining)] uint FetchImm(int size) => size == 1 ? Fetch8() : size == 2 ? Fetch16() : Fetch32();
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    uint FetchImm(int size) => size == 1 ? Fetch8() : size == 2 ? Fetch16() : Fetch32();
     int OS => _opSize ? 2 : 4;
 
-    [MethodImpl(MethodImplOptions.AggressiveInlining)] static uint Mask(int s) => s == 4 ? 0xFFFFFFFFu : s == 2 ? 0xFFFFu : 0xFFu;
-    [MethodImpl(MethodImplOptions.AggressiveInlining)] static uint Sign(int s) => s == 4 ? 0x80000000u : s == 2 ? 0x8000u : 0x80u;
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    static uint Mask(int s) => s == 4 ? 0xFFFFFFFFu : s == 2 ? 0xFFFFu : 0xFFu;
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    static uint Sign(int s) => s == 4 ? 0x80000000u : s == 2 ? 0x8000u : 0x80u;
     static int SignExtend(uint v, int s) => s == 4 ? (int)v : s == 2 ? (short)v : (sbyte)v;
 
     public void Push32(uint v)
@@ -438,7 +441,8 @@ public sealed partial class X86Cpu
         }
     }
 
-    [MethodImpl(MethodImplOptions.AggressiveInlining)] uint ReadMem(uint a, int size) => size == 4 ? Mem.Read32(a) : size == 2 ? Mem.Read16(a) : Mem.Read8(a);
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    uint ReadMem(uint a, int size) => size == 4 ? Mem.Read32(a) : size == 2 ? Mem.Read16(a) : Mem.Read8(a);
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     void WriteMem(uint a, int size, uint v)
     {
@@ -509,7 +513,8 @@ public sealed partial class X86Cpu
         _ea = a + _seg;
     }
 
-    [MethodImpl(MethodImplOptions.AggressiveInlining)] uint ReadE(int size) => _eIsReg ? GetReg(_rm, size) : ReadMem(_ea, size);
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    uint ReadE(int size) => _eIsReg ? GetReg(_rm, size) : ReadMem(_ea, size);
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     void WriteE(int size, uint v)
     {
