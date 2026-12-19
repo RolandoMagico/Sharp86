@@ -13,9 +13,9 @@ public static partial class Ws2_32
 {
     // ------------------------------------------------------------------ protocols and services (no network needed)
 
-    public static readonly (string name, int number)[] Protocols = [("ip", 0), ("icmp", 1), ("ggp", 3), ("tcp", 6), ("pup", 12), ("udp", 17), ("idp", 22), ("ipv6", 41), ("icmpv6", 58), ("nd", 77), ("raw", 255)];
+    public static readonly (string Name, int Number)[] Protocols = [("ip", 0), ("icmp", 1), ("ggp", 3), ("tcp", 6), ("pup", 12), ("udp", 17), ("idp", 22), ("ipv6", 41), ("icmpv6", 58), ("nd", 77), ("raw", 255)];
 
-    public static readonly (string name, int port, string proto)[] Services =
+    public static readonly (string Name, int Port, string Proto)[] Services =
     [
         ("echo", 7, "tcp"), ("echo", 7, "udp"), ("discard", 9, "tcp"), ("daytime", 13, "tcp"), ("ftp-data", 20, "tcp"),
         ("ftp", 21, "tcp"), ("ssh", 22, "tcp"), ("telnet", 23, "tcp"), ("smtp", 25, "tcp"), ("time", 37, "tcp"),
@@ -69,9 +69,9 @@ public static partial class Ws2_32
         string proto = socktype == SOCK_DGRAM ? "udp" : "tcp";
         foreach (var s in Services)
         {
-            if (s.name.Equals(service, StringComparison.OrdinalIgnoreCase) && (socktype == 0 || s.proto == proto))
+            if (s.Name.Equals(service, StringComparison.OrdinalIgnoreCase) && (socktype == 0 || s.Proto == proto))
             {
-                return s.port;
+                return s.Port;
             }
         }
 
@@ -299,7 +299,7 @@ public static partial class Ws2_32
         if (serv != 0 && servLen > 0)
         {
             string proto = (flags & NI_DGRAM) != 0 ? "udp" : "tcp";
-            string s = (flags & NI_NUMERICSERV) == 0 && Services.FirstOrDefault(x => x.port == port && x.proto == proto).name is string n ? n : port.ToString();
+            string s = (flags & NI_NUMERICSERV) == 0 && Services.FirstOrDefault(x => x.Port == port && x.Proto == proto).Name is string n ? n : port.ToString();
             if (s.Length + 1 > servLen)
             {
                 return Err(WSAEFAULT);
@@ -431,9 +431,9 @@ public static partial class Ws2_32
         string n = A(name), p = proto == 0 ? string.Empty : A(proto);
         foreach (var s in Services)
         {
-            if (s.name.Equals(n, StringComparison.OrdinalIgnoreCase) && (p.Length == 0 || s.proto.Equals(p, StringComparison.OrdinalIgnoreCase)))
+            if (s.Name.Equals(n, StringComparison.OrdinalIgnoreCase) && (p.Length == 0 || s.Proto.Equals(p, StringComparison.OrdinalIgnoreCase)))
             {
-                return ServEnt(s.name, s.port, s.proto);
+                return ServEnt(s.Name, s.Port, s.Proto);
             }
         }
 
@@ -449,9 +449,9 @@ public static partial class Ws2_32
         string p = proto == 0 ? string.Empty : A(proto);
         foreach (var s in Services)
         {
-            if (s.port == hostPort && (p.Length == 0 || s.proto.Equals(p, StringComparison.OrdinalIgnoreCase)))
+            if (s.Port == hostPort && (p.Length == 0 || s.Proto.Equals(p, StringComparison.OrdinalIgnoreCase)))
             {
-                return ServEnt(s.name, s.port, s.proto);
+                return ServEnt(s.Name, s.Port, s.Proto);
             }
         }
 

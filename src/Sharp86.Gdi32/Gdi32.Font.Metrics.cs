@@ -65,7 +65,7 @@ public static partial class Gdi32
         return true;
     }
 
-    public static (int cx, int cy) MeasureText(GdiDc dc, string text)
+    public static (int Cx, int Cy) MeasureText(GdiDc dc, string text)
     {
         int chW = dc.S.Font.CharWidth;
         int chH = dc.S.Font.PixelHeight;

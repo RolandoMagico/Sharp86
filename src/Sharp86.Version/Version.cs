@@ -128,7 +128,7 @@ public static partial class Version
     /// Finds a node by a path like "\\StringFileInfo\\040904b0\\ProductName". Node: wLength, wValueLength, wType,
     /// szKey (UTF-16), padding, value, padding, children.
     /// </summary>
-    public static (uint value, uint length, bool text)? FindValue(uint block, string sub)
+    public static (uint Value, uint Length, bool Text)? FindValue(uint block, string sub)
     {
         var parts = sub.Split('\\', StringSplitOptions.RemoveEmptyEntries);
         uint node = block;
@@ -258,11 +258,11 @@ public static partial class Version
             return false;
         }
 
-        uint value = r.Value.value;
-        if (r.Value.text)
+        uint value = r.Value.Value;
+        if (r.Value.Text)
         {
             // ANSI copy in the second half of the buffer (GetFileVersionInfoSize returned twice the size)
-            string s = M.ReadUtf16(value, (int)r.Value.length);
+            string s = M.ReadUtf16(value, (int)r.Value.Length);
             uint size = M.Read16(block);
             value = block + size + ((value - block) / 2);
             E.WriteAnsiString(value, s);
@@ -271,10 +271,10 @@ public static partial class Version
         M.Write32(ppBuffer, value);
         if (pLength != 0)
         {
-            M.Write32(pLength, r.Value.length);
+            M.Write32(pLength, r.Value.Length);
         }
 
-        return r.Value.length > 0 || !r.Value.text;
+        return r.Value.Length > 0 || !r.Value.Text;
     }
 
     /// <summary>Returns a value from a version resource ("\\", "\\VarFileInfo\\Translation", "\\StringFileInfo\\lang\\Name").</summary>
@@ -287,12 +287,12 @@ public static partial class Version
             return false;
         }
 
-        M.Write32(ppBuffer, r.Value.value);
+        M.Write32(ppBuffer, r.Value.Value);
         if (pLength != 0)
         {
-            M.Write32(pLength, r.Value.length);
+            M.Write32(pLength, r.Value.Length);
         }
 
-        return r.Value.length > 0 || !r.Value.text;
+        return r.Value.Length > 0 || !r.Value.Text;
     }
 }

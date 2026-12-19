@@ -6,7 +6,7 @@ namespace Sharp86.Dlls;
 /// <content>gdi32.dll: creating regions.</content>
 public static partial class Gdi32
 {
-    public static GdiRegion RasterizeScanlineRegion(int y0, int y1, Func<int, IEnumerable<(int x0, int x1)>> spansForRow)
+    public static GdiRegion RasterizeScanlineRegion(int y0, int y1, Func<int, IEnumerable<(int X0, int X1)>> spansForRow)
     {
         var list = new List<GdiRect>();
         for (int y = y0; y < y1; y++)
@@ -49,7 +49,7 @@ public static partial class Gdi32
 
         var rgn = RasterizeScanlineRegion(minY, maxY, y =>
         {
-            var edges = new List<(int x, int dir)>();
+            var edges = new List<(int X, int Dir)>();
             foreach (var c in contours)
             {
                 for (int i = 0; i < c.Length; i++)
@@ -72,15 +72,15 @@ public static partial class Gdi32
                 }
             }
 
-            edges.Sort((u, v) => u.x.CompareTo(v.x));
+            edges.Sort((u, v) => u.X.CompareTo(v.X));
             var spans = new List<(int, int)>();
             if (fillMode == ALTERNATE)
             {
                 for (int i = 0; i + 1 < edges.Count; i += 2)
                 {
-                    if (edges[i].x < edges[i + 1].x)
+                    if (edges[i].X < edges[i + 1].X)
                     {
-                        spans.Add((edges[i].x, edges[i + 1].x));
+                        spans.Add((edges[i].X, edges[i + 1].X));
                     }
                 }
             }
@@ -89,10 +89,10 @@ public static partial class Gdi32
                 int w = 0;
                 for (int i = 0; i + 1 < edges.Count; i++)
                 {
-                    w += edges[i].dir;
-                    if (w != 0 && edges[i].x < edges[i + 1].x)
+                    w += edges[i].Dir;
+                    if (w != 0 && edges[i].X < edges[i + 1].X)
                     {
-                        spans.Add((edges[i].x, edges[i + 1].x));
+                        spans.Add((edges[i].X, edges[i + 1].X));
                     }
                 }
             }

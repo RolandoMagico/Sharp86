@@ -157,7 +157,7 @@ public static partial class Kernel32
 
     public sealed class AtomTable
     {
-        public readonly Dictionary<ushort, (string name, int refs)> Atoms = new();
+        public readonly Dictionary<ushort, (string Name, int Refs)> Atoms = new();
         public ushort Next = 0xC000;
 
         public ushort Add(string name)
@@ -168,9 +168,9 @@ public static partial class Kernel32
             }
 
             foreach (var (a, e) in this.Atoms)
-                if (string.Equals(e.name, name, StringComparison.OrdinalIgnoreCase))
+                if (string.Equals(e.Name, name, StringComparison.OrdinalIgnoreCase))
                 {
-                    this.Atoms[a] = (e.name, e.refs + 1);
+                    this.Atoms[a] = (e.Name, e.Refs + 1);
                     return a;
                 }
 
@@ -186,7 +186,7 @@ public static partial class Kernel32
                 return id;
             }
 
-            foreach (var (a, e) in this.Atoms) if (string.Equals(e.name, name, StringComparison.OrdinalIgnoreCase))
+            foreach (var (a, e) in this.Atoms) if (string.Equals(e.Name, name, StringComparison.OrdinalIgnoreCase))
             {
                 return a;
             }
@@ -194,7 +194,7 @@ public static partial class Kernel32
             return 0;
         }
 
-        public string? Name(ushort atom) => atom < 0xC000 ? (atom == 0 ? null : "#" + atom) : this.Atoms.TryGetValue(atom, out var e) ? e.name : null;
+        public string? Name(ushort atom) => atom < 0xC000 ? (atom == 0 ? null : "#" + atom) : this.Atoms.TryGetValue(atom, out var e) ? e.Name : null;
 
         public bool Delete(ushort atom)
         {
@@ -208,13 +208,13 @@ public static partial class Kernel32
                 return false;
             }
 
-            if (e.refs <= 1)
+            if (e.Refs <= 1)
             {
                 this.Atoms.Remove(atom);
             }
             else
             {
-                this.Atoms[atom] = (e.name, e.refs - 1);
+                this.Atoms[atom] = (e.Name, e.Refs - 1);
             }
 
             return true;

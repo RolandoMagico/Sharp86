@@ -32,7 +32,7 @@ public static partial class User32
     /// bottom to top (so dialogs appear over their owner), each with frame, caption, menu bar, client area and children.
     /// Returns the frame and the screen position of its top-left pixel.
     /// </summary>
-    public static (Gdi32.GdiBitmap frame, int x, int y, string title)? ComposeScreen()
+    public static (Gdi32.GdiBitmap Frame, int X, int Y, string Title)? ComposeScreen()
     {
         var main = MainWindow();
         if (main == null)
@@ -64,7 +64,7 @@ public static partial class User32
         }
 
         // a DirectDraw fullscreen window covers the whole frame; otherwise start with a black screen
-        if (!main.ExclusiveFullscreen || main.Insets.l != 0 || main.Insets.t != 0)
+        if (!main.ExclusiveFullscreen || main.Insets.L != 0 || main.Insets.T != 0)
         {
             Array.Fill(canvas.EnsurePixels(), 0xFF000000u);
         }
@@ -98,35 +98,35 @@ public static partial class User32
         var dc = Gdi32.GetDc(canvasDc)!;
         var ins = w.Insets;
         bool caption = (w.Style & WS_CAPTION) == WS_CAPTION;
-        if (ins.l > 0 || ins.t > 0)
+        if (ins.L > 0 || ins.T > 0)
         {
             FillColor(canvasDc, new(x, y, x + w.Width, y + w.Height), COLOR_ACTIVEBORDER);
             if (caption)
             {
                 bool active = Ui.Active == w.Handle;
-                FillColor(canvasDc, new(x, y, x + w.Width, y + ins.l + 23), active ? COLOR_ACTIVECAPTION : 3);
+                FillColor(canvasDc, new(x, y, x + w.Width, y + ins.L + 23), active ? COLOR_ACTIVECAPTION : 3);
                 dc.S.BkMode = Gdi32.TRANSPARENT;
                 dc.S.TextColor = SysColors[COLOR_CAPTIONTEXT];
-                Gdi32.DrawExtTextOut(dc, x + ins.l + 6, y + ins.l + 3, 0, 0, w.Text, 0);
+                Gdi32.DrawExtTextOut(dc, x + ins.L + 6, y + ins.L + 3, 0, 0, w.Text, 0);
             }
 
             if (w.Menu != 0 && !w.IsChildWindow && E.Handles.Get(w.Menu) is MenuObject menu)
             {
-                int top = y + ins.t - 20;
-                FillColor(canvasDc, new(x + ins.l, top, x + w.Width - ins.r, y + ins.t), COLOR_MENU);
+                int top = y + ins.T - 20;
+                FillColor(canvasDc, new(x + ins.L, top, x + w.Width - ins.R, y + ins.T), COLOR_MENU);
                 dc.S.BkMode = Gdi32.TRANSPARENT;
                 dc.S.TextColor = 0;
-                int mx = x + ins.l + 8;
+                int mx = x + ins.L + 8;
                 foreach (var item in menu.Items.Where(i => !i.Separator))
                 {
                     string t = StripPrefix(item.Text);
                     Gdi32.DrawExtTextOut(dc, mx, top + 2, 0, 0, t, 0);
-                    mx += Gdi32.MeasureText(dc, t).cx + 16;
+                    mx += Gdi32.MeasureText(dc, t).Cx + 16;
                 }
             }
         }
 
-        CopySurface(w, x + ins.l, y + ins.t);
+        CopySurface(w, x + ins.L, y + ins.T);
     }
 
     /// <summary>Copies a window's client surface (and, unless DirectDraw covers them, its children) row by row.</summary>
@@ -158,12 +158,12 @@ public static partial class User32
             }
 
             var ci = c.Insets;
-            if (ci.l > 0 || ci.t > 0)
+            if (ci.L > 0 || ci.T > 0)
             {
                 FillRectCore(canvasDc, new(ox + c.X, oy + c.Y, ox + c.X + c.Width, oy + c.Y + c.Height), SysColorBrush(COLOR_BTNSHADOW));
             }
 
-            CopySurface(c, ox + c.X + ci.l, oy + c.Y + ci.t);
+            CopySurface(c, ox + c.X + ci.L, oy + c.Y + ci.T);
         }
     }
 
@@ -256,7 +256,7 @@ public static partial class User32
                 return;
             }
 
-            WriteBmp(path, frame.Value.frame);
+            WriteBmp(path, frame.Value.Frame);
             E.Log($"sharp86: screenshot of \"{main.Text}\" saved to {path}");
         }
         catch (Exception ex)

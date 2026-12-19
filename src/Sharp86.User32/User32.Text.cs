@@ -39,7 +39,7 @@ public static partial class User32
         }
 
         var (cw, ch) = Gdi32.MeasureText(dc, "x");
-        int CharsWidth(string s) => Gdi32.MeasureText(dc, s).cx;
+        int CharsWidth(string s) => Gdi32.MeasureText(dc, s).Cx;
 
         var lines = new List<string>();
         if ((format & DT_SINGLELINE) != 0)

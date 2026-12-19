@@ -18,7 +18,7 @@ public static partial class User32
     public static int Show(string text, string caption, uint type)
     {
         E.Console.Flush();
-        (string label, int id)[] buttons = (type & 0xF) switch
+        (string Label, int Id)[] buttons = (type & 0xF) switch
         {
             1 => [("OK", IDOK), ("Cancel", IDCANCEL)],
             2 => [("Cancel", IDABORT), ("Retry", IDRETRY), ("Ignore", IDIGNORE)],
@@ -37,7 +37,7 @@ public static partial class User32
         if (OperatingSystem.IsMacOS() && !E.Options.NoGui)
         {
             static string Esc(string s) => s.Replace("\\", "\\\\").Replace("\"", "\\\"");
-            string btnList = string.Join(", ", buttons.Select(b => "\"" + Esc(b.label) + "\""));
+            string btnList = string.Join(", ", buttons.Select(b => "\"" + Esc(b.Label) + "\""));
             string script = $"display dialog \"{Esc(text)}\" with title \"{Esc(caption)}\" buttons {{{btnList}}} default button 1 with icon {icon}";
             try
             {
@@ -57,22 +57,22 @@ public static partial class User32
                         return id;
                     }
 
-                return buttons.Any(b => b.id == IDCANCEL) ? IDCANCEL : buttons[^1].id; // Esc/cancel
+                return buttons.Any(b => b.Id == IDCANCEL) ? IDCANCEL : buttons[^1].Id; // Esc/cancel
             }
             catch
             { /* fall back to the console */
             }
         }
 
-        E.Console.WriteText(true, $"\n┌─ {caption} ─\n│ {text.Replace("\n", "\n│ ")}\n└─ [{string.Join("] [", buttons.Select(b => b.label))}]\n");
+        E.Console.WriteText(true, $"\n┌─ {caption} ─\n│ {text.Replace("\n", "\n│ ")}\n└─ [{string.Join("] [", buttons.Select(b => b.Label))}]\n");
         if (buttons.Length == 1 || Console.IsInputRedirected)
         {
-            return buttons[0].id;
+            return buttons[0].Id;
         }
 
         E.Console.WriteText(true, "Choice (1-" + buttons.Length + "): ");
         string? line = Console.ReadLine();
-        return int.TryParse(line, out int n) && n >= 1 && n <= buttons.Length ? buttons[n - 1].id : buttons[0].id;
+        return int.TryParse(line, out int n) && n >= 1 && n <= buttons.Length ? buttons[n - 1].Id : buttons[0].Id;
     }
 
     // ------------------------------------------------------------------ exported functions

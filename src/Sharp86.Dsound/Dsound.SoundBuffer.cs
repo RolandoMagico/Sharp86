@@ -29,7 +29,7 @@ public static partial class Dsound
         /// <summary>Incremented by Play/Stop so that scheduled events of an earlier run are ignored.</summary>
         public int Generation;
         public double Position;          // read position in frames (fractional while resampling)
-        public List<(uint offset, uint ev)> Notifications = [];
+        public List<(uint Offset, uint Ev)> Notifications = [];
 
         // 3D parameters (stored and returned, not used for mixing)
         public float[] Position3D = [0, 0, 0];
@@ -189,7 +189,7 @@ public static partial class Dsound
         }
 
         /// <summary>Reads one frame (left/right as -1…1) at the given frame index.</summary>
-        public (float l, float r) ReadFrame(uint frame)
+        public (float L, float R) ReadFrame(uint frame)
         {
             uint p = this.Memory + (frame * (uint)this.Format.BlockAlign);
             float Sample(uint a) => this.Format.IsFloat

@@ -1055,7 +1055,7 @@ public static class CFormat
     /// <summary>Parses the number at the start of a text (strtod).</summary>
     /// <param name="s">Text that starts with a number, possibly after white space.</param>
     /// <returns>The value and the number of characters consumed (0 = no number).</returns>
-    public static (double value, int consumed) ParseDoublePrefix(string s)
+    public static (double Value, int Consumed) ParseDoublePrefix(string s)
     {
         int i = 0;
         while (i < s.Length && char.IsWhiteSpace(s[i]))

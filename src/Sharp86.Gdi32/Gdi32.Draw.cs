@@ -193,7 +193,7 @@ public static partial class Gdi32
 
         int w = dc.Surface.Width, h = dc.Surface.Height;
         var visited = new bool[w * h];
-        var q = new Queue<(int x, int y)>();
+        var q = new Queue<(int X, int Y)>();
         q.Enqueue((dp.X, dp.Y));
         visited[(dp.Y * w) + dp.X] = true;
 
@@ -205,7 +205,7 @@ public static partial class Gdi32
                 PutPixelRaw(dc, cx, cy, col, useRop2: true);
             }
 
-            Span<(int nx, int ny)> neighbors = [(cx + 1, cy), (cx - 1, cy), (cx, cy + 1), (cx, cy - 1)];
+            Span<(int Nx, int Ny)> neighbors = [(cx + 1, cy), (cx - 1, cy), (cx, cy + 1), (cx, cy - 1)];
             foreach (var (nx, ny) in neighbors)
             {
                 if ((uint)nx >= (uint)w || (uint)ny >= (uint)h)

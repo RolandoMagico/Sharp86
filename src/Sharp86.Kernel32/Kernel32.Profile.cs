@@ -23,7 +23,7 @@ public static partial class Kernel32
         return E.Paths.ToHost(file);
     }
 
-    public static List<(string section, List<(string key, string value)> entries)> ReadIni(string path)
+    public static List<(string Section, List<(string Key, string Value)> Entries)> ReadIni(string path)
     {
         var result = new List<(string, List<(string, string)>)>();
         if (!File.Exists(path))
@@ -61,22 +61,22 @@ public static partial class Kernel32
         var ini = ReadIni(IniPath(file));
         if (app == null)
         {
-            return string.Join("\0", ini.Select(s => s.section)) + (ini.Count > 0 ? "\0" : string.Empty);
+            return string.Join("\0", ini.Select(s => s.Section)) + (ini.Count > 0 ? "\0" : string.Empty);
         }
 
-        var sec = ini.FirstOrDefault(s => string.Equals(s.section, app, StringComparison.OrdinalIgnoreCase));
-        if (sec.entries == null)
+        var sec = ini.FirstOrDefault(s => string.Equals(s.Section, app, StringComparison.OrdinalIgnoreCase));
+        if (sec.Entries == null)
         {
             return def;
         }
 
         if (key == null)
         {
-            return string.Join("\0", sec.entries.Select(e => e.key)) + (sec.entries.Count > 0 ? "\0" : string.Empty);
+            return string.Join("\0", sec.Entries.Select(e => e.Key)) + (sec.Entries.Count > 0 ? "\0" : string.Empty);
         }
 
-        var hit = sec.entries.FirstOrDefault(e => string.Equals(e.key, key, StringComparison.OrdinalIgnoreCase));
-        return hit.key != null ? hit.value : def;
+        var hit = sec.Entries.FirstOrDefault(e => string.Equals(e.Key, key, StringComparison.OrdinalIgnoreCase));
+        return hit.Key != null ? hit.Value : def;
     }
 
     public static uint IniOut(string value, uint buf, uint size, bool wide, bool multi)
@@ -116,7 +116,7 @@ public static partial class Kernel32
     {
         string path = IniPath(file);
         var ini = ReadIni(path);
-        var idx = ini.FindIndex(s => string.Equals(s.section, app, StringComparison.OrdinalIgnoreCase));
+        var idx = ini.FindIndex(s => string.Equals(s.Section, app, StringComparison.OrdinalIgnoreCase));
         if (key == null)
         {
             if (idx >= 0)
@@ -132,8 +132,8 @@ public static partial class Kernel32
                 idx = ini.Count - 1;
             }
 
-            var entries = ini[idx].entries;
-            int k = entries.FindIndex(e => string.Equals(e.key, key, StringComparison.OrdinalIgnoreCase));
+            var entries = ini[idx].Entries;
+            int k = entries.FindIndex(e => string.Equals(e.Key, key, StringComparison.OrdinalIgnoreCase));
             if (value == null)
             {
                 if (k >= 0)

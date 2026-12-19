@@ -17,7 +17,7 @@ public static partial class User32
     public const int DlgBaseX = 6;
     public const int DlgBaseY = 13;
 
-    private static (ResId? id, uint next) ReadSzOrOrd(uint p)
+    private static (ResId? Id, uint Next) ReadSzOrOrd(uint p)
     {
         ushort first = M.Read16(p);
         if (first == 0)

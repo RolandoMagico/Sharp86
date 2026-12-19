@@ -32,7 +32,7 @@ public static partial class Gdi32
         FlattenBezier(mid, new((int)Math.Round(x123), (int)Math.Round(y123)), new((int)Math.Round(x23), (int)Math.Round(y23)), p3, outPts, depth + 1);
     }
 
-    public static List<(GdiPoint[] pts, bool closed)> ExtractPathContours(GdiDc dc)
+    public static List<(GdiPoint[] Pts, bool Closed)> ExtractPathContours(GdiDc dc)
     {
         var contours = new List<(GdiPoint[], bool)>();
         var cur = new List<GdiPoint>();
@@ -176,7 +176,7 @@ public static partial class Gdi32
             return false;
         }
 
-        var contours = ExtractPathContours(dc).Select(c => c.pts).ToArray();
+        var contours = ExtractPathContours(dc).Select(c => c.Pts).ToArray();
         FillPolygonDevice(dc, contours, dc.S.PolyFillMode);
         dc.PathReady = false;
         dc.PathPoints.Clear();
@@ -251,7 +251,7 @@ public static partial class Gdi32
             return false;
         }
 
-        var contours = ExtractPathContours(dc).Select(c => c.pts).ToArray();
+        var contours = ExtractPathContours(dc).Select(c => c.Pts).ToArray();
         uint hrgn = RasterizeContours(contours, dc.S.PolyFillMode);
         int res = ExtSelectClipRgn(hdc, hrgn, mode);
         DeleteObject(hrgn);
@@ -288,7 +288,7 @@ public static partial class Gdi32
         }
 
         var extracted = ExtractPathContours(dc);
-        FillPolygonDevice(dc, extracted.Select(c => c.pts).ToArray(), dc.S.PolyFillMode);
+        FillPolygonDevice(dc, extracted.Select(c => c.Pts).ToArray(), dc.S.PolyFillMode);
         foreach (var (pts, closed) in extracted) DrawPolylineDevice(dc, pts, closed);
         dc.PathReady = false;
         dc.PathPoints.Clear();

@@ -25,7 +25,7 @@ public static partial class User32
     public const uint WM_SYSDEADCHAR = 0x107;
     public const uint CS_DBLCLKS = 0x8;
 
-    private static (int button, long time, int x, int y) lastClick = (-1, 0, 0, 0);
+    private static (int Button, long Time, int X, int Y) lastClick = (-1, 0, 0, 0);
     private static bool pumping;
 
     private static readonly bool InputLog = Environment.GetEnvironmentVariable("SHARP86_INPUTLOG") == "1";
@@ -279,8 +279,8 @@ public static partial class User32
                         }
 
                         long now = Environment.TickCount64;
-                        bool dbl = (w.Class.Style & CS_DBLCLKS) != 0 && lastClick.button == button && now - lastClick.time < 500 &&
-                                   Math.Abs(lastClick.x - sx) <= 4 && Math.Abs(lastClick.y - sy) <= 4;
+                        bool dbl = (w.Class.Style & CS_DBLCLKS) != 0 && lastClick.Button == button && now - lastClick.Time < 500 &&
+                                   Math.Abs(lastClick.X - sx) <= 4 && Math.Abs(lastClick.Y - sy) <= 4;
                         lastClick = dbl ? (-1, 0, 0, 0) : (button, now, sx, sy);
                         uint msg = button switch { 0 => dbl ? WM_LBUTTONDBLCLK : WM_LBUTTONDOWN, 1 => dbl ? WM_RBUTTONDBLCLK : WM_RBUTTONDOWN, _ => dbl ? WM_MBUTTONDBLCLK : WM_MBUTTONDOWN };
                         PostInput(w, msg, MouseKeys(), lp);

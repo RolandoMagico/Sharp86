@@ -360,7 +360,7 @@ public static partial class User32
                         case LB_ADDSTRING:
                             {
                                 string s = ReadText(lp, wide);
-                                int at = sorted ? d.Items.FindIndex(i => string.Compare(i.text, s, StringComparison.OrdinalIgnoreCase) > 0) : -1;
+                                int at = sorted ? d.Items.FindIndex(i => string.Compare(i.Text, s, StringComparison.OrdinalIgnoreCase) > 0) : -1;
                                 if (at < 0)
                                 {
                                     at = d.Items.Count;
@@ -427,7 +427,7 @@ public static partial class User32
                             d.Selected = (int)wp < d.Items.Count ? (int)wp : -1;
                             if (cb)
                             {
-                                w.Text = d.Selected >= 0 ? d.Items[d.Selected].text : string.Empty;
+                                w.Text = d.Selected >= 0 ? d.Items[d.Selected].Text : string.Empty;
                             }
 
                             Invalidate(w, null, true);
@@ -439,17 +439,17 @@ public static partial class User32
                                 return LB_ERR;
                             }
 
-                            return (uint)WriteText(lp, d.Items[(int)wp].text, 0x7FFFFFFF, wide);
-                        case LB_GETTEXTLEN: return wp < d.Items.Count ? (uint)d.Items[(int)wp].text.Length : LB_ERR;
+                            return (uint)WriteText(lp, d.Items[(int)wp].Text, 0x7FFFFFFF, wide);
+                        case LB_GETTEXTLEN: return wp < d.Items.Count ? (uint)d.Items[(int)wp].Text.Length : LB_ERR;
                         case LB_GETCOUNT: return Lb(d.Items.Count);
-                        case LB_GETITEMDATA: return wp < d.Items.Count ? d.Items[(int)wp].data : LB_ERR;
+                        case LB_GETITEMDATA: return wp < d.Items.Count ? d.Items[(int)wp].Data : LB_ERR;
                         case LB_SETITEMDATA:
                             if (wp >= d.Items.Count)
                             {
                                 return LB_ERR;
                             }
 
-                            d.Items[(int)wp] = (d.Items[(int)wp].text, lp);
+                            d.Items[(int)wp] = (d.Items[(int)wp].Text, lp);
                             return 0;
                         case LB_FINDSTRING or LB_FINDSTRINGEXACT:
                             {
@@ -458,7 +458,7 @@ public static partial class User32
                                 for (int k = 0; k < d.Items.Count; k++)
                                 {
                                     int i = (start + k) % d.Items.Count;
-                                    var t = d.Items[i].text;
+                                    var t = d.Items[i].Text;
                                     if (m == LB_FINDSTRINGEXACT ? t.Equals(s, StringComparison.OrdinalIgnoreCase) : t.StartsWith(s, StringComparison.OrdinalIgnoreCase))
                                     {
                                         return Lb(i);
@@ -479,7 +479,7 @@ public static partial class User32
     /// <summary>Per-control state (list items, check state, selection).</summary>
     public sealed class ControlData
     {
-        public readonly List<(string text, uint data)> Items = [];
+        public readonly List<(string Text, uint Data)> Items = [];
         public int Selected = -1;
         public uint Check;
         public uint SelStart;

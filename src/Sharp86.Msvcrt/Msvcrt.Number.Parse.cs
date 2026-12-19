@@ -69,7 +69,7 @@ public static partial class Msvcrt
     // ------------------------------------------------------------------ exported functions
 
     [Export]
-    public static double atof(uint s) => CFormat.ParseDoublePrefix(AnsiAt(s)).value;
+    public static double atof(uint s) => CFormat.ParseDoublePrefix(AnsiAt(s)).Value;
 
     [Export]
     public static int atoi(uint s) => (int)ParseInteger(AnsiAt(s), 10, out _, false, out _);
@@ -209,7 +209,7 @@ public static partial class Msvcrt
     }
 
     [Export]
-    public static double _wtof(uint s) => CFormat.ParseDoublePrefix(U(s)).value;
+    public static double _wtof(uint s) => CFormat.ParseDoublePrefix(U(s)).Value;
 
     [Export]
     public static int _wtoi(uint s) => (int)ParseInteger(U(s), 10, out _, false, out _);

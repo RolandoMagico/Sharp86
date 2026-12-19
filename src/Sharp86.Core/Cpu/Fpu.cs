@@ -183,7 +183,7 @@ public sealed partial class X86Cpu
     /// <summary>Converts a double to an 80-bit value.</summary>
     /// <param name="d">Number to convert.</param>
     /// <returns>The mantissa with explicit integer bit, and the sign (bit 15) with the biased exponent.</returns>
-    public static (ulong mant, ushort sexp) ToExtended(double d)
+    public static (ulong Mant, ushort Sexp) ToExtended(double d)
     {
         ulong bits = BitConverter.DoubleToUInt64Bits(d);
         ushort sign = (ushort)((bits >> 63) != 0 ? 0x8000 : 0);

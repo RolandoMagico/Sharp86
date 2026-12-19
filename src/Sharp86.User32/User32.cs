@@ -250,14 +250,14 @@ public static partial class User32
 
         public bool Visible => (this.Style & WS_VISIBLE) != 0;
         public bool IsChildWindow => (this.Style & WS_CHILD) != 0 && this.Parent != null;
-        public (int l, int t, int r, int b) Insets => NcInsets(this.Style, this.ExStyle, !this.IsChildWindow && this.Menu != 0);
+        public (int L, int T, int R, int B) Insets => NcInsets(this.Style, this.ExStyle, !this.IsChildWindow && this.Menu != 0);
 
         public int ClientWidth
         {
             get
             {
                 var i = this.Insets;
-                return Math.Max(0, this.Width - i.l - i.r);
+                return Math.Max(0, this.Width - i.L - i.R);
             }
         }
 
@@ -266,7 +266,7 @@ public static partial class User32
             get
             {
                 var i = this.Insets;
-                return Math.Max(0, this.Height - i.t - i.b);
+                return Math.Max(0, this.Height - i.T - i.B);
             }
         }
     }

@@ -7,7 +7,7 @@ namespace Sharp86.Dlls;
 public static partial class User32
 {
     /// <summary>Non-client border sizes as on Windows 10 (caption 23, sizing frame 8, menu bar 20).</summary>
-    public static (int l, int t, int r, int b) NcInsets(uint style, uint exStyle, bool hasMenu)
+    public static (int L, int T, int R, int B) NcInsets(uint style, uint exStyle, bool hasMenu)
     {
         int border = 0;
         if ((style & WS_THICKFRAME) != 0)

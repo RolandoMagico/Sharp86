@@ -28,7 +28,7 @@ public static partial class Dsound
         public int MasterPan;
 
         // Events that must happen when audio becomes audible (notifications, end of a one-shot buffer)
-        private readonly List<(long due, Action action)> scheduled = [];
+        private readonly List<(long Due, Action Action)> scheduled = [];
 
         public double QueuedSeconds => this.@out == null ? 0 : (this.@out.SubmittedBytes - this.@out.PlayedBytes) / (double)MixFormat.BytesPerSecond;
 
@@ -37,7 +37,7 @@ public static partial class Dsound
         private bool Mixing => this.buffers.Any(b => b.Playing && !b.Draining);
 
         public bool HasDueWork =>
-            this.@out != null && ((this.Mixing && this.QueuedSeconds < TargetLatency) || this.scheduled.Any(s => s.due <= NowMs));
+            this.@out != null && ((this.Mixing && this.QueuedSeconds < TargetLatency) || this.scheduled.Any(s => s.Due <= NowMs));
 
         public bool Open()
         {
@@ -89,8 +89,8 @@ public static partial class Dsound
             }
 
             long now = NowMs;
-            var due = this.scheduled.Where(s => s.due <= now).OrderBy(s => s.due).ToList();
-            this.scheduled.RemoveAll(s => s.due <= now);
+            var due = this.scheduled.Where(s => s.Due <= now).OrderBy(s => s.Due).ToList();
+            this.scheduled.RemoveAll(s => s.Due <= now);
             foreach (var (_, action) in due) action();
         }
 

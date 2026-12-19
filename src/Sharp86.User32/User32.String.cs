@@ -32,7 +32,7 @@ public static partial class User32
     }
 
     /// <summary>Address of the counted string in the resource (for LoadStringW with cchBufferMax 0).</summary>
-    public static (uint ptr, int len) LoadStringPointer(uint hInst, uint id)
+    public static (uint Ptr, int Len) LoadStringPointer(uint hInst, uint id)
     {
         var (data, size) = Res.LoadAny(hInst, ResId.FromId(PeResources.RT_STRING), ResId.FromId((ushort)((id >> 4) + 1)));
         if (data == 0)

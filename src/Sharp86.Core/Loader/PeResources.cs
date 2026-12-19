@@ -84,7 +84,7 @@ public static class PeResources
     /// <param name="mem">The guest memory.</param>
     /// <param name="moduleBase">Load address of the module.</param>
     /// <returns>Guest address and size, or (0, 0) if the module has none.</returns>
-    public static (uint root, uint size) Directory(Memory mem, uint moduleBase)
+    public static (uint Root, uint Size) Directory(Memory mem, uint moduleBase)
     {
         if (mem.Read16(moduleBase) != 0x5A4D)
         {
@@ -148,7 +148,7 @@ public static class PeResources
     /// <param name="moduleBase">Load address of the module.</param>
     /// <param name="dataEntry">Address returned by <see cref="Find"/>; 0 gives (0, 0).</param>
     /// <returns>Guest address and size of the data.</returns>
-    public static (uint data, uint size) Data(Memory mem, uint moduleBase, uint dataEntry) =>
+    public static (uint Data, uint Size) Data(Memory mem, uint moduleBase, uint dataEntry) =>
         dataEntry == 0 ? (0, 0) : (moduleBase + mem.Read32(dataEntry), mem.Read32(dataEntry + 4));
 
     /// <summary>Lists all names (IDs or strings) of one resource type, in directory order.</summary>
@@ -216,10 +216,10 @@ public static class PeResources
     public static List<ResId> Types(Memory mem, uint moduleBase)
     {
         var (root, _) = Directory(mem, moduleBase);
-        return root == 0 ? [] : Entries(mem, root, root).Select(e => e.id).ToList();
+        return root == 0 ? [] : Entries(mem, root, root).Select(e => e.Id).ToList();
     }
 
-    private static IEnumerable<(ResId id, uint target)> Entries(Memory mem, uint root, uint dir)
+    private static IEnumerable<(ResId Id, uint Target)> Entries(Memory mem, uint root, uint dir)
     {
         int count = mem.Read16(dir + 12) + mem.Read16(dir + 14);
         for (int i = 0; i < count; i++)

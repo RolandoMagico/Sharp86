@@ -272,7 +272,7 @@ public static partial class Kernel32
     public static uint LoadResource(uint hModule, uint hResInfo)
     {
         uint b = Res.ModuleBase(hModule);
-        return hResInfo == 0 || b == 0 ? Fail(ERROR_INVALID_HANDLE) : PeResources.Data(M, b, hResInfo).data;
+        return hResInfo == 0 || b == 0 ? Fail(ERROR_INVALID_HANDLE) : PeResources.Data(M, b, hResInfo).Data;
     }
 
     /// <summary>Returns a pointer to resource data (identical to the HGLOBAL from LoadResource).</summary>
@@ -284,6 +284,6 @@ public static partial class Kernel32
     public static uint SizeofResource(uint hModule, uint hResInfo)
     {
         uint b = Res.ModuleBase(hModule);
-        return hResInfo == 0 || b == 0 ? Fail(ERROR_INVALID_HANDLE) : PeResources.Data(M, b, hResInfo).size;
+        return hResInfo == 0 || b == 0 ? Fail(ERROR_INVALID_HANDLE) : PeResources.Data(M, b, hResInfo).Size;
     }
 }

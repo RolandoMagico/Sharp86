@@ -168,7 +168,7 @@ public static partial class Gdi32
             return;
         }
 
-        var edges = new List<(int x, int dir)>();
+        var edges = new List<(int X, int Dir)>();
         for (int y = minY; y <= maxY; y++)
         {
             edges.Clear();
@@ -205,13 +205,13 @@ public static partial class Gdi32
                 continue;
             }
 
-            edges.Sort((u, v) => u.x.CompareTo(v.x));
+            edges.Sort((u, v) => u.X.CompareTo(v.X));
             if (fillMode == ALTERNATE)
             {
                 for (int i = 0; i + 1 < edges.Count; i += 2)
                 {
-                    int xStart = Math.Max(0, edges[i].x);
-                    int xEnd = Math.Min(dc.Surface.Width, edges[i + 1].x);
+                    int xStart = Math.Max(0, edges[i].X);
+                    int xEnd = Math.Min(dc.Surface.Width, edges[i + 1].X);
                     for (int x = xStart; x < xEnd; x++)
                     {
                         if (IsPointVisible(dc, x, y) && SampleBrush(dc, x, y, out uint col))
@@ -227,11 +227,11 @@ public static partial class Gdi32
                 int w = 0;
                 for (int i = 0; i + 1 < edges.Count; i++)
                 {
-                    w += edges[i].dir;
+                    w += edges[i].Dir;
                     if (w != 0)
                     {
-                        int xStart = Math.Max(0, edges[i].x);
-                        int xEnd = Math.Min(dc.Surface.Width, edges[i + 1].x);
+                        int xStart = Math.Max(0, edges[i].X);
+                        int xEnd = Math.Min(dc.Surface.Width, edges[i + 1].X);
                         for (int x = xStart; x < xEnd; x++)
                         {
                             if (IsPointVisible(dc, x, y) && SampleBrush(dc, x, y, out uint col))

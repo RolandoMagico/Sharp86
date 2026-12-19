@@ -79,7 +79,7 @@ internal sealed unsafe class BlockCompiler
     private bool[] liveAfter = null!;
     private bool[] fastCond = null!;
     private bool[] fastCarry = null!;
-    private (int kind, int size, bool carry)? pending; // producer whose lazy record was skipped (recorded on early exits)
+    private (int Kind, int Size, bool Carry)? pending; // producer whose lazy record was skipped (recorded on early exits)
     private readonly LocalBuilder[] r = new LocalBuilder[8];
     private LocalBuilder regs = null!;
     private LocalBuilder executed = null!;
@@ -688,7 +688,7 @@ internal sealed unsafe class BlockCompiler
     {
         if (this.pending is { } p)
         {
-            this.Record(p.kind, p.size, p.carry);
+            this.Record(p.Kind, p.Size, p.Carry);
         }
     }
 

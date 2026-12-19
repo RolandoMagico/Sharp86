@@ -45,10 +45,10 @@ public static partial class Msvcrt
             return EOF;
         }
 
-        if (Files.TryGetValue(f, out var e) && e.unget >= 0)
+        if (Files.TryGetValue(f, out var e) && e.Unget >= 0)
         {
-            Files[f] = (e.fd, -1);
-            return e.unget;
+            Files[f] = (e.Fd, -1);
+            return e.Unget;
         }
 
         int c = ReadByteRaw(fd);
@@ -257,7 +257,7 @@ public static partial class Msvcrt
             return EOF;
         }
 
-        Files[f] = (e.fd, c & 0xFF);
+        Files[f] = (e.Fd, c & 0xFF);
         SetFlag(f, IOEOF, false);
         return c & 0xFF;
     }

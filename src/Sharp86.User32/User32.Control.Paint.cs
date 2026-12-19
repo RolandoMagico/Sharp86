@@ -18,7 +18,7 @@ public static partial class User32
             return;
         }
 
-        int height = w.Height - w.Insets.t - w.Insets.b;
+        int height = w.Height - w.Insets.T - w.Insets.B;
         bool show = (w.Style & 0x1000) != 0 || d.Items.Count * ListItemHeight > height;
         uint style = show ? w.Style | WS_VSCROLL : w.Style & ~WS_VSCROLL;
         if (style == w.Style)
@@ -145,7 +145,7 @@ public static partial class User32
                         }
 
                         dc.S.TextColor = SysColors[sel ? COLOR_HIGHLIGHTTEXT : COLOR_WINDOWTEXT];
-                        DrawTextIn(hdc, d.Items[i].text, new(2, y, r.Right, y + 16), DT_SINGLELINE | DT_NOPREFIX);
+                        DrawTextIn(hdc, d.Items[i].Text, new(2, y, r.Right, y + 16), DT_SINGLELINE | DT_NOPREFIX);
                     }
 
                     break;

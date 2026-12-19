@@ -7,7 +7,7 @@ namespace Sharp86.Dlls;
 public static partial class User32
 {
     /// <summary>Screen position of the window's top-left corner.</summary>
-    public static (int x, int y) WindowOrigin(Window w)
+    public static (int X, int Y) WindowOrigin(Window w)
     {
         if (!w.IsChildWindow)
         {
@@ -19,11 +19,11 @@ public static partial class User32
     }
 
     /// <summary>Screen position of the window's client area.</summary>
-    public static (int x, int y) ClientOrigin(Window w)
+    public static (int X, int Y) ClientOrigin(Window w)
     {
         var (x, y) = WindowOrigin(w);
         var i = w.Insets;
-        return (x + i.l, y + i.t);
+        return (x + i.L, y + i.T);
     }
 
     public static Gdi32.GdiRect ClientRect(Window w) => new(0, 0, w.ClientWidth, w.ClientHeight);

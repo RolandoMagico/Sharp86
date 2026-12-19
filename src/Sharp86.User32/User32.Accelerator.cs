@@ -149,6 +149,6 @@ public static partial class User32
 
     public sealed class AcceleratorTable
     {
-        public readonly List<(byte virt, ushort key, ushort cmd)> Entries = [];
+        public readonly List<(byte Virt, ushort Key, ushort Cmd)> Entries = [];
     }
 }

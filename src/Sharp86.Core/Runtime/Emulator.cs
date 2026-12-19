@@ -117,7 +117,7 @@ public sealed class Emulator
     /// <summary>Thread ID of the main thread.</summary>
     public readonly uint ThreadId = 0x2004;
 
-    private readonly List<(uint low, uint high)> frames = [];
+    private readonly List<(uint Low, uint High)> frames = [];
 
     private static readonly long StartTicks = System.Environment.TickCount64;
 
@@ -815,7 +815,7 @@ public sealed class Emulator
                         }
                     }
 
-                    if (esp > this.frames[myFrame].high)
+                    if (esp > this.frames[myFrame].High)
                     {
                         throw new GateUnwind(0);
                     }

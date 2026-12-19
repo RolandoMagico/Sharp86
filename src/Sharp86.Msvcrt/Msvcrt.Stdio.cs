@@ -14,7 +14,7 @@ public static partial class Msvcrt
     public const uint IORW = 0x80;
     public const int FileSize = 32;
 
-    public static readonly Dictionary<uint, (int fd, int unget)> Files = new();
+    public static readonly Dictionary<uint, (int Fd, int Unget)> Files = new();
     public static uint IobBase;
 
     public static uint Iob
@@ -86,7 +86,7 @@ public static partial class Msvcrt
 
         if (Files.TryGetValue(file, out var e))
         {
-            return Fds.GetValueOrDefault(e.fd);
+            return Fds.GetValueOrDefault(e.Fd);
         }
 
         // unknown FILE*: read the descriptor from the struct
@@ -135,7 +135,7 @@ public static partial class Msvcrt
         fd.Stream.Seek(off, (SeekOrigin)origin);
         if (Files.TryGetValue(f, out var e))
         {
-            Files[f] = (e.fd, -1);
+            Files[f] = (e.Fd, -1);
         }
 
         SetFlag(f, IOEOF, false);
@@ -151,7 +151,7 @@ public static partial class Msvcrt
         }
 
         long p = fd.Stream.Position;
-        if (Files.TryGetValue(f, out var e) && e.unget >= 0)
+        if (Files.TryGetValue(f, out var e) && e.Unget >= 0)
         {
             p--;
         }
@@ -172,10 +172,10 @@ public static partial class Msvcrt
             return EOF;
         }
 
-        if (e.fd > 2)
+        if (e.Fd > 2)
         {
-            Fds.GetValueOrDefault(e.fd)?.Stream?.Dispose();
-            Fds.Remove(e.fd);
+            Fds.GetValueOrDefault(e.Fd)?.Stream?.Dispose();
+            Fds.Remove(e.Fd);
             Files.Remove(f);
             E.ProcessHeap.Free(f);
         }
@@ -254,10 +254,10 @@ public static partial class Msvcrt
         }
 
         uint n = 0;
-        if (Files.TryGetValue(f, out var e) && e.unget >= 0)
+        if (Files.TryGetValue(f, out var e) && e.Unget >= 0)
         {
-            M.Write8(buf, (byte)e.unget);
-            Files[f] = (e.fd, -1);
+            M.Write8(buf, (byte)e.Unget);
+            Files[f] = (e.Fd, -1);
             n = 1;
         }
 
@@ -306,9 +306,9 @@ public static partial class Msvcrt
 
         if (Files.TryGetValue(f, out var e))
         {
-            Fds.GetValueOrDefault(e.fd)?.Stream?.Dispose();
-            Fds[e.fd] = fd;
-            Files[f] = (e.fd, -1);
+            Fds.GetValueOrDefault(e.Fd)?.Stream?.Dispose();
+            Fds[e.Fd] = fd;
+            Files[f] = (e.Fd, -1);
         }
 
         M.Write32(f + 12, M.ReadAnsi(mode).StartsWith('r') ? IOREAD : IOWRT);
@@ -388,7 +388,7 @@ public static partial class Msvcrt
         int n = 0;
         foreach (var f in Files.Keys.ToList())
         {
-            if (Files[f].fd > 2)
+            if (Files[f].Fd > 2)
             {
                 fclose(f);
                 n++;
@@ -412,7 +412,7 @@ public static partial class Msvcrt
     }
 
     [Export]
-    public static int _fileno(uint f) => Files.TryGetValue(f, out var e) ? e.fd : (int)M.Read32(f + 16);
+    public static int _fileno(uint f) => Files.TryGetValue(f, out var e) ? e.Fd : (int)M.Read32(f + 16);
 
     [Export]
     public static int _flushall() => fflush(0);

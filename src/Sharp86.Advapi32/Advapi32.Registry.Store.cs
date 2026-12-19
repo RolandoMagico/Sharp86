@@ -6,7 +6,7 @@ namespace Sharp86.Dlls;
 /// <content>advapi32.dll: registry storage: keys, values and import/export of .reg files.</content>
 public static partial class Advapi32
 {
-    private static readonly (string longName, string shortName)[] Roots =
+    private static readonly (string LongName, string ShortName)[] Roots =
     [
         ("HKEY_CLASSES_ROOT", "HKCR"), ("HKEY_CURRENT_USER", "HKCU"), ("HKEY_LOCAL_MACHINE", "HKLM"),
         ("HKEY_USERS", "HKU"), ("HKEY_CURRENT_CONFIG", "HKCC"),
@@ -16,7 +16,7 @@ public static partial class Advapi32
     /// The registry: key path ("HKCU\\Software\\…") → values. It is loaded from and saved to a .reg file on drive C:
     /// (C:\\windows\\sharp86-registry.reg), so settings survive between runs like on Windows.
     /// </summary>
-    public static Dictionary<string, Dictionary<string, (uint type, byte[] data)>> Store
+    public static Dictionary<string, Dictionary<string, (uint Type, byte[] Data)>> Store
     {
         get
         {
@@ -25,7 +25,7 @@ public static partial class Advapi32
                 return (Dictionary<string, Dictionary<string, (uint, byte[])>>)s;
             }
 
-            var store = new Dictionary<string, Dictionary<string, (uint type, byte[] data)>>(StringComparer.OrdinalIgnoreCase);
+            var store = new Dictionary<string, Dictionary<string, (uint Type, byte[] Data)>>(StringComparer.OrdinalIgnoreCase);
             E.State["advapi32.registry"] = store;
             string file = RegistryFile;
             if (File.Exists(file))
@@ -73,7 +73,7 @@ public static partial class Advapi32
     /// Imports a .reg file ("REGEDIT4" in ANSI or "Windows Registry Editor Version 5.00" in UTF-16) into a store:
     /// [key], [-key], "name"=…, @=…, with string, dword:, hex:, hex(n): and - (delete) values.
     /// </summary>
-    public static int Import(byte[] bytes, Dictionary<string, Dictionary<string, (uint type, byte[] data)>> store)
+    public static int Import(byte[] bytes, Dictionary<string, Dictionary<string, (uint Type, byte[] Data)>> store)
     {
         string text = bytes.Length >= 2 && bytes[0] == 0xFF && bytes[1] == 0xFE
             ? System.Text.Encoding.Unicode.GetString(bytes, 2, bytes.Length - 2)
@@ -94,7 +94,7 @@ public static partial class Advapi32
             }
         }
 
-        Dictionary<string, (uint type, byte[] data)>? current = null;
+        Dictionary<string, (uint Type, byte[] Data)>? current = null;
         int values = 0;
         foreach (var line in lines)
         {
@@ -222,13 +222,13 @@ public static partial class Advapi32
     }
 
     /// <summary>Writes a store as a "Windows Registry Editor Version 5.00" .reg file.</summary>
-    public static string Export(Dictionary<string, Dictionary<string, (uint type, byte[] data)>> store)
+    public static string Export(Dictionary<string, Dictionary<string, (uint Type, byte[] Data)>> store)
     {
         var sb = new System.Text.StringBuilder("Windows Registry Editor Version 5.00\r\n");
         foreach (var key in store.Keys.Order(StringComparer.OrdinalIgnoreCase))
         {
             string root = key.Split('\\')[0];
-            string longRoot = Roots.FirstOrDefault(r => r.shortName.Equals(root, StringComparison.OrdinalIgnoreCase)).longName ?? root;
+            string longRoot = Roots.FirstOrDefault(r => r.ShortName.Equals(root, StringComparison.OrdinalIgnoreCase)).LongName ?? root;
             sb.Append($"\r\n[{longRoot}{key[root.Length..]}]\r\n");
             foreach (var (name, (type, data)) in store[key].OrderBy(v => v.Key, StringComparer.OrdinalIgnoreCase))
             {
@@ -298,15 +298,15 @@ public static partial class Advapi32
             return ERROR_FILE_NOT_FOUND;
         }
 
-        byte[] bytes = v.data;
-        if (!wide && v.type is 1 or 2)
+        byte[] bytes = v.Data;
+        if (!wide && v.Type is 1 or 2)
         {
             bytes = Emulator.Ansi.GetBytes(System.Text.Encoding.Unicode.GetString(bytes));
         }
 
         if (pType != 0)
         {
-            M.Write32(pType, v.type);
+            M.Write32(pType, v.Type);
         }
 
         if (pSize == 0)

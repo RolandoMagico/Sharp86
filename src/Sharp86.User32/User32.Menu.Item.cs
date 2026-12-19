@@ -7,7 +7,7 @@ namespace Sharp86.Dlls;
 public static partial class User32
 {
     /// <summary>Finds an item by command ID (searching submenus) or by position.</summary>
-    public static (MenuObject menu, int index)? FindItem(MenuObject m, uint item, uint flags)
+    public static (MenuObject Menu, int Index)? FindItem(MenuObject m, uint item, uint flags)
     {
         if ((flags & MF_BYPOSITION) != 0)
         {
@@ -102,7 +102,7 @@ public static partial class User32
             return 0xFFFFFFFF;
         }
 
-        var it = at.Value.menu.Items[at.Value.index];
+        var it = at.Value.Menu.Items[at.Value.Index];
         uint old = it.Flags & MF_CHECKED;
         it.Flags = (it.Flags & ~MF_CHECKED) | (flags & MF_CHECKED);
         return old;
@@ -119,8 +119,8 @@ public static partial class User32
             return false;
         }
 
-        var it = at.Value.menu.Items[at.Value.index];
-        at.Value.menu.Items.RemoveAt(at.Value.index);
+        var it = at.Value.Menu.Items[at.Value.Index];
+        at.Value.Menu.Items.RemoveAt(at.Value.Index);
         if (it.Sub != null)
         {
             E.Handles.Close(it.Sub.Handle);
@@ -139,7 +139,7 @@ public static partial class User32
             return -1;
         }
 
-        var it = at.Value.menu.Items[at.Value.index];
+        var it = at.Value.Menu.Items[at.Value.Index];
         int old = (int)(it.Flags & (MF_GRAYED | MF_DISABLED));
         it.Flags = (it.Flags & ~(MF_GRAYED | MF_DISABLED)) | (flags & (MF_GRAYED | MF_DISABLED));
         return old;
@@ -177,7 +177,7 @@ public static partial class User32
         }
         else
         {
-            at.Value.menu.Items.Insert(at.Value.index, it);
+            at.Value.Menu.Items.Insert(at.Value.Index, it);
         }
 
         return true;
@@ -207,7 +207,7 @@ public static partial class User32
         }
         else
         {
-            at.Value.menu.Items.Insert(at.Value.index, it);
+            at.Value.Menu.Items.Insert(at.Value.Index, it);
         }
 
         return true;
@@ -224,7 +224,7 @@ public static partial class User32
             return false;
         }
 
-        at.Value.menu.Items[at.Value.index] = MakeItem(flags & ~MF_BYPOSITION, id, item, false);
+        at.Value.Menu.Items[at.Value.Index] = MakeItem(flags & ~MF_BYPOSITION, id, item, false);
         return true;
     }
 
@@ -239,7 +239,7 @@ public static partial class User32
             return false;
         }
 
-        at.Value.menu.Items[at.Value.index] = MakeItem(flags & ~MF_BYPOSITION, id, item, true);
+        at.Value.Menu.Items[at.Value.Index] = MakeItem(flags & ~MF_BYPOSITION, id, item, true);
         return true;
     }
 
@@ -254,7 +254,7 @@ public static partial class User32
             return false;
         }
 
-        at.Value.menu.Items.RemoveAt(at.Value.index);
+        at.Value.Menu.Items.RemoveAt(at.Value.Index);
         return true;
     }
 

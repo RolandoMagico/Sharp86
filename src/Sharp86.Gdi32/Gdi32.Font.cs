@@ -6,7 +6,7 @@ namespace Sharp86.Dlls;
 /// <content>gdi32.dll: creating, enumerating and installing fonts.</content>
 public static partial class Gdi32
 {
-    private static readonly (string name, byte pitch)[] SystemFonts =
+    private static readonly (string Name, byte Pitch)[] SystemFonts =
     [
         ("System", 0x22), ("Fixedsys", 0x31), ("Courier New", 0x31),
         ("Arial", 0x22), ("Times New Roman", 0x12), ("MS Sans Serif", 0x22), ("Terminal", 0x31),

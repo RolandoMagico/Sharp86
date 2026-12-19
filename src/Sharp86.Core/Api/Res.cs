@@ -38,7 +38,7 @@ public static class Res
     /// <param name="type">Resource type (RT_* or a name).</param>
     /// <param name="name">Name or ID of the resource.</param>
     /// <returns>Guest address and size of the data; (0, 0) if the resource is missing.</returns>
-    public static (uint data, uint size) Load(uint hModule, ResId type, ResId name)
+    public static (uint Data, uint Size) Load(uint hModule, ResId type, ResId name)
     {
         uint b = ModuleBase(hModule);
         return b == 0 ? (0, 0) : PeResources.Data(M, b, PeResources.Find(M, b, type, name));
@@ -49,9 +49,9 @@ public static class Res
     /// <param name="type">Resource type (RT_* or a name).</param>
     /// <param name="name">Name or ID of the resource.</param>
     /// <returns>Guest address and size of the data; (0, 0) if the resource is missing.</returns>
-    public static (uint data, uint size) LoadAny(uint hModule, ResId type, ResId name)
+    public static (uint Data, uint Size) LoadAny(uint hModule, ResId type, ResId name)
     {
         var r = Load(hModule, type, name);
-        return r.data != 0 || hModule == 0 ? r : Load(0, type, name);
+        return r.Data != 0 || hModule == 0 ? r : Load(0, type, name);
     }
 }

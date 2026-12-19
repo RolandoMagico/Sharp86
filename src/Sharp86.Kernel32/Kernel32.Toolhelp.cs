@@ -200,9 +200,9 @@ public static partial class Kernel32
 
     public sealed class Snapshot
     {
-        public readonly List<(uint pid, uint parent, string exe, int threads)> Processes = [];
-        public readonly List<(string name, string path, uint baseAddr, uint size)> Modules = [];
-        public readonly List<(uint tid, uint pid)> Threads = [];
+        public readonly List<(uint Pid, uint Parent, string Exe, int Threads)> Processes = [];
+        public readonly List<(string Name, string Path, uint BaseAddr, uint Size)> Modules = [];
+        public readonly List<(uint Tid, uint Pid)> Threads = [];
         public int ProcessIndex;
         public int ModuleIndex;
         public int ThreadIndex;

@@ -35,7 +35,7 @@ public static partial class User32
         var owner = Win(hOwner);
         if (!child && ((t.Style & (DS_CENTER | DS_CENTERMOUSE)) != 0 || (t.X == 0 && t.Y == 0)))
         {
-            var (ox, oy, ow, oh) = owner != null ? (WindowOrigin(TopLevelOf(owner)).x, WindowOrigin(TopLevelOf(owner)).y, TopLevelOf(owner).Width, TopLevelOf(owner).Height) : (0, 0, 1920, 1040);
+            var (ox, oy, ow, oh) = owner != null ? (WindowOrigin(TopLevelOf(owner)).X, WindowOrigin(TopLevelOf(owner)).Y, TopLevelOf(owner).Width, TopLevelOf(owner).Height) : (0, 0, 1920, 1040);
             x = ox + ((ow - ww) / 2);
             y = oy + ((oh - wh) / 2);
         }

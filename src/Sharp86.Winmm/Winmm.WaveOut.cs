@@ -12,7 +12,7 @@ public static partial class Winmm
 
     public static WaveOutDevice? WaveOut(uint h) => E.Handles.Get<WaveOutDevice>(h);
 
-    public static uint EncodeVolume((float l, float r) v) => (uint)(v.l * 0xFFFF) | ((uint)(v.r * 0xFFFF) << 16);
+    public static uint EncodeVolume((float L, float R) v) => (uint)(v.L * 0xFFFF) | ((uint)(v.R * 0xFFFF) << 16);
 
     public static (float Left, float Right) DecodeVolume(uint v) => ((v & 0xFFFF) / 65535f, (v >> 16) / 65535f);
 
@@ -259,7 +259,7 @@ public static partial class Winmm
         dev.Stream.Reset();
         while (dev.Pending.Count > 0)
         {
-            dev.Complete(dev.Pending.Dequeue().header);
+            dev.Complete(dev.Pending.Dequeue().Header);
         }
 
         return MMSYSERR_NOERROR;
@@ -364,7 +364,7 @@ public static partial class Winmm
     {
         public uint Handle;
 
-        public readonly Queue<(uint header, long end)> Pending = new();
+        public readonly Queue<(uint Header, long End)> Pending = new();
 
         public IAudioStream Stream { get; } = stream;
 
@@ -374,14 +374,14 @@ public static partial class Winmm
 
         public uint Instance { get; } = instance;
 
-        public bool HasDueWork => this.Pending.Count > 0 && this.Pending.Peek().end <= this.Stream.PlayedBytes;
+        public bool HasDueWork => this.Pending.Count > 0 && this.Pending.Peek().End <= this.Stream.PlayedBytes;
 
         public void Poll()
         {
             long played = this.Stream.PlayedBytes;
-            while (this.Pending.Count > 0 && this.Pending.Peek().end <= played)
+            while (this.Pending.Count > 0 && this.Pending.Peek().End <= played)
             {
-                this.Complete(this.Pending.Dequeue().header);
+                this.Complete(this.Pending.Dequeue().Header);
             }
         }
 

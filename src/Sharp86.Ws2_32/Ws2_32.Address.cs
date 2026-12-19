@@ -32,7 +32,7 @@ public static partial class Ws2_32
     }
 
     /// <summary>Reads a sockaddr_in/sockaddr_in6; null for other families or a too small length.</summary>
-    public static (IPAddress ip, int port)? ReadSockaddr(uint p, uint len)
+    public static (IPAddress Ip, int Port)? ReadSockaddr(uint p, uint len)
     {
         if (p == 0 || len < 16)
         {
@@ -68,7 +68,7 @@ public static partial class Ws2_32
     }
 
     /// <summary>Parses "a.b.c.d", "a.b.c.d:port", "v6", "[v6]" or "[v6]:port".</summary>
-    public static (IPAddress ip, int port)? ParseAddressString(string s, int family)
+    public static (IPAddress Ip, int Port)? ParseAddressString(string s, int family)
     {
         s = s.Trim();
         int port = 0;
@@ -311,7 +311,7 @@ public static partial class Ws2_32
             return SocketError(WSAEINVAL);
         }
 
-        string s = AddressToString(parsed.Value.ip, parsed.Value.port);
+        string s = AddressToString(parsed.Value.Ip, parsed.Value.Port);
         if (output == 0 || M.Read32(pLength) < s.Length + 1)
         {
             M.Write32(pLength, (uint)s.Length + 1);
@@ -333,7 +333,7 @@ public static partial class Ws2_32
             return SocketError(WSAEINVAL);
         }
 
-        string s = AddressToString(parsed.Value.ip, parsed.Value.port);
+        string s = AddressToString(parsed.Value.Ip, parsed.Value.Port);
         if (output == 0 || M.Read32(pLength) < s.Length + 1)
         {
             M.Write32(pLength, (uint)s.Length + 1);
@@ -376,14 +376,14 @@ public static partial class Ws2_32
             return SocketError(WSAEINVAL);
         }
 
-        uint need = FamilyOf(parsed.Value.ip) == AF_INET6 ? 28u : 16u;
+        uint need = FamilyOf(parsed.Value.Ip) == AF_INET6 ? 28u : 16u;
         if (M.Read32(pLength) < need)
         {
             M.Write32(pLength, need);
             return SocketError(WSAEFAULT);
         }
 
-        M.Write32(pLength, WriteSockaddr(addr, parsed.Value.ip, parsed.Value.port));
+        M.Write32(pLength, WriteSockaddr(addr, parsed.Value.Ip, parsed.Value.Port));
         return 0;
     }
 
@@ -402,14 +402,14 @@ public static partial class Ws2_32
             return SocketError(WSAEINVAL);
         }
 
-        uint need = FamilyOf(parsed.Value.ip) == AF_INET6 ? 28u : 16u;
+        uint need = FamilyOf(parsed.Value.Ip) == AF_INET6 ? 28u : 16u;
         if (M.Read32(pLength) < need)
         {
             M.Write32(pLength, need);
             return SocketError(WSAEFAULT);
         }
 
-        M.Write32(pLength, WriteSockaddr(addr, parsed.Value.ip, parsed.Value.port));
+        M.Write32(pLength, WriteSockaddr(addr, parsed.Value.Ip, parsed.Value.Port));
         return 0;
     }
 }

@@ -74,7 +74,7 @@ public sealed class ComRegistry(Emulator emu)
 
     private readonly Dictionary<string, ComInterface> interfaces = new();
     private readonly Dictionary<string, uint> vtables = new();
-    private readonly Dictionary<uint, (ComObject obj, string iface)> objects = new();
+    private readonly Dictionary<uint, (ComObject Obj, string Iface)> objects = new();
 
     /// <summary>Pseudo DLL under which the generic IUnknown methods are registered.</summary>
     public const string ComDll = "sharp86-com.dll";
@@ -113,17 +113,17 @@ public sealed class ComRegistry(Emulator emu)
     /// <returns>The object, or null if it is unknown or of another type.</returns>
     public T? Get<T>(uint self)
         where T : ComObject
-        => this.objects.TryGetValue(self, out var e) ? e.obj as T : null;
+        => this.objects.TryGetValue(self, out var e) ? e.Obj as T : null;
 
     /// <summary>Finds the object behind a guest interface pointer.</summary>
     /// <param name="self">Guest interface pointer.</param>
     /// <returns>The object, or null if it is unknown.</returns>
-    public ComObject? Get(uint self) => this.objects.TryGetValue(self, out var e) ? e.obj : null;
+    public ComObject? Get(uint self) => this.objects.TryGetValue(self, out var e) ? e.Obj : null;
 
     /// <summary>Determines the interface through which a guest pointer exposes its object (e.g. "IDirectDrawSurface7").</summary>
     /// <param name="self">Guest interface pointer.</param>
     /// <returns>Name of the interface, or null if the pointer is unknown.</returns>
-    public string? InterfaceOf(uint self) => this.objects.TryGetValue(self, out var e) ? e.iface : null;
+    public string? InterfaceOf(uint self) => this.objects.TryGetValue(self, out var e) ? e.Iface : null;
 
     /// <summary>Releases all guest objects of a COM object (after its last Release).</summary>
     /// <param name="obj">The object.</param>

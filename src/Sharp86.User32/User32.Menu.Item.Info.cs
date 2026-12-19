@@ -16,7 +16,7 @@ public static partial class User32
             return FailB(1456); // ERROR_MENU_ITEM_NOT_FOUND
         }
 
-        var it = at.Value.menu.Items[at.Value.index];
+        var it = at.Value.Menu.Items[at.Value.Index];
         uint mask = M.Read32(mii + 4);
 
         // MENUITEMINFO: cbSize, fMask, fType, fState, wID, hSubMenu, hbmpChecked, hbmpUnchecked, dwItemData, dwTypeData, cch, hbmpItem
@@ -64,7 +64,7 @@ public static partial class User32
             return FailB(1456); // ERROR_MENU_ITEM_NOT_FOUND
         }
 
-        var it = at.Value.menu.Items[at.Value.index];
+        var it = at.Value.Menu.Items[at.Value.Index];
         uint mask = M.Read32(mii + 4);
 
         // MENUITEMINFO: cbSize, fMask, fType, fState, wID, hSubMenu, hbmpChecked, hbmpUnchecked, dwItemData, dwTypeData, cch, hbmpItem
@@ -112,7 +112,7 @@ public static partial class User32
             return 0xFFFFFFFF;
         }
 
-        var it = at.Value.menu.Items[at.Value.index];
+        var it = at.Value.Menu.Items[at.Value.Index];
         return it.Sub != null ? (uint)(it.Sub.Items.Count << 8) | (it.Flags & 0xFF) | MF_POPUP : it.Flags & 0xFFFF;
     }
 
@@ -126,7 +126,7 @@ public static partial class User32
             return 0;
         }
 
-        string t = at.Value.menu.Items[at.Value.index].Text;
+        string t = at.Value.Menu.Items[at.Value.Index].Text;
         return buf == 0 ? t.Length : WriteText(buf, t, (uint)Math.Max(0, max), false);
     }
 
@@ -140,7 +140,7 @@ public static partial class User32
             return 0;
         }
 
-        string t = at.Value.menu.Items[at.Value.index].Text;
+        string t = at.Value.Menu.Items[at.Value.Index].Text;
         return buf == 0 ? t.Length : WriteText(buf, t, (uint)Math.Max(0, max), true);
     }
 
@@ -178,7 +178,7 @@ public static partial class User32
         }
         else
         {
-            at.Value.menu.Items.Insert(at.Value.index, it);
+            at.Value.Menu.Items.Insert(at.Value.Index, it);
         }
 
         return true;
@@ -218,7 +218,7 @@ public static partial class User32
         }
         else
         {
-            at.Value.menu.Items.Insert(at.Value.index, it);
+            at.Value.Menu.Items.Insert(at.Value.Index, it);
         }
 
         return true;
@@ -234,7 +234,7 @@ public static partial class User32
             return FailB(1456);
         }
 
-        var it = at.Value.menu.Items[at.Value.index];
+        var it = at.Value.Menu.Items[at.Value.Index];
         uint mask = M.Read32(mii + 4);
         if ((mask & 0x110) != 0)
         {
@@ -278,7 +278,7 @@ public static partial class User32
             return FailB(1456);
         }
 
-        var it = at.Value.menu.Items[at.Value.index];
+        var it = at.Value.Menu.Items[at.Value.Index];
         uint mask = M.Read32(mii + 4);
         if ((mask & 0x110) != 0)
         {
