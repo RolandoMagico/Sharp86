@@ -7,6 +7,7 @@ namespace Sharp86.Dlls;
 public static partial class Msvcrt
 {
     public static int ToLowerC(int c) => c >= 'A' && c <= 'Z' ? c + 32 : c;
+
     public static int ToUpperC(int c) => c >= 'a' && c <= 'z' ? c - 32 : c;
 
     // ------------------------------------------------------------------ ctype (char)

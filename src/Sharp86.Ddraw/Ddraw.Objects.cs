@@ -12,6 +12,7 @@ public static partial class Ddraw
         public uint CoopFlags;
         public Surface? Primary;
         public bool ModeChanged;
+
         public bool Exclusive => (this.CoopFlags & DDSCL_EXCLUSIVE) != 0;
 
         public override string? InterfaceFor(Guid iid) => DrawInterfaces.FirstOrDefault(i => i.Iid == iid)?.Name;
@@ -61,6 +62,7 @@ public static partial class Ddraw
         public int LockCount;
         public uint Dc;
         public uint Uniqueness = 1;
+
         public bool IsPrimary => (this.Caps & DDSCAPS_PRIMARYSURFACE) != 0;
         public bool IsVisible => this.IsPrimary || (this.Caps & DDSCAPS_FRONTBUFFER) != 0 && this.ChainFront == this;
 
@@ -105,6 +107,7 @@ public static partial class Ddraw
     {
         public uint Caps;
         public readonly uint[] Entries = new uint[256]; // PALETTEENTRY as 0xFFBBGGRR (peRed, peGreen, peBlue, peFlags)
+
         public override string? InterfaceFor(Guid iid) => iid == IDirectDrawPalette.Iid ? "IDirectDrawPalette" : null;
     }
 
@@ -112,14 +115,18 @@ public static partial class Ddraw
     {
         public uint Hwnd;
         public Gdi32.GdiRect[]? ClipList;
+
         public override string? InterfaceFor(Guid iid) => iid == IDirectDrawClipper.Iid ? "IDirectDrawClipper" : null;
     }
 
     public static DirectDraw? Current;
 
     public static DirectDraw? Draw(uint self) => E.Com.Get<DirectDraw>(self);
+
     public static Surface? Surf(uint self) => E.Com.Get<Surface>(self);
+
     public static Palette? Pal(uint self) => E.Com.Get<Palette>(self);
+
     public static Clipper? Clip(uint self) => E.Com.Get<Clipper>(self);
 
     /// <summary>Interface version of a guest pointer: 1, 2, 3, 4 or 7.</summary>

@@ -14,6 +14,7 @@ public static partial class Winmm
         public uint User;
         public uint Flags;
         public long NextDue;
+
         public bool Periodic => (this.Flags & 1) != 0;
     }
 
@@ -22,6 +23,7 @@ public static partial class Winmm
     {
         public readonly Dictionary<uint, MmTimer> Timers = new();
         public uint NextId = 1;
+
         public static long Now => Environment.TickCount64;
 
         public bool HasDueWork

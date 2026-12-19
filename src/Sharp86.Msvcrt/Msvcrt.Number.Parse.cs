@@ -57,6 +57,7 @@ public static partial class Msvcrt
     }
 
     public static string AnsiAt(uint p, int max = 512) => M.ReadAnsi(p, max);
+
     public static void EndPtr(uint pEnd, uint s, int consumed, int charSize)
     {
         if (pEnd != 0)

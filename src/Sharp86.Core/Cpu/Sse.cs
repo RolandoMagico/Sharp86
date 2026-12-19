@@ -10,12 +10,19 @@ public sealed partial class X86Cpu
     public Span<byte> Xmm(int r) => this.xmm.AsSpan(r * 16, 16);
 
     private static Span<float> F(Span<byte> b) => MemoryMarshal.Cast<byte, float>(b);
+
     private static Span<double> D(Span<byte> b) => MemoryMarshal.Cast<byte, double>(b);
+
     private static Span<int> I32(Span<byte> b) => MemoryMarshal.Cast<byte, int>(b);
+
     private static Span<uint> U32(Span<byte> b) => MemoryMarshal.Cast<byte, uint>(b);
+
     private static Span<short> I16(Span<byte> b) => MemoryMarshal.Cast<byte, short>(b);
+
     private static Span<ushort> U16(Span<byte> b) => MemoryMarshal.Cast<byte, ushort>(b);
+
     private static Span<long> I64(Span<byte> b) => MemoryMarshal.Cast<byte, long>(b);
+
     private static Span<ulong> U64(Span<byte> b) => MemoryMarshal.Cast<byte, ulong>(b);
 
     /// <summary>Loads the source operand (xmm or memory) into buf. bytes = size of the memory operand.</summary>
@@ -834,8 +841,11 @@ public sealed partial class X86Cpu
     }
 
     private static byte SatU8(int v) => (byte)Math.Clamp(v, 0, 255);
+
     private static sbyte SatI8(int v) => (sbyte)Math.Clamp(v, -128, 127);
+
     private static short SatI16(int v) => (short)Math.Clamp(v, short.MinValue, short.MaxValue);
+
     private static ushort SatU16(int v) => (ushort)Math.Clamp(v, 0, 65535);
 
     private bool PackedInt(byte op, Span<byte> d, Span<byte> a, Span<byte> b)

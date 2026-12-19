@@ -49,6 +49,7 @@ public static partial class Dsound
         }
 
         public void Remove(SoundBuffer b) => this.buffers.Remove(b);
+
         public void StopAll()
         {
             foreach (var b in this.buffers)
@@ -63,6 +64,7 @@ public static partial class Dsound
 
         // Events that must happen when audio becomes audible (notifications, end of a one-shot buffer)
         private readonly List<(long due, Action action)> scheduled = [];
+
         private static long NowMs => Environment.TickCount64;
 
         public void Schedule(double delaySeconds, Action action) =>

@@ -16,6 +16,7 @@ public static partial class Kernel32
     }
 
     public static IEnumerable<string> EnvLines() => E.Environment.Select(kv => kv.Key + "=" + kv.Value);
+
     public static string ExpandEnv(string s) => System.Text.RegularExpressions.Regex.Replace(s, "%([^%]+)%", m => E.Environment.TryGetValue(m.Groups[1].Value, out var v) ? v : m.Value);
 
     // ------------------------------------------------------------------ exported functions

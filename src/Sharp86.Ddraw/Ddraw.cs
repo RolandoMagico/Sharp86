@@ -101,6 +101,7 @@ public static partial class Ddraw
         "GetFourCCCodes", "GetGDISurface", "GetMonitorFrequency", "GetScanLine", "GetVerticalBlankStatus", "Initialize",
         "RestoreDisplayMode", "SetCooperativeLevel", "SetDisplayMode", "WaitForVerticalBlank"
     ];
+
     private static readonly string[] DirectDrawV2 = [.. DirectDrawV1, "GetAvailableVidMem"];
     private static readonly string[] DirectDrawV4 = [.. DirectDrawV2, "GetSurfaceFromDC", "RestoreAllSurfaces", "TestCooperativeLevel", "GetDeviceIdentifier"];
     private static readonly string[] DirectDrawV7 = [.. DirectDrawV4, "StartModeTest", "EvaluateMode"];
@@ -112,6 +113,7 @@ public static partial class Ddraw
         "GetPixelFormat", "GetSurfaceDesc", "Initialize", "IsLost", "Lock", "ReleaseDC", "Restore", "SetClipper", "SetColorKey",
         "SetOverlayPosition", "SetPalette", "Unlock", "UpdateOverlay", "UpdateOverlayDisplay", "UpdateOverlayZOrder"
     ];
+
     private static readonly string[] SurfaceV2 = [.. SurfaceV1, "GetDDInterface", "PageLock", "PageUnlock"];
     private static readonly string[] SurfaceV3 = [.. SurfaceV2, "SetSurfaceDesc"];
     private static readonly string[] SurfaceV4 = [.. SurfaceV3, "SetPrivateData", "GetPrivateData", "FreePrivateData", "GetUniquenessValue", "ChangeUniquenessValue"];
@@ -128,6 +130,7 @@ public static partial class Ddraw
     public static readonly ComInterface IDirectDrawSurface7 = new("IDirectDrawSurface7", Dll, new("06675A80-3B9B-11D2-B92F-00609797EA5B"), SurfaceV7);
     public static readonly ComInterface IDirectDrawPalette = new("IDirectDrawPalette", Dll, new("6C14DB84-A733-11CE-A521-0020AF0BE560"),
         ["QueryInterface", "AddRef", "Release", "GetCaps", "GetEntries", "Initialize", "SetEntries"]);
+
     public static readonly ComInterface IDirectDrawClipper = new("IDirectDrawClipper", Dll, new("6C14DB85-A733-11CE-A521-0020AF0BE560"),
         ["QueryInterface", "AddRef", "Release", "GetClipList", "GetHWnd", "Initialize", "IsClipListChanged", "SetClipList", "SetHWnd"]);
 

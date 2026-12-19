@@ -10,7 +10,9 @@ public static partial class Msvcrt
 {
     // ------------------------------------------------------------------ Time (time_t: msvcrt = 32 bit, _time64 = 64 bit)
     public static long Now() => DateTimeOffset.UtcNow.ToUnixTimeSeconds();
+
     public static readonly long ClockStart = Environment.TickCount64;
+
     public static void WriteTm(uint p, DateTime t, bool dst)
     {
         M.Write32(p, (uint)t.Second);
@@ -81,6 +83,7 @@ public static partial class Msvcrt
     }
 
     public static string AscTime(DateTime t) => t.ToString("ddd MMM ", CultureInfo.InvariantCulture) + t.Day.ToString().PadLeft(2) + t.ToString(" HH:mm:ss yyyy", CultureInfo.InvariantCulture) + "\n";
+
     public static uint StrFTime(uint buf, uint max, string fmt, uint tm, bool wide)
     {
         var t = ReadTm(tm);

@@ -79,6 +79,7 @@ public sealed class Emulator
     public List<Module> Modules { get; } = [];
     public string ExeWinPath { get; private set; } = "";
     public string CommandLine { get; private set; } = "";
+
     public uint StdIn;
     public uint StdOut;
     public uint StdErr;
@@ -86,6 +87,7 @@ public sealed class Emulator
     public int ExitCode;
     public readonly uint ProcessId = 0x1000 + (uint)System.Environment.ProcessId % 0x1000 * 4;
     public readonly uint ThreadId = 0x2004;
+
     public SortedDictionary<string, string> Environment { get; } = new(StringComparer.OrdinalIgnoreCase);
     public List<uint> AtExit { get; } = [];
 
@@ -880,6 +882,7 @@ public sealed class Emulator
 
     /// <summary>ANSI code page (1252) &lt;-&gt; .NET string.</summary>
     public static readonly Encoding Ansi = InitAnsi();
+
     private static Encoding InitAnsi()
     {
         Encoding.RegisterProvider(CodePagesEncodingProvider.Instance);

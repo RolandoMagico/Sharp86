@@ -14,6 +14,7 @@ public static partial class Kernel32
         2 => Emulator.Ansi, // CP_MACCP
         _ => ConsoleIO.Enc(cp),
     };
+
     public static ushort CType1(char c)
     {
         ushort f = 0;
@@ -71,6 +72,7 @@ public static partial class Kernel32
     }
 
     public static string MapString(uint flags, string s) => (flags & 0x200) != 0 ? s.ToUpperInvariant() : (flags & 0x100) != 0 ? s.ToLowerInvariant() : s;
+
     public static int LCMapW(uint flags, uint src, int len, uint dst, int dstLen)
     {
         string s = len < 0 ? M.ReadUtf16(src) + "\0" : M.ReadUtf16(src, len).PadRight(len, '\0');
@@ -110,6 +112,7 @@ public static partial class Kernel32
     }
 
     public static string ReadW(uint p, int n) => n < 0 ? M.ReadUtf16(p) : M.ReadUtf16(p, n);
+
     public static string ReadA(uint p, int n) => n < 0 ? A(p) : Emulator.Ansi.GetString(M.ReadBytes(p, n)).Split('\0')[0];
 
     // ------------------------------------------------------------------ exported functions

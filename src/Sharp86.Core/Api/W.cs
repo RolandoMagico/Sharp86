@@ -9,6 +9,7 @@ namespace Sharp86.Api;
 public static class W
 {
     public static Emulator E = null!;
+
     public static Memory M => E.Mem;
     public static X86Cpu CPU => E.Cpu;
 
@@ -51,6 +52,7 @@ public static class W
 
     /// <summary>Reads an ANSI string (code page 1252) from guest memory.</summary>
     public static string A(uint p) => E.ReadAnsiString(p);
+
     public static string U(uint p) => p == 0 ? "" : M.ReadUtf16(p);
 
     /// <summary>
@@ -134,7 +136,9 @@ public static class W
 
     // ---- Time
     public static readonly DateTime FileTimeEpoch = new(1601, 1, 1, 0, 0, 0, DateTimeKind.Utc);
+
     public static ulong ToFileTime(DateTime utc) => (ulong)(utc.ToUniversalTime() - FileTimeEpoch).Ticks;
+
     public static DateTime FromFileTime(ulong ft) => FileTimeEpoch.AddTicks((long)Math.Min(ft, (ulong)DateTime.MaxValue.Ticks - (ulong)FileTimeEpoch.Ticks));
 
     public static void WriteSystemTime(uint p, DateTime t)
@@ -153,5 +157,6 @@ public static class W
         new(M.Read16(p), Math.Max((int)M.Read16(p + 2), 1), Math.Max((int)M.Read16(p + 6), 1), M.Read16(p + 8), M.Read16(p + 10), M.Read16(p + 12), M.Read16(p + 14), kind);
 
     public static string Utf16OrAnsi(uint p, bool wide) => wide ? U(p) : A(p);
+
     public static Encoding Latin1 => Encoding.Latin1;
 }

@@ -22,8 +22,11 @@ internal sealed unsafe class BlockCompiler
 
     private static readonly Type T = typeof(X86Cpu);
     private const BindingFlags All = BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Static;
+
     private static FieldInfo F(string n) => T.GetField(n, All) ?? throw new MissingFieldException(n);
+
     private static MethodInfo M(string n) => T.GetMethod(n, All) ?? throw new MissingMethodException(n);
+
     private static int C(string n) => Convert.ToInt32(F(n).GetRawConstantValue());
 
     private static readonly FieldInfo FR = F("R");
@@ -561,8 +564,11 @@ internal sealed unsafe class BlockCompiler
     // ------------------------------------------------------------------ Basic emitters
 
     private void Ld(uint v) => this.il.Emit(OpCodes.Ldc_I4, (int)v);
+
     private void Ld(int v) => this.il.Emit(OpCodes.Ldc_I4, v);
+
     private void LdR(int r) => this.il.Emit(OpCodes.Ldloc, this.r[r]);
+
     private void StR(int r) => this.il.Emit(OpCodes.Stloc, this.r[r]);
 
     /// <summary>Pushes the 8-bit register r (AL, CL, DL, BL, AH, CH, DH, BH).</summary>

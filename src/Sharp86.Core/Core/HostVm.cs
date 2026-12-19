@@ -21,13 +21,16 @@ internal static unsafe partial class HostVm
 
     [LibraryImport("libc", SetLastError = true)]
     private static partial void* mmap(void* addr, nuint length, int prot, int flags, int fd, nint offset);
+
     [LibraryImport("libc", SetLastError = true)]
     private static partial int mprotect(void* addr, nuint length, int prot);
+
     [LibraryImport("libc", SetLastError = true)]
     private static partial int munmap(void* addr, nuint length);
 
     [LibraryImport("kernel32", SetLastError = true)]
     private static partial void* VirtualAlloc(void* addr, nuint size, uint type, uint protect);
+
     [LibraryImport("kernel32", SetLastError = true)]
     [return: MarshalAs(UnmanagedType.Bool)]
     private static partial bool VirtualFree(void* addr, nuint size, uint type);

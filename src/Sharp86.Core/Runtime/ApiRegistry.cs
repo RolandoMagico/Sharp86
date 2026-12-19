@@ -37,6 +37,7 @@ public sealed class OrdinalAttribute(ushort ordinal) : Attribute
 
 [AttributeUsage(AttributeTargets.Method)]
 public sealed class CdeclAttribute : Attribute;
+
 [AttributeUsage(AttributeTargets.Method)]
 public sealed class StdcallAttribute : Attribute;
 /// <summary>Data export: the method (with one ApiCall parameter) returns the guest address of the variable (e.g. msvcrt!_iob).</summary>
@@ -60,7 +61,9 @@ public sealed class ApiCall(Emulator emu, uint argBase, uint returnAddress, stri
     public string Name { get; } = name;
     /// <summary>The handler has set EIP/ESP itself (e.g. longjmp) – no normal return.</summary>
     public bool ControlTransferred { get; set; }
+
     public uint Arg(int slot) => this.Mem.Read32(this.ArgBase + (uint)slot * 4);
+
     public VaList Args(int fromSlot) => new(this.Mem, this.ArgBase + (uint)fromSlot * 4);
 }
 
@@ -68,6 +71,7 @@ public sealed class ApiCall(Emulator emu, uint argBase, uint returnAddress, stri
 public sealed class VaList(Memory mem, uint ptr)
 {
     public uint Ptr { get; private set; } = ptr;
+
     public uint U32()
     {
         uint v = mem.Read32(this.Ptr);
@@ -95,6 +99,7 @@ public sealed class ApiEntry
     public ParamKind[] Params = [];
     public uint Address;
     public bool IsData;
+
     public string FullName => $"{this.Dll}!{this.Name}";
 }
 
@@ -112,6 +117,7 @@ public sealed class ApiRegistry
 {
     public const uint ThunkBase = 0xF0000000;
     public const uint ThunkStride = 16;
+
     public uint ReturnGate => ThunkBase; // thunk 0: return from guest callbacks
 
     private readonly Emulator emu;

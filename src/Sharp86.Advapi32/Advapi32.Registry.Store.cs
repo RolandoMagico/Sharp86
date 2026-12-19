@@ -254,6 +254,7 @@ public static partial class Advapi32
 
     /// <summary>Imports a .reg file into the registry (used by the --reg option).</summary>
     public static int ImportFile(string hostPath) => Import(File.ReadAllBytes(hostPath), Store);
+
     public static string? KeyPath(uint hKey) => hKey switch
     {
         0x80000000 => "HKCR",
@@ -263,6 +264,7 @@ public static partial class Advapi32
         0x80000005 => "HKCC",
         _ => E.Handles.Get<RegKey>(hKey)?.Path,
     };
+
     public static uint Open(uint hKey, string sub, uint phk, bool create)
     {
         string? root = KeyPath(hKey);

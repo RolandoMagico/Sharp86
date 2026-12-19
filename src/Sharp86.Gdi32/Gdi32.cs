@@ -203,18 +203,24 @@ public static partial class Gdi32
     // ------------------------------------------------------------------ Geometry structs
 
     public readonly record struct GdiPoint(int X, int Y);
+
     public readonly record struct GdiRect(int Left, int Top, int Right, int Bottom)
     {
         public int Width => this.Right - this.Left;
         public int Height => this.Bottom - this.Top;
         public bool IsEmpty => this.Right <= this.Left || this.Bottom <= this.Top;
+
         public bool Contains(int x, int y) => x >= this.Left && x < this.Right && y >= this.Top && y < this.Bottom;
+
         public GdiRect Normalized() => new(Math.Min(this.Left, this.Right), Math.Min(this.Top, this.Bottom), Math.Max(this.Left, this.Right), Math.Max(this.Top, this.Bottom));
+
         public GdiRect Offset(int dx, int dy) => new(this.Left + dx, this.Top + dy, this.Right + dx, this.Bottom + dy);
+
         public GdiRect Intersect(GdiRect o) => new(Math.Max(this.Left, o.Left), Math.Max(this.Top, o.Top), Math.Min(this.Right, o.Right), Math.Min(this.Bottom, o.Bottom));
     }
 
     public static GdiRect ReadRect(uint p) => new((int)M.Read32(p), (int)M.Read32(p + 4), (int)M.Read32(p + 8), (int)M.Read32(p + 12));
+
     public static void WriteRect(uint p, GdiRect r)
     {
         M.Write32(p, (uint)r.Left);
@@ -224,6 +230,7 @@ public static partial class Gdi32
     }
 
     public static GdiPoint ReadPoint(uint p) => new((int)M.Read32(p), (int)M.Read32(p + 4));
+
     public static void WritePoint(uint p, int x, int y)
     {
         M.Write32(p, (uint)x);

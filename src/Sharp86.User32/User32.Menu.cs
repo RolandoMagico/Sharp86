@@ -24,6 +24,7 @@ public static partial class User32
         public uint Id;
         public string Text = "";
         public MenuObject? Sub;
+
         public bool Separator => (this.Flags & MF_SEPARATOR) != 0;
     }
 

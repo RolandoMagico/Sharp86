@@ -19,7 +19,9 @@ public static partial class Ole32
     public const uint CO_E_CLASSSTRING = 0x800401F3;
 
     public static Guid ReadGuid(uint p) => new(M.ReadBytes(p, 16));
+
     public static void WriteGuid(uint p, Guid g) => M.Write(p, g.ToByteArray());
+
     public static string GuidText(Guid g) => "{" + g.ToString("D").ToUpperInvariant() + "}";
 
     /// <summary>True while COM is initialized (CoInitialize returns S_FALSE when called again).</summary>

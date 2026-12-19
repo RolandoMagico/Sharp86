@@ -17,6 +17,7 @@ public sealed class MonoGameDisplay : IHostDisplay
     private string title = "";
 
     public volatile bool Available = true;
+
     bool IHostDisplay.Available => this.Available;
 
     /// <summary>Set when the first frame arrives (the main thread then opens the window).</summary>
@@ -101,9 +102,12 @@ public sealed class MonoGameDisplay : IHostDisplay
 
     /// <summary>Size of the display the window will open on (queried from SDL before the window exists).</summary>
     public (int Width, int Height)? DesktopSize { get; init; }
+
     public void SetRelativeMouse(bool relative) => this.WantRelativeMouse = relative;
 
     public void Enqueue(InputEvent e) => this.input.Enqueue(e);
+
     public bool HasInput => !this.input.IsEmpty;
+
     public bool TryGetInput(out InputEvent e) => this.input.TryDequeue(out e);
 }

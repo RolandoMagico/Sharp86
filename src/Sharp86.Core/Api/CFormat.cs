@@ -491,6 +491,7 @@ public static class CFormat
     public sealed class ScanInput(Func<int> get, Action<int> unget)
     {
         public int Consumed;
+
         public int Get()
         {
             int c = get();

@@ -8,6 +8,7 @@ namespace Sharp86.Dlls;
 public static partial class Kernel32
 {
     public static Heap HeapOf(uint h) => E.Heaps.TryGetValue(h, out var heap) ? heap : E.ProcessHeap;
+
     public static Heap? OwnerHeap(uint p) => E.Heaps.Values.FirstOrDefault(x => x.Owns(p));
 
     // ------------------------------------------------------------------ exported functions

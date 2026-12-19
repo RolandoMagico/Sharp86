@@ -193,6 +193,7 @@ public sealed partial class X86Cpu
     }
 
     private double ReadExtended(uint a) => FromExtended(this.Mem.Read64(a), this.Mem.Read16(a + 8));
+
     private void WriteExtended(uint a, double v)
     {
         var (m, e) = ToExtended(v);
@@ -201,8 +202,11 @@ public sealed partial class X86Cpu
     }
 
     private double ReadF32(uint a) => BitConverter.UInt32BitsToSingle(this.Mem.Read32(a));
+
     private double ReadF64(uint a) => BitConverter.UInt64BitsToDouble(this.Mem.Read64(a));
+
     private void WriteF32(uint a, double v) => this.Mem.Write32(a, BitConverter.SingleToUInt32Bits((float)v));
+
     private void WriteF64(uint a, double v) => this.Mem.Write64(a, BitConverter.DoubleToUInt64Bits(v));
 
     private ushort TagWord()

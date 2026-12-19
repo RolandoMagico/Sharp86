@@ -10,6 +10,7 @@ public static partial class Kernel32
     public const uint TlsSlots = 0xE10;
     public static readonly bool[] TlsUsed = new bool[64];
     public static readonly List<uint> Fls = [];
+
     // ------------------------------------------------------------------ Threads (sequential)
     public sealed class ThreadExit(uint code) : Exception
     {
@@ -18,6 +19,7 @@ public static partial class Kernel32
 
     public static int ThreadDepth;
     public static uint NextThreadId = 0x3000;
+
     public static uint StartThread(uint start, uint param, uint flags, uint pId, bool stdcall)
     {
         var t = new ThreadObject

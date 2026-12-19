@@ -99,6 +99,7 @@ public static partial class Msvcrt
     }
 
     public static readonly Dictionary<int, CrtFind> Finds = new();
+
     public static int FindFirstCore(string spec, uint data, int kind)
     {
         string host = E.Paths.ToHost(spec);

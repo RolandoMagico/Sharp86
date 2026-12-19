@@ -12,10 +12,12 @@ public static partial class Winmm
     public sealed class WaveOutDevice(IAudioStream stream, uint flags, uint callback, uint instance) : IAsyncSource
     {
         public uint Handle;
+
         public IAudioStream Stream { get; } = stream;
         public uint Flags { get; } = flags;
         public uint Callback { get; } = callback;
         public uint Instance { get; } = instance;
+
         public readonly Queue<(uint header, long end)> Pending = new();
 
         public bool HasDueWork => this.Pending.Count > 0 && this.Pending.Peek().end <= this.Stream.PlayedBytes;
@@ -42,6 +44,7 @@ public static partial class Winmm
     public static (float, float) MasterVolume = (1, 1);
 
     public static uint EncodeVolume((float l, float r) v) => (uint)(v.l * 0xFFFF) | (uint)(v.r * 0xFFFF) << 16;
+
     public static (float, float) DecodeVolume(uint v) => ((v & 0xFFFF) / 65535f, (v >> 16) / 65535f);
 
     /// <summary>Writes an MMTIME structure for a byte position.</summary>

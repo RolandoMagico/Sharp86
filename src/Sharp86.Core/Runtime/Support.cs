@@ -17,7 +17,9 @@ public sealed class HandleTable
     }
 
     public object? Get(uint h) => this.map.TryGetValue(h, out var o) ? o : null;
+
     public T? Get<T>(uint h) where T : class => this.Get(h) as T;
+
     public bool Close(uint h)
     {
         if (!this.map.Remove(h, out var o))
@@ -100,7 +102,9 @@ public sealed class ConsoleIO
     private Decoder decOut;
     private Decoder decErr;
     private readonly Queue<byte> pendingInput = new();
+
     public bool InputEof { get; private set; }
+
     public ushort Attributes = 0x07;
 
     public ConsoleIO()

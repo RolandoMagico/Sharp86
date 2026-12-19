@@ -160,6 +160,7 @@ public static partial class User32
     }
 
     private static int DluX(int v) => v * DlgBaseX / 4;
+
     private static int DluY(int v) => v * DlgBaseY / 8;
 
     public static uint DialogTemplate(uint hInst, uint name, bool wide)

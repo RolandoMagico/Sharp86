@@ -64,6 +64,7 @@ public static partial class Dsound
         "QueryInterface", "AddRef", "Release", "CreateSoundBuffer", "GetCaps",
         "DuplicateSoundBuffer", "SetCooperativeLevel", "Compact", "GetSpeakerConfig", "SetSpeakerConfig", "Initialize"
     ];
+
     private static readonly string[] IDirectSoundBufferMethods = [
         "QueryInterface", "AddRef", "Release", "GetCaps", "GetCurrentPosition",
         "GetFormat", "GetVolume", "GetPan", "GetFrequency", "GetStatus", "Initialize", "Lock", "Play", "SetCurrentPosition",
@@ -81,6 +82,7 @@ public static partial class Dsound
             "GetRolloffFactor", "GetVelocity", "SetAllParameters", "SetDistanceFactor", "SetDopplerFactor", "SetOrientation", "SetPosition",
             "SetRolloffFactor", "SetVelocity", "CommitDeferredSettings"
         ]);
+
     public static readonly ComInterface IDirectSound3DBuffer = new("IDirectSound3DBuffer", Dll, new("279AFA86-4981-11CE-A521-0020AF0BE560"),
         [
             "QueryInterface", "AddRef", "Release", "GetAllParameters", "GetConeAngles", "GetConeOrientation", "GetConeOutsideVolume",

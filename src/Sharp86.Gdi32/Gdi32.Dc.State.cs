@@ -63,7 +63,9 @@ public static partial class Gdi32
         public bool IsScreen;
         public bool IsMeta;
         public bool IsEnhMeta;
+
         public override uint ObjectType => this.IsMemory ? OBJ_MEMDC : this.IsEnhMeta ? OBJ_ENHMETADC : this.IsMeta ? OBJ_METADC : OBJ_DC;
+
         public GdiDcState S = new();
         public readonly Stack<GdiDcState> Saved = new();
         public int PixelFormat;
@@ -133,6 +135,7 @@ public static partial class Gdi32
         }
 
         public uint ResolveBrushColor() => this.S.Brush.Handle == State.Stock[DC_BRUSH] ? this.S.DcBrushColor : this.S.Brush.Color;
+
         public uint ResolvePenColor() => this.S.Pen.Handle == State.Stock[DC_PEN] ? this.S.DcPenColor : this.S.Pen.Color;
     }
 }

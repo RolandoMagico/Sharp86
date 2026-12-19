@@ -19,6 +19,7 @@ public static partial class Shell32
         0x28 => E.Paths.ToWin(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile)),
         _ => @"C:\users\public",
     };
+
     public static void EnsureExists(string win)
     {
         try

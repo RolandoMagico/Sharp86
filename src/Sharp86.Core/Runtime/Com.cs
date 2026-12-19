@@ -53,6 +53,7 @@ public sealed class ComRegistry(Emulator emu)
     private readonly Dictionary<uint, (ComObject obj, string iface)> objects = new();
 
     public void Define(ComInterface iface) => this.interfaces.TryAdd(iface.Name, iface);
+
     public ComInterface? Interface(string name) => this.interfaces.GetValueOrDefault(name);
 
     /// <summary>Returns a guest pointer for the object exposed as the given interface (creating it on first use).</summary>
@@ -72,6 +73,7 @@ public sealed class ComRegistry(Emulator emu)
     }
 
     public T? Get<T>(uint self) where T : ComObject => this.objects.TryGetValue(self, out var e) ? e.obj as T : null;
+
     public ComObject? Get(uint self) => this.objects.TryGetValue(self, out var e) ? e.obj : null;
     /// <summary>The interface name through which a guest pointer exposes its object (e.g. "IDirectDrawSurface7").</summary>
     public string? InterfaceOf(uint self) => this.objects.TryGetValue(self, out var e) ? e.iface : null;
@@ -123,6 +125,7 @@ public sealed class ComRegistry(Emulator emu)
     public const string ComDll = "sharp86-com.dll";
 
     public static Guid ReadGuid(uint p) => new(M.ReadBytes(p, 16));
+
     public static void WriteGuid(uint p, Guid g) => M.Write(p, g.ToByteArray());
 }
 

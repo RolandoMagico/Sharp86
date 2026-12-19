@@ -18,6 +18,7 @@ public static partial class Msvcrt
 
     // ------------------------------------------------------------------ Environment
     public static readonly Dictionary<string, uint> EnvCache = new();
+
     public static int PutEnv(string s)
     {
         int eq = s.IndexOf('=');

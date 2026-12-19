@@ -10,6 +10,7 @@ public static partial class Msvcrt
     public const uint CxxExceptionCode = 0xE06D7363;
     public static readonly Stack<(uint obj, uint throwInfo)> CurrentExceptions = new();
     public static readonly Dictionary<uint, uint> ParentEsp = new();
+
     public static bool TypeMatches(uint handler, uint catchable)
     {
         uint adjectives = M.Read32(handler);

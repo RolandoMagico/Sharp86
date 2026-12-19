@@ -8,6 +8,7 @@ public static partial class Kernel32
 {
     public const uint GENERIC_READ = 0x80000000;
     public const uint GENERIC_WRITE = 0x40000000;
+
     public static uint CreateFileCore(string winPath, uint access, uint disp, uint flags)
     {
         string host = E.Paths.ToHost(winPath);

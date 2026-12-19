@@ -76,6 +76,7 @@ public static partial class User32
     }
 
     private static uint Lb(int v) => (uint)v;
+
     private const uint LB_ERR = 0xFFFFFFFF;
 
     /// <summary>Window procedure of the system control classes.</summary>

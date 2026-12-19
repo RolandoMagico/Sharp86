@@ -93,6 +93,7 @@ public sealed unsafe class Memory : IDisposable
     }
 
     ~Memory() => this.Free();
+
     public void Dispose()
     {
         this.Free();
@@ -453,6 +454,7 @@ public sealed class MemRegion
     public uint AllocProtect;
     public uint Type;
     public string Name = "";
+
     public uint End => this.Base + this.Size;
 }
 
@@ -468,7 +470,9 @@ public sealed class AddressSpace(Memory mem)
     public const uint Granularity = 0x10000;
 
     public Memory Mem { get; } = mem;
+
     private readonly List<MemRegion> regions = [];
+
     public IReadOnlyList<MemRegion> Regions => this.regions;
 
     public static uint AlignUp(uint v, uint a) => (uint)(((ulong)v + a - 1) & ~((ulong)a - 1));
@@ -565,6 +569,7 @@ public sealed class AddressSpace(Memory mem)
     }
 
     public void Commit(uint addr, uint size) => this.Mem.Map(addr & ~(Memory.PageSize - 1), AlignUp(size + (addr & 0xFFF), Memory.PageSize));
+
     public void Decommit(uint addr, uint size) => this.Mem.Unmap(addr & ~(Memory.PageSize - 1), AlignUp(size + (addr & 0xFFF), Memory.PageSize));
 
     public bool Release(uint addr)
@@ -587,6 +592,7 @@ public sealed class Heap(AddressSpace space, string name)
     private readonly SortedDictionary<uint, uint> free = new();   // address -> size
     private readonly Dictionary<uint, uint> used = new();          // address -> size (aligned)
     private readonly Dictionary<uint, uint> requested = new();     // address -> requested size
+
     public string Name { get; } = name;
 
     public uint Alloc(uint size, bool zero = false)

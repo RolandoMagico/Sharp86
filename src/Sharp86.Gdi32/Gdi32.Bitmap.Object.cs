@@ -8,11 +8,14 @@ public static partial class Gdi32
     public sealed class GdiBitmap : GdiObject
     {
         public override uint ObjectType => OBJ_BITMAP;
+
         public int Width;
         public int Height;
         public ushort Planes = 1;
         public ushort BitsPerPixel = 32;
+
         public int WidthBytes => ((this.Width * this.BitsPerPixel + 15) / 16) * 2;
+
         public int DimWidth;
         public int DimHeight;
 

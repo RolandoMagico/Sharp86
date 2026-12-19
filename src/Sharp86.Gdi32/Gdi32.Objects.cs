@@ -7,7 +7,9 @@ public static partial class Gdi32
     {
         public uint Handle;
         public bool IsStock;
+
         public abstract uint ObjectType { get; }
+
         public virtual void OnDelete()
         {
         }
@@ -16,28 +18,33 @@ public static partial class Gdi32
     public sealed class GdiPen : GdiObject
     {
         public override uint ObjectType => this.IsExt ? OBJ_EXTPEN : OBJ_PEN;
+
         public uint Style;
         public int Width;
         public uint Color; // COLORREF
         public bool IsExt;
         public uint BrushStyle;
         public uint Hatch;
+
         public bool IsNull => (this.Style & PS_STYLE_MASK) == PS_NULL;
     }
 
     public sealed class GdiBrush : GdiObject
     {
         public override uint ObjectType => OBJ_BRUSH;
+
         public uint Style;
         public uint Color; // COLORREF
         public uint Hatch;
         public GdiBitmap? Pattern;
+
         public bool IsNull => this.Style == BS_NULL;
     }
 
     public sealed class GdiFont : GdiObject
     {
         public override uint ObjectType => OBJ_FONT;
+
         public int Height = 16;
         public int Width;
         public int Escapement;
@@ -61,12 +68,14 @@ public static partial class Gdi32
     public sealed class GdiPalette : GdiObject
     {
         public override uint ObjectType => OBJ_PAL;
+
         public uint[] Entries = []; // COLORREF (0x00BBGGRR)
     }
 
     public sealed class GdiRegion : GdiObject
     {
         public override uint ObjectType => OBJ_REGION;
+
         public List<GdiRect> Rects = [];
 
         public GdiRegion()
@@ -146,6 +155,7 @@ public static partial class Gdi32
     public sealed class GdiEnhMetaFile : GdiObject
     {
         public override uint ObjectType => OBJ_ENHMETAFILE;
+
         public GdiRect Bounds;
         public byte[] Data = [];
     }
@@ -153,6 +163,7 @@ public static partial class Gdi32
     public sealed class GdiMetaFile : GdiObject
     {
         public override uint ObjectType => OBJ_METAFILE;
+
         public byte[] Data = [];
     }
 

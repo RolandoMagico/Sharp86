@@ -70,6 +70,7 @@ public static partial class User32
 
     /// <summary>Called before a screenshot is taken, so that e.g. DirectDraw can copy its primary surface into the window.</summary>
     public static event Action? BeforeScreenshot;
+
     public static void RaiseBeforeScreenshot() => BeforeScreenshot?.Invoke();
 
     /// <summary>Fills a DEVMODE with a display mode (default: the current one), 60 Hz.</summary>

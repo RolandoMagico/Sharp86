@@ -48,6 +48,7 @@ public sealed partial class X86Cpu
     /// <summary>Register access without a bounds check (r is always 0..7).</summary>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     private ref uint Reg(int r) => ref Unsafe.Add(ref MemoryMarshal.GetArrayDataReference(this.R), r);
+
     public uint Eip;
     public bool DF;
     public bool TF;
@@ -168,12 +169,14 @@ public sealed partial class X86Cpu
         LSub => (ulong)this.la < (ulong)this.lb + this.lc,
         _ => false,
     };
+
     private bool LazyOF() => this.lop switch
     {
         LAdd => ((this.la ^ this.lr) & (this.lb ^ this.lr) & this.lsign) != 0,
         LSub => ((this.la ^ this.lb) & (this.la ^ this.lr) & this.lsign) != 0,
         _ => false,
     };
+
     private bool LazyAF() => this.lop != LLogic && ((this.la ^ this.lb ^ this.lr) & 0x10) != 0;
 
     /// <summary>Stores the lazily computed value of the given flags, so the record can be reused.</summary>
@@ -227,6 +230,7 @@ public sealed partial class X86Cpu
     public ulong InstructionCount;
     /// <summary>Dynamic recompiler (null = interpret everything).</summary>
     public Jit.BlockJit? Jit;
+
     public uint InstrStart { get; internal set; }
 
     // Decoding state of the current instruction
@@ -239,6 +243,7 @@ public sealed partial class X86Cpu
     private bool eIsReg;
 
     private static readonly bool[] Parity = BuildParity();
+
     private static bool[] BuildParity()
     {
         var p = new bool[256];
@@ -327,6 +332,7 @@ public sealed partial class X86Cpu
 
             return f;
         }
+
         set
         {
             this.CF = (value & 1) != 0;
@@ -404,12 +410,15 @@ public sealed partial class X86Cpu
 
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     private uint FetchImm(int size) => size == 1 ? this.Fetch8() : size == 2 ? this.Fetch16() : this.Fetch32();
+
     private int OS => this.opSize ? 2 : 4;
 
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     private static uint Mask(int s) => s == 4 ? 0xFFFFFFFFu : s == 2 ? 0xFFFFu : 0xFFu;
+
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     private static uint Sign(int s) => s == 4 ? 0x80000000u : s == 2 ? 0x8000u : 0x80u;
+
     private static int SignExtend(uint v, int s) => s == 4 ? (int)v : s == 2 ? (short)v : (sbyte)v;
 
     public void Push32(uint v)
@@ -483,6 +492,7 @@ public sealed partial class X86Cpu
 
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     private uint ReadMem(uint a, int size) => size == 4 ? this.Mem.Read32(a) : size == 2 ? this.Mem.Read16(a) : this.Mem.Read8(a);
+
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     private void WriteMem(uint a, int size, uint v)
     {
@@ -556,6 +566,7 @@ public sealed partial class X86Cpu
 
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     private uint ReadE(int size) => this.eIsReg ? this.GetReg(this.rm, size) : this.ReadMem(this.ea, size);
+
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     private void WriteE(int size, uint v)
     {
@@ -913,11 +924,17 @@ public sealed partial class X86Cpu
     }
 
     internal uint JitShift(int op, uint v, int count, int size) => this.Shift(op, v, count, size);
+
     internal uint JitIMul(uint a, uint b) => this.IMul2((int)a, (int)b, 4);
+
     internal uint JitInc(uint v, int size) => this.Inc(v, size);
+
     internal uint JitDec(uint v, int size) => this.Dec(v, size);
+
     internal bool JitCond(int cc) => this.Cond(cc);
+
     internal void JitXmmMove(int dst, int src) => this.Xmm(src).CopyTo(this.Xmm(dst));
+
     internal void JitXmmLoad(uint a, int reg, uint at)
     {
         this.InstrStart = this.Eip = at;
@@ -933,6 +950,7 @@ public sealed partial class X86Cpu
     }
 
     internal uint JitCarry() => this.CF ? 1u : 0u;
+
     [MethodImpl(MethodImplOptions.AggressiveOptimization)] // called from compiled code: no slow warm-up phase
     internal void JitStep(uint at)
     {

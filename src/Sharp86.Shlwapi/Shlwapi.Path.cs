@@ -7,6 +7,7 @@ namespace Sharp86.Dlls;
 public static partial class Shlwapi
 {
     public static string Combine(string a, string b) => b.Length > 1 && (b[1] == ':' || b.StartsWith("\\\\")) ? b : a.Length == 0 ? b : b.Length == 0 ? a : a.TrimEnd('\\') + "\\" + b.TrimStart('\\');
+
     public static string Normalize(string p)
     {
         var parts = new List<string>();

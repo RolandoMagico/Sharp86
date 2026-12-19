@@ -8,6 +8,7 @@ namespace Sharp86.Dlls;
 public static partial class Dsound
 {
     public static SoundDevice? Device(uint self) => E.Com.Get<SoundDevice>(self);
+
     public static SoundBuffer? Buffer(uint self) => E.Com.Get<SoundBuffer>(self);
 
     /// <summary>Reads a WAVEFORMATEX for a sound buffer (8/16-bit PCM, 32-bit float; 1 or 2 channels).</summary>
@@ -51,7 +52,9 @@ public static partial class Dsound
     }
 
     public static float ReadFloat(uint p) => BitConverter.UInt32BitsToSingle(M.Read32(p));
+
     public static void WriteFloat(uint p, float v) => M.Write32(p, BitConverter.SingleToUInt32Bits(v));
+
     public static void WriteVector(uint p, float[] v)
     {
         for (int i = 0; i < 3; i++)

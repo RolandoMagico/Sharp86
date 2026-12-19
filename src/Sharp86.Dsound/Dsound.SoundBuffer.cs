@@ -26,6 +26,7 @@ public static partial class Dsound
         public int Generation;
         public double Position;          // read position in frames (fractional while resampling)
         public List<(uint offset, uint ev)> Notifications = [];
+
         public bool IsPrimary => (this.Flags & DSBCAPS_PRIMARYBUFFER) != 0;
         public uint Frames => this.Size / (uint)Math.Max(this.Format.BlockAlign, 1);
 

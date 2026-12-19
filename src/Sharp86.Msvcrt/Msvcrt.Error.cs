@@ -47,6 +47,7 @@ public static partial class Msvcrt
     public const uint O_pctype_ptr = 0x708;
 
     public static void SetErrno(int v) => M.Write32(D(O_errno), (uint)v);
+
     public static int GetErrno() => (int)M.Read32(D(O_errno));
 
     // ------------------------------------------------------------------ exported functions

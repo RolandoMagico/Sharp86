@@ -204,9 +204,11 @@ public static partial class User32
         public Gdi32.GdiBitmap Surface = null!;
         public readonly Dictionary<string, uint> Props = new(StringComparer.OrdinalIgnoreCase);
         public readonly ScrollInfo[] Scroll = [new(), new(), new()];
+
         public bool Visible => (this.Style & WS_VISIBLE) != 0;
         public bool IsChildWindow => (this.Style & WS_CHILD) != 0 && this.Parent != null;
         public (int l, int t, int r, int b) Insets => NcInsets(this.Style, this.ExStyle, !this.IsChildWindow && this.Menu != 0);
+
         public int ClientWidth
         {
             get

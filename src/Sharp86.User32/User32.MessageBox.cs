@@ -14,6 +14,7 @@ public static partial class User32
     public const int IDIGNORE = 5;
     public const int IDYES = 6;
     public const int IDNO = 7;
+
     public static int Show(string text, string caption, uint type)
     {
         E.Console.Flush();

@@ -72,12 +72,15 @@ public interface IHostDisplay
 public sealed class NullDisplay : IHostDisplay
 {
     public static readonly NullDisplay Instance = new();
+
     public bool Available => false;
+
     public void Present(ReadOnlySpan<uint> argb, int width, int height, string title)
     {
     }
 
     public bool HasInput => false;
+
     public bool TryGetInput(out InputEvent e)
     {
         e = default;
@@ -90,6 +93,7 @@ public readonly record struct AudioFormat(int SampleRate, int Channels, int Bits
 {
     public int BlockAlign => this.Channels * this.BitsPerSample / 8;
     public int BytesPerSecond => this.SampleRate * this.BlockAlign;
+
     public override string ToString() => $"{this.SampleRate} Hz, {this.BitsPerSample} bit{(this.IsFloat ? " float" : "")}, {this.Channels} ch";
 }
 
@@ -129,6 +133,7 @@ public interface IAudioStream : IDisposable
     long PlayedBytes { get; }
 
     void Pause();
+
     void Resume();
 
     /// <summary>Discards everything still queued; PlayedBytes jumps to SubmittedBytes.</summary>
