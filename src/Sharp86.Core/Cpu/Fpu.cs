@@ -31,25 +31,6 @@ public sealed partial class X86Cpu
     /// <summary>Gets the number of used FPU registers.</summary>
     public int FpuDepth => this.stEmpty.Count(e => !e);
 
-    /// <summary>Pushes a value onto the FPU stack.</summary>
-    /// <param name="v">The value.</param>
-    public void FpuPush(double v)
-    {
-        this.top = (this.top - 1) & 7;
-        this.st[this.top] = v;
-        this.stEmpty[this.top] = false;
-    }
-
-    /// <summary>Pops a value from the FPU stack.</summary>
-    /// <returns>The value.</returns>
-    public double FpuPop()
-    {
-        double v = this.st[this.top];
-        this.stEmpty[this.top] = true;
-        this.top = (this.top + 1) & 7;
-        return v;
-    }
-
     // ---- 80-bit conversion
 
     /// <summary>Converts an 80-bit value (64-bit mantissa, sign and exponent) to double.</summary>
@@ -107,7 +88,37 @@ public sealed partial class X86Cpu
         return (0x8000000000000000 | (frac << 11), (ushort)(sign | (exp - 1023 + 16383)));
     }
 
+    /// <summary>Pushes a value onto the FPU stack.</summary>
+    /// <param name="v">The value.</param>
+    public void FpuPush(double v)
+    {
+        this.top = (this.top - 1) & 7;
+        this.st[this.top] = v;
+        this.stEmpty[this.top] = false;
+    }
+
+    /// <summary>Pops a value from the FPU stack.</summary>
+    /// <returns>The value.</returns>
+    public double FpuPop()
+    {
+        double v = this.st[this.top];
+        this.stEmpty[this.top] = true;
+        this.top = (this.top + 1) & 7;
+        return v;
+    }
+
     // ------------------------------------------------------------------ private helpers
+
+    private static double Arith(int op, double a, double b) => op switch
+    {
+        0 => a + b,
+        1 => a * b,
+        4 => a - b,
+        5 => b - a,
+        6 => a / b,
+        7 => b / a,
+        _ => a,
+    };
 
     private ref double ST(int i) => ref this.st[(this.top + i) & 7];
 
@@ -201,17 +212,6 @@ public sealed partial class X86Cpu
 
         return (long)r;
     }
-
-    private static double Arith(int op, double a, double b) => op switch
-    {
-        0 => a + b,
-        1 => a * b,
-        4 => a - b,
-        5 => b - a,
-        6 => a / b,
-        7 => b / a,
-        _ => a,
-    };
 
     private double ReadExtended(uint a) => FromExtended(this.Mem.Read64(a), this.Mem.Read16(a + 8));
 

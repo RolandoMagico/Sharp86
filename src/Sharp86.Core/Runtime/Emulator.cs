@@ -8,6 +8,9 @@ namespace Sharp86.Runtime;
 /// <summary>The emulated Windows process.</summary>
 public sealed class Emulator
 {
+    /// <summary>ANSI code page (1252) &lt;-&gt; .NET string.</summary>
+    public static readonly Encoding Ansi = InitAnsi();
+
     /// <summary>Process ID reported to the program.</summary>
     public readonly uint ProcessId = 0x1000 + (((uint)System.Environment.ProcessId % 0x1000) * 4);
 
@@ -26,18 +29,15 @@ public sealed class Emulator
     /// <summary>Guest address of the filter set with SetUnhandledExceptionFilter; 0 = none.</summary>
     public uint TopLevelFilter;
 
-    /// <summary>Exit code of the program.</summary>
-    public int ExitCode;
-
     /// <summary>Size of the Windows CONTEXT structure for x86 in bytes.</summary>
     public const int ContextSize = 0x2CC;
 
-    /// <summary>ANSI code page (1252) &lt;-&gt; .NET string.</summary>
-    public static readonly Encoding Ansi = InitAnsi();
-
-    private readonly List<(uint Low, uint High)> frames = [];
+    /// <summary>Exit code of the program.</summary>
+    public int ExitCode;
 
     private static readonly long StartTicks = System.Environment.TickCount64;
+
+    private readonly List<(uint Low, uint High)> frames = [];
 
     private int exceptionDepth;
 
@@ -665,6 +665,14 @@ public sealed class Emulator
 
     private static string QuoteArg(string a) => a.Length > 0 && !a.Any(c => c == ' ' || c == '\t' || c == '"') ? a : "\"" + a.Replace("\"", "\\\"") + "\"";
 
+    private static bool IsForwarderString(string s) => s.All(c => c >= 0x20 && c < 0x7F) && s.IndexOf('.') > 0;
+
+    private static Encoding InitAnsi()
+    {
+        Encoding.RegisterProvider(CodePagesEncodingProvider.Instance);
+        return Encoding.GetEncoding(1252);
+    }
+
     private void SetupThreadAndProcessBlocks(PeImage image)
     {
         uint stackSize = Math.Clamp(image.StackReserve, 0x100000u, 0x4000000u);
@@ -823,8 +831,6 @@ public sealed class Emulator
         }
     }
 
-    private static bool IsForwarderString(string s) => s.All(c => c >= 0x20 && c < 0x7F) && s.IndexOf('.') > 0;
-
     private string? FindDllOnDisk(string file, string requested)
     {
         var dirs = new List<string> { Path.GetDirectoryName(this.MainModule.HostPath)!, Directory.GetCurrentDirectory(), Path.Combine(this.Paths.CDrive, "windows", "system32") };
@@ -967,12 +973,6 @@ public sealed class Emulator
                 this.RaiseException(g.Code, 0, at, g.Info, g.Message);
             }
         }
-    }
-
-    private static Encoding InitAnsi()
-    {
-        Encoding.RegisterProvider(CodePagesEncodingProvider.Instance);
-        return Encoding.GetEncoding(1252);
     }
 
     private sealed class GateUnwind(int frame) : Exception

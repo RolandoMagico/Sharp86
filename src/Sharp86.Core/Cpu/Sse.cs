@@ -28,6 +28,125 @@ public sealed partial class X86Cpu
 
     private static Span<ulong> U64(Span<byte> b) => MemoryMarshal.Cast<byte, ulong>(b);
 
+    private static double FArith(int op, double a, double b) => op switch
+    {
+        0x58 => a + b,
+        0x59 => a * b,
+        0x5C => a - b,
+        0x5D => a < b ? a : b,
+        0x5E => a / b,
+        0x5F => a > b ? a : b,
+        _ => throw new InvalidOperationException(),
+    };
+
+    private static bool CmpPred(int p, double a, double b) => (p & 7) switch
+    {
+        0 => a == b,
+        1 => a < b,
+        2 => a <= b,
+        3 => double.IsNaN(a) || double.IsNaN(b),
+        4 => !(a == b),
+        5 => !(a < b),
+        6 => !(a <= b),
+        _ => !double.IsNaN(a) && !double.IsNaN(b),
+    };
+
+    private static void ShiftPacked(byte op, int kind, Span<byte> d, int cnt)
+    {
+        switch (op)
+        {
+            case 0x71:
+                {
+                    var w = U16(d);
+                    var sw = I16(d);
+                    for (int i = 0; i < 8; i++)
+                    {
+                        if (kind == 2)
+                        {
+                            w[i] = cnt > 15 ? (ushort)0 : (ushort)(w[i] >> cnt);
+                        }
+                        else if (kind == 4)
+                        {
+                            sw[i] = (short)(sw[i] >> Math.Min(cnt, 15));
+                        }
+                        else if (kind == 6)
+                        {
+                            w[i] = cnt > 15 ? (ushort)0 : (ushort)(w[i] << cnt);
+                        }
+                    }
+
+                    break;
+                }
+
+            case 0x72:
+                {
+                    var u = U32(d);
+                    var si = I32(d);
+                    for (int i = 0; i < 4; i++)
+                    {
+                        if (kind == 2)
+                        {
+                            u[i] = cnt > 31 ? 0 : u[i] >> cnt;
+                        }
+                        else if (kind == 4)
+                        {
+                            si[i] = si[i] >> Math.Min(cnt, 31);
+                        }
+                        else if (kind == 6)
+                        {
+                            u[i] = cnt > 31 ? 0 : u[i] << cnt;
+                        }
+                    }
+
+                    break;
+                }
+
+            default:
+                {
+                    var q = U64(d);
+                    if (kind == 2)
+                    {
+                        for (int i = 0; i < 2; i++)
+                        {
+                            q[i] = cnt > 63 ? 0 : q[i] >> cnt;
+                        }
+                    }
+                    else if (kind == 6)
+                    {
+                        for (int i = 0; i < 2; i++)
+                        {
+                            q[i] = cnt > 63 ? 0 : q[i] << cnt;
+                        }
+                    }
+                    else if (kind == 3 || kind == 7)
+                    {
+                        Span<byte> tmp = stackalloc byte[16];
+                        d.CopyTo(tmp);
+                        d.Clear();
+                        int n = Math.Min(cnt, 16);
+                        if (kind == 3)
+                        {
+                            tmp[n..].CopyTo(d);           // PSRLDQ
+                        }
+                        else
+                        {
+                            tmp[..(16 - n)].CopyTo(d[n..]);         // PSLLDQ
+                        }
+                    }
+
+                    break;
+                }
+        }
+    }
+
+    private static byte SatU8(int v) => (byte)Math.Clamp(v, 0, 255);
+
+    private static sbyte SatI8(int v) => (sbyte)Math.Clamp(v, -128, 127);
+
+    private static short SatI16(int v) => (short)Math.Clamp(v, short.MinValue, short.MaxValue);
+
+    private static ushort SatU16(int v) => (ushort)Math.Clamp(v, 0, 65535);
+
     /// <summary>Loads the source operand (xmm or memory) into buf. bytes = size of the memory operand.</summary>
     private void LoadSrc(Span<byte> buf, int bytes)
     {
@@ -77,29 +196,6 @@ public sealed partial class X86Cpu
 
         return (int)r;
     }
-
-    private static double FArith(int op, double a, double b) => op switch
-    {
-        0x58 => a + b,
-        0x59 => a * b,
-        0x5C => a - b,
-        0x5D => a < b ? a : b,
-        0x5E => a / b,
-        0x5F => a > b ? a : b,
-        _ => throw new InvalidOperationException(),
-    };
-
-    private static bool CmpPred(int p, double a, double b) => (p & 7) switch
-    {
-        0 => a == b,
-        1 => a < b,
-        2 => a <= b,
-        3 => double.IsNaN(a) || double.IsNaN(b),
-        4 => !(a == b),
-        5 => !(a < b),
-        6 => !(a <= b),
-        _ => !double.IsNaN(a) && !double.IsNaN(b),
-    };
 
     [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.AggressiveOptimization)]
     private bool TryExecuteSse(byte op)
@@ -756,102 +852,6 @@ public sealed partial class X86Cpu
 
         return false;
     }
-
-    private static void ShiftPacked(byte op, int kind, Span<byte> d, int cnt)
-    {
-        switch (op)
-        {
-            case 0x71:
-                {
-                    var w = U16(d);
-                    var sw = I16(d);
-                    for (int i = 0; i < 8; i++)
-                    {
-                        if (kind == 2)
-                        {
-                            w[i] = cnt > 15 ? (ushort)0 : (ushort)(w[i] >> cnt);
-                        }
-                        else if (kind == 4)
-                        {
-                            sw[i] = (short)(sw[i] >> Math.Min(cnt, 15));
-                        }
-                        else if (kind == 6)
-                        {
-                            w[i] = cnt > 15 ? (ushort)0 : (ushort)(w[i] << cnt);
-                        }
-                    }
-
-                    break;
-                }
-
-            case 0x72:
-                {
-                    var u = U32(d);
-                    var si = I32(d);
-                    for (int i = 0; i < 4; i++)
-                    {
-                        if (kind == 2)
-                        {
-                            u[i] = cnt > 31 ? 0 : u[i] >> cnt;
-                        }
-                        else if (kind == 4)
-                        {
-                            si[i] = si[i] >> Math.Min(cnt, 31);
-                        }
-                        else if (kind == 6)
-                        {
-                            u[i] = cnt > 31 ? 0 : u[i] << cnt;
-                        }
-                    }
-
-                    break;
-                }
-
-            default:
-                {
-                    var q = U64(d);
-                    if (kind == 2)
-                    {
-                        for (int i = 0; i < 2; i++)
-                        {
-                            q[i] = cnt > 63 ? 0 : q[i] >> cnt;
-                        }
-                    }
-                    else if (kind == 6)
-                    {
-                        for (int i = 0; i < 2; i++)
-                        {
-                            q[i] = cnt > 63 ? 0 : q[i] << cnt;
-                        }
-                    }
-                    else if (kind == 3 || kind == 7)
-                    {
-                        Span<byte> tmp = stackalloc byte[16];
-                        d.CopyTo(tmp);
-                        d.Clear();
-                        int n = Math.Min(cnt, 16);
-                        if (kind == 3)
-                        {
-                            tmp[n..].CopyTo(d);           // PSRLDQ
-                        }
-                        else
-                        {
-                            tmp[..(16 - n)].CopyTo(d[n..]);         // PSLLDQ
-                        }
-                    }
-
-                    break;
-                }
-        }
-    }
-
-    private static byte SatU8(int v) => (byte)Math.Clamp(v, 0, 255);
-
-    private static sbyte SatI8(int v) => (sbyte)Math.Clamp(v, -128, 127);
-
-    private static short SatI16(int v) => (short)Math.Clamp(v, short.MinValue, short.MaxValue);
-
-    private static ushort SatU16(int v) => (ushort)Math.Clamp(v, 0, 65535);
 
     private bool PackedInt(byte op, Span<byte> d, Span<byte> a, Span<byte> b)
     {

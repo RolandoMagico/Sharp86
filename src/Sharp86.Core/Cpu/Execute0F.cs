@@ -7,6 +7,8 @@ public sealed partial class X86Cpu
     /// <summary>SSE control and status register (all exceptions masked by default).</summary>
     public uint Mxcsr = 0x1F80;
 
+    private static uint BinaryReverse(uint v) => System.Buffers.Binary.BinaryPrimitives.ReverseEndianness(v);
+
     private void Execute0F()
     {
         byte op = this.Fetch8();
@@ -244,8 +246,6 @@ public sealed partial class X86Cpu
 
         throw this.Illegal();
     }
-
-    private static uint BinaryReverse(uint v) => System.Buffers.Binary.BinaryPrimitives.ReverseEndianness(v);
 
     private void BitOp(int kind, uint bitOffset, bool fromRegister)
     {

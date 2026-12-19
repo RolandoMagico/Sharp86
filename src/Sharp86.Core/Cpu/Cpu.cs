@@ -91,6 +91,10 @@ public sealed partial class X86Cpu
     private const int LSub = 1;
     private const int LLogic = 2;
 
+    private static readonly bool[] Parity = BuildParity();
+
+    private static readonly Stopwatch Clock = Stopwatch.StartNew();
+
     private readonly unsafe byte* memBase; // Mem.Base: host address of guest address 0
 
     private uint fv;
@@ -111,10 +115,6 @@ public sealed partial class X86Cpu
     private int rm;
     private uint ea;
     private bool eIsReg;
-
-    private static readonly bool[] Parity = BuildParity();
-
-    private static readonly Stopwatch Clock = Stopwatch.StartNew();
 
     // Page of the code being executed: while EIP stays inside it, instructions are read directly from host memory.
     private uint codePageBase = 1; // never equal to a page base = invalid
@@ -596,6 +596,25 @@ public sealed partial class X86Cpu
 
     // ------------------------------------------------------------------ private helpers
 
+    private static bool[] BuildParity()
+    {
+        var p = new bool[256];
+        for (int i = 0; i < 256; i++)
+        {
+            p[i] = (System.Numerics.BitOperations.PopCount((uint)i) & 1) == 0;
+        }
+
+        return p;
+    }
+
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    private static uint Mask(int s) => s == 4 ? 0xFFFFFFFFu : s == 2 ? 0xFFFFu : 0xFFu;
+
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    private static uint Sign(int s) => s == 4 ? 0x80000000u : s == 2 ? 0x8000u : 0x80u;
+
+    private static int SignExtend(uint v, int s) => s == 4 ? (int)v : s == 2 ? (short)v : (sbyte)v;
+
     /// <summary>Register access without a bounds check (r is always 0..7).</summary>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     private ref uint Reg(int r) => ref Unsafe.Add(ref MemoryMarshal.GetArrayDataReference(this.R), r);
@@ -660,17 +679,6 @@ public sealed partial class X86Cpu
         this.lazy &= ~flags;
     }
 
-    private static bool[] BuildParity()
-    {
-        var p = new bool[256];
-        for (int i = 0; i < 256; i++)
-        {
-            p[i] = (System.Numerics.BitOperations.PopCount((uint)i) & 1) == 0;
-        }
-
-        return p;
-    }
-
     private void DropCodePage() => this.codePageBase = 1;
 
     private unsafe void LoadCodePage(uint eip)
@@ -728,14 +736,6 @@ public sealed partial class X86Cpu
 
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     private uint FetchImm(int size) => size == 1 ? this.Fetch8() : size == 2 ? this.Fetch16() : this.Fetch32();
-
-    [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    private static uint Mask(int s) => s == 4 ? 0xFFFFFFFFu : s == 2 ? 0xFFFFu : 0xFFu;
-
-    [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    private static uint Sign(int s) => s == 4 ? 0x80000000u : s == 2 ? 0x8000u : 0x80u;
-
-    private static int SignExtend(uint v, int s) => s == 4 ? (int)v : s == 2 ? (short)v : (sbyte)v;
 
     private void Push16(ushort v)
     {

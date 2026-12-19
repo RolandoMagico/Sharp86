@@ -13,10 +13,11 @@ public sealed class MonoGameAudio : IHostAudio
     /// <summary>Set while the window runs (its game loop then updates MonoGame's audio buffers).</summary>
     internal static volatile bool GameLoopRunning;
 
+    private static readonly object DispatchLock = new();
+
     private readonly HeadlessAudio fallback = new(OperatingSystem.IsMacOS());
     private readonly bool available;
     private SoundEffectInstance? sound;
-    private static readonly object DispatchLock = new();
 
     /// <summary>Initializes a new instance of the <see cref="MonoGameAudio"/> class and checks whether there is an audio device.</summary>
     public MonoGameAudio()

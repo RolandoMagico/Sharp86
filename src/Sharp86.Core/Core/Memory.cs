@@ -467,6 +467,9 @@ public sealed unsafe class Memory : IDisposable
 
     // ------------------------------------------------------------------ private helpers
 
+    [MethodImpl(MethodImplOptions.NoInlining)]
+    private static Exception Fault(uint a, bool write) => new MemoryFault(a, write);
+
     /// <summary>Slow path of every write: raises the fault for unmapped pages and reports writes to code pages.</summary>
     [MethodImpl(MethodImplOptions.NoInlining)]
     private void PrepareWrite(uint a, uint count)
@@ -504,9 +507,6 @@ public sealed unsafe class Memory : IDisposable
         NativeMemory.Free(this.present);
         this.@base = null;
     }
-
-    [MethodImpl(MethodImplOptions.NoInlining)]
-    private static Exception Fault(uint a, bool write) => new MemoryFault(a, write);
 
     private uint Read32Slow(uint a) => this.Read16(a) | ((uint)this.Read16(a + 2) << 16);
 

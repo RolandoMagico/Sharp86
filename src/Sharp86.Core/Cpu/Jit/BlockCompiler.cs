@@ -312,33 +312,6 @@ internal sealed unsafe class BlockCompiler
 
     // ------------------------------------------------------------------ Planning
 
-    /// <summary>Decodes the block at <paramref name="start"/>; null if nothing worth compiling.</summary>
-    private List<Insn>? Plan(uint start, Func<uint, bool> allowed)
-    {
-        var list = new List<Insn>();
-        uint p = start;
-        while (list.Count < MaxInsns && allowed(p))
-        {
-            var d = Decoder.Decode(this.mem, p);
-            if (d == null)
-            {
-                break;
-            }
-
-            (d.Kind, d.Flags) = Classify(d);
-            list.Add(d);
-            p = d.Next;
-            if (d.Kind is InsnKind.NativeEnd or InsnKind.FallbackEnd)
-            {
-                break;
-            }
-        }
-
-        // Code that is mostly interpreted anyway (x87, SSE) runs faster in the plain interpreter
-        int native = list.Count(d => d.Kind is InsnKind.Native or InsnKind.NativeEnd);
-        return native == 0 || native * 3 < list.Count * 2 ? null : list;
-    }
-
     private static (InsnKind Kind, FlagUse Flags) Classify(Insn d)
     {
         var fb = (d.ControlFlow ? InsnKind.FallbackEnd : InsnKind.Fallback, FlagUse.ReadWrite);
@@ -576,6 +549,33 @@ internal sealed unsafe class BlockCompiler
 
     private static bool IsRelBranch(Insn d) =>
         d.Op is (>= 0x70 and <= 0x7F) or 0xEB or 0xE9 || (d.Op == 0x0F && d.Op2 is >= 0x80 and <= 0x8F);
+
+    /// <summary>Decodes the block at <paramref name="start"/>; null if nothing worth compiling.</summary>
+    private List<Insn>? Plan(uint start, Func<uint, bool> allowed)
+    {
+        var list = new List<Insn>();
+        uint p = start;
+        while (list.Count < MaxInsns && allowed(p))
+        {
+            var d = Decoder.Decode(this.mem, p);
+            if (d == null)
+            {
+                break;
+            }
+
+            (d.Kind, d.Flags) = Classify(d);
+            list.Add(d);
+            p = d.Next;
+            if (d.Kind is InsnKind.NativeEnd or InsnKind.FallbackEnd)
+            {
+                break;
+            }
+        }
+
+        // Code that is mostly interpreted anyway (x87, SSE) runs faster in the plain interpreter
+        int native = list.Count(d => d.Kind is InsnKind.Native or InsnKind.NativeEnd);
+        return native == 0 || native * 3 < list.Count * 2 ? null : list;
+    }
 
     // ------------------------------------------------------------------ Basic emitters
 

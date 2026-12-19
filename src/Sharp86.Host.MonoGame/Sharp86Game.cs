@@ -10,6 +10,8 @@ namespace Sharp86.Host.MonoGame;
 /// </summary>
 internal sealed class Sharp86Game : Game
 {
+    private static readonly bool MouseLog = Environment.GetEnvironmentVariable("SHARP86_MOUSELOG") == "1"; // window/mouse geometry
+
     private readonly MonoGameDisplay display;
     private readonly ManualResetEventSlim finished;
     private readonly GraphicsDeviceManager graphics;
@@ -35,7 +37,6 @@ internal sealed class Sharp86Game : Game
     // sub-pixel rest of relative movements (frame pixels)
     private float fracX;
     private float fracY;
-    private static readonly bool MouseLog = Environment.GetEnvironmentVariable("SHARP86_MOUSELOG") == "1"; // window/mouse geometry
 
     private RenderTarget2D? prescaled; // frame enlarged by an integer factor (for non-integer upscaling)
 

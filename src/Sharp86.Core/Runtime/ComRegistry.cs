@@ -28,6 +28,16 @@ public sealed class ComRegistry(Emulator emu)
     private readonly Dictionary<string, uint> vtables = new();
     private readonly Dictionary<uint, (ComObject Obj, string Iface)> objects = new();
 
+    /// <summary>Reads a GUID from guest memory.</summary>
+    /// <param name="p">Guest address of the GUID.</param>
+    /// <returns>The GUID.</returns>
+    public static Guid ReadGuid(uint p) => new(M.ReadBytes(p, 16));
+
+    /// <summary>Writes a GUID to guest memory.</summary>
+    /// <param name="p">Guest address that receives the GUID.</param>
+    /// <param name="g">The GUID.</param>
+    public static void WriteGuid(uint p, Guid g) => M.Write(p, g.ToByteArray());
+
     /// <summary>Registers an interface definition; an existing one of the same name is kept.</summary>
     /// <param name="iface">The definition.</param>
     public void Define(ComInterface iface) => this.interfaces.TryAdd(iface.Name, iface);
@@ -86,16 +96,6 @@ public sealed class ComRegistry(Emulator emu)
 
         obj.Pointers.Clear();
     }
-
-    /// <summary>Reads a GUID from guest memory.</summary>
-    /// <param name="p">Guest address of the GUID.</param>
-    /// <returns>The GUID.</returns>
-    public static Guid ReadGuid(uint p) => new(M.ReadBytes(p, 16));
-
-    /// <summary>Writes a GUID to guest memory.</summary>
-    /// <param name="p">Guest address that receives the GUID.</param>
-    /// <param name="g">The GUID.</param>
-    public static void WriteGuid(uint p, Guid g) => M.Write(p, g.ToByteArray());
 
     private uint VTable(string name)
     {
