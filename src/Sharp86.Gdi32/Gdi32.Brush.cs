@@ -40,8 +40,8 @@ public static partial class Gdi32
 
         if (b.Style == BS_HATCHED && b.Hatch < 6)
         {
-            int hx = ((x - dc.S.BrushOrgX) & 7);
-            int hy = ((y - dc.S.BrushOrgY) & 7);
+            int hx = (x - dc.S.BrushOrgX) & 7;
+            int hy = (y - dc.S.BrushOrgY) & 7;
             bool bit = (HatchPatterns[b.Hatch, hy] & (0x80 >> hx)) != 0;
             if (!bit)
             {
