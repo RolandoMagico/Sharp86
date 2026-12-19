@@ -8,9 +8,6 @@ namespace Sharp86.Api;
 /// <summary>Common helpers for all API implementations.</summary>
 public static class W
 {
-    /// <summary>Start of the FILETIME time scale: January 1, 1601 (UTC).</summary>
-    public static readonly DateTime FileTimeEpoch = new(1601, 1, 1, 0, 0, 0, DateTimeKind.Utc);
-
     /// <summary>Win32 BOOL value for "true".</summary>
     public const uint TRUE = 1;
 
@@ -82,6 +79,9 @@ public static class W
 
     /// <summary>There are no more items (end of an enumeration).</summary>
     public const uint ERROR_NO_MORE_ITEMS = 259;
+
+    /// <summary>Start of the FILETIME time scale: January 1, 1601 (UTC).</summary>
+    public static readonly DateTime FileTimeEpoch = new(1601, 1, 1, 0, 0, 0, DateTimeKind.Utc);
 
     /// <summary>The running emulator; set by its constructor.</summary>
     public static Emulator E = null!;

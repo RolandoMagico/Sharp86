@@ -8,6 +8,9 @@ namespace Sharp86.Runtime;
 /// <summary>The emulated Windows process.</summary>
 public sealed class Emulator
 {
+    /// <summary>Size of the Windows CONTEXT structure for x86 in bytes.</summary>
+    public const int ContextSize = 0x2CC;
+
     /// <summary>ANSI code page (1252) &lt;-&gt; .NET string.</summary>
     public static readonly Encoding Ansi = InitAnsi();
 
@@ -28,9 +31,6 @@ public sealed class Emulator
 
     /// <summary>Guest address of the filter set with SetUnhandledExceptionFilter; 0 = none.</summary>
     public uint TopLevelFilter;
-
-    /// <summary>Size of the Windows CONTEXT structure for x86 in bytes.</summary>
-    public const int ContextSize = 0x2CC;
 
     /// <summary>Exit code of the program.</summary>
     public int ExitCode;

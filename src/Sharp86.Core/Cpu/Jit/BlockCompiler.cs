@@ -23,8 +23,19 @@ internal sealed unsafe class BlockCompiler
     public const int MaxInsns = 128;
     private const int LoopBudget = 20000; // instructions a block may loop before it returns to the dispatcher
 
-    private static readonly Type T = typeof(X86Cpu);
     private const BindingFlags All = BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Static;
+
+    // Producer kinds of the recompiler only (mapped to the CPU's record by Record):
+    // INC/DEC (CF kept from before, in pc as 0/1) and "SZP" producers (shifts, IMUL): ZF/SF/PF from the result,
+    // CF/OF already computed in pc (as EFLAGS bits), AF cleared.
+    private const int KInc = 10;
+    private const int KDec = 11;
+    private const int KSzp = 12;
+    private const uint FlagCF = 0x1;
+    private const uint FlagOF = 0x800;
+    private const uint FlagsSZP = 0x4 | 0x40 | 0x80;
+
+    private static readonly Type T = typeof(X86Cpu);
 
     private static readonly FieldInfo FR = F("R");
     private static readonly FieldInfo FEip = F("Eip");
@@ -60,15 +71,6 @@ internal sealed unsafe class BlockCompiler
     private static readonly int LSub = C("LSub");
     private static readonly int LLogic = C("LLogic");
 
-    // Producer kinds of the recompiler only (mapped to the CPU's record by Record):
-    // INC/DEC (CF kept from before, in pc as 0/1) and "SZP" producers (shifts, IMUL): ZF/SF/PF from the result,
-    // CF/OF already computed in pc (as EFLAGS bits), AF cleared.
-    private const int KInc = 10;
-    private const int KDec = 11;
-    private const int KSzp = 12;
-    private const uint FlagCF = 0x1;
-    private const uint FlagOF = 0x800;
-    private const uint FlagsSZP = 0x4 | 0x40 | 0x80;
     private static readonly uint AllArith = (uint)Convert.ToInt64(F("AllArith").GetRawConstantValue());
 
     private readonly Memory mem;

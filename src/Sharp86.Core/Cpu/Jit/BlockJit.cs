@@ -11,10 +11,11 @@ namespace Sharp86.Cpu.Jit;
 /// </summary>
 public sealed class BlockJit
 {
-    // Jumps to an address before it is compiled (SHARP86_JIT_THRESHOLD=1 compiles everything, for testing)
-    private static readonly int Threshold = int.TryParse(Environment.GetEnvironmentVariable("SHARP86_JIT_THRESHOLD"), out int t) && t > 0 ? t : 16;
     private const int CacheBits = 16;
     private const int MaxPageRewrites = 32;     // after that many code drops a page is only interpreted
+
+    // Jumps to an address before it is compiled (SHARP86_JIT_THRESHOLD=1 compiles everything, for testing)
+    private static readonly int Threshold = int.TryParse(Environment.GetEnvironmentVariable("SHARP86_JIT_THRESHOLD"), out int t) && t > 0 ? t : 16;
 
     private readonly X86Cpu cpu;
     private readonly Memory mem;

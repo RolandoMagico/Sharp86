@@ -6,9 +6,6 @@ namespace Sharp86.Dlls;
 /// <content>user32.dll: keyboard and mouse state.</content>
 public static partial class User32
 {
-    /// <summary>Key states as in GetKeyboardState: bit 0x80 = down, bit 0x01 = toggled.</summary>
-    public static readonly byte[] KeyStates = new byte[256];
-
     public const int VK_LBUTTON = 1;
     public const int VK_RBUTTON = 2;
     public const int VK_MBUTTON = 4;
@@ -24,6 +21,9 @@ public static partial class User32
     public const int VK_F10 = 121;
     public const int VK_NUMLOCK = 144;
     public const int VK_SCROLL = 145;
+
+    /// <summary>Key states as in GetKeyboardState: bit 0x80 = down, bit 0x01 = toggled.</summary>
+    public static readonly byte[] KeyStates = new byte[256];
 
     private static readonly bool[] PressedSinceQuery = new bool[256];
 

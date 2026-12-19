@@ -11,16 +11,16 @@ public sealed partial class X86Cpu
     /// <summary>FPU control word (default: all exceptions masked, 64-bit precision, round to nearest).</summary>
     public ushort FpuControl = 0x037F;
 
+    private const ushort C0 = 0x100;
+    private const ushort C1 = 0x200;
+    private const ushort C2 = 0x400;
+    private const ushort C3 = 0x4000;
+
     private readonly double[] st = new double[8];
     private readonly bool[] stEmpty = [true, true, true, true, true, true, true, true];
     private int top;
 
     private ushort fswFlags; // C0..C3 + exception bits (without TOP)
-
-    private const ushort C0 = 0x100;
-    private const ushort C1 = 0x200;
-    private const ushort C2 = 0x400;
-    private const ushort C3 = 0x4000;
 
     /// <summary>Gets the FPU status word including the stack top (TOP).</summary>
     public ushort FpuStatus => (ushort)((this.fswFlags & ~0x3800) | (this.top << 11));

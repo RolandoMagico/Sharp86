@@ -6,9 +6,6 @@ namespace Sharp86.Runtime;
 /// <param name="emu">The emulator.</param>
 public sealed class ComRegistry(Emulator emu)
 {
-    /// <summary>IID of IUnknown.</summary>
-    public static readonly Guid IID_IUnknown = new("00000000-0000-0000-C000-000000000046");
-
     /// <summary>The operation succeeded.</summary>
     public const uint S_OK = 0;
 
@@ -23,6 +20,9 @@ public sealed class ComRegistry(Emulator emu)
 
     /// <summary>Pseudo DLL under which the generic IUnknown methods are registered.</summary>
     public const string ComDll = "sharp86-com.dll";
+
+    /// <summary>IID of IUnknown.</summary>
+    public static readonly Guid IID_IUnknown = new("00000000-0000-0000-C000-000000000046");
 
     private readonly Dictionary<string, ComInterface> interfaces = new();
     private readonly Dictionary<string, uint> vtables = new();
