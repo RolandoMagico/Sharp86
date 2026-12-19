@@ -7,10 +7,10 @@ namespace Sharp86.Cpu;
 public sealed partial class X86Cpu
 {
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    uint E32() => this.eIsReg ? this.Reg(this.rm) : this.Mem.Read32(this.ea);
+    private uint E32() => this.eIsReg ? this.Reg(this.rm) : this.Mem.Read32(this.ea);
 
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    void SetE32(uint v)
+    private void SetE32(uint v)
     {
         if (this.eIsReg)
         {
@@ -23,7 +23,7 @@ public sealed partial class X86Cpu
     }
 
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    uint Alu32(int op, uint a, uint b)
+    private uint Alu32(int op, uint a, uint b)
     {
         uint res;
         switch (op)
@@ -61,7 +61,7 @@ public sealed partial class X86Cpu
 
     /// <summary>Condition test that reads the lazy record directly when the last ALU operation set all flags.</summary>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    bool CondFast(int cc)
+    private bool CondFast(int cc)
     {
         if (this.lazy == AllArith && this.lop == LSub && this.lc == 0 && this.lsign == 0x80000000)
         {
@@ -80,10 +80,10 @@ public sealed partial class X86Cpu
         return this.Cond(cc);
     }
 
-    bool CondSlow(int c) => this.Cond(c << 1);
+    private bool CondSlow(int c) => this.Cond(c << 1);
 
     /// <summary>Executes a frequent instruction; returns false (without consuming bytes) for all others.</summary>
-    bool ExecuteFast(byte op)
+    private bool ExecuteFast(byte op)
     {
         switch (op)
         {

@@ -31,7 +31,7 @@ public static partial class User32
         return BitmapFromBits(p, pBits, dibSection);
     }
 
-    static uint BitmapFromBits(uint pbmi, uint pBits, bool dibSection)
+    private static uint BitmapFromBits(uint pbmi, uint pBits, bool dibSection)
     {
         uint compression = M.Read32(pbmi) >= 40 ? M.Read32(pbmi + 16) : 0;
         if (dibSection && compression is 0 or 3) // BI_RGB, BI_BITFIELDS (RLE bitmaps become device-dependent bitmaps)

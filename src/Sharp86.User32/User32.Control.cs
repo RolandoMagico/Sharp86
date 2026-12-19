@@ -64,7 +64,7 @@ public static partial class User32
         public bool WantsVScroll; // list box created with WS_VSCROLL: the bar is shown only while needed
     }
 
-    static ControlData Data(Window w)
+    private static ControlData Data(Window w)
     {
         string key = "user32.ctl." + w.Handle;
         if (!E.State.TryGetValue(key, out var d))
@@ -75,8 +75,8 @@ public static partial class User32
         return (ControlData)d;
     }
 
-    static uint Lb(int v) => (uint)v;
-    const uint LB_ERR = 0xFFFFFFFF;
+    private static uint Lb(int v) => (uint)v;
+    private const uint LB_ERR = 0xFFFFFFFF;
 
     /// <summary>Window procedure of the system control classes.</summary>
     public static uint ControlProcCore(uint hwnd, uint msg, uint wp, uint lp, bool wide)

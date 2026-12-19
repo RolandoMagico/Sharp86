@@ -8,30 +8,30 @@ namespace Sharp86.Host.MonoGame;
 /// The window: shows the latest frame scaled to the window (keeping the aspect ratio, sharp pixels) and turns
 /// keyboard and mouse input into events for the emulator. Keys of MonoGame (XNA) use the Windows virtual-key codes.
 /// </summary>
-sealed class Sharp86Game : Game
+internal sealed class Sharp86Game : Game
 {
-    readonly MonoGameDisplay display;
-    readonly ManualResetEventSlim finished;
-    readonly GraphicsDeviceManager graphics;
-    SpriteBatch? batch;
-    Texture2D? texture;
-    uint[] pixels = [];
-    int version = -1;
-    int frameW;
-    int frameH;
-    Rectangle dest;
-    KeyboardState keys;
-    MouseState mouse;
-    bool mouseInitialized;
-    readonly bool windowed;     // --windowed: never follow the program's fullscreen request
-    bool fullscreen;
-    bool? userFullscreen;       // set by Alt+Enter; overrides the program's request
-    bool programFullscreen;
-    bool relative;
+    private readonly MonoGameDisplay display;
+    private readonly ManualResetEventSlim finished;
+    private readonly GraphicsDeviceManager graphics;
+    private SpriteBatch? batch;
+    private Texture2D? texture;
+    private uint[] pixels = [];
+    private int version = -1;
+    private int frameW;
+    private int frameH;
+    private Rectangle dest;
+    private KeyboardState keys;
+    private MouseState mouse;
+    private bool mouseInitialized;
+    private readonly bool windowed;     // --windowed: never follow the program's fullscreen request
+    private bool fullscreen;
+    private bool? userFullscreen;       // set by Alt+Enter; overrides the program's request
+    private bool programFullscreen;
+    private bool relative;
     // sub-pixel rest of relative movements (frame pixels)
-    float fracX;
-    float fracY;
-    static readonly bool MouseLog = Environment.GetEnvironmentVariable("SHARP86_MOUSELOG") == "1"; // window/mouse geometry
+    private float fracX;
+    private float fracY;
+    private static readonly bool MouseLog = Environment.GetEnvironmentVariable("SHARP86_MOUSELOG") == "1"; // window/mouse geometry
 
     public Sharp86Game(MonoGameDisplay display, ManualResetEventSlim finished, bool windowed)
     {
@@ -74,7 +74,7 @@ sealed class Sharp86Game : Game
     }
 
     /// <summary>Follows the program's fullscreen request (DirectDraw exclusive mode) unless the user decided.</summary>
-    void UpdateFullscreen()
+    private void UpdateFullscreen()
     {
         if (this.display.WantFullscreen != this.programFullscreen)
         {
@@ -105,7 +105,7 @@ sealed class Sharp86Game : Game
     }
 
     /// <summary>Window size for the current frame: largest integer scale (up to 3) that fits 85 % of the screen.</summary>
-    void SetWindowSize()
+    private void SetWindowSize()
     {
         var mode = GraphicsAdapter.DefaultAdapter.CurrentDisplayMode;
         int scale = Math.Clamp(Math.Min((int)(mode.Width * 0.85 / this.frameW), (int)(mode.Height * 0.85 / this.frameH)), 1, 3);
@@ -113,7 +113,7 @@ sealed class Sharp86Game : Game
         this.graphics.PreferredBackBufferHeight = this.frameH * scale;
     }
 
-    void TakeFrame()
+    private void TakeFrame()
     {
         if (!this.display.TryTakeFrame(ref this.version, ref this.pixels, out int w, out int h, out string title))
         {
@@ -140,7 +140,7 @@ sealed class Sharp86Game : Game
         }
     }
 
-    void PollKeyboard()
+    private void PollKeyboard()
     {
         var now = Keyboard.GetState();
         bool alt = now.IsKeyDown(Keys.LeftAlt) || now.IsKeyDown(Keys.RightAlt);
@@ -173,7 +173,7 @@ sealed class Sharp86Game : Game
         this.keys = now;
     }
 
-    void PollMouse()
+    private void PollMouse()
     {
         var m = Mouse.GetState();
         if (!this.mouseInitialized)
@@ -250,7 +250,7 @@ sealed class Sharp86Game : Game
         }
     }
 
-    RenderTarget2D? prescaled; // frame enlarged by an integer factor (for non-integer upscaling)
+    private RenderTarget2D? prescaled; // frame enlarged by an integer factor (for non-integer upscaling)
 
     /// <summary>
     /// Scales the frame to the window keeping the aspect ratio:

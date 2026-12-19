@@ -3,7 +3,7 @@ using Sharp86.Core;
 namespace Sharp86.Cpu.Jit;
 
 /// <summary>One decoded x86 instruction (32-bit code, flat model).</summary>
-sealed class Insn
+internal sealed class Insn
 {
     public uint Addr;
     public int Len;
@@ -37,7 +37,7 @@ sealed class Insn
     public FlagUse Flags;
 }
 
-enum InsnKind
+internal enum InsnKind
 {
     Native,      // compiled to IL
     NativeEnd,   // compiled; always leaves the linear path (JMP, CALL, RET)
@@ -47,7 +47,7 @@ enum InsnKind
 
 /// <summary>How an instruction uses the arithmetic flags.</summary>
 [Flags]
-enum FlagUse
+internal enum FlagUse
 {
     None = 0, Read = 1, Write = 2, ReadWrite = 3
 }
@@ -56,7 +56,7 @@ enum FlagUse
 /// Length decoder for the 32-bit x86 instruction set: finds prefixes, ModRM/SIB/displacement and immediates.
 /// Returns null for byte sequences it does not know (the interpreter then handles them).
 /// </summary>
-static class Decoder
+internal static class Decoder
 {
     public static Insn? Decode(Memory mem, uint addr)
     {
@@ -196,7 +196,7 @@ static class Decoder
         }
     }
 
-    static uint Read32(Memory mem, ref uint p)
+    private static uint Read32(Memory mem, ref uint p)
     {
         uint v = mem.Read32(p);
         p += 4;
@@ -204,7 +204,7 @@ static class Decoder
     }
 
     /// <summary>Operand layout of the one-byte opcodes. imm: 0, 1, 2, 4, 3 = ENTER, 6 = far pointer.</summary>
-    static bool OneByte(byte op, bool opSize, out bool modrm, out int imm, out bool control)
+    private static bool OneByte(byte op, bool opSize, out bool modrm, out int imm, out bool control)
     {
         int z = opSize ? 2 : 4;
         modrm = false;
@@ -271,7 +271,7 @@ static class Decoder
     }
 
     /// <summary>Operand layout of the 0F xx opcodes the interpreter knows.</summary>
-    static bool TwoByte(byte op, out bool modrm, out int imm, out bool control)
+    private static bool TwoByte(byte op, out bool modrm, out int imm, out bool control)
     {
         modrm = false;
         imm = 0;

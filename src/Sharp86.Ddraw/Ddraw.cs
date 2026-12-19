@@ -95,27 +95,27 @@ public static partial class Ddraw
 
     // ------------------------------------------------------------------ interfaces
 
-    static readonly string[] DirectDrawV1 = [
+    private static readonly string[] DirectDrawV1 = [
         "QueryInterface", "AddRef", "Release", "Compact", "CreateClipper", "CreatePalette",
         "CreateSurface", "DuplicateSurface", "EnumDisplayModes", "EnumSurfaces", "FlipToGDISurface", "GetCaps", "GetDisplayMode",
         "GetFourCCCodes", "GetGDISurface", "GetMonitorFrequency", "GetScanLine", "GetVerticalBlankStatus", "Initialize",
         "RestoreDisplayMode", "SetCooperativeLevel", "SetDisplayMode", "WaitForVerticalBlank"
     ];
-    static readonly string[] DirectDrawV2 = [.. DirectDrawV1, "GetAvailableVidMem"];
-    static readonly string[] DirectDrawV4 = [.. DirectDrawV2, "GetSurfaceFromDC", "RestoreAllSurfaces", "TestCooperativeLevel", "GetDeviceIdentifier"];
-    static readonly string[] DirectDrawV7 = [.. DirectDrawV4, "StartModeTest", "EvaluateMode"];
+    private static readonly string[] DirectDrawV2 = [.. DirectDrawV1, "GetAvailableVidMem"];
+    private static readonly string[] DirectDrawV4 = [.. DirectDrawV2, "GetSurfaceFromDC", "RestoreAllSurfaces", "TestCooperativeLevel", "GetDeviceIdentifier"];
+    private static readonly string[] DirectDrawV7 = [.. DirectDrawV4, "StartModeTest", "EvaluateMode"];
 
-    static readonly string[] SurfaceV1 = [
+    private static readonly string[] SurfaceV1 = [
         "QueryInterface", "AddRef", "Release", "AddAttachedSurface", "AddOverlayDirtyRect", "Blt",
         "BltBatch", "BltFast", "DeleteAttachedSurface", "EnumAttachedSurfaces", "EnumOverlayZOrders", "Flip", "GetAttachedSurface",
         "GetBltStatus", "GetCaps", "GetClipper", "GetColorKey", "GetDC", "GetFlipStatus", "GetOverlayPosition", "GetPalette",
         "GetPixelFormat", "GetSurfaceDesc", "Initialize", "IsLost", "Lock", "ReleaseDC", "Restore", "SetClipper", "SetColorKey",
         "SetOverlayPosition", "SetPalette", "Unlock", "UpdateOverlay", "UpdateOverlayDisplay", "UpdateOverlayZOrder"
     ];
-    static readonly string[] SurfaceV2 = [.. SurfaceV1, "GetDDInterface", "PageLock", "PageUnlock"];
-    static readonly string[] SurfaceV3 = [.. SurfaceV2, "SetSurfaceDesc"];
-    static readonly string[] SurfaceV4 = [.. SurfaceV3, "SetPrivateData", "GetPrivateData", "FreePrivateData", "GetUniquenessValue", "ChangeUniquenessValue"];
-    static readonly string[] SurfaceV7 = [.. SurfaceV4, "SetPriority", "GetPriority", "SetLOD", "GetLOD"];
+    private static readonly string[] SurfaceV2 = [.. SurfaceV1, "GetDDInterface", "PageLock", "PageUnlock"];
+    private static readonly string[] SurfaceV3 = [.. SurfaceV2, "SetSurfaceDesc"];
+    private static readonly string[] SurfaceV4 = [.. SurfaceV3, "SetPrivateData", "GetPrivateData", "FreePrivateData", "GetUniquenessValue", "ChangeUniquenessValue"];
+    private static readonly string[] SurfaceV7 = [.. SurfaceV4, "SetPriority", "GetPriority", "SetLOD", "GetLOD"];
 
     public static readonly ComInterface IDirectDraw = new("IDirectDraw", Dll, new("6C14DB80-A733-11CE-A521-0020AF0BE560"), DirectDrawV1);
     public static readonly ComInterface IDirectDraw2 = new("IDirectDraw2", Dll, new("B3A6F3E0-2B43-11CF-A2DE-00AA00B93356"), DirectDrawV2);
@@ -131,8 +131,8 @@ public static partial class Ddraw
     public static readonly ComInterface IDirectDrawClipper = new("IDirectDrawClipper", Dll, new("6C14DB85-A733-11CE-A521-0020AF0BE560"),
         ["QueryInterface", "AddRef", "Release", "GetClipList", "GetHWnd", "Initialize", "IsClipListChanged", "SetClipList", "SetHWnd"]);
 
-    static readonly ComInterface[] DrawInterfaces = [IDirectDraw, IDirectDraw2, IDirectDraw4, IDirectDraw7];
-    static readonly ComInterface[] SurfaceInterfaces = [IDirectDrawSurface, IDirectDrawSurface2, IDirectDrawSurface3, IDirectDrawSurface4, IDirectDrawSurface7];
+    private static readonly ComInterface[] DrawInterfaces = [IDirectDraw, IDirectDraw2, IDirectDraw4, IDirectDraw7];
+    private static readonly ComInterface[] SurfaceInterfaces = [IDirectDrawSurface, IDirectDrawSurface2, IDirectDrawSurface3, IDirectDrawSurface4, IDirectDrawSurface7];
 
     public static void DefineInterfaces()
     {

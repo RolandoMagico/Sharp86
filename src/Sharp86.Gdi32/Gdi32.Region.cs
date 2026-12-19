@@ -125,7 +125,7 @@ public static partial class Gdi32
         return MergeVerticalBands(outRects);
     }
 
-    static GdiRegion MergeVerticalBands(List<GdiRect> rects)
+    private static GdiRegion MergeVerticalBands(List<GdiRect> rects)
     {
         if (rects.Count <= 1)
         {

@@ -22,7 +22,7 @@ public static partial class Kernel32
         public string? Name;
     }
 
-    static Dictionary<string, MappingObject> NamedMappings
+    private static Dictionary<string, MappingObject> NamedMappings
     {
         get
         {
@@ -35,7 +35,7 @@ public static partial class Kernel32
         }
     }
 
-    static readonly List<MappingObject> AllMappings = [];
+    private static readonly List<MappingObject> AllMappings = [];
 
     public static uint CreateFileMappingCore(uint hFile, uint protect, uint sizeHigh, uint sizeLow, string? name)
     {

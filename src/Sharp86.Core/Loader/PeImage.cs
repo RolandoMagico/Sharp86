@@ -44,10 +44,10 @@ public sealed class PeImage
     public uint ExportDirRva { get; private set; }
     public bool IsDll => (this.Characteristics & 0x2000) != 0;
 
-    readonly byte[] file;
-    readonly uint[] dirRva = new uint[16];
-    readonly uint[] dirSize = new uint[16];
-    uint sizeOfHeaders;
+    private readonly byte[] file;
+    private readonly uint[] dirRva = new uint[16];
+    private readonly uint[] dirSize = new uint[16];
+    private uint sizeOfHeaders;
 
     public PeImage(byte[] file)
     {
@@ -115,8 +115,8 @@ public sealed class PeImage
         }
     }
 
-    ushort U16(int off) => BinaryPrimitives.ReadUInt16LittleEndian(this.file.AsSpan(off));
-    uint U32(int off) => BinaryPrimitives.ReadUInt32LittleEndian(this.file.AsSpan(off));
+    private ushort U16(int off) => BinaryPrimitives.ReadUInt16LittleEndian(this.file.AsSpan(off));
+    private uint U32(int off) => BinaryPrimitives.ReadUInt32LittleEndian(this.file.AsSpan(off));
 
     /// <summary>Maps headers and sections, relocates if necessary and collects the imports.</summary>
     public void Map(AddressSpace space, string name)
@@ -152,7 +152,7 @@ public sealed class PeImage
         this.ReadDelayImports(mem);
     }
 
-    void ApplyRelocations(Memory mem, uint delta)
+    private void ApplyRelocations(Memory mem, uint delta)
     {
         uint p = this.ImageBase + this.dirRva[5], end = p + this.dirSize[5];
         while (p < end)
@@ -185,7 +185,7 @@ public sealed class PeImage
     /// Reads the delay-load descriptors (ImgDelayDescr, 32 bytes). With attribute bit 0 the fields are RVAs,
     /// otherwise (old Visual C++ 6 binaries) absolute addresses.
     /// </summary>
-    void ReadDelayImports(Memory mem)
+    private void ReadDelayImports(Memory mem)
     {
         if (this.dirRva[13] == 0)
         {
@@ -230,7 +230,7 @@ public sealed class PeImage
         catch (Exception) { /* malformed table: ignore, it is only informational */ }
     }
 
-    void ReadImports(Memory mem)
+    private void ReadImports(Memory mem)
     {
         if (this.dirRva[1] == 0)
         {

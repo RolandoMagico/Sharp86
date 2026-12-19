@@ -14,7 +14,7 @@ public static partial class User32
         public string Name = "";
     }
 
-    static readonly Dictionary<(bool, uint), uint> StockIcons = new();
+    private static readonly Dictionary<(bool, uint), uint> StockIcons = new();
 
     /// <summary>LoadIcon/LoadCursor: predefined IDI_*/IDC_* (hInst 0) or a group resource of the module.</summary>
     public static uint LoadIconCore(uint hInst, uint name, bool wide, bool cursor)

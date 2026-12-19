@@ -48,9 +48,9 @@ public sealed class ComRegistry(Emulator emu)
     public const uint E_POINTER = 0x80004003;
     public const uint E_NOTIMPL = 0x80004001;
 
-    readonly Dictionary<string, ComInterface> interfaces = new();
-    readonly Dictionary<string, uint> vtables = new();
-    readonly Dictionary<uint, (ComObject obj, string iface)> objects = new();
+    private readonly Dictionary<string, ComInterface> interfaces = new();
+    private readonly Dictionary<string, uint> vtables = new();
+    private readonly Dictionary<uint, (ComObject obj, string iface)> objects = new();
 
     public void Define(ComInterface iface) => this.interfaces.TryAdd(iface.Name, iface);
     public ComInterface? Interface(string name) => this.interfaces.GetValueOrDefault(name);
@@ -87,7 +87,7 @@ public sealed class ComRegistry(Emulator emu)
         obj.Pointers.Clear();
     }
 
-    uint VTable(string name)
+    private uint VTable(string name)
     {
         if (this.vtables.TryGetValue(name, out uint vt))
         {

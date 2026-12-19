@@ -7,14 +7,14 @@ namespace Sharp86.Host.MonoGame;
 /// </summary>
 public sealed class MonoGameDisplay : IHostDisplay
 {
-    readonly object @lock = new();
-    readonly ConcurrentQueue<InputEvent> input = new();
-    uint[] frame = []; // latest frame
-    uint[] spare = []; // buffer the next frame is converted into
-    int width;
-    int height;
-    int version;
-    string title = "";
+    private readonly object @lock = new();
+    private readonly ConcurrentQueue<InputEvent> input = new();
+    private uint[] frame = []; // latest frame
+    private uint[] spare = []; // buffer the next frame is converted into
+    private int width;
+    private int height;
+    private int version;
+    private string title = "";
 
     public volatile bool Available = true;
     bool IHostDisplay.Available => this.Available;
@@ -46,7 +46,7 @@ public sealed class MonoGameDisplay : IHostDisplay
     /// 0xAARRGGBB (Windows: B,G,R,A in memory) -> R,G,B,A (MonoGame Color). The alpha byte is ignored when drawing.
     /// Uses byte shuffles (SSSE3 / ARM64 TBL) for 16 bytes at a time.
     /// </summary>
-    static void SwapRedBlue(ReadOnlySpan<uint> src, uint[] dst)
+    private static void SwapRedBlue(ReadOnlySpan<uint> src, uint[] dst)
     {
         var s = System.Runtime.InteropServices.MemoryMarshal.AsBytes(src);
         var d = System.Runtime.InteropServices.MemoryMarshal.AsBytes(dst.AsSpan());

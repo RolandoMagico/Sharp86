@@ -6,7 +6,7 @@ public sealed partial class X86Cpu
 {
     public uint Mxcsr = 0x1F80;
 
-    void Execute0F()
+    private void Execute0F()
     {
         byte op = this.Fetch8();
         switch (op)
@@ -227,9 +227,9 @@ public sealed partial class X86Cpu
         throw this.Illegal();
     }
 
-    static uint BinaryReverse(uint v) => System.Buffers.Binary.BinaryPrimitives.ReverseEndianness(v);
+    private static uint BinaryReverse(uint v) => System.Buffers.Binary.BinaryPrimitives.ReverseEndianness(v);
 
-    void BitOp(int kind, uint bitOffset, bool fromRegister)
+    private void BitOp(int kind, uint bitOffset, bool fromRegister)
     {
         int s = this.OS;
         int bits = s * 8;
@@ -273,7 +273,7 @@ public sealed partial class X86Cpu
         }
     }
 
-    void ShiftDouble(bool left, int count)
+    private void ShiftDouble(bool left, int count)
     {
         int s = this.OS;
         count &= 31;
@@ -317,7 +317,7 @@ public sealed partial class X86Cpu
         this.WriteE(s, res);
     }
 
-    void Cpuid()
+    private void Cpuid()
     {
         uint leaf = this.R[EAX];
         switch (leaf)
@@ -345,7 +345,7 @@ public sealed partial class X86Cpu
         }
     }
 
-    void Group15()
+    private void Group15()
     {
         byte peek = this.Mem.Read8(this.Eip);
         if (peek >= 0xE8)

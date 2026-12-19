@@ -12,29 +12,29 @@ namespace Sharp86.Cpu.Jit;
 public sealed class BlockJit
 {
     // Jumps to an address before it is compiled (SHARP86_JIT_THRESHOLD=1 compiles everything, for testing)
-    static readonly int Threshold = int.TryParse(Environment.GetEnvironmentVariable("SHARP86_JIT_THRESHOLD"), out int t) && t > 0 ? t : 16;
-    const int CacheBits = 16;
-    const int MaxPageRewrites = 32;     // after that many code drops a page is only interpreted
+    private static readonly int Threshold = int.TryParse(Environment.GetEnvironmentVariable("SHARP86_JIT_THRESHOLD"), out int t) && t > 0 ? t : 16;
+    private const int CacheBits = 16;
+    private const int MaxPageRewrites = 32;     // after that many code drops a page is only interpreted
 
-    struct Entry
+    private struct Entry
     {
         public uint Eip;
         public BlockFn? Fn;
         public bool Interpret;
     } // Interpret: known not to compile
 
-    readonly X86Cpu cpu;
-    readonly Memory mem;
-    readonly BlockCompiler compiler;
-    readonly Entry[] cache = new Entry[1 << CacheBits];
-    readonly uint[] hitEip = new uint[1 << CacheBits];
-    readonly int[] hits = new int[1 << CacheBits];
-    readonly Dictionary<uint, BlockFn> blocks = [];
-    readonly HashSet<uint> failed = [];
-    readonly Dictionary<uint, List<uint>> pageBlocks = [];
-    readonly Dictionary<uint, int> pageRewrites = [];
-    readonly HashSet<uint> interpretOnly = [];
-    readonly Stopwatch compileTime = new();
+    private readonly X86Cpu cpu;
+    private readonly Memory mem;
+    private readonly BlockCompiler compiler;
+    private readonly Entry[] cache = new Entry[1 << CacheBits];
+    private readonly uint[] hitEip = new uint[1 << CacheBits];
+    private readonly int[] hits = new int[1 << CacheBits];
+    private readonly Dictionary<uint, BlockFn> blocks = [];
+    private readonly HashSet<uint> failed = [];
+    private readonly Dictionary<uint, List<uint>> pageBlocks = [];
+    private readonly Dictionary<uint, int> pageRewrites = [];
+    private readonly HashSet<uint> interpretOnly = [];
+    private readonly Stopwatch compileTime = new();
 
     public int BlocksCompiled { get; private set; }
     /// <summary>x86 instructions executed inside compiled blocks (the rest ran in the interpreter).</summary>
@@ -57,7 +57,7 @@ public sealed class BlockJit
         this.mem.Unmapped += this.DropRange;
     }
 
-    static int Slot(uint eip) => (int)((eip ^ (eip >> CacheBits)) & ((1 << CacheBits) - 1));
+    private static int Slot(uint eip) => (int)((eip ^ (eip >> CacheBits)) & ((1 << CacheBits) - 1));
 
     /// <summary>Runs at most about <paramref name="count"/> instructions while EIP stays below <paramref name="limit"/>.</summary>
     public void Run(uint limit, int count)
@@ -98,7 +98,7 @@ public sealed class BlockJit
         }
     }
 
-    BlockFn? Lookup(uint eip)
+    private BlockFn? Lookup(uint eip)
     {
         ref var e = ref this.cache[Slot(eip)];
         if (e.Eip == eip && (e.Fn != null || e.Interpret))
@@ -136,7 +136,7 @@ public sealed class BlockJit
         return fn;
     }
 
-    BlockFn? Compile(uint eip)
+    private BlockFn? Compile(uint eip)
     {
         this.compileTime.Start();
         try
@@ -178,7 +178,7 @@ public sealed class BlockJit
         }
     }
 
-    void DropRange(uint first, uint last)
+    private void DropRange(uint first, uint last)
     {
         // The pages are gone: new code may be loaded there later
         foreach (uint p in this.pageBlocks.Keys.Where(p => p >= first && p <= last).ToList())
@@ -199,7 +199,7 @@ public sealed class BlockJit
     }
 
     /// <summary>Forgets all blocks that use code on a page.</summary>
-    void DropPage(uint page, bool rewrite)
+    private void DropPage(uint page, bool rewrite)
     {
         if (this.pageBlocks.Remove(page, out var list))
         {

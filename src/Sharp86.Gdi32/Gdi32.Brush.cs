@@ -6,7 +6,7 @@ namespace Sharp86.Dlls;
 /// <summary>gdi32.dll: pens and brushes.</summary>
 public static partial class Gdi32
 {
-    static readonly byte[,] HatchPatterns =
+    private static readonly byte[,] HatchPatterns =
     {
         { 0x00, 0x00, 0x00, 0xFF, 0x00, 0x00, 0x00, 0x00 }, // HS_HORIZONTAL
         { 0x08, 0x08, 0x08, 0x08, 0x08, 0x08, 0x08, 0x08 }, // HS_VERTICAL

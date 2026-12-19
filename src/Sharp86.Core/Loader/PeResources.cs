@@ -158,7 +158,7 @@ public static class PeResources
         return root == 0 ? [] : Entries(mem, root, root).Select(e => e.id).ToList();
     }
 
-    static IEnumerable<(ResId id, uint target)> Entries(Memory mem, uint root, uint dir)
+    private static IEnumerable<(ResId id, uint target)> Entries(Memory mem, uint root, uint dir)
     {
         int count = mem.Read16(dir + 12) + mem.Read16(dir + 14);
         for (int i = 0; i < count; i++)
@@ -180,7 +180,7 @@ public static class PeResources
         }
     }
 
-    static uint FindEntry(Memory mem, uint root, uint dir, ResId wanted, bool dirWanted)
+    private static uint FindEntry(Memory mem, uint root, uint dir, ResId wanted, bool dirWanted)
     {
         foreach (var (id, target) in Entries(mem, root, dir))
         {
@@ -202,7 +202,7 @@ public static class PeResources
         return 0;
     }
 
-    static uint FirstLeaf(Memory mem, uint root, uint dir)
+    private static uint FirstLeaf(Memory mem, uint root, uint dir)
     {
         foreach (var (_, target) in Entries(mem, root, dir))
             return (target & 0x80000000) != 0 ? FirstLeaf(mem, root, root + (target & 0x7FFFFFFF)) : root + target;

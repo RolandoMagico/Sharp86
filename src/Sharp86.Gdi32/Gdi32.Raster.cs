@@ -45,7 +45,7 @@ public static partial class Gdi32
 
     // ------------------------------------------------------------------ Line & Shape Rasterization
 
-    static bool PenDashBit(uint style, int step) => (style & PS_STYLE_MASK) switch
+    private static bool PenDashBit(uint style, int step) => (style & PS_STYLE_MASK) switch
     {
         PS_DASH => (step % 12) < 8,
         PS_DOT => (step % 4) < 2,

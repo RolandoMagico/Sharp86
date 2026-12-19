@@ -8,7 +8,7 @@ namespace Sharp86.Api;
 /// <summary>printf/scanf formatting of the C runtime, entirely in .NET.</summary>
 public static class CFormat
 {
-    static readonly CultureInfo Inv = CultureInfo.InvariantCulture;
+    private static readonly CultureInfo Inv = CultureInfo.InvariantCulture;
 
     /// <summary>
     /// Formats like printf. wideOut=true: the result is UTF-16 text (wprintf); otherwise each char is one ANSI byte.
@@ -343,13 +343,13 @@ public static class CFormat
         return sb.ToString();
     }
 
-    static string NarrowToOut(byte[] bytes, bool wideOut) =>
+    private static string NarrowToOut(byte[] bytes, bool wideOut) =>
         wideOut ? Emulator.Ansi.GetString(bytes) : Encoding.Latin1.GetString(bytes);
 
-    static string WideToOut(string s, bool wideOut) =>
+    private static string WideToOut(string s, bool wideOut) =>
         wideOut ? s : Encoding.Latin1.GetString(Emulator.Ansi.GetBytes(s));
 
-    static string IntDigits(ulong v, int radix, bool upper, int prec)
+    private static string IntDigits(ulong v, int radix, bool upper, int prec)
     {
         string d;
         if (prec == 0 && v == 0)
@@ -455,7 +455,7 @@ public static class CFormat
         }
     }
 
-    static string ExpFormat(double v, int prec, bool alt, bool upper)
+    private static string ExpFormat(double v, int prec, bool alt, bool upper)
     {
         string s = v.ToString((upper ? "E" : "e") + prec, Inv); // e.g. 1.234560e+003
         int ePos = s.IndexOfAny(['e', 'E']);
@@ -965,7 +965,7 @@ public static class CFormat
         return assigned;
     }
 
-    static void SkipWs(ScanInput input)
+    private static void SkipWs(ScanInput input)
     {
         while (true)
         {
@@ -983,14 +983,14 @@ public static class CFormat
         }
     }
 
-    static bool IsDigit(char c, int radix) => radix switch
+    private static bool IsDigit(char c, int radix) => radix switch
     {
         8 => c >= '0' && c <= '7',
         16 => char.IsAsciiHexDigit(c),
         _ => char.IsAsciiDigit(c),
     };
 
-    static int HexVal(char c) => c <= '9' ? c - '0' : (char.ToLowerInvariant(c) - 'a' + 10);
+    private static int HexVal(char c) => c <= '9' ? c - '0' : (char.ToLowerInvariant(c) - 'a' + 10);
 
     public static bool TryParseDouble(string s, out double v)
     {

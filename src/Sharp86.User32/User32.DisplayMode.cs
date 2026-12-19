@@ -15,7 +15,7 @@ public static partial class User32
     public static int DesktopWidth { get; private set; } = 1920;
     public static int DesktopHeight { get; private set; } = 1080;
 
-    static readonly (int w, int h)[] StandardSizes = [
+    private static readonly (int w, int h)[] StandardSizes = [
         (320, 200), (320, 240), (640, 400), (640, 480), (800, 600), (1024, 768),
         (1152, 864), (1280, 720), (1280, 800), (1280, 1024), (1366, 768), (1440, 900), (1600, 900), (1680, 1050), (1920, 1080),
         (1920, 1200), (2560, 1080), (2560, 1440), (2560, 1600), (3440, 1440), (3840, 2160)
@@ -24,7 +24,7 @@ public static partial class User32
     /// <summary>The display modes the (virtual) monitor offers, each with 8, 16 and 32 bits per pixel.</summary>
     public static (int w, int h)[] DisplaySizes { get; private set; } = BuildSizes(1920, 1080);
 
-    static (int w, int h)[] BuildSizes(int w, int h) =>
+    private static (int w, int h)[] BuildSizes(int w, int h) =>
         StandardSizes.Where(s => s.w <= w && s.h <= h).Append((w, h)).Distinct().OrderBy(s => s.w).ThenBy(s => s.h).ToArray();
 
     /// <summary>

@@ -10,10 +10,10 @@ namespace Sharp86.Host.MonoGame;
 /// </summary>
 public sealed class MonoGameAudio : IHostAudio
 {
-    readonly HeadlessAudio fallback = new(OperatingSystem.IsMacOS());
-    readonly bool available;
-    SoundEffectInstance? sound;
-    static readonly object DispatchLock = new();
+    private readonly HeadlessAudio fallback = new(OperatingSystem.IsMacOS());
+    private readonly bool available;
+    private SoundEffectInstance? sound;
+    private static readonly object DispatchLock = new();
 
     /// <summary>Set while the window runs (its game loop then updates MonoGame's audio buffers).</summary>
     internal static volatile bool GameLoopRunning;
@@ -107,13 +107,13 @@ public sealed class MonoGameAudio : IHostAudio
 }
 
 /// <summary>A PCM stream played through a DynamicSoundEffectInstance (converted to 16 bit, mono or stereo).</summary>
-sealed class MonoGameStream : IAudioStream
+internal sealed class MonoGameStream : IAudioStream
 {
-    readonly TimedNullStream timing;
-    readonly DynamicSoundEffectInstance instance;
-    readonly int outChannels;
-    bool paused;
-    (float Left, float Right) volume = (1, 1);
+    private readonly TimedNullStream timing;
+    private readonly DynamicSoundEffectInstance instance;
+    private readonly int outChannels;
+    private bool paused;
+    private (float Left, float Right) volume = (1, 1);
 
     public MonoGameStream(AudioFormat format)
     {
@@ -168,7 +168,7 @@ sealed class MonoGameStream : IAudioStream
     }
 
     /// <summary>Converts any PCM format to 16-bit little-endian with one or two channels.</summary>
-    byte[] Convert(ReadOnlySpan<byte> pcm)
+    private byte[] Convert(ReadOnlySpan<byte> pcm)
     {
         var f = this.Format;
         int frames = pcm.Length / f.BlockAlign;

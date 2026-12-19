@@ -112,12 +112,12 @@ public sealed class ApiRegistry
     public const uint ThunkStride = 16;
     public uint ReturnGate => ThunkBase; // thunk 0: return from guest callbacks
 
-    readonly Emulator emu;
-    readonly Dictionary<(string, string), MethodInfo> methods = new();
-    readonly Dictionary<(string, string), bool> cdecl = new();
-    readonly Dictionary<string, List<string>> byName = new(StringComparer.Ordinal);
-    readonly List<ApiEntry> thunks = [];
-    readonly Dictionary<(string, string), ApiEntry> resolved = new();
+    private readonly Emulator emu;
+    private readonly Dictionary<(string, string), MethodInfo> methods = new();
+    private readonly Dictionary<(string, string), bool> cdecl = new();
+    private readonly Dictionary<string, List<string>> byName = new(StringComparer.Ordinal);
+    private readonly List<ApiEntry> thunks = [];
+    private readonly Dictionary<(string, string), ApiEntry> resolved = new();
     public readonly HashSet<string> BuiltinDlls = new(StringComparer.OrdinalIgnoreCase);
     public bool Trace;
     public long CallCount;
@@ -144,7 +144,7 @@ public sealed class ApiRegistry
     }
 
     /// <summary>Registers a method under all its export names; methods without an export attribute are helpers.</summary>
-    void Register(string dll, bool cdeclDefault, MethodInfo m)
+    private void Register(string dll, bool cdeclDefault, MethodInfo m)
     {
         var exports = m.GetCustomAttributes<ExportAttribute>().ToArray();
         // COM methods are only reachable through vtables, under the name "Interface::Method"
@@ -231,7 +231,7 @@ public sealed class ApiRegistry
 
     public bool IsImplemented(string dll, string name) => this.FindMethod(NormalizeDll(dll), name, out _, out _);
 
-    bool FindMethod(string dll, string name, out MethodInfo m, out string actualDll)
+    private bool FindMethod(string dll, string name, out MethodInfo m, out string actualDll)
     {
         actualDll = dll;
         if (this.methods.TryGetValue((dll, name), out m!))
@@ -297,7 +297,7 @@ public sealed class ApiRegistry
         return e.Address;
     }
 
-    ApiEntry NewThunk(string dll, string name)
+    private ApiEntry NewThunk(string dll, string name)
     {
         var e = new ApiEntry { Dll = dll, Name = name, Address = ThunkBase + (uint)this.thunks.Count * ThunkStride };
         this.thunks.Add(e);
@@ -397,7 +397,7 @@ public sealed class ApiRegistry
         cpu.Eip = ret;
     }
 
-    void TraceCall(ApiEntry e, object?[] args, object? result, uint ret)
+    private void TraceCall(ApiEntry e, object?[] args, object? result, uint ret)
     {
         var parts = args.Where(a => a is not ApiCall).Select(a => a switch
         {

@@ -8,7 +8,7 @@ public static partial class User32
 {
     /// <summary>Key states as in GetKeyboardState: bit 0x80 = down, bit 0x01 = toggled.</summary>
     public static readonly byte[] KeyStates = new byte[256];
-    static readonly bool[] PressedSinceQuery = new bool[256];
+    private static readonly bool[] PressedSinceQuery = new bool[256];
 
     public const int VK_LBUTTON = 1;
     public const int VK_RBUTTON = 2;
@@ -39,7 +39,7 @@ public static partial class User32
 
     public static int KeyStateOf(int vk) => (short)((IsDown(vk) ? 0x8000 : 0) | (KeyStates[vk & 0xFF] & 1));
 
-    static void SetKey(int vk, bool down)
+    private static void SetKey(int vk, bool down)
     {
         vk &= 0xFF;
         if (down && !IsDown(vk))

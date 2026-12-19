@@ -134,7 +134,7 @@ public static partial class Ddraw
         return char.IsAsciiDigit(last) ? last - '0' : 1;
     }
 
-    static string SurfaceInterface(int version) => version switch { 7 => "IDirectDrawSurface7", 4 => "IDirectDrawSurface4", 3 => "IDirectDrawSurface3", 2 => "IDirectDrawSurface2", _ => "IDirectDrawSurface" };
+    private static string SurfaceInterface(int version) => version switch { 7 => "IDirectDrawSurface7", 4 => "IDirectDrawSurface4", 3 => "IDirectDrawSurface3", 2 => "IDirectDrawSurface2", _ => "IDirectDrawSurface" };
 
     /// <summary>The surface interface that matches a DirectDraw interface (IDirectDraw4 creates IDirectDrawSurface4, …).</summary>
     public static string SurfaceInterfaceFor(uint ddSelf) => VersionOf(ddSelf) switch { 7 => "IDirectDrawSurface7", 4 => "IDirectDrawSurface4", _ => "IDirectDrawSurface" };

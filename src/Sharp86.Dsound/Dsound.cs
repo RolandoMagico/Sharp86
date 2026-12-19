@@ -60,11 +60,11 @@ public static partial class Dsound
 
     // ------------------------------------------------------------------ COM interfaces
 
-    static readonly string[] IDirectSoundMethods = [
+    private static readonly string[] IDirectSoundMethods = [
         "QueryInterface", "AddRef", "Release", "CreateSoundBuffer", "GetCaps",
         "DuplicateSoundBuffer", "SetCooperativeLevel", "Compact", "GetSpeakerConfig", "SetSpeakerConfig", "Initialize"
     ];
-    static readonly string[] IDirectSoundBufferMethods = [
+    private static readonly string[] IDirectSoundBufferMethods = [
         "QueryInterface", "AddRef", "Release", "GetCaps", "GetCurrentPosition",
         "GetFormat", "GetVolume", "GetPan", "GetFrequency", "GetStatus", "Initialize", "Lock", "Play", "SetCurrentPosition",
         "SetFormat", "SetVolume", "SetPan", "SetFrequency", "Stop", "Unlock", "Restore"
@@ -88,7 +88,7 @@ public static partial class Dsound
             "SetConeOrientation", "SetConeOutsideVolume", "SetMaxDistance", "SetMinDistance", "SetMode", "SetPosition", "SetVelocity"
         ]);
 
-    static readonly ComInterface[] All = [IDirectSound, IDirectSound8, IDirectSoundBuffer, IDirectSoundBuffer8, IDirectSoundNotify, IDirectSound3DListener, IDirectSound3DBuffer];
+    private static readonly ComInterface[] All = [IDirectSound, IDirectSound8, IDirectSoundBuffer, IDirectSoundBuffer8, IDirectSoundNotify, IDirectSound3DListener, IDirectSound3DBuffer];
 
     public static void DefineInterfaces()
     {

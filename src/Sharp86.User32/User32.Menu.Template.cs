@@ -35,7 +35,7 @@ public static partial class User32
         return menu.Handle;
     }
 
-    static uint ParseMenu(uint p, MenuObject menu)
+    private static uint ParseMenu(uint p, MenuObject menu)
     {
         while (true)
         {
@@ -69,7 +69,7 @@ public static partial class User32
         }
     }
 
-    static uint ParseMenuEx(uint p, MenuObject menu)
+    private static uint ParseMenuEx(uint p, MenuObject menu)
     {
         while (true)
         {

@@ -5,7 +5,7 @@ using Sharp86.Core;
 namespace Sharp86.Cpu.Jit;
 
 /// <summary>A compiled block: runs from its start address and returns the number of x86 instructions executed.</summary>
-delegate int BlockFn(X86Cpu cpu);
+internal delegate int BlockFn(X86Cpu cpu);
 
 /// <summary>
 /// Translates a run of x86 instructions into one .NET method (IL via <see cref="DynamicMethod"/>); the .NET JIT then
@@ -15,89 +15,89 @@ delegate int BlockFn(X86Cpu cpu);
 /// faults with the registers stored. Instructions without a translation are executed by the interpreter from inside
 /// the block. Flags use the interpreter's lazy record, written only when a later instruction can read it.
 /// </summary>
-sealed unsafe class BlockCompiler
+internal sealed unsafe class BlockCompiler
 {
     public const int MaxInsns = 128;
-    const int LoopBudget = 20000; // instructions a block may loop before it returns to the dispatcher
+    private const int LoopBudget = 20000; // instructions a block may loop before it returns to the dispatcher
 
-    static readonly Type T = typeof(X86Cpu);
-    const BindingFlags All = BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Static;
-    static FieldInfo F(string n) => T.GetField(n, All) ?? throw new MissingFieldException(n);
-    static MethodInfo M(string n) => T.GetMethod(n, All) ?? throw new MissingMethodException(n);
-    static int C(string n) => Convert.ToInt32(F(n).GetRawConstantValue());
+    private static readonly Type T = typeof(X86Cpu);
+    private const BindingFlags All = BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Static;
+    private static FieldInfo F(string n) => T.GetField(n, All) ?? throw new MissingFieldException(n);
+    private static MethodInfo M(string n) => T.GetMethod(n, All) ?? throw new MissingMethodException(n);
+    private static int C(string n) => Convert.ToInt32(F(n).GetRawConstantValue());
 
-    static readonly FieldInfo FR = F("R");
-    static readonly FieldInfo FEip = F("Eip");
-    static readonly FieldInfo FFs = F("FsBase");
-    static readonly FieldInfo FGs = F("GsBase");
-    static readonly FieldInfo FLop = F("lop");
-    static readonly FieldInfo FLa = F("la");
-    static readonly FieldInfo FLb = F("lb");
-    static readonly FieldInfo FLc = F("lc");
-    static readonly FieldInfo FLr = F("lr");
-    static readonly FieldInfo FLmask = F("lmask");
-    static readonly FieldInfo FLsign = F("lsign");
-    static readonly FieldInfo FLazy = F("lazy");
-    static readonly FieldInfo FFv = F("fv");
-    static readonly MethodInfo MRead8 = M("JitRead8");
-    static readonly MethodInfo MRead16 = M("JitRead16");
-    static readonly MethodInfo MRead32 = M("JitRead32");
-    static readonly MethodInfo MWrite8 = M("JitWrite8");
-    static readonly MethodInfo MWrite16 = M("JitWrite16");
-    static readonly MethodInfo MWrite32 = M("JitWrite32");
-    static readonly MethodInfo MShift = M("JitShift");
-    static readonly MethodInfo MIMul = M("JitIMul");
-    static readonly MethodInfo MInc = M("JitInc");
-    static readonly MethodInfo MDec = M("JitDec");
-    static readonly MethodInfo MCond = M("JitCond");
-    static readonly MethodInfo MCarry = M("JitCarry");
-    static readonly MethodInfo MStep = M("JitStep");
-    static readonly MethodInfo MXmmMove = M("JitXmmMove");
-    static readonly MethodInfo MXmmLoad = M("JitXmmLoad");
-    static readonly MethodInfo MXmmStore = M("JitXmmStore");
-    static readonly FieldInfo FXmm = F("xmm");
-    static readonly int LAdd = C("LAdd");
-    static readonly int LSub = C("LSub");
-    static readonly int LLogic = C("LLogic");
+    private static readonly FieldInfo FR = F("R");
+    private static readonly FieldInfo FEip = F("Eip");
+    private static readonly FieldInfo FFs = F("FsBase");
+    private static readonly FieldInfo FGs = F("GsBase");
+    private static readonly FieldInfo FLop = F("lop");
+    private static readonly FieldInfo FLa = F("la");
+    private static readonly FieldInfo FLb = F("lb");
+    private static readonly FieldInfo FLc = F("lc");
+    private static readonly FieldInfo FLr = F("lr");
+    private static readonly FieldInfo FLmask = F("lmask");
+    private static readonly FieldInfo FLsign = F("lsign");
+    private static readonly FieldInfo FLazy = F("lazy");
+    private static readonly FieldInfo FFv = F("fv");
+    private static readonly MethodInfo MRead8 = M("JitRead8");
+    private static readonly MethodInfo MRead16 = M("JitRead16");
+    private static readonly MethodInfo MRead32 = M("JitRead32");
+    private static readonly MethodInfo MWrite8 = M("JitWrite8");
+    private static readonly MethodInfo MWrite16 = M("JitWrite16");
+    private static readonly MethodInfo MWrite32 = M("JitWrite32");
+    private static readonly MethodInfo MShift = M("JitShift");
+    private static readonly MethodInfo MIMul = M("JitIMul");
+    private static readonly MethodInfo MInc = M("JitInc");
+    private static readonly MethodInfo MDec = M("JitDec");
+    private static readonly MethodInfo MCond = M("JitCond");
+    private static readonly MethodInfo MCarry = M("JitCarry");
+    private static readonly MethodInfo MStep = M("JitStep");
+    private static readonly MethodInfo MXmmMove = M("JitXmmMove");
+    private static readonly MethodInfo MXmmLoad = M("JitXmmLoad");
+    private static readonly MethodInfo MXmmStore = M("JitXmmStore");
+    private static readonly FieldInfo FXmm = F("xmm");
+    private static readonly int LAdd = C("LAdd");
+    private static readonly int LSub = C("LSub");
+    private static readonly int LLogic = C("LLogic");
     // Producer kinds of the recompiler only (mapped to the CPU's record by Record):
     // INC/DEC (CF kept from before, in pc as 0/1) and "SZP" producers (shifts, IMUL): ZF/SF/PF from the result,
     // CF/OF already computed in pc (as EFLAGS bits), AF cleared.
-    const int KInc = 10;
-    const int KDec = 11;
-    const int KSzp = 12;
-    const uint FlagCF = 0x1;
-    const uint FlagOF = 0x800;
-    const uint FlagsSZP = 0x4 | 0x40 | 0x80;
-    static readonly uint AllArith = (uint)Convert.ToInt64(F("AllArith").GetRawConstantValue());
+    private const int KInc = 10;
+    private const int KDec = 11;
+    private const int KSzp = 12;
+    private const uint FlagCF = 0x1;
+    private const uint FlagOF = 0x800;
+    private const uint FlagsSZP = 0x4 | 0x40 | 0x80;
+    private static readonly uint AllArith = (uint)Convert.ToInt64(F("AllArith").GetRawConstantValue());
 
-    readonly Memory mem;
-    ILGenerator il = null!;
-    List<Insn> insns = null!;
-    Dictionary<uint, int> index = null!;
-    Label[] labels = null!;
-    bool[] liveAfter = null!;
-    bool[] fastCond = null!;
-    bool[] fastCarry = null!;
-    (int kind, int size, bool carry)? pending; // producer whose lazy record was skipped (recorded on early exits)
-    readonly LocalBuilder[] r = new LocalBuilder[8];
-    LocalBuilder regs = null!;
-    LocalBuilder executed = null!;
-    LocalBuilder addr = null!;
-    LocalBuilder wv = null!;
-    LocalBuilder rv = null!;
-    LocalBuilder t0 = null!;
-    LocalBuilder t1 = null!;
-    LocalBuilder pa = null!;
-    LocalBuilder pb = null!;
-    LocalBuilder pc = null!;
-    LocalBuilder pres = null!;
-    LocalBuilder smc = null!;
-    LocalBuilder l = null!;
+    private readonly Memory mem;
+    private ILGenerator il = null!;
+    private List<Insn> insns = null!;
+    private Dictionary<uint, int> index = null!;
+    private Label[] labels = null!;
+    private bool[] liveAfter = null!;
+    private bool[] fastCond = null!;
+    private bool[] fastCarry = null!;
+    private (int kind, int size, bool carry)? pending; // producer whose lazy record was skipped (recorded on early exits)
+    private readonly LocalBuilder[] r = new LocalBuilder[8];
+    private LocalBuilder regs = null!;
+    private LocalBuilder executed = null!;
+    private LocalBuilder addr = null!;
+    private LocalBuilder wv = null!;
+    private LocalBuilder rv = null!;
+    private LocalBuilder t0 = null!;
+    private LocalBuilder t1 = null!;
+    private LocalBuilder pa = null!;
+    private LocalBuilder pb = null!;
+    private LocalBuilder pc = null!;
+    private LocalBuilder pres = null!;
+    private LocalBuilder smc = null!;
+    private LocalBuilder l = null!;
     // last flag producer whose operands are in pa/pb/pres (-1 = unknown)
-    int prodKind = -1;
-    int prodSize;
-    bool wrote;                   // the current instruction wrote memory
-    int cur;                      // index of the instruction being emitted
+    private int prodKind = -1;
+    private int prodSize;
+    private bool wrote;                   // the current instruction wrote memory
+    private int cur;                      // index of the instruction being emitted
 
     public BlockCompiler(Memory mem) => this.mem = mem;
 
@@ -107,7 +107,7 @@ sealed unsafe class BlockCompiler
     // ------------------------------------------------------------------ Planning
 
     /// <summary>Decodes the block at <paramref name="start"/>; null if nothing worth compiling.</summary>
-    List<Insn>? Plan(uint start, Func<uint, bool> allowed)
+    private List<Insn>? Plan(uint start, Func<uint, bool> allowed)
     {
         var list = new List<Insn>();
         uint p = start;
@@ -132,7 +132,7 @@ sealed unsafe class BlockCompiler
         return native == 0 || native * 3 < list.Count * 2 ? null : list;
     }
 
-    static (InsnKind, FlagUse) Classify(Insn d)
+    private static (InsnKind, FlagUse) Classify(Insn d)
     {
         var fb = (d.ControlFlow ? InsnKind.FallbackEnd : InsnKind.Fallback, FlagUse.ReadWrite);
         if (IsXmmMove(d))
@@ -217,7 +217,7 @@ sealed unsafe class BlockCompiler
     /// 16-byte moves between XMM registers and memory: MOVDQA/MOVDQU (66/F3 0F 6F/7F), MOVAPS/MOVAPD (0F 28/29),
     /// MOVUPS/MOVUPD (0F 10/11). Used by memcpy/memset of the C runtimes.
     /// </summary>
-    static bool IsXmmMove(Insn d)
+    private static bool IsXmmMove(Insn d)
     {
         if (d.Op != 0x0F)
         {
@@ -236,7 +236,7 @@ sealed unsafe class BlockCompiler
     /// Constant count of SHL/SHR/SAR that is translated inline (1 .. operand bits - 1); 0 for rotates, counts in CL
     /// and other counts (those go to the CPU's helper).
     /// </summary>
-    static int ShiftCount(Insn d)
+    private static int ShiftCount(Insn d)
     {
         if (d.Reg < 4 || d.Op is 0xD2 or 0xD3)
         {
@@ -249,7 +249,7 @@ sealed unsafe class BlockCompiler
     }
 
     /// <summary>INC/DEC, ADC/SBB: instructions that read CF from the previous producer.</summary>
-    static bool ReadsCarry(Insn d)
+    private static bool ReadsCarry(Insn d)
     {
         byte op = d.Op;
         if (op is >= 0x40 and <= 0x4F)
@@ -276,9 +276,9 @@ sealed unsafe class BlockCompiler
     }
 
     /// <summary>Can CF be computed from the locals of a producer of kind pk?</summary>
-    static bool CarryKnown(int pk) => pk == LAdd || pk == LSub || pk == LLogic || pk is KInc or KDec or KSzp;
+    private static bool CarryKnown(int pk) => pk == LAdd || pk == LSub || pk == LLogic || pk is KInc or KDec or KSzp;
 
-    static uint BranchTarget(Insn d) => d.Op switch
+    private static uint BranchTarget(Insn d) => d.Op switch
     {
         >= 0x70 and <= 0x7F or 0xEB => (uint)(d.Next + (sbyte)d.Imm),
         _ => d.Next + d.Imm, // E8, E9, 0F 8x
@@ -467,7 +467,7 @@ sealed unsafe class BlockCompiler
     }
 
     /// <summary>Condition code (0..15) of Jcc/SETcc/CMOVcc, -1 for other instructions.</summary>
-    static int CondCode(Insn d)
+    private static int CondCode(Insn d)
     {
         if (d.Kind is not (InsnKind.Native or InsnKind.NativeEnd))
         {
@@ -498,7 +498,7 @@ sealed unsafe class BlockCompiler
     }
 
     /// <summary>Can condition group c (cc >> 1) be computed from the operands of a producer of kind pk?</summary>
-    static bool FastCond(int pk, int c) =>
+    private static bool FastCond(int pk, int c) =>
         pk == LSub ? c is 1 or 2 or 3 or 4 or 6 or 7 :
         pk == LLogic ? c is 0 or 1 or 2 or 3 or 4 or 6 or 7 :
         pk == LAdd ? c is 1 or 2 or 4 :
@@ -506,7 +506,7 @@ sealed unsafe class BlockCompiler
         pk is KInc or KDec && c is 1 or 2 or 4;
 
     /// <summary>Producer kind after a translated instruction (mirrors what EmitNative does with prodKind).</summary>
-    static int ProducerKind(Insn d, int pk)
+    private static int ProducerKind(Insn d, int pk)
     {
         byte op = d.Op;
         if (op is >= 0x40 and <= 0x4F)
@@ -548,18 +548,18 @@ sealed unsafe class BlockCompiler
         return LLogic; // TEST r/m, r / TEST A, imm
     }
 
-    static bool IsRelBranch(Insn d) =>
+    private static bool IsRelBranch(Insn d) =>
         d.Op is (>= 0x70 and <= 0x7F) or 0xEB or 0xE9 || (d.Op == 0x0F && d.Op2 is >= 0x80 and <= 0x8F);
 
     // ------------------------------------------------------------------ Basic emitters
 
-    void Ld(uint v) => this.il.Emit(OpCodes.Ldc_I4, (int)v);
-    void Ld(int v) => this.il.Emit(OpCodes.Ldc_I4, v);
-    void LdR(int r) => this.il.Emit(OpCodes.Ldloc, this.r[r]);
-    void StR(int r) => this.il.Emit(OpCodes.Stloc, this.r[r]);
+    private void Ld(uint v) => this.il.Emit(OpCodes.Ldc_I4, (int)v);
+    private void Ld(int v) => this.il.Emit(OpCodes.Ldc_I4, v);
+    private void LdR(int r) => this.il.Emit(OpCodes.Ldloc, this.r[r]);
+    private void StR(int r) => this.il.Emit(OpCodes.Stloc, this.r[r]);
 
     /// <summary>Pushes the 8-bit register r (AL, CL, DL, BL, AH, CH, DH, BH).</summary>
-    void LdR8(int r)
+    private void LdR8(int r)
     {
         this.LdR(r & 3);
         if (r >= 4)
@@ -572,7 +572,7 @@ sealed unsafe class BlockCompiler
     }
 
     /// <summary>Pops a value into the 8-bit register r.</summary>
-    void StR8(int r)
+    private void StR8(int r)
     {
         var il = this.il;
         il.Emit(OpCodes.Stloc, this.t1);
@@ -592,7 +592,7 @@ sealed unsafe class BlockCompiler
         this.StR(r & 3);
     }
 
-    void LdReg(int r, int size)
+    private void LdReg(int r, int size)
     {
         if (size == 1)
         {
@@ -604,7 +604,7 @@ sealed unsafe class BlockCompiler
         }
     }
 
-    void StReg(int r, int size)
+    private void StReg(int r, int size)
     {
         if (size == 1)
         {
@@ -616,7 +616,7 @@ sealed unsafe class BlockCompiler
         }
     }
 
-    void Flush()
+    private void Flush()
     {
         for (int r = 0; r < 8; r++)
         {
@@ -627,7 +627,7 @@ sealed unsafe class BlockCompiler
         }
     }
 
-    void Reload()
+    private void Reload()
     {
         for (int r = 0; r < 8; r++)
         {
@@ -643,14 +643,14 @@ sealed unsafe class BlockCompiler
     /// call, so no register local is live across a call: the .NET JIT can then keep them in host registers (values
     /// live across calls would need callee-saved registers, of which there are too few, and get spilled everywhere).
     /// </summary>
-    void CallHelper(MethodInfo m)
+    private void CallHelper(MethodInfo m)
     {
         this.Flush();
         this.il.Emit(OpCodes.Call, m);
         this.Reload();
     }
 
-    void Return(int count)
+    private void Return(int count)
     {
         this.il.Emit(OpCodes.Ldloc, this.executed);
         this.Ld(count);
@@ -658,7 +658,7 @@ sealed unsafe class BlockCompiler
         this.il.Emit(OpCodes.Ret);
     }
 
-    void RecordPending()
+    private void RecordPending()
     {
         if (this.pending is { } p)
         {
@@ -666,7 +666,7 @@ sealed unsafe class BlockCompiler
         }
     }
 
-    void ExitConst(uint eip, int count)
+    private void ExitConst(uint eip, int count)
     {
         this.RecordPending();
         this.Flush();
@@ -676,7 +676,7 @@ sealed unsafe class BlockCompiler
         this.Return(count);
     }
 
-    void ExitLocal(LocalBuilder eip, int count)
+    private void ExitLocal(LocalBuilder eip, int count)
     {
         this.RecordPending();
         this.Flush();
@@ -687,7 +687,7 @@ sealed unsafe class BlockCompiler
     }
 
     /// <summary>Pushes the effective address of the ModRM memory operand.</summary>
-    void EA(Insn d, bool segment = true)
+    private void EA(Insn d, bool segment = true)
     {
         var il = this.il;
         bool any = false;
@@ -725,7 +725,7 @@ sealed unsafe class BlockCompiler
         }
     }
 
-    void Seg(Insn d)
+    private void Seg(Insn d)
     {
         if (d.Seg == 0)
         {
@@ -737,14 +737,14 @@ sealed unsafe class BlockCompiler
         this.il.Emit(OpCodes.Add);
     }
 
-    void LdPtr(void* p)
+    private void LdPtr(void* p)
     {
         this.il.Emit(OpCodes.Ldc_I8, (long)p);
         this.il.Emit(OpCodes.Conv_U);
     }
 
     /// <summary>Pushes the value at addr (size 1, 2 or 4).</summary>
-    void ReadMem(int size, uint at)
+    private void ReadMem(int size, uint at)
     {
         var il = this.il;
         var slow = il.DefineLabel();
@@ -783,7 +783,7 @@ sealed unsafe class BlockCompiler
     }
 
     /// <summary>Writes wv to addr (size 1, 2 or 4).</summary>
-    void WriteMem(int size, uint at)
+    private void WriteMem(int size, uint at)
     {
         var il = this.il;
         var slow = il.DefineLabel();
@@ -826,7 +826,7 @@ sealed unsafe class BlockCompiler
     }
 
     /// <summary>Pushes the ModRM operand (register or memory; for memory addr keeps the address).</summary>
-    void LoadE(Insn d, int size)
+    private void LoadE(Insn d, int size)
     {
         if (d.IsRegOperand)
         {
@@ -849,7 +849,7 @@ sealed unsafe class BlockCompiler
     }
 
     /// <summary>Pops a value into the ModRM operand; reuseAddr: addr already holds the address (read-modify-write).</summary>
-    void StoreE(Insn d, int size, bool reuseAddr = false)
+    private void StoreE(Insn d, int size, bool reuseAddr = false)
     {
         if (d.IsRegOperand)
         {
@@ -866,7 +866,7 @@ sealed unsafe class BlockCompiler
     }
 
     /// <summary>Pushes ESP - 4 into addr, writes wv there, then updates ESP.</summary>
-    void PushWv(uint at)
+    private void PushWv(uint at)
     {
         this.LdR(4);
         this.Ld(4);
@@ -878,7 +878,7 @@ sealed unsafe class BlockCompiler
     }
 
     /// <summary>Pops a dword into t0 (ESP += 4 + extra).</summary>
-    void PopT0(uint at, uint extra = 0)
+    private void PopT0(uint at, uint extra = 0)
     {
         this.LdR(4);
         this.il.Emit(OpCodes.Stloc, this.addr);
@@ -893,7 +893,7 @@ sealed unsafe class BlockCompiler
     // ------------------------------------------------------------------ Flags
 
     /// <summary>pres = pa op pb (op = ALU number 0..7), with the lazy record if the flags are live.</summary>
-    void Alu(int op, int size, bool live)
+    private void Alu(int op, int size, bool live)
     {
         var il = this.il;
         bool carry = op is 2 or 3; // ADC/SBB: the caller has put CF into pc (LoadCarry) before the operands
@@ -930,7 +930,7 @@ sealed unsafe class BlockCompiler
         this.prodSize = size;
     }
 
-    void Record(int kind, int size, bool carry)
+    private void Record(int kind, int size, bool carry)
     {
         var il = this.il;
         void Set(FieldInfo f, Action value)
@@ -984,7 +984,7 @@ sealed unsafe class BlockCompiler
     }
 
     /// <summary>Puts CF (0 or 1) into pc: from the locals of the last producer if known, else from the CPU.</summary>
-    void LoadCarry()
+    private void LoadCarry()
     {
         var il = this.il;
         if (!this.fastCarry[this.cur])
@@ -1023,7 +1023,7 @@ sealed unsafe class BlockCompiler
     }
 
     /// <summary>Records the flags of the producer just computed into the locals (or leaves them pending).</summary>
-    void Produced(int kind, int size)
+    private void Produced(int kind, int size)
     {
         if (this.liveAfter[this.cur])
         {
@@ -1040,7 +1040,7 @@ sealed unsafe class BlockCompiler
     }
 
     /// <summary>INC/DEC of the value on the stack (size 1 or 4); leaves the result on the stack.</summary>
-    void IncDec(bool inc, int size)
+    private void IncDec(bool inc, int size)
     {
         var il = this.il;
         il.Emit(OpCodes.Stloc, this.t0);
@@ -1061,7 +1061,7 @@ sealed unsafe class BlockCompiler
     }
 
     /// <summary>SHL/SHR/SAR (op 4..7) by a constant count of the value on the stack; leaves the result on the stack.</summary>
-    void ShiftConst(int op, int count, int size)
+    private void ShiftConst(int op, int count, int size)
     {
         var il = this.il;
         int bits = size * 8;
@@ -1145,7 +1145,7 @@ sealed unsafe class BlockCompiler
     }
 
     /// <summary>32-bit IMUL of the two values on the stack; leaves the low half on the stack (CF = OF = overflow).</summary>
-    void IMul32()
+    private void IMul32()
     {
         var il = this.il;
         il.Emit(OpCodes.Stloc, this.t1);
@@ -1173,7 +1173,7 @@ sealed unsafe class BlockCompiler
     }
 
     /// <summary>Pushes 1 if condition cc (0..15, as in Jcc) holds.</summary>
-    void Cond(int cc)
+    private void Cond(int cc)
     {
         var il = this.il;
         int c = cc >> 1;
@@ -1298,7 +1298,7 @@ sealed unsafe class BlockCompiler
 
     // ------------------------------------------------------------------ Instructions
 
-    void EmitFallback(Insn d, int i, bool end, bool flush, bool reload)
+    private void EmitFallback(Insn d, int i, bool end, bool flush, bool reload)
     {
         var il = this.il;
         if (flush)
@@ -1331,7 +1331,7 @@ sealed unsafe class BlockCompiler
     }
 
     /// <summary>Takes a branch to target (inside the block if possible).</summary>
-    void Jump(uint target, int i)
+    private void Jump(uint target, int i)
     {
         var il = this.il;
         if (this.index.TryGetValue(target, out int k))
@@ -1357,7 +1357,7 @@ sealed unsafe class BlockCompiler
     }
 
     /// <summary>Emits a translated instruction; returns true if the linear path ends here.</summary>
-    bool EmitNative(Insn d, int i)
+    private bool EmitNative(Insn d, int i)
     {
         var il = this.il;
         bool live = this.liveAfter[i];
@@ -1711,7 +1711,7 @@ sealed unsafe class BlockCompiler
     }
 
     /// <summary>Pushes the address of XMM register r's 16 bytes (managed pointer into X86Cpu.xmm).</summary>
-    void LdXmmRef(int r)
+    private void LdXmmRef(int r)
     {
         this.il.Emit(OpCodes.Ldarg_0);
         this.il.Emit(OpCodes.Ldfld, FXmm);
@@ -1719,7 +1719,7 @@ sealed unsafe class BlockCompiler
         this.il.Emit(OpCodes.Ldelema, typeof(byte));
     }
 
-    void EmitXmmMove(Insn d)
+    private void EmitXmmMove(Insn d)
     {
         var il = this.il;
         bool load = d.Op2 is 0x6F or 0x28 or 0x10;
@@ -1809,7 +1809,7 @@ sealed unsafe class BlockCompiler
         }
     }
 
-    bool EmitJcc(Insn d, int i, int cc)
+    private bool EmitJcc(Insn d, int i, int cc)
     {
         var il = this.il;
         var notTaken = il.DefineLabel();

@@ -61,14 +61,14 @@ public static partial class Oleaut32
 
     public static string BstrText(uint b) => b == 0 ? "" : M.ReadUtf16(b, (int)(M.Read32(b - 4) / 2));
 
-    static void Release(uint unk)
+    private static void Release(uint unk)
     {
         if (unk != 0)
         {
             E.CallGuest(M.Read32(M.Read32(unk) + 8), unk);
         }
     }
-    static void AddRef(uint unk)
+    private static void AddRef(uint unk)
     {
         if (unk != 0)
         {

@@ -19,11 +19,11 @@ public static partial class Dsound
     public sealed class Mixer : IAsyncSource
     {
         public static readonly Mixer Instance = new();
-        const double TargetLatency = 0.06;   // seconds queued at the host
-        const int ChunkFrames = 441;          // 10 ms per mixing step
+        private const double TargetLatency = 0.06;   // seconds queued at the host
+        private const int ChunkFrames = 441;          // 10 ms per mixing step
 
-        IAudioStream? @out;
-        readonly List<SoundBuffer> buffers = [];
+        private IAudioStream? @out;
+        private readonly List<SoundBuffer> buffers = [];
         public int MasterVolume;              // volume of the primary buffer
         public int MasterPan;
 
@@ -61,13 +61,13 @@ public static partial class Dsound
         public double QueuedSeconds => this.@out == null ? 0 : (this.@out.SubmittedBytes - this.@out.PlayedBytes) / (double)MixFormat.BytesPerSecond;
 
         // Events that must happen when audio becomes audible (notifications, end of a one-shot buffer)
-        readonly List<(long due, Action action)> scheduled = [];
-        static long NowMs => Environment.TickCount64;
+        private readonly List<(long due, Action action)> scheduled = [];
+        private static long NowMs => Environment.TickCount64;
 
         public void Schedule(double delaySeconds, Action action) =>
             this.scheduled.Add((NowMs + (long)Math.Round(delaySeconds * 1000), action));
 
-        bool Mixing => this.buffers.Any(b => b.Playing && !b.Draining);
+        private bool Mixing => this.buffers.Any(b => b.Playing && !b.Draining);
 
         public bool HasDueWork =>
             this.@out != null && ((this.Mixing && this.QueuedSeconds < TargetLatency) || this.scheduled.Any(s => s.due <= NowMs));
@@ -91,7 +91,7 @@ public static partial class Dsound
             foreach (var (_, action) in due) action();
         }
 
-        void MixChunk()
+        private void MixChunk()
         {
             var left = new float[ChunkFrames];
             var right = new float[ChunkFrames];

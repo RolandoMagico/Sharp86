@@ -161,7 +161,7 @@ public static partial class User32
         }
     }
 
-    static long CloseAfterDeadline()
+    private static long CloseAfterDeadline()
     {
         var ui = Ui;
         uint ms = E.Options.CloseAfterMs;
@@ -173,7 +173,7 @@ public static partial class User32
         return ui.FirstWindowTicks + ms;
     }
 
-    static void CheckCloseAfter()
+    private static void CheckCloseAfter()
     {
         var ui = Ui;
         if (ui.CloseAfterDone)

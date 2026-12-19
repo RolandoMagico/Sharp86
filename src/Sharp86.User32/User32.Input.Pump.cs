@@ -25,8 +25,8 @@ public static partial class User32
     public const uint WM_SYSDEADCHAR = 0x107;
     public const uint CS_DBLCLKS = 0x8;
 
-    static (int button, long time, int x, int y) lastClick = (-1, 0, 0, 0);
-    static bool pumping;
+    private static (int button, long time, int x, int y) lastClick = (-1, 0, 0, 0);
+    private static bool pumping;
 
     /// <summary>Turns the host's input events into window messages (called from the message functions).</summary>
     public static void PumpInput()
@@ -51,7 +51,7 @@ public static partial class User32
         }
     }
 
-    static uint MouseKeys() =>
+    private static uint MouseKeys() =>
         (IsDown(VK_LBUTTON) ? 1u : 0) | (IsDown(VK_RBUTTON) ? 2u : 0) | (IsDown(VK_SHIFT) ? 4u : 0) |
         (IsDown(VK_CONTROL) ? 8u : 0) | (IsDown(VK_MBUTTON) ? 0x10u : 0);
 
@@ -85,7 +85,7 @@ public static partial class User32
         return null;
     }
 
-    static Window HitChild(Window parent, int x, int y)
+    private static Window HitChild(Window parent, int x, int y)
     {
         uint lp = (uint)(x & 0xFFFF) | ((uint)(y & 0xFFFF) << 16);
         foreach (var c in parent.Children.ToArray())
@@ -111,15 +111,15 @@ public static partial class User32
         return parent;
     }
 
-    static uint ClientParam(Window w, int sx, int sy)
+    private static uint ClientParam(Window w, int sx, int sy)
     {
         var (cx, cy) = ClientOrigin(w);
         return (uint)((sx - cx) & 0xFFFF) | ((uint)((sy - cy) & 0xFFFF) << 16);
     }
 
-    static Window? KeyTarget() => Win(Ui.Focus) ?? Win(Ui.Active) ?? MainWindow();
+    private static Window? KeyTarget() => Win(Ui.Focus) ?? Win(Ui.Active) ?? MainWindow();
 
-    static void PostInput(Window w, uint msg, uint wp, uint lp)
+    private static void PostInput(Window w, uint msg, uint wp, uint lp)
     {
         var ui = Ui;
         if (msg == WM_MOUSEMOVE)
@@ -141,7 +141,7 @@ public static partial class User32
         }
     }
 
-    static readonly bool InputLog = Environment.GetEnvironmentVariable("SHARP86_INPUTLOG") == "1";
+    private static readonly bool InputLog = Environment.GetEnvironmentVariable("SHARP86_INPUTLOG") == "1";
 
     /// <summary>
     /// Like Windows after a capture change (and other changes under the cursor): queues a synthetic WM_MOUSEMOVE at the
@@ -162,7 +162,7 @@ public static partial class User32
         }
     }
 
-    static void HandleInput(InputEvent e)
+    private static void HandleInput(InputEvent e)
     {
         var ui = Ui;
         switch (e.Kind)

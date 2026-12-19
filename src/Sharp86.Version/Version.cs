@@ -115,7 +115,7 @@ public static partial class Version
         return null;
     }
 
-    static uint Align4(uint v) => (v + 3) & ~3u;
+    private static uint Align4(uint v) => (v + 3) & ~3u;
 
     /// <summary>
     /// Finds a node by a path like "\\StringFileInfo\\040904b0\\ProductName". Node: wLength, wValueLength, wType,

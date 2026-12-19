@@ -212,7 +212,7 @@ public static partial class User32
         return w.Destroyed ? 0 : w.Handle;
     }
 
-    static uint MoveParam(Window w)
+    private static uint MoveParam(Window w)
     {
         var (cx, cy) = ClientOrigin(w);
         if (w.IsChildWindow)

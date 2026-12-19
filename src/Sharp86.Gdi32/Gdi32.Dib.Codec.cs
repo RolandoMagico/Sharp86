@@ -50,7 +50,7 @@ public static partial class Gdi32
         return pixels;
     }
 
-    static uint PaletteLookup(uint[]? pal, int idx)
+    private static uint PaletteLookup(uint[]? pal, int idx)
     {
         if (pal != null && (uint)idx < (uint)pal.Length)
         {
@@ -60,7 +60,7 @@ public static partial class Gdi32
         return idx == 0 ? 0xFF000000u : 0xFFFFFFFFu;
     }
 
-    static void DecodeRle(uint pBits, int w, int h, bool topDown, bool is4, uint[]? pal, uint[] pixels)
+    private static void DecodeRle(uint pBits, int w, int h, bool topDown, bool is4, uint[]? pal, uint[] pixels)
     {
         uint p = pBits;
         int x = 0, y = 0;

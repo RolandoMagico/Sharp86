@@ -22,28 +22,28 @@ public sealed record LocaleData(
 /// <summary>The locales Sharp86 can report, and detection of the host's language.</summary>
 public static class Locales
 {
-    const string EnDays = "Monday|Tuesday|Wednesday|Thursday|Friday|Saturday|Sunday";
-    const string EnMonths = "January|February|March|April|May|June|July|August|September|October|November|December";
-    const string DeDays = "Montag|Dienstag|Mittwoch|Donnerstag|Freitag|Samstag|Sonntag";
-    const string DeMonths = "Januar|Februar|März|April|Mai|Juni|Juli|August|September|Oktober|November|Dezember";
-    const string FrDays = "lundi|mardi|mercredi|jeudi|vendredi|samedi|dimanche";
-    const string FrMonths = "janvier|février|mars|avril|mai|juin|juillet|août|septembre|octobre|novembre|décembre";
-    const string ItDays = "lunedì|martedì|mercoledì|giovedì|venerdì|sabato|domenica";
-    const string ItMonths = "gennaio|febbraio|marzo|aprile|maggio|giugno|luglio|agosto|settembre|ottobre|novembre|dicembre";
-    const string EsDays = "lunes|martes|miércoles|jueves|viernes|sábado|domingo";
-    const string EsMonths = "enero|febrero|marzo|abril|mayo|junio|julio|agosto|septiembre|octubre|noviembre|diciembre";
-    const string NlDays = "maandag|dinsdag|woensdag|donderdag|vrijdag|zaterdag|zondag";
-    const string NlMonths = "januari|februari|maart|april|mei|juni|juli|augustus|september|oktober|november|december";
-    const string PtDays = "segunda-feira|terça-feira|quarta-feira|quinta-feira|sexta-feira|sábado|domingo";
-    const string PtMonths = "janeiro|fevereiro|março|abril|maio|junho|julho|agosto|setembro|outubro|novembro|dezembro";
-    const string SvDays = "måndag|tisdag|onsdag|torsdag|fredag|lördag|söndag";
-    const string SvMonths = "januari|februari|mars|april|maj|juni|juli|augusti|september|oktober|november|december";
-    const string DaDays = "mandag|tirsdag|onsdag|torsdag|fredag|lørdag|søndag";
-    const string DaMonths = "januar|februar|marts|april|maj|juni|juli|august|september|oktober|november|december";
-    const string NbDays = "mandag|tirsdag|onsdag|torsdag|fredag|lørdag|søndag";
-    const string NbMonths = "januar|februar|mars|april|mai|juni|juli|august|september|oktober|november|desember";
-    const string FiDays = "maanantai|tiistai|keskiviikko|torstai|perjantai|lauantai|sunnuntai";
-    const string FiMonths = "tammikuu|helmikuu|maaliskuu|huhtikuu|toukokuu|kesäkuu|heinäkuu|elokuu|syyskuu|lokakuu|marraskuu|joulukuu";
+    private const string EnDays = "Monday|Tuesday|Wednesday|Thursday|Friday|Saturday|Sunday";
+    private const string EnMonths = "January|February|March|April|May|June|July|August|September|October|November|December";
+    private const string DeDays = "Montag|Dienstag|Mittwoch|Donnerstag|Freitag|Samstag|Sonntag";
+    private const string DeMonths = "Januar|Februar|März|April|Mai|Juni|Juli|August|September|Oktober|November|Dezember";
+    private const string FrDays = "lundi|mardi|mercredi|jeudi|vendredi|samedi|dimanche";
+    private const string FrMonths = "janvier|février|mars|avril|mai|juin|juillet|août|septembre|octobre|novembre|décembre";
+    private const string ItDays = "lunedì|martedì|mercoledì|giovedì|venerdì|sabato|domenica";
+    private const string ItMonths = "gennaio|febbraio|marzo|aprile|maggio|giugno|luglio|agosto|settembre|ottobre|novembre|dicembre";
+    private const string EsDays = "lunes|martes|miércoles|jueves|viernes|sábado|domingo";
+    private const string EsMonths = "enero|febrero|marzo|abril|mayo|junio|julio|agosto|septiembre|octubre|noviembre|diciembre";
+    private const string NlDays = "maandag|dinsdag|woensdag|donderdag|vrijdag|zaterdag|zondag";
+    private const string NlMonths = "januari|februari|maart|april|mei|juni|juli|augustus|september|oktober|november|december";
+    private const string PtDays = "segunda-feira|terça-feira|quarta-feira|quinta-feira|sexta-feira|sábado|domingo";
+    private const string PtMonths = "janeiro|fevereiro|março|abril|maio|junho|julho|agosto|setembro|outubro|novembro|dezembro";
+    private const string SvDays = "måndag|tisdag|onsdag|torsdag|fredag|lördag|söndag";
+    private const string SvMonths = "januari|februari|mars|april|maj|juni|juli|augusti|september|oktober|november|december";
+    private const string DaDays = "mandag|tirsdag|onsdag|torsdag|fredag|lørdag|søndag";
+    private const string DaMonths = "januar|februar|marts|april|maj|juni|juli|august|september|oktober|november|december";
+    private const string NbDays = "mandag|tirsdag|onsdag|torsdag|fredag|lørdag|søndag";
+    private const string NbMonths = "januar|februar|mars|april|mai|juni|juli|august|september|oktober|november|desember";
+    private const string FiDays = "maanantai|tiistai|keskiviikko|torstai|perjantai|lauantai|sunnuntai";
+    private const string FiMonths = "tammikuu|helmikuu|maaliskuu|huhtikuu|toukokuu|kesäkuu|heinäkuu|elokuu|syyskuu|lokakuu|marraskuu|joulukuu";
 
     public static readonly LocaleData EnUs = new(0x0409, "en-US", "English", "United States", "English", "United States",
         "ENU", "USA", 1, 437, ",", ".", ",", "$", "USD", ".", ",", 0, 0, "/", "M/d/yyyy", "dddd, MMMM d, yyyy", "h:mm:ss tt", 6, EnDays, EnMonths);
@@ -195,7 +195,7 @@ public static class Locales
         return EnUs;
     }
 
-    static string? ReadMacDefault(string key)
+    private static string? ReadMacDefault(string key)
     {
         try
         {

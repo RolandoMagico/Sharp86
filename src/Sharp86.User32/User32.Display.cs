@@ -8,8 +8,8 @@ namespace Sharp86.Dlls;
 /// </summary>
 public static partial class User32
 {
-    static Gdi32.GdiBitmap? canvas;
-    static uint canvasDc;
+    private static Gdi32.GdiBitmap? canvas;
+    private static uint canvasDc;
 
     /// <summary>The window the frame is built around: the first visible top-level window without owner.</summary>
     public static Window? MainWindow() =>
@@ -78,7 +78,7 @@ public static partial class User32
     }
 
     /// <summary>Draws a top-level window (non-client area and contents) into the canvas at (x, y).</summary>
-    static void DrawWindowFrame(Window w, int x, int y)
+    private static void DrawWindowFrame(Window w, int x, int y)
     {
         var dc = Gdi32.GetDc(canvasDc)!;
         var ins = w.Insets;
@@ -113,7 +113,7 @@ public static partial class User32
     }
 
     /// <summary>Copies a window's client surface (and, unless DirectDraw covers them, its children) row by row.</summary>
-    static void CopySurface(Window w, int ox, int oy)
+    private static void CopySurface(Window w, int ox, int oy)
     {
         var canvas = User32.canvas!;
         var dst = canvas.Pixels!;
@@ -152,9 +152,9 @@ public static partial class User32
 
     // ------------------------------------------------------------------ presenting
 
-    static long lastPresent;
-    static int frameX;
-    static int frameY;
+    private static long lastPresent;
+    private static int frameX;
+    private static int frameY;
 
     /// <summary>Presents the screen to the host window (at most every 16 ms unless forced).</summary>
     public static void PumpDisplay(bool force = false)
@@ -190,8 +190,8 @@ public static partial class User32
         }
     }
 
-    static bool fullscreen;
-    static bool relativeMouse;
+    private static bool fullscreen;
+    private static bool relativeMouse;
 
     /// <summary>
     /// Relative mouse mode: a program that hides the cursor and moves it with SetCursorPos (to steer by mouse
@@ -260,7 +260,7 @@ public static partial class User32
         }
     }
 
-    static void WriteBmp(string path, Gdi32.GdiBitmap bmp)
+    private static void WriteBmp(string path, Gdi32.GdiBitmap bmp)
     {
         int w = bmp.Width, h = bmp.Height, size = w * h * 4;
         using var fs = File.Create(path);

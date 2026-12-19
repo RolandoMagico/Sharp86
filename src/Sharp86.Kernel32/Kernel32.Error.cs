@@ -66,7 +66,7 @@ public static partial class Kernel32
     /// Describes a failed delay load (VcppException 0xC06D007E module / 0xC06D007F procedure not found) from the
     /// DelayLoadInfo the helper passes: cb, pidd, ppfn, szDll, dlp { fImportByName, szProcName | dwOrdinal }, hmodCur, pfnCur, dwLastError.
     /// </summary>
-    static string DelayLoadMessage(uint code, uint dli)
+    private static string DelayLoadMessage(uint code, uint dli)
     {
         try
         {

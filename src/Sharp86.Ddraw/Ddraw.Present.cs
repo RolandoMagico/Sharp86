@@ -5,7 +5,7 @@ namespace Sharp86.Dlls;
 /// <summary>ddraw.dll: vertical blank, flipping, presenting the primary surface and GDI access.</summary>
 public static partial class Ddraw
 {
-    static long nextVBlank;
+    private static long nextVBlank;
 
     /// <summary>Waits for the next vertical blank of a 60 Hz display (keeps frame-paced programs at their speed).</summary>
     public static void WaitVBlank()
@@ -62,8 +62,8 @@ public static partial class Ddraw
 
     // ------------------------------------------------------------------ presenting the primary surface
 
-    static bool dirty;
-    static bool hooked;
+    private static bool dirty;
+    private static bool hooked;
 
     public static void MarkDirty()
     {
@@ -168,7 +168,7 @@ public static partial class Ddraw
     }
 
     /// <summary>Converts an RGB565 pixel to 0xFFRRGGBB (the low bits are filled from the high bits).</summary>
-    static uint Rgb565(uint v)
+    private static uint Rgb565(uint v)
     {
         uint r = (v >> 11) & 31, g = (v >> 5) & 63, b = v & 31;
         return 0xFF000000u | (((r << 3) | (r >> 2)) << 16) | (((g << 2) | (g >> 4)) << 8) | ((b << 3) | (b >> 2));

@@ -5,13 +5,13 @@ namespace Sharp86.Dlls;
 /// <summary>user32.dll: painting of the system control classes.</summary>
 public static partial class User32
 {
-    const int ListItemHeight = 16;
+    private const int ListItemHeight = 16;
 
     /// <summary>
     /// As on Windows, a list box shows its vertical scroll bar only while the items do not fit
     /// (LBS_DISABLENOSCROLL keeps it); hiding it removes WS_VSCROLL and widens the client area.
     /// </summary>
-    static void UpdateListScrollBar(Window w, ControlData d)
+    private static void UpdateListScrollBar(Window w, ControlData d)
     {
         if (!d.WantsVScroll)
         {
@@ -30,7 +30,7 @@ public static partial class User32
         EnsureSurface(w);
     }
 
-    static void PaintControl(Window w, string cls, uint hdc, ControlData d)
+    private static void PaintControl(Window w, string cls, uint hdc, ControlData d)
     {
         var dc = Gdi32.GetDc(hdc)!;
         var r = ClientRect(w);
@@ -157,7 +157,7 @@ public static partial class User32
         }
     }
 
-    static void DrawTextIn(uint hdc, string text, Gdi32.GdiRect r, uint fmt)
+    private static void DrawTextIn(uint hdc, string text, Gdi32.GdiRect r, uint fmt)
     {
         uint p = E.ProcessHeap.Alloc(16);
         Gdi32.WriteRect(p, r);

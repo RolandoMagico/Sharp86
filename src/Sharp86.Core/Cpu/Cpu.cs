@@ -47,7 +47,7 @@ public sealed partial class X86Cpu
 
     /// <summary>Register access without a bounds check (r is always 0..7).</summary>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    ref uint Reg(int r) => ref Unsafe.Add(ref MemoryMarshal.GetArrayDataReference(this.R), r);
+    private ref uint Reg(int r) => ref Unsafe.Add(ref MemoryMarshal.GetArrayDataReference(this.R), r);
     public uint Eip;
     public bool DF;
     public bool TF;
@@ -58,25 +58,25 @@ public sealed partial class X86Cpu
     // ---- Lazy arithmetic flags ----
     // CF, PF, AF, ZF, SF and OF are computed only when they are read. An ALU operation records its operands and
     // result; bits in lazy say which flags still come from that record, the others are stored in fv.
-    const uint FC = 0x1;
-    const uint FP = 0x4;
-    const uint FA = 0x10;
-    const uint FZ = 0x40;
-    const uint FS = 0x80;
-    const uint FO = 0x800;
-    const uint AllArith = FC | FP | FA | FZ | FS | FO;
-    const int LAdd = 0;
-    const int LSub = 1;
-    const int LLogic = 2;
-    uint fv;
-    uint lazy;
-    int lop;
-    uint la;
-    uint lb;
-    uint lc;
-    uint lr;
-    uint lmask;
-    uint lsign;
+    private const uint FC = 0x1;
+    private const uint FP = 0x4;
+    private const uint FA = 0x10;
+    private const uint FZ = 0x40;
+    private const uint FS = 0x80;
+    private const uint FO = 0x800;
+    private const uint AllArith = FC | FP | FA | FZ | FS | FO;
+    private const int LAdd = 0;
+    private const int LSub = 1;
+    private const int LLogic = 2;
+    private uint fv;
+    private uint lazy;
+    private int lop;
+    private uint la;
+    private uint lb;
+    private uint lc;
+    private uint lr;
+    private uint lmask;
+    private uint lsign;
 
     public bool CF
     {
@@ -157,22 +157,22 @@ public sealed partial class X86Cpu
         }
     }
 
-    bool LazyCF() => this.lop switch
+    private bool LazyCF() => this.lop switch
     {
         LAdd => (ulong)this.la + this.lb + this.lc > this.lmask,
         LSub => (ulong)this.la < (ulong)this.lb + this.lc,
         _ => false,
     };
-    bool LazyOF() => this.lop switch
+    private bool LazyOF() => this.lop switch
     {
         LAdd => ((this.la ^ this.lr) & (this.lb ^ this.lr) & this.lsign) != 0,
         LSub => ((this.la ^ this.lb) & (this.la ^ this.lr) & this.lsign) != 0,
         _ => false,
     };
-    bool LazyAF() => this.lop != LLogic && ((this.la ^ this.lb ^ this.lr) & 0x10) != 0;
+    private bool LazyAF() => this.lop != LLogic && ((this.la ^ this.lb ^ this.lr) & 0x10) != 0;
 
     /// <summary>Stores the lazily computed value of the given flags, so the record can be reused.</summary>
-    void Materialize(uint flags)
+    private void Materialize(uint flags)
     {
         flags &= this.lazy;
         if (flags == 0)
@@ -217,23 +217,23 @@ public sealed partial class X86Cpu
     public uint FsBase;
     public uint GsBase;
     public readonly Memory Mem;
-    readonly unsafe byte* memBase; // Mem.Base: host address of guest address 0
+    private readonly unsafe byte* memBase; // Mem.Base: host address of guest address 0
     public ulong InstructionCount;
     /// <summary>Dynamic recompiler (null = interpret everything).</summary>
     public Jit.BlockJit? Jit;
     public uint InstrStart { get; internal set; }
 
     // Decoding state of the current instruction
-    uint seg;          // segment base from prefix (only FS/GS != 0)
-    bool opSize;       // 0x66
-    int rep;           // 0, 0xF2, 0xF3
-    int reg;
-    int rm;
-    uint ea;
-    bool eIsReg;
+    private uint seg;          // segment base from prefix (only FS/GS != 0)
+    private bool opSize;       // 0x66
+    private int rep;           // 0, 0xF2, 0xF3
+    private int reg;
+    private int rm;
+    private uint ea;
+    private bool eIsReg;
 
-    static readonly bool[] Parity = BuildParity();
-    static bool[] BuildParity()
+    private static readonly bool[] Parity = BuildParity();
+    private static bool[] BuildParity()
     {
         var p = new bool[256];
         for (int i = 0; i < 256; i++)
@@ -245,7 +245,7 @@ public sealed partial class X86Cpu
     }
 
     /// <summary>1 for the instruction prefix bytes.</summary>
-    static ReadOnlySpan<byte> IsPrefix =>
+    private static ReadOnlySpan<byte> IsPrefix =>
     [
         0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
         0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 1, 0,
@@ -257,7 +257,7 @@ public sealed partial class X86Cpu
         0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
     ];
 
-    static readonly Stopwatch Clock = Stopwatch.StartNew();
+    private static readonly Stopwatch Clock = Stopwatch.StartNew();
 
     public uint Eflags
     {
@@ -339,11 +339,11 @@ public sealed partial class X86Cpu
     // ------------------------------------------------------------------ Helpers
 
     // Page of the code being executed: while EIP stays inside it, instructions are read directly from host memory.
-    uint codePageBase = 1; // never equal to a page base = invalid
+    private uint codePageBase = 1; // never equal to a page base = invalid
 
-    void DropCodePage() => this.codePageBase = 1;
+    private void DropCodePage() => this.codePageBase = 1;
 
-    unsafe void LoadCodePage(uint eip)
+    private unsafe void LoadCodePage(uint eip)
     {
         if (!this.Mem.IsMapped(eip))
         {
@@ -354,7 +354,7 @@ public sealed partial class X86Cpu
     }
 
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    unsafe byte Fetch8()
+    private unsafe byte Fetch8()
     {
         uint eip = this.Eip;
         if ((eip & ~0xFFFu) != this.codePageBase)
@@ -367,7 +367,7 @@ public sealed partial class X86Cpu
     }
 
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    unsafe ushort Fetch16()
+    private unsafe ushort Fetch16()
     {
         uint eip = this.Eip;
         if ((eip & 0xFFF) <= 0xFFE && (eip & ~0xFFFu) == this.codePageBase)
@@ -381,7 +381,7 @@ public sealed partial class X86Cpu
     }
 
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    unsafe uint Fetch32()
+    private unsafe uint Fetch32()
     {
         uint eip = this.Eip;
         if ((eip & 0xFFF) <= 0xFFC && (eip & ~0xFFFu) == this.codePageBase)
@@ -394,14 +394,14 @@ public sealed partial class X86Cpu
         return v;
     }
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    uint FetchImm(int size) => size == 1 ? this.Fetch8() : size == 2 ? this.Fetch16() : this.Fetch32();
-    int OS => this.opSize ? 2 : 4;
+    private uint FetchImm(int size) => size == 1 ? this.Fetch8() : size == 2 ? this.Fetch16() : this.Fetch32();
+    private int OS => this.opSize ? 2 : 4;
 
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    static uint Mask(int s) => s == 4 ? 0xFFFFFFFFu : s == 2 ? 0xFFFFu : 0xFFu;
+    private static uint Mask(int s) => s == 4 ? 0xFFFFFFFFu : s == 2 ? 0xFFFFu : 0xFFu;
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    static uint Sign(int s) => s == 4 ? 0x80000000u : s == 2 ? 0x8000u : 0x80u;
-    static int SignExtend(uint v, int s) => s == 4 ? (int)v : s == 2 ? (short)v : (sbyte)v;
+    private static uint Sign(int s) => s == 4 ? 0x80000000u : s == 2 ? 0x8000u : 0x80u;
+    private static int SignExtend(uint v, int s) => s == 4 ? (int)v : s == 2 ? (short)v : (sbyte)v;
 
     public void Push32(uint v)
     {
@@ -414,18 +414,18 @@ public sealed partial class X86Cpu
         this.R[ESP] += 4;
         return v;
     }
-    void Push16(ushort v)
+    private void Push16(ushort v)
     {
         this.R[ESP] -= 2;
         this.Mem.Write16(this.R[ESP], v);
     }
-    ushort Pop16()
+    private ushort Pop16()
     {
         ushort v = this.Mem.Read16(this.R[ESP]);
         this.R[ESP] += 2;
         return v;
     }
-    void PushOS(uint v)
+    private void PushOS(uint v)
     {
         if (this.opSize)
         {
@@ -436,7 +436,7 @@ public sealed partial class X86Cpu
             this.Push32(v);
         }
     }
-    uint PopOS() => this.opSize ? this.Pop16() : this.Pop32();
+    private uint PopOS() => this.opSize ? this.Pop16() : this.Pop32();
 
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public uint GetReg(int r, int size) => size switch
@@ -468,9 +468,9 @@ public sealed partial class X86Cpu
     }
 
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    uint ReadMem(uint a, int size) => size == 4 ? this.Mem.Read32(a) : size == 2 ? this.Mem.Read16(a) : this.Mem.Read8(a);
+    private uint ReadMem(uint a, int size) => size == 4 ? this.Mem.Read32(a) : size == 2 ? this.Mem.Read16(a) : this.Mem.Read8(a);
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    void WriteMem(uint a, int size, uint v)
+    private void WriteMem(uint a, int size, uint v)
     {
         if (size == 4)
         {
@@ -486,11 +486,11 @@ public sealed partial class X86Cpu
         }
     }
 
-    void DecodeModRM() => this.DecodeModRMInline();
+    private void DecodeModRM() => this.DecodeModRMInline();
 
     /// <summary>Decodes ModRM/SIB/displacement into reg, rm, eIsReg and ea (inlined into the fast paths).</summary>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    void DecodeModRMInline()
+    private void DecodeModRMInline()
     {
         int b = this.Fetch8();
         int mod = b >> 6, rm = b & 7;
@@ -540,9 +540,9 @@ public sealed partial class X86Cpu
     }
 
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    uint ReadE(int size) => this.eIsReg ? this.GetReg(this.rm, size) : this.ReadMem(this.ea, size);
+    private uint ReadE(int size) => this.eIsReg ? this.GetReg(this.rm, size) : this.ReadMem(this.ea, size);
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    void WriteE(int size, uint v)
+    private void WriteE(int size, uint v)
     {
         if (this.eIsReg)
         {
@@ -553,7 +553,7 @@ public sealed partial class X86Cpu
             this.WriteMem(this.ea, size, v);
         }
     }
-    void RequireMem()
+    private void RequireMem()
     {
         if (this.eIsReg)
         {
@@ -561,7 +561,7 @@ public sealed partial class X86Cpu
         }
     }
 
-    GuestException Illegal(string? what = null)
+    private GuestException Illegal(string? what = null)
     {
         this.Eip = this.InstrStart;
         var bytes = new List<string>();
@@ -580,7 +580,7 @@ public sealed partial class X86Cpu
     // ------------------------------------------------------------------ Flags & ALU
 
     /// <summary>Sets ZF, SF and PF from a result (the other flags keep their values).</summary>
-    void SetSZP(uint res, int size)
+    private void SetSZP(uint res, int size)
     {
         this.Materialize(FC | FA | FO);
         this.lr = res & Mask(size);
@@ -589,7 +589,7 @@ public sealed partial class X86Cpu
     }
 
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    uint Add(uint a, uint b, uint c, int size)
+    private uint Add(uint a, uint b, uint c, int size)
     {
         uint m = Mask(size);
         a &= m;
@@ -607,7 +607,7 @@ public sealed partial class X86Cpu
     }
 
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    uint Sub(uint a, uint b, uint c, int size)
+    private uint Sub(uint a, uint b, uint c, int size)
     {
         uint m = Mask(size);
         a &= m;
@@ -625,7 +625,7 @@ public sealed partial class X86Cpu
     }
 
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    uint Logic(uint res, int size)
+    private uint Logic(uint res, int size)
     {
         uint m = Mask(size);
         res &= m;
@@ -637,7 +637,7 @@ public sealed partial class X86Cpu
         return res;
     }
 
-    uint Alu(int op, uint a, uint b, int size) => op switch
+    private uint Alu(int op, uint a, uint b, int size) => op switch
     {
         0 => this.Add(a, b, 0, size),
         1 => this.Logic(a | b, size),
@@ -649,14 +649,14 @@ public sealed partial class X86Cpu
         _ => this.Sub(a, b, 0, size), // CMP
     };
 
-    uint Inc(uint v, int size)
+    private uint Inc(uint v, int size)
     {
         bool c = this.CF;
         var r = this.Add(v, 1, 0, size);
         this.CF = c;
         return r;
     }
-    uint Dec(uint v, int size)
+    private uint Dec(uint v, int size)
     {
         bool c = this.CF;
         var r = this.Sub(v, 1, 0, size);
@@ -665,7 +665,7 @@ public sealed partial class X86Cpu
     }
 
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    bool Cond(int cc)
+    private bool Cond(int cc)
     {
         bool r = (cc >> 1) switch
         {
@@ -681,7 +681,7 @@ public sealed partial class X86Cpu
         return (cc & 1) != 0 ? !r : r;
     }
 
-    uint Shift(int op, uint v, int count, int size)
+    private uint Shift(int op, uint v, int count, int size)
     {
         count &= 0x1F;
         uint m = Mask(size), sb = Sign(size);

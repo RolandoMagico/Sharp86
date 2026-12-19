@@ -21,14 +21,14 @@ public sealed class MemoryFault(uint address, bool write)
 public sealed unsafe class Memory : IDisposable
 {
     public const uint PageSize = 0x1000;
-    const ulong Size = 0x1_0000_0000;
+    private const ulong Size = 0x1_0000_0000;
 
-    byte* @base;
+    private byte* @base;
     // Page states: 0 = unmapped, 1 = mapped, 2 = mapped and holds compiled code (writes go through CodeWritten).
-    readonly byte* present = (byte*)NativeMemory.AllocZeroed(0x100000);
+    private readonly byte* present = (byte*)NativeMemory.AllocZeroed(0x100000);
     public const byte PageMapped = 1;
     public const byte PageCode = 2;
-    readonly uint hostPage = (uint)Math.Max(Environment.SystemPageSize, (int)PageSize);
+    private readonly uint hostPage = (uint)Math.Max(Environment.SystemPageSize, (int)PageSize);
 
     /// <summary>Incremented on every Map/Unmap.</summary>
     public int Version { get; private set; }
@@ -59,7 +59,7 @@ public sealed unsafe class Memory : IDisposable
 
     /// <summary>Slow path of every write: raises the fault for unmapped pages and reports writes to code pages.</summary>
     [MethodImpl(MethodImplOptions.NoInlining)]
-    void PrepareWrite(uint a, uint count)
+    private void PrepareWrite(uint a, uint count)
     {
         ulong last = ((ulong)a + count - 1) >> 12;
         if (last > 0xFFFFF)
@@ -98,7 +98,7 @@ public sealed unsafe class Memory : IDisposable
         GC.SuppressFinalize(this);
     }
 
-    void Free()
+    private void Free()
     {
         if (this.@base == null)
         {
@@ -190,7 +190,7 @@ public sealed unsafe class Memory : IDisposable
     }
 
     [MethodImpl(MethodImplOptions.NoInlining)]
-    static Exception Fault(uint a, bool write) => new MemoryFault(a, write);
+    private static Exception Fault(uint a, bool write) => new MemoryFault(a, write);
 
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public byte Read8(uint a)
@@ -225,7 +225,7 @@ public sealed unsafe class Memory : IDisposable
         return this.Read32Slow(a);
     }
 
-    uint Read32Slow(uint a) => this.Read16(a) | (uint)this.Read16(a + 2) << 16;
+    private uint Read32Slow(uint a) => this.Read16(a) | (uint)this.Read16(a + 2) << 16;
 
     public ulong Read64(uint a) => this.Read32(a) | (ulong)this.Read32(a + 4) << 32;
 
@@ -269,7 +269,7 @@ public sealed unsafe class Memory : IDisposable
     }
 
     /// <summary>Checks that a range is mapped and raises the fault for its first unmapped byte otherwise.</summary>
-    void Check(uint a, ulong count, bool write)
+    private void Check(uint a, ulong count, bool write)
     {
         if (count == 0)
         {
@@ -462,7 +462,7 @@ public sealed class AddressSpace(Memory mem)
     public const uint Granularity = 0x10000;
 
     public Memory Mem { get; } = mem;
-    readonly List<MemRegion> regions = [];
+    private readonly List<MemRegion> regions = [];
     public IReadOnlyList<MemRegion> Regions => this.regions;
 
     public static uint AlignUp(uint v, uint a) => (uint)(((ulong)v + a - 1) & ~((ulong)a - 1));
@@ -576,9 +576,9 @@ public sealed class AddressSpace(Memory mem)
 /// <summary>Simple first-fit heap in guest memory (for HeapAlloc, malloc, LocalAlloc …).</summary>
 public sealed class Heap(AddressSpace space, string name)
 {
-    readonly SortedDictionary<uint, uint> free = new();   // address -> size
-    readonly Dictionary<uint, uint> used = new();          // address -> size (aligned)
-    readonly Dictionary<uint, uint> requested = new();     // address -> requested size
+    private readonly SortedDictionary<uint, uint> free = new();   // address -> size
+    private readonly Dictionary<uint, uint> used = new();          // address -> size (aligned)
+    private readonly Dictionary<uint, uint> requested = new();     // address -> requested size
     public string Name { get; } = name;
 
     public uint Alloc(uint size, bool zero = false)
@@ -627,7 +627,7 @@ public sealed class Heap(AddressSpace space, string name)
         return found;
     }
 
-    void AddFree(uint addr, uint size)
+    private void AddFree(uint addr, uint size)
     {
         // merge with neighbours
         uint end = addr + size;

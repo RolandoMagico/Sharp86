@@ -16,7 +16,7 @@ public static partial class User32
     public const int DlgBaseX = 6;
     public const int DlgBaseY = 13;
 
-    sealed class DlgItem
+    private sealed class DlgItem
     {
         public uint Style;
         public uint ExStyle;
@@ -30,7 +30,7 @@ public static partial class User32
         public string Title = "";
     }
 
-    sealed class DlgTemplate
+    private sealed class DlgTemplate
     {
         public uint Style;
         public uint ExStyle;
@@ -44,7 +44,7 @@ public static partial class User32
         public readonly List<DlgItem> Items = [];
     }
 
-    static (ResId? id, uint next) ReadSzOrOrd(uint p)
+    private static (ResId? id, uint next) ReadSzOrOrd(uint p)
     {
         ushort first = M.Read16(p);
         if (first == 0)
@@ -61,7 +61,7 @@ public static partial class User32
         return (new ResId(0, s), p + (uint)(s.Length + 1) * 2);
     }
 
-    static string ControlClass(ResId? id) => id switch
+    private static string ControlClass(ResId? id) => id switch
     {
         { IsId: true, Id: 0x80 } => "BUTTON",
         { IsId: true, Id: 0x81 } => "EDIT",
@@ -73,7 +73,7 @@ public static partial class User32
         _ => "STATIC",
     };
 
-    static DlgTemplate ParseTemplate(uint p)
+    private static DlgTemplate ParseTemplate(uint p)
     {
         var t = new DlgTemplate();
         bool ex = M.Read16(p) == 1 && M.Read16(p + 2) == 0xFFFF;
@@ -155,8 +155,8 @@ public static partial class User32
         return t;
     }
 
-    static int DluX(int v) => v * DlgBaseX / 4;
-    static int DluY(int v) => v * DlgBaseY / 8;
+    private static int DluX(int v) => v * DlgBaseX / 4;
+    private static int DluY(int v) => v * DlgBaseY / 8;
 
     public static uint DialogTemplate(uint hInst, uint name, bool wide)
     {

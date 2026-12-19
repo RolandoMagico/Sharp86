@@ -17,9 +17,9 @@ public sealed class HeadlessHost(bool sound = true) : IHost
 /// <summary>Audio without a device: silent real-time streams; PlaySound via macOS "afplay" (if enabled).</summary>
 public sealed class HeadlessAudio(bool useAfplay) : IHostAudio
 {
-    Process? current;
-    CancellationTokenSource? loop;
-    readonly object @lock = new();
+    private Process? current;
+    private CancellationTokenSource? loop;
+    private readonly object @lock = new();
 
     public bool HasOutputDevice => true;
 
@@ -68,7 +68,7 @@ public sealed class HeadlessAudio(bool useAfplay) : IHostAudio
         return File.Exists(file) && this.PlayFile(file, false, wait, deleteAfterwards: false);
     }
 
-    bool PlayFile(string file, bool loop, bool wait, bool deleteAfterwards)
+    private bool PlayFile(string file, bool loop, bool wait, bool deleteAfterwards)
     {
         this.StopSound();
         var cts = new CancellationTokenSource();
@@ -160,10 +160,10 @@ public sealed class HeadlessAudio(bool useAfplay) : IHostAudio
 /// <summary>Silent stream that consumes its data in real time.</summary>
 public sealed class TimedNullStream(AudioFormat format) : IAudioStream
 {
-    readonly Stopwatch clock = new();
-    long submitted;
-    long playedBase;
-    bool paused;
+    private readonly Stopwatch clock = new();
+    private long submitted;
+    private long playedBase;
+    private bool paused;
 
     public AudioFormat Format { get; } = format;
     public (float Left, float Right) Volume { get; set; } = (1, 1);

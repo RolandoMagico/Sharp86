@@ -6,12 +6,12 @@ namespace Sharp86.Host.MonoGame;
 /// Asks SDL (the library MonoGame's DesktopGL backend is built on) for the size of the main display, before MonoGame
 /// creates its window. Must run on the main thread (macOS).
 /// </summary>
-static unsafe class SdlDisplay
+internal static unsafe class SdlDisplay
 {
-    const uint SDL_INIT_VIDEO = 0x20;
+    private const uint SDL_INIT_VIDEO = 0x20;
 
     [StructLayout(LayoutKind.Sequential)]
-    struct SDL_DisplayMode
+    private struct SDL_DisplayMode
     {
         public uint Format;
         public int W;
@@ -48,7 +48,7 @@ static unsafe class SdlDisplay
         }
     }
 
-    static bool TryLoadSdl(out nint lib)
+    private static bool TryLoadSdl(out nint lib)
     {
         string arch = RuntimeInformation.ProcessArchitecture == Architecture.Arm64 ? "arm64" : "x64";
         var candidates = OperatingSystem.IsMacOS() ? new[] { "runtimes/osx/native/libSDL2-2.0.0.dylib", "libSDL2-2.0.0.dylib" }

@@ -89,7 +89,7 @@ public sealed class Emulator
     public SortedDictionary<string, string> Environment { get; } = new(StringComparer.OrdinalIgnoreCase);
     public List<uint> AtExit { get; } = [];
 
-    readonly List<(uint low, uint high)> frames = [];
+    private readonly List<(uint low, uint high)> frames = [];
 
     public Emulator(EmulatorOptions options)
     {
@@ -119,7 +119,7 @@ public sealed class Emulator
         this.StdErr = this.Handles.Add(new FileObject { Console = ConsoleKind.Err });
     }
 
-    static readonly long StartTicks = System.Environment.TickCount64;
+    private static readonly long StartTicks = System.Environment.TickCount64;
 
     /// <summary>Milliseconds "since boot" as reported by GetTickCount/timeGetTime (starts at one hour).</summary>
     public uint TickCount => (uint)(System.Environment.TickCount64 - StartTicks + 3_600_000);
@@ -184,9 +184,9 @@ public sealed class Emulator
         this.SetupTls(image);
     }
 
-    static string QuoteArg(string a) => a.Length > 0 && !a.Any(c => c == ' ' || c == '\t' || c == '"') ? a : "\"" + a.Replace("\"", "\\\"") + "\"";
+    private static string QuoteArg(string a) => a.Length > 0 && !a.Any(c => c == ' ' || c == '\t' || c == '"') ? a : "\"" + a.Replace("\"", "\\\"") + "\"";
 
-    void SetupThreadAndProcessBlocks(PeImage image)
+    private void SetupThreadAndProcessBlocks(PeImage image)
     {
         uint stackSize = Math.Clamp(image.StackReserve, 0x100000u, 0x4000000u);
         uint stack = this.Space.Allocate(0, stackSize, true, 0x04, AddressSpace.MEM_PRIVATE, "stack");
@@ -251,7 +251,7 @@ public sealed class Emulator
         this.Mem.Write32(this.PebAddr + 0xB0, 2);
     }
 
-    void SetupTls(PeImage image)
+    private void SetupTls(PeImage image)
     {
         if (image.TlsDirRva == 0)
         {
@@ -277,7 +277,7 @@ public sealed class Emulator
         }
     }
 
-    IEnumerable<uint> TlsCallbacks(PeImage image)
+    private IEnumerable<uint> TlsCallbacks(PeImage image)
     {
         if (image.TlsDirRva == 0)
         {
@@ -302,7 +302,7 @@ public sealed class Emulator
         }
     }
 
-    void ReadExports(Module m)
+    private void ReadExports(Module m)
     {
         var img = m.Image!;
         if (img.ExportDirRva == 0)
@@ -340,7 +340,7 @@ public sealed class Emulator
         }
     }
 
-    static bool IsForwarderString(string s) => s.All(c => c >= 0x20 && c < 0x7F) && s.IndexOf('.') > 0;
+    private static bool IsForwarderString(string s) => s.All(c => c >= 0x20 && c < 0x7F) && s.IndexOf('.') > 0;
 
     /// <summary>Finds a module; loads real DLLs from the EXE folder, otherwise built-in .NET DLLs.</summary>
     public Module? LoadModule(string name)
@@ -378,7 +378,7 @@ public sealed class Emulator
         return mod;
     }
 
-    string? FindDllOnDisk(string file, string requested)
+    private string? FindDllOnDisk(string file, string requested)
     {
         var dirs = new List<string> { Path.GetDirectoryName(this.MainModule.HostPath)!, Directory.GetCurrentDirectory(), Path.Combine(this.Paths.CDrive, "windows", "system32") };
         if (requested.Contains('\\') || requested.Contains('/'))
@@ -405,7 +405,7 @@ public sealed class Emulator
         return null;
     }
 
-    Module LoadPeDll(string file, string hostPath)
+    private Module LoadPeDll(string file, string hostPath)
     {
         var img = new PeImage(File.ReadAllBytes(hostPath));
         img.Map(this.Space, file);
@@ -422,7 +422,7 @@ public sealed class Emulator
         return mod;
     }
 
-    void SetupTlsForDll(PeImage img)
+    private void SetupTlsForDll(PeImage img)
     {
         if (img.TlsDirRva != 0 && this.Options.Trace)
         {
@@ -485,7 +485,7 @@ public sealed class Emulator
 
     public Module? ModuleByHandle(uint h) => h == 0 ? this.MainModule : this.Modules.FirstOrDefault(m => m.Base == h);
 
-    void ResolveImports(Module mod)
+    private void ResolveImports(Module mod)
     {
         foreach (var imp in mod.Image!.Imports)
         {
@@ -585,7 +585,7 @@ public sealed class Emulator
         }
     }
 
-    sealed class GateUnwind(int frame) : Exception
+    private sealed class GateUnwind(int frame) : Exception
     {
         public int Frame { get; } = frame;
     }
@@ -631,7 +631,7 @@ public sealed class Emulator
         return result;
     }
 
-    void RunLoop(int myFrame)
+    private void RunLoop(int myFrame)
     {
         var cpu = this.Cpu;
         while (true)
@@ -726,7 +726,7 @@ public sealed class Emulator
         this.Cpu.R[X86Cpu.ESP] = this.Mem.Read32(ctx + 0xC4);
     }
 
-    int exceptionDepth;
+    private int exceptionDepth;
 
     /// <summary>
     /// Like KiUserExceptionDispatcher: builds EXCEPTION_RECORD + CONTEXT on the guest stack and calls the
@@ -862,7 +862,7 @@ public sealed class Emulator
 
     /// <summary>ANSI code page (1252) &lt;-&gt; .NET string.</summary>
     public static readonly Encoding Ansi = InitAnsi();
-    static Encoding InitAnsi()
+    private static Encoding InitAnsi()
     {
         Encoding.RegisterProvider(CodePagesEncodingProvider.Instance);
         return Encoding.GetEncoding(1252);

@@ -5,7 +5,7 @@ using Sharp86.Runtime;
 namespace Sharp86;
 
 /// <summary>All projects with simulated Windows DLLs (one class per DLL).</summary>
-static class ApiModules
+internal static class ApiModules
 {
     public static readonly System.Reflection.Assembly[] All =
     [
@@ -37,7 +37,7 @@ static class ApiModules
 
 public static class Program
 {
-    const string Usage = """
+    private const string Usage = """
         Sharp86 – runs 32-bit Windows programs (x86 PE) on macOS/Linux.
 
         Usage:  Sharp86 [options] program.exe [arguments ...]
@@ -218,7 +218,7 @@ public static class Program
         return code;
     }
 
-    static int ListImports(Emulator emu, string exe)
+    private static int ListImports(Emulator emu, string exe)
     {
         var img = new PeImage(File.ReadAllBytes(exe));
         img.Map(emu.Space, Path.GetFileName(exe));

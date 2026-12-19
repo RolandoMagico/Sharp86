@@ -84,13 +84,13 @@ public static partial class Gdi32
                 : bgra;
         }
 
-        uint RowAddr(int y)
+        private uint RowAddr(int y)
         {
             int row = this.DibTopDown ? y : (this.Height - 1 - y);
             return this.DibBitsPtr + (uint)(row * this.DibStride);
         }
 
-        uint ReadDibPixel(int x, int y)
+        private uint ReadDibPixel(int x, int y)
         {
             uint row = this.RowAddr(y);
             switch (this.BitsPerPixel)
@@ -135,7 +135,7 @@ public static partial class Gdi32
             }
         }
 
-        void WriteDibPixel(int x, int y, uint bgra)
+        private void WriteDibPixel(int x, int y, uint bgra)
         {
             uint row = this.RowAddr(y);
             switch (this.BitsPerPixel)
@@ -184,7 +184,7 @@ public static partial class Gdi32
             }
         }
 
-        uint PaletteColor(int idx)
+        private uint PaletteColor(int idx)
         {
             if (this.DibPalette != null && (uint)idx < (uint)this.DibPalette.Length)
             {
@@ -200,7 +200,7 @@ public static partial class Gdi32
             return 0xFF000000u | (g << 16) | (g << 8) | g;
         }
 
-        int NearestPaletteIndex(uint bgra)
+        private int NearestPaletteIndex(uint bgra)
         {
             if (this.DibPalette == null || this.DibPalette.Length == 0)
             {

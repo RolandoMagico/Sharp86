@@ -23,8 +23,8 @@ public interface IAsyncSource
 /// </summary>
 public sealed class AsyncScheduler(Emulator emu)
 {
-    readonly List<IAsyncSource> sources = [];
-    bool inService;
+    private readonly List<IAsyncSource> sources = [];
+    private bool inService;
 
     /// <summary>True if at least one source is registered.</summary>
     public bool Active => this.sources.Count > 0;

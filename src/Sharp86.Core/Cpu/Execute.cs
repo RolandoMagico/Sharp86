@@ -2,7 +2,7 @@ namespace Sharp86.Cpu;
 
 public sealed partial class X86Cpu
 {
-    void Execute(byte op)
+    private void Execute(byte op)
     {
         // Classic ALU instructions 00..3F
         if (op < 0x40)
@@ -450,7 +450,7 @@ public sealed partial class X86Cpu
         throw this.Illegal();
     }
 
-    uint IMul2(int a, int b, int size)
+    private uint IMul2(int a, int b, int size)
     {
         long r = (long)a * b;
         uint res = (uint)r & Mask(size);
@@ -461,7 +461,7 @@ public sealed partial class X86Cpu
         return res;
     }
 
-    void Group3(int s)
+    private void Group3(int s)
     {
         this.DecodeModRM();
         uint v = this.ReadE(s);
@@ -627,14 +627,14 @@ public sealed partial class X86Cpu
         }
     }
 
-    GuestException DivOverflow()
+    private GuestException DivOverflow()
     {
         this.Eip = this.InstrStart;
         return new GuestException(GuestException.IntOverflow, $"Division overflow at 0x{this.InstrStart:X8}");
     }
 
     /// <summary>0=MOVS 1=CMPS 2=STOS 3=LODS 4=SCAS, with REP/REPE/REPNE.</summary>
-    void StringOp(int kind, int s)
+    private void StringOp(int kind, int s)
     {
         int step = this.DF ? -s : s;
         bool rep = this.rep != 0;
@@ -721,7 +721,7 @@ public sealed partial class X86Cpu
         while (true);
     }
 
-    void Daa()
+    private void Daa()
     {
         uint al = this.R[EAX] & 0xFF;
         bool cf = this.CF;
@@ -749,7 +749,7 @@ public sealed partial class X86Cpu
         this.SetSZP(al, 1);
     }
 
-    void Das()
+    private void Das()
     {
         uint old = this.R[EAX] & 0xFF, al = old;
         bool cf = this.CF;

@@ -293,14 +293,14 @@ public static partial class Gdi32
             dc.S.Bitmap = bmp;
         }
 
-        static uint[] CreateDefault20Palette() =>
+        private static uint[] CreateDefault20Palette() =>
         [
             0x000000, 0x000080, 0x008000, 0x008080, 0x800000, 0x800080, 0x808000, 0xC0C0C0,
             0xC0DCC0, 0xF0CAA6, 0xF0FBFF, 0xA4A0A0, 0x808080, 0x0000FF, 0x00FF00, 0x00FFFF,
             0xFF0000, 0xFF00FF, 0xFFFF00, 0xFFFFFF
         ];
 
-        static byte[] CreateDefaultGammaRamp()
+        private static byte[] CreateDefaultGammaRamp()
         {
             var r = new byte[256 * 3 * 2];
             for (int ch = 0; ch < 3; ch++)

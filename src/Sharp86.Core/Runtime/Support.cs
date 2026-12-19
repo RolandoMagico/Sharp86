@@ -5,8 +5,8 @@ namespace Sharp86.Runtime;
 /// <summary>Windows handles (files, console, events, threads …) as .NET objects.</summary>
 public sealed class HandleTable
 {
-    readonly Dictionary<uint, object> map = new();
-    uint next = 0x100;
+    private readonly Dictionary<uint, object> map = new();
+    private uint next = 0x100;
 
     public uint Add(object o)
     {
@@ -85,15 +85,15 @@ public sealed class FindObject
 /// </summary>
 public sealed class ConsoleIO
 {
-    readonly Stream @out = Console.OpenStandardOutput();
-    readonly Stream err = Console.OpenStandardError();
-    readonly Stream @in = Console.OpenStandardInput();
-    readonly MemoryStream outBuf = new();
-    uint outputCp = 1252;
-    uint inputCp = 1252;
-    Decoder decOut;
-    Decoder decErr;
-    readonly Queue<byte> pendingInput = new();
+    private readonly Stream @out = Console.OpenStandardOutput();
+    private readonly Stream err = Console.OpenStandardError();
+    private readonly Stream @in = Console.OpenStandardInput();
+    private readonly MemoryStream outBuf = new();
+    private uint outputCp = 1252;
+    private uint inputCp = 1252;
+    private Decoder decOut;
+    private Decoder decErr;
+    private readonly Queue<byte> pendingInput = new();
     public bool InputEof { get; private set; }
     public ushort Attributes = 0x07;
 
@@ -286,7 +286,7 @@ public sealed class PathMapper
     }
 
     /// <summary>Windows is case-insensitive; on case-sensitive volumes the existing name is looked up.</summary>
-    static string FixCase(string path)
+    private static string FixCase(string path)
     {
         if (File.Exists(path) || Directory.Exists(path))
         {

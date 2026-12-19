@@ -51,13 +51,13 @@ public static partial class Advapi32
 
     public static string RegistryFile => E.Paths.ToHost(@"C:\windows\sharp86-registry.reg");
 
-    static readonly (string longName, string shortName)[] Roots =
+    private static readonly (string longName, string shortName)[] Roots =
     [
         ("HKEY_CLASSES_ROOT", "HKCR"), ("HKEY_CURRENT_USER", "HKCU"), ("HKEY_LOCAL_MACHINE", "HKLM"),
         ("HKEY_USERS", "HKU"), ("HKEY_CURRENT_CONFIG", "HKCC"),
     ];
 
-    static string? ShortPath(string regPath)
+    private static string? ShortPath(string regPath)
     {
         foreach (var (l, s) in Roots)
             if (regPath.Equals(l, StringComparison.OrdinalIgnoreCase) || regPath.StartsWith(l + "\\", StringComparison.OrdinalIgnoreCase))

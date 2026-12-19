@@ -75,7 +75,7 @@ public static partial class User32
         return result;
     }
 
-    static uint SendCore(Window w, uint msg, uint wp, uint lp, bool? callerWide)
+    private static uint SendCore(Window w, uint msg, uint wp, uint lp, bool? callerWide)
     {
         bool cw = callerWide ?? w.Wide;
         var ui = Ui;

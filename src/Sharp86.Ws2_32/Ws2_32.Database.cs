@@ -73,16 +73,16 @@ public static partial class Ws2_32
 
     // ------------------------------------------------------------------ records in static buffers (like Windows, one per thread)
 
-    static uint Str(string s)
+    private static uint Str(string s)
     {
         uint p = E.ProcessHeap.Alloc((uint)s.Length + 1);
         E.WriteAnsiString(p, s);
         return p;
     }
 
-    static uint hostent;
-    static uint protoent;
-    static uint servent;
+    private static uint hostent;
+    private static uint protoent;
+    private static uint servent;
 
     /// <summary>Fills the static hostent (h_name, h_aliases, h_addrtype, h_length, h_addr_list) with one IPv4 address.</summary>
     public static uint HostEnt(string name, IPAddress ip)
@@ -143,7 +143,7 @@ public static partial class Ws2_32
     // ------------------------------------------------------------------ addrinfo lists
 
     /// <summary>Guest allocations of every addrinfo list, so freeaddrinfo can release them.</summary>
-    static readonly Dictionary<uint, List<uint>> AddrInfoAllocations = new();
+    private static readonly Dictionary<uint, List<uint>> AddrInfoAllocations = new();
 
     /// <summary>
     /// Common part of getaddrinfo and GetAddrInfoW. Returns 0 or a WinSock error code (EAI_*).
@@ -239,7 +239,7 @@ public static partial class Ws2_32
         return 0;
     }
 
-    static uint Err(uint code)
+    private static uint Err(uint code)
     {
         E.LastError = code;
         return code;

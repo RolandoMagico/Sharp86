@@ -6,12 +6,12 @@ namespace Sharp86.Dlls;
 /// <summary>ddraw.dll: IDirectDrawSurface: blitting, flipping and overlays.</summary>
 public static partial class Ddraw
 {
-    static Gdi32.GdiRect FullRect(Surface s) => new(0, 0, s.Width, s.Height);
+    private static Gdi32.GdiRect FullRect(Surface s) => new(0, 0, s.Width, s.Height);
 
-    static Gdi32.GdiRect? ReadRectOrNull(uint p) => p == 0 ? null : Gdi32.ReadRect(p);
+    private static Gdi32.GdiRect? ReadRectOrNull(uint p) => p == 0 ? null : Gdi32.ReadRect(p);
 
     /// <summary>The window rectangles (in surface coordinates) a clipper allows, or null for "no clipping".</summary>
-    static Gdi32.GdiRect[]? ClipRects(Surface dst)
+    private static Gdi32.GdiRect[]? ClipRects(Surface dst)
     {
         var c = dst.Clipper;
         if (c == null)
@@ -32,7 +32,7 @@ public static partial class Ddraw
         return null;
     }
 
-    static uint ReadPixel(ReadOnlySpan<byte> row, int x, int bytesPP) => bytesPP switch
+    private static uint ReadPixel(ReadOnlySpan<byte> row, int x, int bytesPP) => bytesPP switch
     {
         1 => row[x],
         2 => System.Buffers.Binary.BinaryPrimitives.ReadUInt16LittleEndian(row[(x * 2)..]),
@@ -40,7 +40,7 @@ public static partial class Ddraw
         _ => System.Buffers.Binary.BinaryPrimitives.ReadUInt32LittleEndian(row[(x * 4)..]),
     };
 
-    static void WritePixel(byte[] row, int x, int bytesPP, uint v)
+    private static void WritePixel(byte[] row, int x, int bytesPP, uint v)
     {
         switch (bytesPP)
         {
@@ -183,7 +183,7 @@ public static partial class Ddraw
     }
 
     /// <summary>Reads a rectangle of pixel values (clamped to the surface) into an array.</summary>
-    static uint[] ReadArea(Surface s, Gdi32.GdiRect r)
+    private static uint[] ReadArea(Surface s, Gdi32.GdiRect r)
     {
         int bpp = s.Bpp / 8;
         var result = new uint[r.Width * r.Height];

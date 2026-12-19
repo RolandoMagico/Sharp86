@@ -8,20 +8,20 @@ namespace Sharp86.Cpu;
 /// </summary>
 public sealed partial class X86Cpu
 {
-    readonly double[] st = new double[8];
-    readonly bool[] stEmpty = [true, true, true, true, true, true, true, true];
-    int top;
+    private readonly double[] st = new double[8];
+    private readonly bool[] stEmpty = [true, true, true, true, true, true, true, true];
+    private int top;
     public ushort FpuControl = 0x037F;
-    ushort fswFlags; // C0..C3 + exception bits (without TOP)
+    private ushort fswFlags; // C0..C3 + exception bits (without TOP)
 
-    const ushort C0 = 0x100;
-    const ushort C1 = 0x200;
-    const ushort C2 = 0x400;
-    const ushort C3 = 0x4000;
+    private const ushort C0 = 0x100;
+    private const ushort C1 = 0x200;
+    private const ushort C2 = 0x400;
+    private const ushort C3 = 0x4000;
 
     public ushort FpuStatus => (ushort)((this.fswFlags & ~0x3800) | (this.top << 11));
 
-    ref double ST(int i) => ref this.st[(this.top + i) & 7];
+    private ref double ST(int i) => ref this.st[(this.top + i) & 7];
 
     public void FpuPush(double v)
     {
@@ -41,7 +41,7 @@ public sealed partial class X86Cpu
     public double FpuTop => this.ST(0);
     public int FpuDepth => this.stEmpty.Count(e => !e);
 
-    void SetCC(bool c0, bool c1, bool c2, bool c3)
+    private void SetCC(bool c0, bool c1, bool c2, bool c3)
     {
         this.fswFlags = (ushort)(this.fswFlags & ~(C0 | C1 | C2 | C3));
         if (c0)
@@ -65,7 +65,7 @@ public sealed partial class X86Cpu
         }
     }
 
-    void FCompare(double a, double b)
+    private void FCompare(double a, double b)
     {
         if (double.IsNaN(a) || double.IsNaN(b))
         {
@@ -85,7 +85,7 @@ public sealed partial class X86Cpu
         }
     }
 
-    void FCompareEflags(double a, double b)
+    private void FCompareEflags(double a, double b)
     {
         this.OF = this.SF = this.AF = false;
         if (double.IsNaN(a) || double.IsNaN(b))
@@ -108,7 +108,7 @@ public sealed partial class X86Cpu
         }
     }
 
-    double RoundByControl(double v) => ((this.FpuControl >> 10) & 3) switch
+    private double RoundByControl(double v) => ((this.FpuControl >> 10) & 3) switch
     {
         0 => Math.Round(v, MidpointRounding.ToEven),
         1 => Math.Floor(v),
@@ -116,7 +116,7 @@ public sealed partial class X86Cpu
         _ => Math.Truncate(v),
     };
 
-    long ToInt(double v, bool truncate, long min, long max, long indefinite)
+    private long ToInt(double v, bool truncate, long min, long max, long indefinite)
     {
         if (double.IsNaN(v))
         {
@@ -132,7 +132,7 @@ public sealed partial class X86Cpu
         return (long)r;
     }
 
-    static double Arith(int op, double a, double b) => op switch
+    private static double Arith(int op, double a, double b) => op switch
     {
         0 => a + b,
         1 => a * b,
@@ -191,20 +191,20 @@ public sealed partial class X86Cpu
         return (0x8000000000000000 | (frac << 11), (ushort)(sign | (exp - 1023 + 16383)));
     }
 
-    double ReadExtended(uint a) => FromExtended(this.Mem.Read64(a), this.Mem.Read16(a + 8));
-    void WriteExtended(uint a, double v)
+    private double ReadExtended(uint a) => FromExtended(this.Mem.Read64(a), this.Mem.Read16(a + 8));
+    private void WriteExtended(uint a, double v)
     {
         var (m, e) = ToExtended(v);
         this.Mem.Write64(a, m);
         this.Mem.Write16(a + 8, e);
     }
 
-    double ReadF32(uint a) => BitConverter.UInt32BitsToSingle(this.Mem.Read32(a));
-    double ReadF64(uint a) => BitConverter.UInt64BitsToDouble(this.Mem.Read64(a));
-    void WriteF32(uint a, double v) => this.Mem.Write32(a, BitConverter.SingleToUInt32Bits((float)v));
-    void WriteF64(uint a, double v) => this.Mem.Write64(a, BitConverter.DoubleToUInt64Bits(v));
+    private double ReadF32(uint a) => BitConverter.UInt32BitsToSingle(this.Mem.Read32(a));
+    private double ReadF64(uint a) => BitConverter.UInt64BitsToDouble(this.Mem.Read64(a));
+    private void WriteF32(uint a, double v) => this.Mem.Write32(a, BitConverter.SingleToUInt32Bits((float)v));
+    private void WriteF64(uint a, double v) => this.Mem.Write64(a, BitConverter.DoubleToUInt64Bits(v));
 
-    ushort TagWord()
+    private ushort TagWord()
     {
         ushort tw = 0;
         for (int i = 0; i < 8; i++)
@@ -232,7 +232,7 @@ public sealed partial class X86Cpu
         return tw;
     }
 
-    void SetTagWord(ushort tw)
+    private void SetTagWord(ushort tw)
     {
         for (int i = 0; i < 8; i++)
         {
@@ -240,7 +240,7 @@ public sealed partial class X86Cpu
         }
     }
 
-    void FInit()
+    private void FInit()
     {
         this.FpuControl = 0x037F;
         this.fswFlags = 0;
@@ -252,7 +252,7 @@ public sealed partial class X86Cpu
         }
     }
 
-    void FStoreEnv(uint a)
+    private void FStoreEnv(uint a)
     {
         this.Mem.Write32(a, this.FpuControl);
         this.Mem.Write32(a + 4, this.FpuStatus);
@@ -263,7 +263,7 @@ public sealed partial class X86Cpu
         }
     }
 
-    void FLoadEnv(uint a)
+    private void FLoadEnv(uint a)
     {
         this.FpuControl = this.Mem.Read16(a);
         ushort sw = this.Mem.Read16(a + 4);
@@ -272,7 +272,7 @@ public sealed partial class X86Cpu
         this.SetTagWord(this.Mem.Read16(a + 8));
     }
 
-    void FxSave(uint a)
+    private void FxSave(uint a)
     {
         this.Mem.Fill(a, 0, 512);
         this.Mem.Write16(a, this.FpuControl);
@@ -300,7 +300,7 @@ public sealed partial class X86Cpu
         }
     }
 
-    void FxRstor(uint a)
+    private void FxRstor(uint a)
     {
         this.FpuControl = this.Mem.Read16(a);
         ushort sw = this.Mem.Read16(a + 2);
@@ -325,7 +325,7 @@ public sealed partial class X86Cpu
     }
 
     [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.AggressiveOptimization)]
-    void ExecuteFpu(byte op)
+    private void ExecuteFpu(byte op)
     {
         this.DecodeModRM();
         int reg = this.reg;
@@ -654,7 +654,7 @@ public sealed partial class X86Cpu
         throw this.Illegal("x87");
     }
 
-    void FMemArith(int reg, double m)
+    private void FMemArith(int reg, double m)
     {
         if (reg == 2)
         {
@@ -670,7 +670,7 @@ public sealed partial class X86Cpu
         this.ST(0) = Arith(reg, this.ST(0), m);
     }
 
-    void Fxam()
+    private void Fxam()
     {
         double v = this.ST(0);
         bool neg = double.IsNegative(v);

@@ -6,10 +6,10 @@ namespace Sharp86.Host.MonoGame;
 /// </summary>
 public sealed class MonoGameHost : IHost
 {
-    readonly MonoGameDisplay display;
-    readonly ManualResetEventSlim finished = new();
+    private readonly MonoGameDisplay display;
+    private readonly ManualResetEventSlim finished = new();
 
-    readonly bool windowed;
+    private readonly bool windowed;
 
     /// <param name="sound">play sound</param>
     /// <param name="windowed">stay in a window even when the program asks for fullscreen (Alt+Enter still toggles)</param>

@@ -46,7 +46,7 @@ public static partial class User32
         public bool Removed;
     }
 
-    static Dictionary<int, List<HookObject>> HookTable
+    private static Dictionary<int, List<HookObject>> HookTable
     {
         get
         {
