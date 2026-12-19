@@ -19,7 +19,14 @@ public interface IHost
 /// <summary>Kind of an input event coming from the host window.</summary>
 public enum InputKind
 {
-    KeyDown, KeyUp, Char, MouseMove, MouseDown, MouseUp, Wheel, Close,
+    KeyDown,
+    KeyUp,
+    Char,
+    MouseMove,
+    MouseDown,
+    MouseUp,
+    Wheel,
+    Close,
 }
 
 /// <summary>
