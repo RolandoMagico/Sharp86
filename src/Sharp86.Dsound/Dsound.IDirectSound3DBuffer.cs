@@ -3,7 +3,7 @@ using static Sharp86.Api.W;
 
 namespace Sharp86.Dlls;
 
-/// <summary>dsound.dll: the IDirectSound3DBuffer interface.</summary>
+/// <content>dsound.dll: the IDirectSound3DBuffer interface.</content>
 public static partial class Dsound
 {
     /// <summary>Returns all 3D parameters (DS3DBUFFER). Stored only; positional audio is not applied when mixing.</summary>

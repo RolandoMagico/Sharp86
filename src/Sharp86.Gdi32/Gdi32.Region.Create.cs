@@ -3,7 +3,7 @@ using static Sharp86.Api.W;
 
 namespace Sharp86.Dlls;
 
-/// <summary>gdi32.dll: creating regions.</summary>
+/// <content>gdi32.dll: creating regions.</content>
 public static partial class Gdi32
 {
     public static GdiRegion RasterizeScanlineRegion(int y0, int y1, Func<int, IEnumerable<(int x0, int x1)>> spansForRow)

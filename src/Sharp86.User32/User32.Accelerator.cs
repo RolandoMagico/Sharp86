@@ -4,7 +4,7 @@ using static Sharp86.Api.W;
 
 namespace Sharp86.Dlls;
 
-/// <summary>user32.dll: keyboard accelerators.</summary>
+/// <content>user32.dll: keyboard accelerators.</content>
 public static partial class User32
 {
     public sealed class AcceleratorTable

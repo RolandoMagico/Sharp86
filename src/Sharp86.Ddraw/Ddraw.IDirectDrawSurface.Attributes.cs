@@ -3,7 +3,7 @@ using static Sharp86.Api.W;
 
 namespace Sharp86.Dlls;
 
-/// <summary>ddraw.dll: IDirectDrawSurface: colour key, clipper, palette, private data and other attributes.</summary>
+/// <content>ddraw.dll: IDirectDrawSurface: colour key, clipper, palette, private data and other attributes.</content>
 public static partial class Ddraw
 {
     /// <summary>Changes the uniqueness value.</summary>

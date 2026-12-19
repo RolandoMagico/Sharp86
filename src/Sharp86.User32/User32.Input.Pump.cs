@@ -4,10 +4,10 @@ using static Sharp86.Api.W;
 
 namespace Sharp86.Dlls;
 
-/// <summary>
+/// <content>
 /// user32.dll: keyboard and mouse events of the host window become window messages,
 /// key states (GetAsyncKeyState, GetKeyState) and the cursor position.
-/// </summary>
+/// </content>
 public static partial class User32
 {
     public const uint WM_CAPTURECHANGED = 0x215;

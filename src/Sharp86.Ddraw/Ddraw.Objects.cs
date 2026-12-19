@@ -3,7 +3,7 @@ using static Sharp86.Api.W;
 
 namespace Sharp86.Dlls;
 
-/// <summary>ddraw.dll: state of the COM objects (device, surface, palette, clipper).</summary>
+/// <content>ddraw.dll: state of the COM objects (device, surface, palette, clipper).</content>
 public static partial class Ddraw
 {
     public sealed class DirectDraw : ComObject

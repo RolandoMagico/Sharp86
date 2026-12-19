@@ -3,7 +3,7 @@ using static Sharp86.Api.W;
 
 namespace Sharp86.Dlls;
 
-/// <summary>kernel32.dll: path names, the current and temporary directory.</summary>
+/// <content>kernel32.dll: path names, the current and temporary directory.</content>
 public static partial class Kernel32
 {
     public static uint FinalPath(uint h, uint buf, uint size, bool wide)

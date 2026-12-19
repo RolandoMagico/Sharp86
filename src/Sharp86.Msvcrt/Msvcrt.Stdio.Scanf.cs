@@ -3,7 +3,7 @@ using static Sharp86.Api.W;
 
 namespace Sharp86.Dlls;
 
-/// <summary>msvcrt.dll: formatted input.</summary>
+/// <content>msvcrt.dll: formatted input.</content>
 public static partial class Msvcrt
 {
     public static CFormat.ScanInput FileInput(uint f) => new(() => FileGetc(f), c => ungetc(c, f));

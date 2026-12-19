@@ -3,7 +3,7 @@ using static Sharp86.Api.W;
 
 namespace Sharp86.Dlls;
 
-/// <summary>user32.dll: geometry, moving and showing windows.</summary>
+/// <content>user32.dll: geometry, moving and showing windows.</content>
 public static partial class User32
 {
     /// <summary>Screen position of the window's top-left corner.</summary>

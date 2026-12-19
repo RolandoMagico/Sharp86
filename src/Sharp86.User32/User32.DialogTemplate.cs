@@ -4,7 +4,7 @@ using static Sharp86.Api.W;
 
 namespace Sharp86.Dlls;
 
-/// <summary>user32.dll: parsing of dialog templates (DLGTEMPLATE/DLGTEMPLATEEX).</summary>
+/// <content>user32.dll: parsing of dialog templates (DLGTEMPLATE/DLGTEMPLATEEX).</content>
 public static partial class User32
 {
     public const uint DS_SETFONT = 0x40;

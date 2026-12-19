@@ -3,7 +3,7 @@ using static Sharp86.Api.W;
 
 namespace Sharp86.Dlls;
 
-/// <summary>msvcrt.dll: the printf/scanf entry points of the universal C runtime.</summary>
+/// <content>msvcrt.dll: the printf/scanf entry points of the universal C runtime.</content>
 public static partial class Msvcrt
 {
     // UCRT (Visual Studio 2015+): all printf variants go through these functions

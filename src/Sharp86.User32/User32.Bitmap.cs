@@ -4,7 +4,7 @@ using static Sharp86.Api.W;
 
 namespace Sharp86.Dlls;
 
-/// <summary>user32.dll: bitmap and image resources.</summary>
+/// <content>user32.dll: bitmap and image resources.</content>
 public static partial class User32
 {
     /// <summary>

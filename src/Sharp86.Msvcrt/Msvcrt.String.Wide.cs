@@ -3,7 +3,7 @@ using static Sharp86.Api.W;
 
 namespace Sharp86.Dlls;
 
-/// <summary>msvcrt.dll: wide strings.</summary>
+/// <content>msvcrt.dll: wide strings.</content>
 public static partial class Msvcrt
 {
     public static uint WcstokState;

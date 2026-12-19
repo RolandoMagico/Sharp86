@@ -3,7 +3,7 @@ using static Sharp86.Api.W;
 
 namespace Sharp86.Dlls;
 
-/// <summary>wsock32.dll: hosts, services, protocols and the name service.</summary>
+/// <content>wsock32.dll: hosts, services, protocols and the name service.</content>
 public static partial class Wsock32
 {
     /// <summary>Expands a compressed DNS name. Stub: returns -1.</summary>

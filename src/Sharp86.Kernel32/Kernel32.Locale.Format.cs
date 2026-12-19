@@ -4,7 +4,7 @@ using static Sharp86.Api.W;
 
 namespace Sharp86.Dlls;
 
-/// <summary>kernel32.dll: formatting of dates, times and numbers.</summary>
+/// <content>kernel32.dll: formatting of dates, times and numbers.</content>
 public static partial class Kernel32
 {
     public static string DateOrTime(uint st, string fmt, bool date) => DateOrTime(DefaultLocale, st, fmt, date);

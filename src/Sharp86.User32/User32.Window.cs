@@ -3,7 +3,7 @@ using static Sharp86.Api.W;
 
 namespace Sharp86.Dlls;
 
-/// <summary>user32.dll: finding and enumerating windows, parents and relations.</summary>
+/// <content>user32.dll: finding and enumerating windows, parents and relations.</content>
 public static partial class User32
 {
     public static Window TopLevelOf(Window w)

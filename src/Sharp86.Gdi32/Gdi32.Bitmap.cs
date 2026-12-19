@@ -3,7 +3,7 @@ using static Sharp86.Api.W;
 
 namespace Sharp86.Dlls;
 
-/// <summary>gdi32.dll: device-dependent bitmaps.</summary>
+/// <content>gdi32.dll: device-dependent bitmaps.</content>
 public static partial class Gdi32
 {
     public static int WriteBitsToBitmap(GdiBitmap bmp, uint pBits, int cb)

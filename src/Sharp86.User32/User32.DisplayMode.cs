@@ -3,7 +3,7 @@ using static Sharp86.Api.W;
 
 namespace Sharp86.Dlls;
 
-/// <summary>user32.dll: monitors and display modes.</summary>
+/// <content>user32.dll: monitors and display modes.</content>
 public static partial class User32
 {
     /// <summary>The current display mode (changed by ChangeDisplaySettings and DirectDraw's SetDisplayMode).</summary>

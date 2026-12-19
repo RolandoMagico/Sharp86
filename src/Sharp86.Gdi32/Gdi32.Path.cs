@@ -3,7 +3,7 @@ using static Sharp86.Api.W;
 
 namespace Sharp86.Dlls;
 
-/// <summary>gdi32.dll: paths and Bezier curves.</summary>
+/// <content>gdi32.dll: paths and Bezier curves.</content>
 public static partial class Gdi32
 {
     public static void FlattenBezier(GdiPoint p0, GdiPoint p1, GdiPoint p2, GdiPoint p3, List<GdiPoint> outPts, int depth = 0)

@@ -4,7 +4,7 @@ using static Sharp86.Api.W;
 
 namespace Sharp86.Dlls;
 
-/// <summary>msvcrt.dll: C++ exception handling and type information.</summary>
+/// <content>msvcrt.dll: C++ exception handling and type information.</content>
 public static partial class Msvcrt
 {
     public const uint CxxExceptionCode = 0xE06D7363;

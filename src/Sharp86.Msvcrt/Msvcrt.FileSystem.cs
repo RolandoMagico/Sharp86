@@ -4,7 +4,7 @@ using static Sharp86.Api.W;
 
 namespace Sharp86.Dlls;
 
-/// <summary>msvcrt.dll: files, directories and paths.</summary>
+/// <content>msvcrt.dll: files, directories and paths.</content>
 public static partial class Msvcrt
 {
     public static int RemoveCore(string w)

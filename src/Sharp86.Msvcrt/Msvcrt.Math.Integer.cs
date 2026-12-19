@@ -4,7 +4,7 @@ using static Sharp86.Api.W;
 
 namespace Sharp86.Dlls;
 
-/// <summary>msvcrt.dll: integer arithmetic and compiler helpers.</summary>
+/// <content>msvcrt.dll: integer arithmetic and compiler helpers.</content>
 public static partial class Msvcrt
 {
     public // MSVC intrinsics: arguments on the FPU stack instead of the memory stack

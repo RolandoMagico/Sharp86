@@ -3,7 +3,7 @@ using static Sharp86.Api.W;
 
 namespace Sharp86.Dlls;
 
-/// <summary>user32.dll: keyboard and mouse state.</summary>
+/// <content>user32.dll: keyboard and mouse state.</content>
 public static partial class User32
 {
     /// <summary>Key states as in GetKeyboardState: bit 0x80 = down, bit 0x01 = toggled.</summary>

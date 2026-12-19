@@ -4,7 +4,7 @@ using static Sharp86.Api.W;
 
 namespace Sharp86.Dlls;
 
-/// <summary>msvcrt.dll: the C heap.</summary>
+/// <content>msvcrt.dll: the C heap.</content>
 public static partial class Msvcrt
 {
     [Export]

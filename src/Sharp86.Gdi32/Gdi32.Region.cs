@@ -3,7 +3,7 @@ using static Sharp86.Api.W;
 
 namespace Sharp86.Dlls;
 
-/// <summary>gdi32.dll: regions.</summary>
+/// <content>gdi32.dll: regions.</content>
 public static partial class Gdi32
 {
     public static GdiRegion CombineRegions(GdiRegion? s1, GdiRegion? s2, int mode)

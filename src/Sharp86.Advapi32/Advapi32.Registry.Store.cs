@@ -3,7 +3,7 @@ using static Sharp86.Api.W;
 
 namespace Sharp86.Dlls;
 
-/// <summary>advapi32.dll: registry storage: keys, values and import/export of .reg files.</summary>
+/// <content>advapi32.dll: registry storage: keys, values and import/export of .reg files.</content>
 public static partial class Advapi32
 {
     /// <summary>

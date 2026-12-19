@@ -3,7 +3,7 @@ using static Sharp86.Api.W;
 
 namespace Sharp86.Dlls;
 
-/// <summary>user32.dll: default window procedure.</summary>
+/// <content>user32.dll: default window procedure.</content>
 public static partial class User32
 {
     public const uint SC_CLOSE = 0xF060;

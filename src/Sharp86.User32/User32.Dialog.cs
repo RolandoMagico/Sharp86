@@ -3,11 +3,11 @@ using static Sharp86.Api.W;
 
 namespace Sharp86.Dlls;
 
-/// <summary>
+/// <content>
 /// user32.dll: dialog boxes: control creation, DefDlgProc and the modal loop.
 /// In a headless run nobody can press a button, so a modal dialog that waits for input gets WM_CLOSE
 /// (which DefDlgProc turns into IDCANCEL); if it still does not end, it is ended with IDCANCEL.
-/// </summary>
+/// </content>
 public static partial class User32
 {
     public const int DWL_MSGRESULT = 0;

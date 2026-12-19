@@ -1,6 +1,6 @@
 namespace Sharp86.Dlls;
 
-/// <summary>gdi32.dll: rasterization of lines and shapes.</summary>
+/// <content>gdi32.dll: rasterization of lines and shapes.</content>
 public static partial class Gdi32
 {
     public static void PutPixelRaw(GdiDc dc, int x, int y, uint bgra, bool useRop2)

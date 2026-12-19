@@ -3,7 +3,7 @@ using static Sharp86.Api.W;
 
 namespace Sharp86.Dlls;
 
-/// <summary>winmm.dll: the media control interface.</summary>
+/// <content>winmm.dll: the media control interface.</content>
 public static partial class Winmm
 {
     /// <summary>Executes an MCI command string. Stub: no MCI devices are installed.</summary>

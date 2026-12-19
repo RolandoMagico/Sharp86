@@ -2,7 +2,7 @@ using Sharp86.Runtime;
 
 namespace Sharp86.Dlls;
 
-/// <summary>wsock32.dll: asynchronous requests, start-up and blocking hooks.</summary>
+/// <content>wsock32.dll: asynchronous requests, start-up and blocking hooks.</content>
 public static partial class Wsock32
 {
     /// <summary>Internal: migrates the WinSock configuration. Stub: returns 0.</summary>

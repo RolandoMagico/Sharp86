@@ -2,7 +2,7 @@ using Sharp86.Runtime;
 
 namespace Sharp86.Dlls;
 
-/// <summary>winmm.dll: MIDI output and streams (no devices).</summary>
+/// <content>winmm.dll: MIDI output and streams (no devices).</content>
 public static partial class Winmm
 {
     /// <summary>Stub: no MIDI device can be open.</summary>

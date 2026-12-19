@@ -2,10 +2,10 @@ using static Sharp86.Api.W;
 
 namespace Sharp86.Dlls;
 
-/// <summary>
+/// <content>
 /// user32.dll: connection to the host display: the visible windows are composed into one frame
 /// (like the screen would show them) and presented at up to 60 frames per second.
-/// </summary>
+/// </content>
 public static partial class User32
 {
     private static Gdi32.GdiBitmap? canvas;

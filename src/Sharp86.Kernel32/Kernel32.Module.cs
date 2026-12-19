@@ -3,7 +3,7 @@ using static Sharp86.Api.W;
 
 namespace Sharp86.Dlls;
 
-/// <summary>kernel32.dll: DLLs and modules.</summary>
+/// <content>kernel32.dll: DLLs and modules.</content>
 public static partial class Kernel32
 {
     public static uint ModuleHandle(string? name)

@@ -3,7 +3,7 @@ using static Sharp86.Api.W;
 
 namespace Sharp86.Dlls;
 
-/// <summary>msvcrt.dll: floating-point control word and environment.</summary>
+/// <content>msvcrt.dll: floating-point control word and environment.</content>
 public static partial class Msvcrt
 {
     public static uint Fpcw = 0x9001F;

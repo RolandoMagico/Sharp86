@@ -4,7 +4,7 @@ using static Sharp86.Api.W;
 
 namespace Sharp86.Dlls;
 
-/// <summary>kernel32.dll: threads, fibers-local and thread-local storage, sleeping.</summary>
+/// <content>kernel32.dll: threads, fibers-local and thread-local storage, sleeping.</content>
 public static partial class Kernel32
 {
     public const uint TlsSlots = 0xE10;

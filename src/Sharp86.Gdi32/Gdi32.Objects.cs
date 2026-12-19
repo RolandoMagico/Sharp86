@@ -1,6 +1,6 @@
 namespace Sharp86.Dlls;
 
-/// <summary>gdi32.dll: GDI objects: pens, brushes, fonts, palettes, regions, metafiles.</summary>
+/// <content>gdi32.dll: GDI objects: pens, brushes, fonts, palettes, regions, metafiles.</content>
 public static partial class Gdi32
 {
     public abstract class GdiObject

@@ -3,7 +3,7 @@ using static Sharp86.Api.W;
 
 namespace Sharp86.Dlls;
 
-/// <summary>msvcrt.dll: sorting and searching.</summary>
+/// <content>msvcrt.dll: sorting and searching.</content>
 public static partial class Msvcrt
 {
     public static byte[][] MergeSort(byte[][] a, Func<byte[], byte[], int> cmp)

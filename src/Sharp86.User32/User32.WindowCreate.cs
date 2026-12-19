@@ -3,7 +3,7 @@ using static Sharp86.Api.W;
 
 namespace Sharp86.Dlls;
 
-/// <summary>user32.dll: creating and destroying windows.</summary>
+/// <content>user32.dll: creating and destroying windows.</content>
 public static partial class User32
 {
     /// <summary>Non-client border sizes as on Windows 10 (caption 23, sizing frame 8, menu bar 20).</summary>

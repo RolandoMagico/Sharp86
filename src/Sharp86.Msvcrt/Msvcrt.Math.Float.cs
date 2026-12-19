@@ -3,7 +3,7 @@ using static Sharp86.Api.W;
 
 namespace Sharp86.Dlls;
 
-/// <summary>msvcrt.dll: single-precision functions and classification.</summary>
+/// <content>msvcrt.dll: single-precision functions and classification.</content>
 public static partial class Msvcrt
 {
     [Export]

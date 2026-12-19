@@ -3,7 +3,7 @@ using static Sharp86.Api.W;
 
 namespace Sharp86.Dlls;
 
-/// <summary>kernel32.dll: critical sections, SRW locks, condition variables, one-time initialization and interlocked operations.</summary>
+/// <content>kernel32.dll: critical sections, SRW locks, condition variables, one-time initialization and interlocked operations.</content>
 public static partial class Kernel32
 {
     [Export]

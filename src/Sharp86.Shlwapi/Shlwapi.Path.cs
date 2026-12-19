@@ -3,7 +3,7 @@ using static Sharp86.Api.W;
 
 namespace Sharp86.Dlls;
 
-/// <summary>shlwapi.dll: path functions.</summary>
+/// <content>shlwapi.dll: path functions.</content>
 public static partial class Shlwapi
 {
     public static string Combine(string a, string b) => b.Length > 1 && (b[1] == ':' || b.StartsWith("\\\\")) ? b : a.Length == 0 ? b : b.Length == 0 ? a : a.TrimEnd('\\') + "\\" + b.TrimStart('\\');

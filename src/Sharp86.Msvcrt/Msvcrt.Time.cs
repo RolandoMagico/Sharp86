@@ -5,7 +5,7 @@ using static Sharp86.Api.W;
 
 namespace Sharp86.Dlls;
 
-/// <summary>msvcrt.dll: dates and times.</summary>
+/// <content>msvcrt.dll: dates and times.</content>
 public static partial class Msvcrt
 {
     // ------------------------------------------------------------------ Time (time_t: msvcrt = 32 bit, _time64 = 64 bit)

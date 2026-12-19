@@ -3,7 +3,7 @@ using static Sharp86.Api.W;
 
 namespace Sharp86.Dlls;
 
-/// <summary>msvcrt.dll: locales and code pages.</summary>
+/// <content>msvcrt.dll: locales and code pages.</content>
 public static partial class Msvcrt
 {
     [Export]

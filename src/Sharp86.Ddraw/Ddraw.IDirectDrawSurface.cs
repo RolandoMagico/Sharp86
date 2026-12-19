@@ -3,7 +3,7 @@ using static Sharp86.Api.W;
 
 namespace Sharp86.Dlls;
 
-/// <summary>ddraw.dll: the IDirectDrawSurface interfaces.</summary>
+/// <content>ddraw.dll: the IDirectDrawSurface interfaces.</content>
 public static partial class Ddraw
 {
     /// <summary>Attaches a surface (e.g. a z-buffer).</summary>

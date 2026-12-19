@@ -3,7 +3,7 @@ using static Sharp86.Api.W;
 
 namespace Sharp86.Dlls;
 
-/// <summary>msvcrt.dll: environment variables.</summary>
+/// <content>msvcrt.dll: environment variables.</content>
 public static partial class Msvcrt
 {
     public static void RebuildEnviron()

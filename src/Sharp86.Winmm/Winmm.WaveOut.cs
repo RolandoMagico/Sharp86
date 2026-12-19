@@ -5,7 +5,7 @@ using static Sharp86.Api.W;
 
 namespace Sharp86.Dlls;
 
-/// <summary>winmm.dll: wave output.</summary>
+/// <content>winmm.dll: wave output.</content>
 public static partial class Winmm
 {
     /// <summary>An open waveOut device: forwards PCM blocks to a host stream and reports finished blocks.</summary>

@@ -3,7 +3,7 @@ using static Sharp86.Api.W;
 
 namespace Sharp86.Dlls;
 
-/// <summary>gdi32.dll: text output.</summary>
+/// <content>gdi32.dll: text output.</content>
 public static partial class Gdi32
 {
     public static bool PolyTextOutImpl(uint hdc, uint ppt, int nstrings, bool wide)

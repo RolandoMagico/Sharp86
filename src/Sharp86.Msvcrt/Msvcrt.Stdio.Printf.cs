@@ -3,7 +3,7 @@ using static Sharp86.Api.W;
 
 namespace Sharp86.Dlls;
 
-/// <summary>msvcrt.dll: formatted output.</summary>
+/// <content>msvcrt.dll: formatted output.</content>
 public static partial class Msvcrt
 {
     public static string Fmt(uint fmt, VaList va, bool wide) => CFormat.Printf(M, wide ? U(fmt) : M.ReadAnsi(fmt), va, wide);

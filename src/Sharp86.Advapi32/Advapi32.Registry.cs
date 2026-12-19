@@ -3,7 +3,7 @@ using static Sharp86.Api.W;
 
 namespace Sharp86.Dlls;
 
-/// <summary>advapi32.dll: the registry (Reg* functions).</summary>
+/// <content>advapi32.dll: the registry (Reg* functions).</content>
 public static partial class Advapi32
 {
     /// <summary>An open registry key handle.</summary>

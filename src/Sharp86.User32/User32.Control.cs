@@ -2,10 +2,10 @@ using static Sharp86.Api.W;
 
 namespace Sharp86.Dlls;
 
-/// <summary>
+/// <content>
 /// user32.dll: the system window classes BUTTON, STATIC, EDIT, LISTBOX and COMBOBOX: enough state and painting
 /// for programs that create and query standard controls (no keyboard or mouse input in a headless run).
-/// </summary>
+/// </content>
 public static partial class User32
 {
     public const uint BM_GETCHECK = 0xF0;

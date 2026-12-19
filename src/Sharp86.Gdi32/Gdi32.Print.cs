@@ -3,7 +3,7 @@ using static Sharp86.Api.W;
 
 namespace Sharp86.Dlls;
 
-/// <summary>gdi32.dll: printing and pixel formats.</summary>
+/// <content>gdi32.dll: printing and pixel formats.</content>
 public static partial class Gdi32
 {
     [Export]

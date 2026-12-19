@@ -4,7 +4,7 @@ using static Sharp86.Api.W;
 
 namespace Sharp86.Dlls;
 
-/// <summary>dsound.dll: state of a sound buffer.</summary>
+/// <content>dsound.dll: state of a sound buffer.</content>
 public static partial class Dsound
 {
     /// <summary>A sound buffer. The audio data lives in guest memory, so Lock simply returns pointers into it.</summary>

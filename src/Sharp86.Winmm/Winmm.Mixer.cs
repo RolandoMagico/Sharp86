@@ -2,7 +2,7 @@ using Sharp86.Runtime;
 
 namespace Sharp86.Dlls;
 
-/// <summary>winmm.dll: mixer and auxiliary devices.</summary>
+/// <content>winmm.dll: mixer and auxiliary devices.</content>
 public static partial class Winmm
 {
     /// <summary>Stub: there is no auxiliary audio device.</summary>

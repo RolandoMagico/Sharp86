@@ -3,7 +3,7 @@ using static Sharp86.Api.W;
 
 namespace Sharp86.Dlls;
 
-/// <summary>user32.dll: activation, focus and capture.</summary>
+/// <content>user32.dll: activation, focus and capture.</content>
 public static partial class User32
 {
     public static void Activate(Window w)

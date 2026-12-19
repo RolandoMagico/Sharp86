@@ -3,7 +3,7 @@ using static Sharp86.Api.W;
 
 namespace Sharp86.Dlls;
 
-/// <summary>kernel32.dll: file mappings (shared memory).</summary>
+/// <content>kernel32.dll: file mappings (shared memory).</content>
 public static partial class Kernel32
 {
     /// <summary>

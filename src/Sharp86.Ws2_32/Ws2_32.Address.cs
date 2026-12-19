@@ -5,7 +5,7 @@ using static Sharp86.Api.W;
 
 namespace Sharp86.Dlls;
 
-/// <summary>ws2_32.dll: address conversion.</summary>
+/// <content>ws2_32.dll: address conversion.</content>
 public static partial class Ws2_32
 {
     public static int FamilyOf(IPAddress ip) => ip.AddressFamily == AddressFamily.InterNetworkV6 ? AF_INET6 : AF_INET;

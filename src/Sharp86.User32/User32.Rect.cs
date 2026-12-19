@@ -2,7 +2,7 @@ using Sharp86.Runtime;
 
 namespace Sharp86.Dlls;
 
-/// <summary>user32.dll: rectangles.</summary>
+/// <content>user32.dll: rectangles.</content>
 public static partial class User32
 {
     /// <summary>Copies a rectangle.</summary>

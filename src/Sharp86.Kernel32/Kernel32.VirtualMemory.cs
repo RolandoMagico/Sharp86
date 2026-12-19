@@ -4,7 +4,7 @@ using static Sharp86.Api.W;
 
 namespace Sharp86.Dlls;
 
-/// <summary>kernel32.dll: virtual memory and memory access checks.</summary>
+/// <content>kernel32.dll: virtual memory and memory access checks.</content>
 public static partial class Kernel32
 {
     [Export]

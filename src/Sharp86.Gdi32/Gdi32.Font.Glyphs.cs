@@ -1,6 +1,6 @@
 namespace Sharp86.Dlls;
 
-/// <summary>gdi32.dll: the built-in 8x16 font.</summary>
+/// <content>gdi32.dll: the built-in 8x16 font.</content>
 public static partial class Gdi32
 {
     // 8x16 bitmap font for ASCII 0x20..0x7E (16 rows per glyph, MSB = leftmost pixel).

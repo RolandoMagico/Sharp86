@@ -3,7 +3,7 @@ using static Sharp86.Api.W;
 
 namespace Sharp86.Dlls;
 
-/// <summary>dsound.dll: the IDirectSoundBuffer and IDirectSoundNotify interfaces.</summary>
+/// <content>dsound.dll: the IDirectSoundBuffer and IDirectSoundNotify interfaces.</content>
 public static partial class Dsound
 {
     /// <summary>Allocates resources for a deferred buffer (always software).</summary>

@@ -3,7 +3,7 @@ using static Sharp86.Api.W;
 
 namespace Sharp86.Dlls;
 
-/// <summary>msvcrt.dll: memory blocks.</summary>
+/// <content>msvcrt.dll: memory blocks.</content>
 public static partial class Msvcrt
 {
     [Export]

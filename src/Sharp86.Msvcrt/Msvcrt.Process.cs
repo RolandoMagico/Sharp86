@@ -3,7 +3,7 @@ using static Sharp86.Api.W;
 
 namespace Sharp86.Dlls;
 
-/// <summary>msvcrt.dll: starting and ending processes, signals and exit handlers.</summary>
+/// <content>msvcrt.dll: starting and ending processes, signals and exit handlers.</content>
 public static partial class Msvcrt
 {
     public static int ExecUnsupported(string what)

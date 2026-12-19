@@ -5,10 +5,10 @@ using static Sharp86.Api.W;
 
 namespace Sharp86.Dlls;
 
-/// <summary>
+/// <content>
 /// ws2_32.dll: hosts, services, protocols and address information. Works without a network for numeric addresses,
 /// "localhost" and the own host name: hostent/protoent/servent records and addrinfo lists.
-/// </summary>
+/// </content>
 public static partial class Ws2_32
 {
     /// <summary>

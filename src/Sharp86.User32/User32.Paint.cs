@@ -3,7 +3,7 @@ using static Sharp86.Api.W;
 
 namespace Sharp86.Dlls;
 
-/// <summary>user32.dll: painting and update regions.</summary>
+/// <content>user32.dll: painting and update regions.</content>
 public static partial class User32
 {
     /// <summary>Creates or resizes the off-screen surface to the client size, keeping its content.</summary>

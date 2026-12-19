@@ -3,7 +3,7 @@ using static Sharp86.Api.W;
 
 namespace Sharp86.Dlls;
 
-/// <summary>msvcrt.dll: character and line I/O of streams.</summary>
+/// <content>msvcrt.dll: character and line I/O of streams.</content>
 public static partial class Msvcrt
 {
     public static int ReadByteRaw(CrtFd fd)

@@ -3,7 +3,7 @@ using static Sharp86.Api.W;
 
 namespace Sharp86.Dlls;
 
-/// <summary>gdi32.dll: raster operations and the block transfer core.</summary>
+/// <content>gdi32.dll: raster operations and the block transfer core.</content>
 public static partial class Gdi32
 {
     public static uint ApplyRop2(int rop2, uint pen, uint dst)

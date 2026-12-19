@@ -3,7 +3,7 @@ using static Sharp86.Api.W;
 
 namespace Sharp86.Dlls;
 
-/// <summary>msvcrt.dll: file status and searching for files.</summary>
+/// <content>msvcrt.dll: file status and searching for files.</content>
 public static partial class Msvcrt
 {
     public // stat variants: 0=_stat32 (36 B) 1=_stat32i64 (48) 2=_stat64i32 (48) 3=_stat64 (56)

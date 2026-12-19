@@ -3,7 +3,7 @@ using static Sharp86.Api.W;
 
 namespace Sharp86.Dlls;
 
-/// <summary>ddraw.dll: the IDirectDrawClipper interface.</summary>
+/// <content>ddraw.dll: the IDirectDrawClipper interface.</content>
 public static partial class Ddraw
 {
     /// <summary>Returns the clip list (the window's client area in screen coordinates).</summary>

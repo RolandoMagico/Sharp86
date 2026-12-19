@@ -4,7 +4,7 @@ using static Sharp86.Api.W;
 
 namespace Sharp86.Dlls;
 
-/// <summary>dsound.dll: software mixer.</summary>
+/// <content>dsound.dll: software mixer.</content>
 public static partial class Dsound
 {
     /// <summary>Format of the mixed output that goes to the host.</summary>

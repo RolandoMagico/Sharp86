@@ -3,7 +3,7 @@ using static Sharp86.Api.W;
 
 namespace Sharp86.Dlls;
 
-/// <summary>comctl32.dll: image lists.</summary>
+/// <content>comctl32.dll: image lists.</content>
 public static partial class Comctl32
 {
     /// <summary>An image list: image size and count (images are not drawn headless).</summary>

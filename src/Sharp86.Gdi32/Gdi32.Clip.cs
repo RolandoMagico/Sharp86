@@ -3,7 +3,7 @@ using static Sharp86.Api.W;
 
 namespace Sharp86.Dlls;
 
-/// <summary>gdi32.dll: clipping.</summary>
+/// <content>gdi32.dll: clipping.</content>
 public static partial class Gdi32
 {
     public static bool IsPointVisible(GdiDc dc, int x, int y)

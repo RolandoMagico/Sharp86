@@ -3,13 +3,13 @@ using static Sharp86.Api.W;
 
 namespace Sharp86.Dlls;
 
-/// <summary>
+/// <content>
 /// user32.dll: hooks (SetWindowsHookEx). Hooks are chained per type, newest first, and called where Windows
 /// calls them: WH_CBT on window creation/destruction/activation/focus, WH_CALLWNDPROC(RET) around
 /// SendMessage, WH_GETMESSAGE in GetMessage/PeekMessage, WH_MSGFILTER in dialog loops and CallMsgFilter.
 /// Keyboard, mouse and journal hooks are accepted but never called (there is no input headless).
 /// MFC relies on WH_CBT/HCBT_CREATEWND to subclass every window it creates.
-/// </summary>
+/// </content>
 public static partial class User32
 {
     public const int WH_MSGFILTER = -1;

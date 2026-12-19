@@ -3,7 +3,7 @@ using static Sharp86.Api.W;
 
 namespace Sharp86.Dlls;
 
-/// <summary>msvcrt.dll: multibyte strings and conversions.</summary>
+/// <content>msvcrt.dll: multibyte strings and conversions.</content>
 public static partial class Msvcrt
 {
     [Export]

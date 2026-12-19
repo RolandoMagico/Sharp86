@@ -3,7 +3,7 @@ using static Sharp86.Api.W;
 
 namespace Sharp86.Dlls;
 
-/// <summary>gdi32.dll: polygons, polylines and Bezier curves.</summary>
+/// <content>gdi32.dll: polygons, polylines and Bezier curves.</content>
 public static partial class Gdi32
 {
     [Export]

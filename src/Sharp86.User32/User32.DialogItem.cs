@@ -3,7 +3,7 @@ using static Sharp86.Api.W;
 
 namespace Sharp86.Dlls;
 
-/// <summary>user32.dll: controls in dialogs.</summary>
+/// <content>user32.dll: controls in dialogs.</content>
 public static partial class User32
 {
     /// <summary>Sets the check state of a button control.</summary>

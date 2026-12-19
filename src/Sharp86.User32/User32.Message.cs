@@ -3,7 +3,7 @@ using static Sharp86.Api.W;
 
 namespace Sharp86.Dlls;
 
-/// <summary>user32.dll: sending and dispatching messages.</summary>
+/// <content>user32.dll: sending and dispatching messages.</content>
 public static partial class User32
 {
     /// <summary>Calls a window procedure; built-in procedures run directly in .NET.</summary>

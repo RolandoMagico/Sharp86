@@ -2,7 +2,7 @@ using static Sharp86.Api.W;
 
 namespace Sharp86.Dlls;
 
-/// <summary>ddraw.dll: vertical blank, flipping, presenting the primary surface and GDI access.</summary>
+/// <content>ddraw.dll: vertical blank, flipping, presenting the primary surface and GDI access.</content>
 public static partial class Ddraw
 {
     private static long nextVBlank;

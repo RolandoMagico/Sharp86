@@ -3,7 +3,7 @@ using static Sharp86.Api.W;
 
 namespace Sharp86.Dlls;
 
-/// <summary>ddraw.dll: the IDirectDraw interfaces.</summary>
+/// <content>ddraw.dll: the IDirectDraw interfaces.</content>
 public static partial class Ddraw
 {
     /// <summary>Changes the display mode (IDirectDraw2 and later: with refresh rate and flags).</summary>

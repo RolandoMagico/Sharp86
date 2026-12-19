@@ -3,7 +3,7 @@ using static Sharp86.Api.W;
 
 namespace Sharp86.Dlls;
 
-/// <summary>msvcrt.dll: low-level I/O on file descriptors.</summary>
+/// <content>msvcrt.dll: low-level I/O on file descriptors.</content>
 public static partial class Msvcrt
 {
     public static readonly Dictionary<int, CrtFd> Fds = new();

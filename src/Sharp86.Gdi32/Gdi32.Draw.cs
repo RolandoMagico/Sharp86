@@ -2,7 +2,7 @@ using Sharp86.Runtime;
 
 namespace Sharp86.Dlls;
 
-/// <summary>gdi32.dll: lines, curves and shapes.</summary>
+/// <content>gdi32.dll: lines, curves and shapes.</content>
 public static partial class Gdi32
 {
     public const uint FLOODFILLBORDER = 0;

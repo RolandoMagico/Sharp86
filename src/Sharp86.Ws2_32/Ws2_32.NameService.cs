@@ -3,7 +3,7 @@ using static Sharp86.Api.W;
 
 namespace Sharp86.Dlls;
 
-/// <summary>ws2_32.dll: protocol enumeration and the name service.</summary>
+/// <content>ws2_32.dll: protocol enumeration and the name service.</content>
 public static partial class Ws2_32
 {
     /// <summary>Enumerates the installed transport protocols. Stub: none are installed, returns 0.</summary>

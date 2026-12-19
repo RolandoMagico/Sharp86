@@ -3,7 +3,7 @@ using static Sharp86.Api.W;
 
 namespace Sharp86.Dlls;
 
-/// <summary>msvcrt.dll: streams (FILE).</summary>
+/// <content>msvcrt.dll: streams (FILE).</content>
 public static partial class Msvcrt
 {
     public const int EOF = -1;

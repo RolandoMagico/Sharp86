@@ -3,7 +3,7 @@ using static Sharp86.Api.W;
 
 namespace Sharp86.Dlls;
 
-/// <summary>msvcrt.dll: character classification.</summary>
+/// <content>msvcrt.dll: character classification.</content>
 public static partial class Msvcrt
 {
     public static int ToLowerC(int c) => c >= 'A' && c <= 'Z' ? c + 32 : c;

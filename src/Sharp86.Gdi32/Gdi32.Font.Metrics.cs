@@ -3,7 +3,7 @@ using static Sharp86.Api.W;
 
 namespace Sharp86.Dlls;
 
-/// <summary>gdi32.dll: text and character metrics.</summary>
+/// <content>gdi32.dll: text and character metrics.</content>
 public static partial class Gdi32
 {
     public static uint GetOtmImpl(uint hdc, uint cbData, uint potm, bool wide)

@@ -3,7 +3,7 @@ using static Sharp86.Api.W;
 
 namespace Sharp86.Dlls;
 
-/// <summary>gdi32.dll: pens and brushes.</summary>
+/// <content>gdi32.dll: pens and brushes.</content>
 public static partial class Gdi32
 {
     private static readonly byte[,] HatchPatterns =

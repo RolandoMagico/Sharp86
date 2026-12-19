@@ -4,7 +4,7 @@ using static Sharp86.Api.W;
 
 namespace Sharp86.Dlls;
 
-/// <summary>kernel32.dll: error codes, exceptions and debugging.</summary>
+/// <content>kernel32.dll: error codes, exceptions and debugging.</content>
 public static partial class Kernel32
 {
     public static uint FormatMsg(uint flags, uint source, uint msgId, uint buf, uint size, bool wide)

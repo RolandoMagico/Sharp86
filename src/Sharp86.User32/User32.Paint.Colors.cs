@@ -3,7 +3,7 @@ using static Sharp86.Api.W;
 
 namespace Sharp86.Dlls;
 
-/// <summary>user32.dll: system colours, fills and edges.</summary>
+/// <content>user32.dll: system colours, fills and edges.</content>
 public static partial class User32
 {
     public const int COLOR_WINDOW = 5;

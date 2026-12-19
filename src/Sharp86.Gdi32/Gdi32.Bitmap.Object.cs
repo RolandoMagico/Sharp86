@@ -2,7 +2,7 @@ using static Sharp86.Api.W;
 
 namespace Sharp86.Dlls;
 
-/// <summary>gdi32.dll: the bitmap object.</summary>
+/// <content>gdi32.dll: the bitmap object.</content>
 public static partial class Gdi32
 {
     public sealed class GdiBitmap : GdiObject

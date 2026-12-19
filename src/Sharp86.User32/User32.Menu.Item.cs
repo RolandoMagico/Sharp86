@@ -3,7 +3,7 @@ using static Sharp86.Api.W;
 
 namespace Sharp86.Dlls;
 
-/// <summary>user32.dll: inserting, querying and changing menu items.</summary>
+/// <content>user32.dll: inserting, querying and changing menu items.</content>
 public static partial class User32
 {
     /// <summary>Finds an item by command ID (searching submenus) or by position.</summary>

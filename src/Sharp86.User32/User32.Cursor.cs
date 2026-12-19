@@ -4,7 +4,7 @@ using static Sharp86.Api.W;
 
 namespace Sharp86.Dlls;
 
-/// <summary>user32.dll: cursors and icons.</summary>
+/// <content>user32.dll: cursors and icons.</content>
 public static partial class User32
 {
     /// <summary>An icon or cursor handle (the image itself is not needed headless).</summary>

@@ -2,7 +2,7 @@ using static Sharp86.Api.W;
 
 namespace Sharp86.Dlls;
 
-/// <summary>ddraw.dll: creating and describing surfaces.</summary>
+/// <content>ddraw.dll: creating and describing surfaces.</content>
 public static partial class Ddraw
 {
     public static void SetPixelFormat(Surface s, int bpp)

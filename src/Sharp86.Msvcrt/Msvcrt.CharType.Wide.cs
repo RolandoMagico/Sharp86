@@ -2,7 +2,7 @@ using Sharp86.Runtime;
 
 namespace Sharp86.Dlls;
 
-/// <summary>msvcrt.dll: wide character classification.</summary>
+/// <content>msvcrt.dll: wide character classification.</content>
 public static partial class Msvcrt
 {
     [Export]

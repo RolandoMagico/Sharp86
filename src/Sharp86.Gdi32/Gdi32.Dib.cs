@@ -4,7 +4,7 @@ using static Sharp86.Api.W;
 
 namespace Sharp86.Dlls;
 
-/// <summary>gdi32.dll: device-independent bitmaps.</summary>
+/// <content>gdi32.dll: device-independent bitmaps.</content>
 public static partial class Gdi32
 {
     public const uint CBM_INIT = 4;

@@ -3,7 +3,7 @@ using static Sharp86.Api.W;
 
 namespace Sharp86.Dlls;
 
-/// <summary>user32.dll: the clipboard.</summary>
+/// <content>user32.dll: the clipboard.</content>
 public static partial class User32
 {
     /// <summary>The clipboard of the process: format → global memory handle.</summary>

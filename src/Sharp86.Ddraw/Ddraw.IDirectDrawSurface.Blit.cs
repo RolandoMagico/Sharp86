@@ -3,7 +3,7 @@ using static Sharp86.Api.W;
 
 namespace Sharp86.Dlls;
 
-/// <summary>ddraw.dll: IDirectDrawSurface: blitting, flipping and overlays.</summary>
+/// <content>ddraw.dll: IDirectDrawSurface: blitting, flipping and overlays.</content>
 public static partial class Ddraw
 {
     private static Gdi32.GdiRect FullRect(Surface s) => new(0, 0, s.Width, s.Height);

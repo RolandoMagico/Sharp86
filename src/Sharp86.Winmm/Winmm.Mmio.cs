@@ -3,7 +3,7 @@ using static Sharp86.Api.W;
 
 namespace Sharp86.Dlls;
 
-/// <summary>winmm.dll: RIFF files (mmio).</summary>
+/// <content>winmm.dll: RIFF files (mmio).</content>
 public static partial class Winmm
 {
     /// <summary>An open mmio file (disk file or memory buffer).</summary>

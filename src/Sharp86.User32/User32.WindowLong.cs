@@ -3,7 +3,7 @@ using static Sharp86.Api.W;
 
 namespace Sharp86.Dlls;
 
-/// <summary>user32.dll: window longs, properties and text.</summary>
+/// <content>user32.dll: window longs, properties and text.</content>
 public static partial class User32
 {
     public static uint GetLong(Window w, int index)

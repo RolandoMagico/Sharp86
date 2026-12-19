@@ -3,7 +3,7 @@ using static Sharp86.Api.W;
 
 namespace Sharp86.Dlls;
 
-/// <summary>ws2_32.dll: WSA events.</summary>
+/// <content>ws2_32.dll: WSA events.</content>
 public static partial class Ws2_32
 {
     public static bool IsSignaled(uint h) => E.Handles.Get(h) is Sharp86.Runtime.EventObject { Signaled: true };

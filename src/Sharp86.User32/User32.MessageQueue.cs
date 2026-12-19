@@ -3,7 +3,7 @@ using static Sharp86.Api.W;
 
 namespace Sharp86.Dlls;
 
-/// <summary>user32.dll: the message queue, waiting and timers.</summary>
+/// <content>user32.dll: the message queue, waiting and timers.</content>
 public static partial class User32
 {
     public static void Post(uint hwnd, uint msg, uint wp, uint lp)

@@ -4,7 +4,7 @@ using static Sharp86.Api.W;
 
 namespace Sharp86.Dlls;
 
-/// <summary>dsound.dll: formats, vectors and creation of devices and buffers.</summary>
+/// <content>dsound.dll: formats, vectors and creation of devices and buffers.</content>
 public static partial class Dsound
 {
     public static SoundDevice? Device(uint self) => E.Com.Get<SoundDevice>(self);

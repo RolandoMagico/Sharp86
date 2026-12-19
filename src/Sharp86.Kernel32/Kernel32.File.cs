@@ -3,7 +3,7 @@ using static Sharp86.Api.W;
 
 namespace Sharp86.Dlls;
 
-/// <summary>kernel32.dll: opening, reading and writing files, pipes and handles.</summary>
+/// <content>kernel32.dll: opening, reading and writing files, pipes and handles.</content>
 public static partial class Kernel32
 {
     public const uint GENERIC_READ = 0x80000000;

@@ -4,7 +4,7 @@ using static Sharp86.Api.W;
 
 namespace Sharp86.Dlls;
 
-/// <summary>user32.dll: loading menus from templates and resources.</summary>
+/// <content>user32.dll: loading menus from templates and resources.</content>
 public static partial class User32
 {
     /// <summary>LoadMenu: parses a MENU resource (standard template, or extended template version 1).</summary>

@@ -3,7 +3,7 @@ using static Sharp86.Api.W;
 
 namespace Sharp86.Dlls;
 
-/// <summary>kernel32.dll: copying, moving, deleting and attributes of files and directories.</summary>
+/// <content>kernel32.dll: copying, moving, deleting and attributes of files and directories.</content>
 public static partial class Kernel32
 {
     public static bool DiskFree(uint avail, uint total, uint free)

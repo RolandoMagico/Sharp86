@@ -3,7 +3,7 @@ using static Sharp86.Api.W;
 
 namespace Sharp86.Dlls;
 
-/// <summary>dsound.dll: the IDirectSound interfaces.</summary>
+/// <content>dsound.dll: the IDirectSound interfaces.</content>
 public static partial class Dsound
 {
     // ------------------------------------------------------------------ device object (IDirectSound / IDirectSound8)

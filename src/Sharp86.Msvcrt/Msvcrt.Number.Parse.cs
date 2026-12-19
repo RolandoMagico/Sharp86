@@ -3,7 +3,7 @@ using static Sharp86.Api.W;
 
 namespace Sharp86.Dlls;
 
-/// <summary>msvcrt.dll: converting strings to numbers.</summary>
+/// <content>msvcrt.dll: converting strings to numbers.</content>
 public static partial class Msvcrt
 {
     public static long ParseInteger(string s, int radix, out int consumed, bool unsignedResult, out bool overflow)

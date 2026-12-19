@@ -2,7 +2,7 @@ using static Sharp86.Api.W;
 
 namespace Sharp86.Dlls;
 
-/// <summary>gdi32.dll: DIB headers, palettes and bit formats.</summary>
+/// <content>gdi32.dll: DIB headers, palettes and bit formats.</content>
 public static partial class Gdi32
 {
     public static uint[]? DecodeDibBits(GdiDc? dc, uint pbmi, uint pBits, out DibHeaderInfo info)

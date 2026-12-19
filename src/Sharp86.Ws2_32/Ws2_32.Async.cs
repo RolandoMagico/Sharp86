@@ -3,7 +3,7 @@ using static Sharp86.Api.W;
 
 namespace Sharp86.Dlls;
 
-/// <summary>ws2_32.dll: asynchronous requests, start-up and blocking hooks.</summary>
+/// <content>ws2_32.dll: asynchronous requests, start-up and blocking hooks.</content>
 public static partial class Ws2_32
 {
     /// <summary>Number of successful WSAStartup calls not yet balanced by WSACleanup.</summary>

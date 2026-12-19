@@ -3,7 +3,7 @@ using static Sharp86.Api.W;
 
 namespace Sharp86.Dlls;
 
-/// <summary>user32.dll: window classes.</summary>
+/// <content>user32.dll: window classes.</content>
 public static partial class User32
 {
     public static WndClass? FindClass(uint namePtr, bool wide)

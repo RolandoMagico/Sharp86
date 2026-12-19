@@ -4,7 +4,7 @@ using static Sharp86.Api.W;
 
 namespace Sharp86.Dlls;
 
-/// <summary>msvcrt.dll: structured exception handling and setjmp.</summary>
+/// <content>msvcrt.dll: structured exception handling and setjmp.</content>
 public static partial class Msvcrt
 {
     public const uint EXCEPTION_UNWINDING = 2 | 4;

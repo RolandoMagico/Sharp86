@@ -3,7 +3,7 @@ using static Sharp86.Api.W;
 
 namespace Sharp86.Dlls;
 
-/// <summary>kernel32.dll: version, computer, directories, processors and memory of the system.</summary>
+/// <content>kernel32.dll: version, computer, directories, processors and memory of the system.</content>
 public static partial class Kernel32
 {
     public static bool FillVersion(uint p, bool wide)

@@ -4,7 +4,7 @@ using static Sharp86.Api.W;
 
 namespace Sharp86.Dlls;
 
-/// <summary>kernel32.dll: resources.</summary>
+/// <content>kernel32.dll: resources.</content>
 public static partial class Kernel32
 {
     /// <summary>Passes a resource type or name to a callback as Windows does: an ID as MAKEINTRESOURCE, a string as a temporary copy.</summary>

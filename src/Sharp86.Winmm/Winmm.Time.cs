@@ -3,7 +3,7 @@ using static Sharp86.Api.W;
 
 namespace Sharp86.Dlls;
 
-/// <summary>winmm.dll: multimedia timers.</summary>
+/// <content>winmm.dll: multimedia timers.</content>
 public static partial class Winmm
 {
     public sealed class MmTimer

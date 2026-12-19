@@ -3,7 +3,7 @@ using static Sharp86.Api.W;
 
 namespace Sharp86.Dlls;
 
-/// <summary>ws2_32.dll: sockets (no network: calls fail like on a disconnected machine).</summary>
+/// <content>ws2_32.dll: sockets (no network: calls fail like on a disconnected machine).</content>
 public static partial class Ws2_32
 {
     /// <summary>Accepts a connection. Stub: no sockets exist, returns INVALID_SOCKET.</summary>

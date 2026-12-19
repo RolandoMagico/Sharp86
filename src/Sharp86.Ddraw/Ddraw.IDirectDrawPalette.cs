@@ -3,7 +3,7 @@ using static Sharp86.Api.W;
 
 namespace Sharp86.Dlls;
 
-/// <summary>ddraw.dll: the IDirectDrawPalette interface.</summary>
+/// <content>ddraw.dll: the IDirectDrawPalette interface.</content>
 public static partial class Ddraw
 {
     /// <summary>Returns the palette capabilities.</summary>

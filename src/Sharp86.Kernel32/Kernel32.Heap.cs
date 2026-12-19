@@ -4,7 +4,7 @@ using static Sharp86.Api.W;
 
 namespace Sharp86.Dlls;
 
-/// <summary>kernel32.dll: process heaps and Global/Local memory.</summary>
+/// <content>kernel32.dll: process heaps and Global/Local memory.</content>
 public static partial class Kernel32
 {
     public static Heap HeapOf(uint h) => E.Heaps.TryGetValue(h, out var heap) ? heap : E.ProcessHeap;

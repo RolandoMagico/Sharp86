@@ -3,7 +3,7 @@ using static Sharp86.Api.W;
 
 namespace Sharp86.Dlls;
 
-/// <summary>msvcrt.dll: narrow strings.</summary>
+/// <content>msvcrt.dll: narrow strings.</content>
 public static partial class Msvcrt
 {
     public static uint StaticBuf(string key, uint size)

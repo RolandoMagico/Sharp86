@@ -1,6 +1,6 @@
 namespace Sharp86.Dlls;
 
-/// <summary>gdi32.dll: device context state.</summary>
+/// <content>gdi32.dll: device context state.</content>
 public static partial class Gdi32
 {
     public sealed class GdiDcState

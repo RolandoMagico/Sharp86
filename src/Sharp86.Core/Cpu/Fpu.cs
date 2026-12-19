@@ -2,10 +2,10 @@ using System.Numerics;
 
 namespace Sharp86.Cpu;
 
-/// <summary>
+/// <content>
 /// x87 FPU. Values are held internally as double (64 bit) instead of 80 bit –
 /// sufficient for practically all application programs.
-/// </summary>
+/// </content>
 public sealed partial class X86Cpu
 {
     private readonly double[] st = new double[8];
