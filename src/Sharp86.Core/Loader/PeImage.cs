@@ -111,7 +111,7 @@ public sealed class PeImage
     /// <summary>Gets the imported functions.</summary>
     public List<PeImport> Imports { get; } = [];
 
-    /// <summary>Delay-load imports (IMAGE_DIRECTORY_ENTRY_DELAY_IMPORT); informational only.</summary>
+    /// <summary>Gets the delay-load imports (IMAGE_DIRECTORY_ENTRY_DELAY_IMPORT); informational only.</summary>
     public List<PeImport> DelayImports { get; } = [];
 
     /// <summary>Gets the address of the TLS directory relative to the image base; 0 = none.</summary>

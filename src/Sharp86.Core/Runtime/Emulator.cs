@@ -150,7 +150,7 @@ public sealed class Emulator
     /// <summary>Gets the guest functions registered with atexit; they run in reverse order.</summary>
     public List<uint> AtExit { get; } = [];
 
-    /// <summary>Milliseconds "since boot" as reported by GetTickCount/timeGetTime (starts at one hour).</summary>
+    /// <summary>Gets the milliseconds "since boot" as reported by GetTickCount/timeGetTime (starts at one hour).</summary>
     public uint TickCount => (uint)(System.Environment.TickCount64 - StartTicks + 3_600_000);
 
     /// <summary>Gets or sets the last error (GetLastError), which is stored in the TEB.</summary>

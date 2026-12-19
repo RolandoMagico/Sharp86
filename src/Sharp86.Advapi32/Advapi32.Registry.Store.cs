@@ -13,7 +13,7 @@ public static partial class Advapi32
     ];
 
     /// <summary>
-    /// The registry: key path ("HKCU\\Software\\…") → values. It is loaded from and saved to a .reg file on drive C:
+    /// Gets the registry: key path ("HKCU\\Software\\…") → values. It is loaded from and saved to a .reg file on drive C:
     /// (C:\\windows\\sharp86-registry.reg), so settings survive between runs like on Windows.
     /// </summary>
     public static Dictionary<string, Dictionary<string, (uint Type, byte[] Data)>> Store

@@ -45,13 +45,13 @@ public sealed unsafe class Memory : IDisposable
     /// <summary>Raised before a page that holds compiled code is written (argument: page number).</summary>
     public event Action<uint>? CodeWritten;
 
-    /// <summary>Incremented on every Map/Unmap.</summary>
+    /// <summary>Gets a number that is incremented on every Map/Unmap.</summary>
     public int Version { get; private set; }
 
-    /// <summary>Host address of the page state table (one byte per 4 KB page).</summary>
+    /// <summary>Gets the host address of the page state table (one byte per 4 KB page).</summary>
     public byte* PageTable => this.present;
 
-    /// <summary>Host address of guest address 0.</summary>
+    /// <summary>Gets the host address of guest address 0.</summary>
     public byte* Base => this.@base;
 
     /// <summary>Marks a mapped page as holding compiled code: writes to it raise <see cref="CodeWritten"/>.</summary>

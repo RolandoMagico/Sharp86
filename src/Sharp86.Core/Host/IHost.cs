@@ -21,7 +21,7 @@ public enum InputKind
 /// </summary>
 public interface IHost
 {
-    /// <summary>Human-readable name of the backend (shown with --trace).</summary>
+    /// <summary>Gets the human-readable name of the backend (shown with --trace).</summary>
     string Name { get; }
 
     /// <summary>Gets the sound output.</summary>
@@ -37,13 +37,13 @@ public interface IHost
 /// </summary>
 public interface IHostDisplay
 {
-    /// <summary>True if frames can be shown and input can arrive (false for headless runs).</summary>
+    /// <summary>Gets a value indicating whether frames can be shown and input can arrive (false for headless runs).</summary>
     bool Available { get; }
 
-    /// <summary>True if input events are waiting.</summary>
+    /// <summary>Gets a value indicating whether input events are waiting.</summary>
     bool HasInput { get; }
 
-    /// <summary>Size of the host's display (used as the native resolution of the virtual monitor), if known.</summary>
+    /// <summary>Gets the size of the host's display (used as the native resolution of the virtual monitor), if known.</summary>
     (int Width, int Height)? DesktopSize => null;
 
     /// <summary>Shows a frame. The host copies the pixels; it may skip frames.</summary>
@@ -81,7 +81,7 @@ public interface IHostDisplay
 /// <summary>Sound output of the host.</summary>
 public interface IHostAudio
 {
-    /// <summary>True if the backend offers a wave output device.</summary>
+    /// <summary>Gets a value indicating whether the backend offers a wave output device.</summary>
     bool HasOutputDevice { get; }
 
     /// <summary>Opens a streaming output (used by waveOut*, later DirectSound).</summary>
@@ -115,13 +115,13 @@ public interface IAudioStream : IDisposable
     /// <summary>Gets the PCM format of the submitted data.</summary>
     AudioFormat Format { get; }
 
-    /// <summary>Total number of bytes submitted so far.</summary>
+    /// <summary>Gets the total number of bytes submitted so far.</summary>
     long SubmittedBytes { get; }
 
-    /// <summary>Number of bytes the device has consumed so far (never more than <see cref="SubmittedBytes"/>).</summary>
+    /// <summary>Gets the number of bytes the device has consumed so far (never more than <see cref="SubmittedBytes"/>).</summary>
     long PlayedBytes { get; }
 
-    /// <summary>Volume 0.0 … 1.0 per channel (left, right).</summary>
+    /// <summary>Gets or sets the volume 0.0 … 1.0 per channel (left, right).</summary>
     (float Left, float Right) Volume { get; set; }
 
     /// <summary>Queues PCM data for playback.</summary>

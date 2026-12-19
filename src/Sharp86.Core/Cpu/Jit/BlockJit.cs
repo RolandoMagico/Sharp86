@@ -47,10 +47,10 @@ public sealed class BlockJit
     /// <summary>Gets the number of blocks compiled so far.</summary>
     public int BlocksCompiled { get; private set; }
 
-    /// <summary>x86 instructions executed inside compiled blocks (the rest ran in the interpreter).</summary>
+    /// <summary>Gets the number of x86 instructions executed inside compiled blocks (the rest ran in the interpreter).</summary>
     public ulong CompiledInstructions { get; private set; }
 
-    /// <summary>Times the dispatcher started a compiled block.</summary>
+    /// <summary>Gets the number of times the dispatcher started a compiled block.</summary>
     public ulong BlockRuns { get; private set; }
 
     /// <summary>Gets the number of compiled blocks that were dropped because their code was overwritten or unmapped.</summary>

@@ -30,7 +30,7 @@ public sealed class MonoGameDisplay : IHostDisplay
 
     bool IHostDisplay.Available => this.Available;
 
-    /// <summary>Size of the display the window will open on (queried from SDL before the window exists).</summary>
+    /// <summary>Gets or initializes the size of the display the window will open on (queried from SDL before the window exists).</summary>
     public (int Width, int Height)? DesktopSize { get; init; }
 
     /// <inheritdoc/>

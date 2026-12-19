@@ -12,6 +12,6 @@ public sealed class DllAttribute(string name) : Attribute
     /// <summary>Gets the file name of the DLL.</summary>
     public string Name { get; } = name;
 
-    /// <summary>Default calling convention of the functions: cdecl (C runtime) instead of stdcall (WINAPI).</summary>
+    /// <summary>Gets or initializes a value indicating whether the functions are cdecl by default (C runtime) instead of stdcall (WINAPI).</summary>
     public bool Cdecl { get; init; }
 }

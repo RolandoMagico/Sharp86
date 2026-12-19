@@ -9,7 +9,7 @@ namespace Sharp86.Runtime;
 /// </summary>
 public interface IAsyncSource
 {
-    /// <summary>Cheap check whether <see cref="Poll"/> has something to do right now.</summary>
+    /// <summary>Gets a value indicating whether <see cref="Poll"/> has something to do right now (a cheap check).</summary>
     bool HasDueWork { get; }
 
     /// <summary>Runs all due callbacks (may call <see cref="Emulator.CallGuest"/>).</summary>
@@ -27,7 +27,7 @@ public sealed class AsyncScheduler(Emulator emu)
     private readonly List<IAsyncSource> sources = [];
     private bool inService;
 
-    /// <summary>True if at least one source is registered.</summary>
+    /// <summary>Gets a value indicating whether at least one source is registered.</summary>
     public bool Active => this.sources.Count > 0;
 
     /// <summary>Adds a source; nothing happens if it is already registered.</summary>

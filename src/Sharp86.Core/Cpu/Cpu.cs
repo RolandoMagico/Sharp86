@@ -299,7 +299,7 @@ public sealed partial class X86Cpu
         }
     }
 
-    /// <summary>1 for the instruction prefix bytes.</summary>
+    /// <summary>Gets a table with 1 for the instruction prefix bytes.</summary>
     private static ReadOnlySpan<byte> IsPrefix =>
     [
         0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,

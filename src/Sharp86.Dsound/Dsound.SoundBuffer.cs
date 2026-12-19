@@ -56,10 +56,10 @@ public static partial class Dsound
 
         public uint Frames => this.Size / (uint)Math.Max(this.Format.BlockAlign, 1);
 
-        /// <summary>Byte offset of the mixer's read position (= DirectSound's write cursor).</summary>
+        /// <summary>Gets the byte offset of the mixer's read position (= DirectSound's write cursor).</summary>
         public uint WriteCursor => (uint)(((long)this.Position * this.Format.BlockAlign) % Math.Max(this.Size, 1));
 
-        /// <summary>Byte offset of the audible position: the read position minus what is still queued at the host.</summary>
+        /// <summary>Gets the byte offset of the audible position: the read position minus what is still queued at the host.</summary>
         public uint PlayCursor
         {
             get

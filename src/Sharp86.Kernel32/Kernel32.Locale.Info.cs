@@ -7,12 +7,12 @@ namespace Sharp86.Dlls;
 /// <content>kernel32.dll: locale data and the configured locale.</content>
 public static partial class Kernel32
 {
-    /// <summary>The default locale (system, user and UI language are the same).</summary>
+    /// <summary>Gets the default locale (system, user and UI language are the same).</summary>
     public static LocaleData DefaultLocale => E.Options.Locale;
 
     public static uint DefaultLcid => E.Options.Locale.Lcid;
 
-    /// <summary>Locale and UI language of the (single) thread; SetThreadLocale/SetThreadUILanguage change them.</summary>
+    /// <summary>Gets or sets the locale and UI language of the (single) thread; SetThreadLocale/SetThreadUILanguage change them.</summary>
     public static uint ThreadLocale
     {
         get => E.State.TryGetValue("kernel32.threadlocale", out var v) ? (uint)v : DefaultLcid;

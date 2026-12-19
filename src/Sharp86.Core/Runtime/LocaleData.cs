@@ -58,10 +58,10 @@ public sealed record LocaleData(
     string Days,
     string Months)
 {
-    /// <summary>Day names Monday..Sunday (as Windows LOCALE_SDAYNAME1..7).</summary>
+    /// <summary>Gets the day names Monday..Sunday (as Windows LOCALE_SDAYNAME1..7).</summary>
     public string[] DayNames => this.Days.Split('|');
 
-    /// <summary>Month names January..December.</summary>
+    /// <summary>Gets the month names January..December.</summary>
     public string[] MonthNames => this.Months.Split('|');
 
     /// <summary>Gets the two-letter language code, e.g. "de".</summary>

@@ -18,7 +18,7 @@ public static partial class User32
     private static bool fullscreen;
     private static bool relativeMouse;
 
-    /// <summary>True while a host window can deliver input, so waiting for messages is not "idle forever".</summary>
+    /// <summary>Gets a value indicating whether a host window can deliver input, so waiting for messages is not "idle forever".</summary>
     public static bool InteractiveDisplay => E.Host.Display.Available;
 
     // ------------------------------------------------------------------ presenting

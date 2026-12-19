@@ -22,12 +22,12 @@ public static partial class User32
     /// <summary>Called before a screenshot is taken, so that e.g. DirectDraw can copy its primary surface into the window.</summary>
     public static event Action? BeforeScreenshot;
 
-    /// <summary>Size of the (virtual) monitor: its native mode, the largest one offered.</summary>
+    /// <summary>Gets the width of the (virtual) monitor: its native mode, the largest one offered.</summary>
     public static int DesktopWidth { get; private set; } = 1920;
 
     public static int DesktopHeight { get; private set; } = 1080;
 
-    /// <summary>The display modes the (virtual) monitor offers, each with 8, 16 and 32 bits per pixel.</summary>
+    /// <summary>Gets the display modes the (virtual) monitor offers, each with 8, 16 and 32 bits per pixel.</summary>
     public static (int W, int H)[] DisplaySizes { get; private set; } = BuildSizes(1920, 1080);
 
     /// <summary>

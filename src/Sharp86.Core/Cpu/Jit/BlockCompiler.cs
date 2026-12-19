@@ -105,7 +105,7 @@ internal sealed unsafe class BlockCompiler
     /// <param name="mem">The guest memory.</param>
     public BlockCompiler(Memory mem) => this.mem = mem;
 
-    /// <summary>The instructions of the last compiled block.</summary>
+    /// <summary>Gets the instructions of the last compiled block.</summary>
     public IReadOnlyList<Insn> Insns => this.insns;
 
     // ------------------------------------------------------------------ Compilation

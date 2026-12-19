@@ -64,7 +64,7 @@ public sealed class ApiRegistry
     /// <summary>Gets the number of implemented API functions (without COM methods).</summary>
     public int ImplementedCount => this.methods.Where(kv => !kv.Key.Item2.Contains("::")).Select(kv => kv.Value).Distinct().Count();
 
-    /// <summary>Number of implemented COM interface methods.</summary>
+    /// <summary>Gets the number of implemented COM interface methods.</summary>
     public int ComMethodCount => this.methods.Where(kv => kv.Key.Item2.Contains("::")).Select(kv => kv.Value).Distinct().Count();
 
     /// <summary>Folds the many names of the C runtime and the Windows API sets together.</summary>

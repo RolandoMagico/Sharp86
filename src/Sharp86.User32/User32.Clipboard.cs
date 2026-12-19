@@ -6,7 +6,7 @@ namespace Sharp86.Dlls;
 /// <content>user32.dll: the clipboard.</content>
 public static partial class User32
 {
-    /// <summary>The clipboard of the process: format → global memory handle.</summary>
+    /// <summary>Gets the clipboard of the process: format → global memory handle.</summary>
     public static Dictionary<uint, uint> Clipboard
     {
         get

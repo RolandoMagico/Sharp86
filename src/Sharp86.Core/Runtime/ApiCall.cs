@@ -28,7 +28,7 @@ public sealed class ApiCall(Emulator emu, uint argBase, uint returnAddress, stri
     /// <summary>Gets the name under which the function was imported.</summary>
     public string Name { get; } = name;
 
-    /// <summary>The handler has set EIP/ESP itself (e.g. longjmp) – no normal return.</summary>
+    /// <summary>Gets or sets a value indicating whether the handler has set EIP/ESP itself (e.g. longjmp) – no normal return.</summary>
     public bool ControlTransferred { get; set; }
 
     /// <summary>Reads the 32-bit argument in the given stack slot (0 = first).</summary>
