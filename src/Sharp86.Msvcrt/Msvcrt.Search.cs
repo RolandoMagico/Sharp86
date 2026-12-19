@@ -44,7 +44,7 @@ public static partial class Msvcrt
         while (lo <= hi)
         {
             int mid = (lo + hi) / 2;
-            uint p = @base + (uint)mid * size;
+            uint p = @base + ((uint)mid * size);
             int c = (int)E.CallGuest(cmp, key, p);
             if (c == 0)
             {
@@ -76,7 +76,7 @@ public static partial class Msvcrt
         var items = new byte[n][];
         for (uint i = 0; i < n; i++)
         {
-            items[i] = M.ReadBytes(@base + i * size, (int)size);
+            items[i] = M.ReadBytes(@base + (i * size), (int)size);
         }
 
         uint ta = E.ProcessHeap.Alloc(size), tb = E.ProcessHeap.Alloc(size);
@@ -90,7 +90,7 @@ public static partial class Msvcrt
         var sorted = MergeSort(items, Compare);
         for (uint i = 0; i < n; i++)
         {
-            M.Write(@base + i * size, sorted[i]);
+            M.Write(@base + (i * size), sorted[i]);
         }
 
         E.ProcessHeap.Free(ta);
@@ -108,7 +108,7 @@ public static partial class Msvcrt
         var items = new byte[n][];
         for (uint i = 0; i < n; i++)
         {
-            items[i] = M.ReadBytes(@base + i * size, (int)size);
+            items[i] = M.ReadBytes(@base + (i * size), (int)size);
         }
 
         uint ta = E.ProcessHeap.Alloc(size), tb = E.ProcessHeap.Alloc(size);
@@ -120,7 +120,7 @@ public static partial class Msvcrt
         });
         for (uint i = 0; i < n; i++)
         {
-            M.Write(@base + i * size, sorted[i]);
+            M.Write(@base + (i * size), sorted[i]);
         }
 
         E.ProcessHeap.Free(ta);
@@ -133,9 +133,9 @@ public static partial class Msvcrt
         uint n = M.Read32(pn);
         for (uint i = 0; i < n; i++)
         {
-            if (E.CallGuest(cmp, key, @base + i * size) == 0)
+            if (E.CallGuest(cmp, key, @base + (i * size)) == 0)
             {
-                return @base + i * size;
+                return @base + (i * size);
             }
         }
 

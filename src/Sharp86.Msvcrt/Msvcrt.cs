@@ -45,7 +45,7 @@ public static partial class Msvcrt
         uint ct = Data + O_ctype;
         for (int c = 0; c < 256; c++)
         {
-            M.Write16(ct + 2 + (uint)c * 2, CType(c));
+            M.Write16(ct + 2 + ((uint)c * 2), CType(c));
         }
 
         M.Write32(Data + O_pctype, ct + 2);
@@ -53,7 +53,7 @@ public static partial class Msvcrt
         uint wct = Data + O_wctype;
         for (int c = 0; c < 256; c++)
         {
-            M.Write16(wct + (uint)c * 2, CType(c));
+            M.Write16(wct + ((uint)c * 2), CType(c));
         }
 
         M.Write32(Data + O_pwctype, wct);
@@ -76,7 +76,7 @@ public static partial class Msvcrt
         M.Write8(chmax, 127);
         for (uint i = 0; i < 10; i++)
         {
-            M.Write32(Data + O_lconv + i * 4, empty);
+            M.Write32(Data + O_lconv + (i * 4), empty);
         }
 
         M.Write32(Data + O_lconv, dot);
@@ -93,7 +93,7 @@ public static partial class Msvcrt
         uint arr = E.ProcessHeap.Alloc((uint)(items.Count + 1) * 4, true);
         for (int i = 0; i < items.Count; i++)
         {
-            M.Write32(arr + (uint)i * 4, wide ? E.AllocUtf16(items[i]) : Kernel32.AllocAnsiCp(items[i]));
+            M.Write32(arr + ((uint)i * 4), wide ? E.AllocUtf16(items[i]) : Kernel32.AllocAnsiCp(items[i]));
         }
 
         return arr;

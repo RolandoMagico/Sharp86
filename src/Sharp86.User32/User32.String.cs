@@ -25,7 +25,7 @@ public static partial class User32
                 return len == 0 ? null : M.ReadUtf16(p + 2, len);
             }
 
-            p += 2 + (uint)len * 2;
+            p += 2 + ((uint)len * 2);
         }
 
         return null;
@@ -49,7 +49,7 @@ public static partial class User32
                 return (p + 2, len);
             }
 
-            p += 2 + (uint)len * 2;
+            p += 2 + ((uint)len * 2);
         }
 
         return (0, 0);

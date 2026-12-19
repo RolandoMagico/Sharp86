@@ -235,7 +235,7 @@ public static partial class Gdi32
         {
             var pt = dc.PathPoints[i];
             var lp = dc.DpToLp(pt.X, pt.Y);
-            WritePoint(pPts + (uint)i * 8, lp.X, lp.Y);
+            WritePoint(pPts + ((uint)i * 8), lp.X, lp.Y);
             M.Write8(pTypes + (uint)i, pt.Type);
         }
 

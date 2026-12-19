@@ -42,7 +42,7 @@ public static partial class Msvcrt
                 break;
             }
 
-            ulong nv = unchecked(v * (ulong)radix + (ulong)d);
+            ulong nv = unchecked((v * (ulong)radix) + (ulong)d);
             if (nv / (ulong)radix != v && !overflow)
             {
                 overflow = true;

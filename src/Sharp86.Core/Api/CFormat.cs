@@ -85,7 +85,7 @@ public static class CFormat
             {
                 while (i < fmt.Length && char.IsAsciiDigit(fmt[i]))
                 {
-                    width = Math.Max(width, 0) * 10 + (fmt[i] - '0');
+                    width = (Math.Max(width, 0) * 10) + (fmt[i] - '0');
                     i++;
                 }
             }
@@ -109,7 +109,7 @@ public static class CFormat
                 {
                     while (i < fmt.Length && char.IsAsciiDigit(fmt[i]))
                     {
-                        prec = prec * 10 + (fmt[i] - '0');
+                        prec = (prec * 10) + (fmt[i] - '0');
                         i++;
                     }
                 }
@@ -604,7 +604,7 @@ public static class CFormat
             int width = 0;
             while (i < fmt.Length && char.IsAsciiDigit(fmt[i]))
             {
-                width = width * 10 + (fmt[i] - '0');
+                width = (width * 10) + (fmt[i] - '0');
                 i++;
             }
 
@@ -732,7 +732,7 @@ public static class CFormat
                         ulong mag = 0;
                         foreach (char d in digits)
                         {
-                            mag = unchecked(mag * (ulong)radix + (ulong)HexVal(d));
+                            mag = unchecked((mag * (ulong)radix) + (ulong)HexVal(d));
                         }
 
                         ulong val = neg ? unchecked(0 - mag) : mag;
@@ -1104,7 +1104,7 @@ public static class CFormat
             bool any = false;
             while (j < s.Length && char.IsAsciiHexDigit(s[j]))
             {
-                val = val * 16 + HexVal(s[j]);
+                val = (val * 16) + HexVal(s[j]);
                 j++;
                 any = true;
             }
@@ -1136,7 +1136,7 @@ public static class CFormat
                 bool ed = false;
                 while (k < s.Length && char.IsAsciiDigit(s[k]))
                 {
-                    e = e * 10 + (s[k] - '0');
+                    e = (e * 10) + (s[k] - '0');
                     k++;
                     ed = true;
                 }

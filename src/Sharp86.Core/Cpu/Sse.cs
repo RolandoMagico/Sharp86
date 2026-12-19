@@ -857,7 +857,7 @@ public sealed partial class X86Cpu
                 for (int i = 0; i < 8; i++)
                 {
                     d[i * 2] = a[i];
-                    d[i * 2 + 1] = b[i];
+                    d[(i * 2) + 1] = b[i];
                 }
 
                 return true;
@@ -869,7 +869,7 @@ public sealed partial class X86Cpu
                     for (int i = 0; i < 4; i++)
                     {
                         dw[i * 2] = aw[i];
-                        dw[i * 2 + 1] = bw[i];
+                        dw[(i * 2) + 1] = bw[i];
                     }
 
                     return true;
@@ -883,7 +883,7 @@ public sealed partial class X86Cpu
                     for (int i = 0; i < 2; i++)
                     {
                         dd[i * 2] = ad[i];
-                        dd[i * 2 + 1] = bd[i];
+                        dd[(i * 2) + 1] = bd[i];
                     }
 
                     return true;
@@ -893,7 +893,7 @@ public sealed partial class X86Cpu
                 for (int i = 0; i < 8; i++)
                 {
                     d[i * 2] = a[8 + i];
-                    d[i * 2 + 1] = b[8 + i];
+                    d[(i * 2) + 1] = b[8 + i];
                 }
 
                 return true;
@@ -905,7 +905,7 @@ public sealed partial class X86Cpu
                     for (int i = 0; i < 4; i++)
                     {
                         dw[i * 2] = aw[4 + i];
-                        dw[i * 2 + 1] = bw[4 + i];
+                        dw[(i * 2) + 1] = bw[4 + i];
                     }
 
                     return true;
@@ -919,7 +919,7 @@ public sealed partial class X86Cpu
                     for (int i = 0; i < 2; i++)
                     {
                         dd[i * 2] = ad[2 + i];
-                        dd[i * 2 + 1] = bd[2 + i];
+                        dd[(i * 2) + 1] = bd[2 + i];
                     }
 
                     return true;
@@ -1161,7 +1161,7 @@ public sealed partial class X86Cpu
                     var bw = I16(b);
                     for (int i = 0; i < 4; i++)
                     {
-                        di[i] = aw[i * 2] * bw[i * 2] + aw[i * 2 + 1] * bw[i * 2 + 1];
+                        di[i] = (aw[i * 2] * bw[i * 2]) + (aw[(i * 2) + 1] * bw[(i * 2) + 1]);
                     }
 
                     return true;

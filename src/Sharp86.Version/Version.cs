@@ -61,7 +61,7 @@ public static partial class Version
         {
             for (int i = 0; i < nSec; i++)
             {
-                int s = secs + i * 40;
+                int s = secs + (i * 40);
                 uint va = BitConverter.ToUInt32(f, s + 12), vsz = Math.Max(BitConverter.ToUInt32(f, s + 8), BitConverter.ToUInt32(f, s + 16)), raw = BitConverter.ToUInt32(f, s + 20);
                 if (rva >= va && rva < va + vsz)
                 {
@@ -86,7 +86,7 @@ public static partial class Version
             int pick = -1;
             for (int i = 0; i < n; i++)
             {
-                int e = dir + 16 + i * 8;
+                int e = dir + 16 + (i * 8);
                 uint id = BitConverter.ToUInt32(f, e);
                 if (level > 0 || id == 16)
                 {
@@ -136,7 +136,7 @@ public static partial class Version
         {
             uint end = node + M.Read16(node);
             string key = M.ReadUtf16(node + 6);
-            uint value = Align4(node + 6 + (uint)(key.Length + 1) * 2);
+            uint value = Align4(node + 6 + ((uint)(key.Length + 1) * 2));
             uint valLen = M.Read16(node + 2);
             uint child = Align4(value + (M.Read16(node + 4) == 1 ? valLen * 2 : valLen));
             uint found = 0;
@@ -166,7 +166,7 @@ public static partial class Version
         }
 
         string k = M.ReadUtf16(node + 6);
-        uint v = Align4(node + 6 + (uint)(k.Length + 1) * 2);
+        uint v = Align4(node + 6 + ((uint)(k.Length + 1) * 2));
         return (v, M.Read16(node + 2), M.Read16(node + 4) == 1);
     }
 
@@ -264,7 +264,7 @@ public static partial class Version
             // ANSI copy in the second half of the buffer (GetFileVersionInfoSize returned twice the size)
             string s = M.ReadUtf16(value, (int)r.Value.length);
             uint size = M.Read16(block);
-            value = block + size + (value - block) / 2;
+            value = block + size + ((value - block) / 2);
             E.WriteAnsiString(value, s);
         }
 

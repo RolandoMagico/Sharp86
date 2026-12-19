@@ -47,7 +47,7 @@ public static partial class Gdi32
             int cur = (i + 1) * adv;
             if (alpDx != 0)
             {
-                M.Write32(alpDx + (uint)i * 4, (uint)cur);
+                M.Write32(alpDx + ((uint)i * 4), (uint)cur);
             }
 
             if (lpnFit != 0 && cur <= nMaxExtent)
@@ -145,7 +145,7 @@ public static partial class Gdi32
         uint b = (uint)Math.Max(1, dc.S.Font.CharWidth - 1);
         for (uint i = 0; i <= last - first; i++)
         {
-            uint p = pAbc + i * 12;
+            uint p = pAbc + (i * 12);
             M.Write32(p + 0, 0);
             M.Write32(p + 4, b);
             M.Write32(p + 8, 1);
@@ -167,7 +167,7 @@ public static partial class Gdi32
         uint cBits = BitConverter.SingleToUInt32Bits(1f);
         for (uint i = 0; i <= last - first; i++)
         {
-            uint p = pAbcf + i * 12;
+            uint p = pAbcf + (i * 12);
             M.Write32(p + 0, 0);
             M.Write32(p + 4, bBits);
             M.Write32(p + 8, cBits);
@@ -194,7 +194,7 @@ public static partial class Gdi32
         uint w = (uint)dc.S.Font.CharWidth;
         for (uint i = 0; i <= last - first; i++)
         {
-            M.Write32(pBuffer + i * 4, w);
+            M.Write32(pBuffer + (i * 4), w);
         }
 
         return true;
@@ -259,7 +259,7 @@ public static partial class Gdi32
             {
                 if ((rowBits & (0x80 >> (px * 8 / w))) != 0)
                 {
-                    uint p = pvBuffer + (uint)(py * stride + (px >> 3));
+                    uint p = pvBuffer + (uint)((py * stride) + (px >> 3));
                     M.Write8(p, (byte)(M.Read8(p) | (0x80 >> (px & 7))));
                 }
             }

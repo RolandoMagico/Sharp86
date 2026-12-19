@@ -48,7 +48,7 @@ public static partial class Gdi32
         var entries = new uint[n];
         for (int i = 0; i < n; i++)
         {
-            entries[i] = M.Read32(pLogPal + 4 + (uint)i * 4) & 0x00FFFFFFu;
+            entries[i] = M.Read32(pLogPal + 4 + ((uint)i * 4)) & 0x00FFFFFFu;
         }
 
         var pal = new GdiPalette { Entries = entries };
@@ -104,7 +104,7 @@ public static partial class Gdi32
         {
             uint c = pal.Entries[i];
             int dr = r - (int)(c & 0xFF), dg = g - (int)((c >> 8) & 0xFF), db = b - (int)((c >> 16) & 0xFF);
-            int d = dr * dr + dg * dg + db * db;
+            int d = (dr * dr) + (dg * dg) + (db * db);
             if (d < bestDist)
             {
                 bestDist = d;
@@ -136,7 +136,7 @@ public static partial class Gdi32
         uint copied = 0;
         for (uint i = 0; i < count && start + i < (uint)pal.Entries.Length; i++)
         {
-            M.Write32(pEntries + i * 4, pal.Entries[start + i]);
+            M.Write32(pEntries + (i * 4), pal.Entries[start + i]);
             copied++;
         }
 
@@ -211,7 +211,7 @@ public static partial class Gdi32
         uint updated = 0;
         for (uint i = 0; i < count && start + i < (uint)pal.Entries.Length; i++)
         {
-            pal.Entries[start + i] = M.Read32(pEntries + i * 4) & 0x00FFFFFFu;
+            pal.Entries[start + i] = M.Read32(pEntries + (i * 4)) & 0x00FFFFFFu;
             updated++;
         }
 

@@ -98,7 +98,7 @@ public static partial class Dsound
         public bool SharedMemory;
 
         /// <summary>Byte offset of the mixer's read position (= DirectSound's write cursor).</summary>
-        public uint WriteCursor => (uint)((long)this.Position * this.Format.BlockAlign % Math.Max(this.Size, 1));
+        public uint WriteCursor => (uint)(((long)this.Position * this.Format.BlockAlign) % Math.Max(this.Size, 1));
 
         /// <summary>Byte offset of the audible position: the read position minus what is still queued at the host.</summary>
         public uint PlayCursor
@@ -112,15 +112,15 @@ public static partial class Dsound
 
                 if (this.Draining)
                 {
-                    return this.Size == 0 ? 0 : (uint)Math.Max(0, (long)this.Size - (long)(Mixer.Instance.QueuedSeconds * this.Frequency) * this.Format.BlockAlign) % this.Size;
+                    return this.Size == 0 ? 0 : (uint)Math.Max(0, (long)this.Size - ((long)(Mixer.Instance.QueuedSeconds * this.Frequency) * this.Format.BlockAlign)) % this.Size;
                 }
 
                 double queuedSeconds = Mixer.Instance.QueuedSeconds;
                 long back = (long)(queuedSeconds * this.Frequency) * this.Format.BlockAlign;
-                long play = (long)this.Position * this.Format.BlockAlign - back;
+                long play = ((long)this.Position * this.Format.BlockAlign) - back;
                 if (play < 0)
                 {
-                    play = this.Looping ? (play % this.Size + this.Size) % this.Size : 0;
+                    play = this.Looping ? ((play % this.Size) + this.Size) % this.Size : 0;
                 }
 
                 return (uint)(play % Math.Max(this.Size, 1));
@@ -175,7 +175,7 @@ public static partial class Dsound
 
                 long distance = o >= from ? o - from : this.Size - from + o;
                 int gen = this.Generation;
-                Mixer.Instance.Schedule(baseDelay + distance / bytesPerSecond, () =>
+                Mixer.Instance.Schedule(baseDelay + (distance / bytesPerSecond), () =>
                 {
                     if (gen == this.Generation && E.Handles.Get(ev) is EventObject e)
                     {
@@ -188,7 +188,7 @@ public static partial class Dsound
         /// <summary>Reads one frame (left/right as -1…1) at the given frame index.</summary>
         public (float l, float r) ReadFrame(uint frame)
         {
-            uint p = this.Memory + frame * (uint)this.Format.BlockAlign;
+            uint p = this.Memory + (frame * (uint)this.Format.BlockAlign);
             float Sample(uint a) => this.Format.IsFloat ? BitConverter.UInt32BitsToSingle(M.Read32(a))
                 : this.Format.BitsPerSample == 8 ? (M.Read8(a) - 128) / 128f : (short)M.Read16(a) / 32768f;
             if (this.Format.Channels == 1)

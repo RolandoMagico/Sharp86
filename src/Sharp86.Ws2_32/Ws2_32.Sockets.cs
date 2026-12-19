@@ -77,7 +77,7 @@ public static partial class Ws2_32
 
         if (timeout != 0)
         {
-            long ms = M.Read32(timeout) * 1000L + M.Read32(timeout + 4) / 1000;
+            long ms = (M.Read32(timeout) * 1000L) + (M.Read32(timeout + 4) / 1000);
             E.Console.Flush();
             Thread.Sleep((int)Math.Min(ms, int.MaxValue));
         }
@@ -171,9 +171,9 @@ public static partial class Ws2_32
         int n = 0;
         for (uint i = 0; i < count; i++)
         {
-            uint fd = M.Read32(fds + i * 8);
+            uint fd = M.Read32(fds + (i * 8));
             ushort revents = fd == INVALID_SOCKET ? (ushort)0 : POLLNVAL;
-            M.Write16(fds + i * 8 + 6, revents);
+            M.Write16(fds + (i * 8) + 6, revents);
             if (revents != 0)
             {
                 n++;

@@ -151,7 +151,7 @@ public static partial class Msvcrt
                 break;
             }
 
-            M.Write16(buf + (uint)i++ * 2, (ushort)c);
+            M.Write16(buf + ((uint)i++ * 2), (ushort)c);
             if (c == '\n')
             {
                 break;
@@ -163,7 +163,7 @@ public static partial class Msvcrt
             return 0;
         }
 
-        M.Write16(buf + (uint)i * 2, 0);
+        M.Write16(buf + ((uint)i * 2), 0);
         return buf;
     }
 

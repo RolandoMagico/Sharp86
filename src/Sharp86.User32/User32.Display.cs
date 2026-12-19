@@ -129,7 +129,7 @@ public static partial class User32
         {
             for (int y = Math.Max(0, -oy); y < src.Height && oy + y < canvas.Height; y++)
             {
-                Array.Copy(px, y * src.Width + x0, dst, (oy + y) * canvas.Width + ox + x0, x1 - x0);
+                Array.Copy(px, (y * src.Width) + x0, dst, ((oy + y) * canvas.Width) + ox + x0, x1 - x0);
             }
         }
 

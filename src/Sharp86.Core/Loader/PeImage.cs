@@ -96,8 +96,8 @@ public sealed class PeImage
         uint nDirs = Math.Min(this.U32(opt + 92), 16);
         for (int i = 0; i < nDirs; i++)
         {
-            this.dirRva[i] = this.U32(opt + 96 + i * 8);
-            this.dirSize[i] = this.U32(opt + 100 + i * 8);
+            this.dirRva[i] = this.U32(opt + 96 + (i * 8));
+            this.dirSize[i] = this.U32(opt + 100 + (i * 8));
         }
 
         this.ExportDirRva = this.dirRva[0];
@@ -214,13 +214,13 @@ public sealed class PeImage
                 string dll = mem.ReadAnsi(Va(nameRef));
                 for (uint i = 0; ; i++)
                 {
-                    uint entry = mem.Read32(Va(intRef) + i * 4);
+                    uint entry = mem.Read32(Va(intRef) + (i * 4));
                     if (entry == 0)
                     {
                         break;
                     }
 
-                    var imp = new PeImport { Dll = dll, IatAddress = Va(iatRef) + i * 4, Delay = true };
+                    var imp = new PeImport { Dll = dll, IatAddress = Va(iatRef) + (i * 4), Delay = true };
                     if ((entry & 0x80000000) != 0)
                     {
                         imp.Ordinal = (ushort)entry;
@@ -258,13 +258,13 @@ public sealed class PeImage
             uint lookup = this.ImageBase + (ilt != 0 ? ilt : iat);
             for (uint i = 0; ; i++)
             {
-                uint entry = mem.Read32(lookup + i * 4);
+                uint entry = mem.Read32(lookup + (i * 4));
                 if (entry == 0)
                 {
                     break;
                 }
 
-                var imp = new PeImport { Dll = dll, IatAddress = this.ImageBase + iat + i * 4 };
+                var imp = new PeImport { Dll = dll, IatAddress = this.ImageBase + iat + (i * 4) };
                 if ((entry & 0x80000000) != 0)
                 {
                     imp.Ordinal = (ushort)entry;

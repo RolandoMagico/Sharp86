@@ -25,7 +25,7 @@ public static partial class User32
             bits = M.Read16(p + 14);
             uint compression = M.Read32(p + 16), used = M.Read32(p + 32);
             int entries = used != 0 ? (int)used : bits <= 8 ? 1 << bits : 0;
-            colors = entries * 4 + (compression == 3 && hdr == 40 ? 12 : 0);
+            colors = (entries * 4) + (compression == 3 && hdr == 40 ? 12 : 0);
         }
 
         uint pBits = p + hdr + (uint)colors;
@@ -50,7 +50,7 @@ public static partial class User32
                 int width = core ? M.Read16(pbmi + 4) : (int)M.Read32(pbmi + 4);
                 int height = Math.Abs(core ? (short)M.Read16(pbmi + 6) : (int)M.Read32(pbmi + 8));
                 int bpp = core ? M.Read16(pbmi + 10) : M.Read16(pbmi + 14);
-                int stride = ((width * bpp + 31) / 32) * 4;
+                int stride = (((width * bpp) + 31) / 32) * 4;
                 M.Write(M.Read32(ppv), M.ReadBytes(pBits, stride * height));
                 return h;
             }

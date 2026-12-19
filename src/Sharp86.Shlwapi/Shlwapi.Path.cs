@@ -71,7 +71,7 @@ public static partial class Shlwapi
         }
 
         M.WriteUtf16(p, s);
-        return p + (uint)s.Length * 2;
+        return p + ((uint)s.Length * 2);
     }
 
     [Export]
@@ -143,7 +143,7 @@ public static partial class Shlwapi
     {
         string s = U(p);
         int d = s.LastIndexOf('.');
-        return p + (uint)(d > s.LastIndexOf('\\') ? d : s.Length) * 2;
+        return p + ((uint)(d > s.LastIndexOf('\\') ? d : s.Length) * 2);
     }
 
     [Export]
@@ -157,7 +157,7 @@ public static partial class Shlwapi
     public static uint PathFindFileNameW(uint p)
     {
         string s = U(p);
-        return p + (uint)(s.LastIndexOfAny(['\\', '/']) + 1) * 2;
+        return p + ((uint)(s.LastIndexOfAny(['\\', '/']) + 1) * 2);
     }
 
     [Export]

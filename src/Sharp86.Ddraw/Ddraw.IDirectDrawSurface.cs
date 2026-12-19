@@ -347,7 +347,7 @@ public static partial class Ddraw
             s.Height = (int)M.Read32(desc + 8);
         }
 
-        s.Pitch = (f & DDSD_PITCH) != 0 ? (int)M.Read32(desc + 16) : (s.Width * (s.Bpp / 8) + 3) & ~3;
+        s.Pitch = (f & DDSD_PITCH) != 0 ? (int)M.Read32(desc + 16) : ((s.Width * (s.Bpp / 8)) + 3) & ~3;
         return DD_OK;
     }
 

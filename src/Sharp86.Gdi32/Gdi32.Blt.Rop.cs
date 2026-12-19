@@ -185,7 +185,7 @@ public static partial class Gdi32
             {
                 for (int rx = 0; rx < sw; rx++)
                 {
-                    srcCopy[ry * sw + rx] = src.Surface.GetPixelBgra(sx + rx, sy + ry);
+                    srcCopy[(ry * sw) + rx] = src.Surface.GetPixelBgra(sx + rx, sy + ry);
                 }
             }
         }
@@ -193,7 +193,7 @@ public static partial class Gdi32
         uint ReadSrcPixel(int ix, int iy)
         {
             uint c = srcCopy != null
-                ? ((uint)ix < (uint)sw && (uint)iy < (uint)sh ? srcCopy[iy * sw + ix] : 0u)
+                ? ((uint)ix < (uint)sw && (uint)iy < (uint)sh ? srcCopy[(iy * sw) + ix] : 0u)
                 : src!.Surface.GetPixelBgra(sx + ix, sy + iy);
             if (monoToColor)
             {

@@ -22,7 +22,7 @@ public static partial class User32
         uint[] f = [m.Hwnd, m.Message, m.WParam, m.LParam, m.Time, (uint)m.X, (uint)m.Y];
         for (int i = 0; i < f.Length; i++)
         {
-            M.Write32(p + (uint)i * 4, f[i]);
+            M.Write32(p + ((uint)i * 4), f[i]);
         }
     }
 
@@ -356,7 +356,7 @@ public static partial class User32
         var ui = Ui;
         bool waitAll = (flags & 1) != 0;
         long deadline = ms == 0xFFFFFFFF ? long.MaxValue : Environment.TickCount64 + ms;
-        var hs = Enumerable.Range(0, (int)count).Select(i => M.Read32(handles + (uint)i * 4)).ToArray();
+        var hs = Enumerable.Range(0, (int)count).Select(i => M.Read32(handles + ((uint)i * 4))).ToArray();
         while (true)
         {
             var signaled = hs.Select(h => E.Handles.Get(h) is EventObject { Signaled: true } || E.Handles.Get(h) is ThreadObject { Finished: true }).ToArray();

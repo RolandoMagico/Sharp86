@@ -92,7 +92,7 @@ public sealed class Emulator
     public uint StdErr;
     public uint TopLevelFilter;
     public int ExitCode;
-    public readonly uint ProcessId = 0x1000 + (uint)System.Environment.ProcessId % 0x1000 * 4;
+    public readonly uint ProcessId = 0x1000 + (((uint)System.Environment.ProcessId % 0x1000) * 4);
     public readonly uint ThreadId = 0x2004;
 
     public SortedDictionary<string, string> Environment { get; } = new(StringComparer.OrdinalIgnoreCase);
@@ -249,10 +249,10 @@ public sealed class Emulator
         this.Mem.Write32(pp, 0x300);
         this.Mem.Write32(pp + 8, 1);
         this.Mem.Write16(pp + 0x38, (ushort)(this.ExeWinPath.Length * 2));
-        this.Mem.Write16(pp + 0x3A, (ushort)(this.ExeWinPath.Length * 2 + 2));
+        this.Mem.Write16(pp + 0x3A, (ushort)((this.ExeWinPath.Length * 2) + 2));
         this.Mem.Write32(pp + 0x3C, img);
         this.Mem.Write16(pp + 0x40, (ushort)(this.CommandLine.Length * 2));
-        this.Mem.Write16(pp + 0x42, (ushort)(this.CommandLine.Length * 2 + 2));
+        this.Mem.Write16(pp + 0x42, (ushort)((this.CommandLine.Length * 2) + 2));
         this.Mem.Write32(pp + 0x44, cmd);
         this.Mem.Write32(this.PebAddr + 0x10, pp);
         this.Mem.Write32(this.PebAddr + 0x18, this.ProcessHeapHandle);
@@ -332,7 +332,7 @@ public sealed class Emulator
         uint expEnd = expStart + 0x10000;
         for (uint i = 0; i < nFuncs; i++)
         {
-            uint rva = this.Mem.Read32(funcs + i * 4);
+            uint rva = this.Mem.Read32(funcs + (i * 4));
             if (rva == 0)
             {
                 continue;
@@ -343,9 +343,9 @@ public sealed class Emulator
 
         for (uint i = 0; i < nNames; i++)
         {
-            string name = this.Mem.ReadAnsi(m.Base + this.Mem.Read32(names + i * 4));
-            ushort idx = this.Mem.Read16(ords + i * 2);
-            uint rva = this.Mem.Read32(funcs + idx * 4u);
+            string name = this.Mem.ReadAnsi(m.Base + this.Mem.Read32(names + (i * 4)));
+            ushort idx = this.Mem.Read16(ords + (i * 2));
+            uint rva = this.Mem.Read32(funcs + (idx * 4u));
             if (rva >= expStart && rva < expEnd && this.Mem.ReadAnsi(m.Base + rva, 128) is var fw && fw.Contains('.') && !fw.Contains(' ') && fw.Length > 2 && IsForwarderString(fw))
             {
                 m.Forwarders[name] = fw;
@@ -792,7 +792,7 @@ public sealed class Emulator
             this.Mem.Write32(rec + 16, (uint)n);
             for (int i = 0; i < n; i++)
             {
-                this.Mem.Write32(rec + 20 + (uint)i * 4, info[i]);
+                this.Mem.Write32(rec + 20 + ((uint)i * 4), info[i]);
             }
 
             this.Mem.Write32(ptrs, rec);

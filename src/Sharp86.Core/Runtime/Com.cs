@@ -116,7 +116,7 @@ public sealed class ComRegistry(Emulator emu)
                 addr = emu.Api.Resolve(iface.Dll, $"{name}::{method}", true);
             }
 
-            emu.Mem.Write32(vt + (uint)i * 4, addr);
+            emu.Mem.Write32(vt + ((uint)i * 4), addr);
         }
 
         this.vtables[name] = vt;

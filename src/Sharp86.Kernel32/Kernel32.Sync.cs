@@ -190,7 +190,7 @@ public static partial class Kernel32
     [Export]
     public static uint WaitForMultipleObjects(uint n, uint handles, bool waitAll, uint ms)
     {
-        var hs = Enumerable.Range(0, (int)n).Select(i => M.Read32(handles + (uint)i * 4)).ToArray();
+        var hs = Enumerable.Range(0, (int)n).Select(i => M.Read32(handles + ((uint)i * 4))).ToArray();
         if (waitAll)
         {
             foreach (var h in hs)

@@ -101,7 +101,7 @@ public static partial class Kernel32
         {
             if (wide)
             {
-                M.Write16(buf + (uint)(s.Length + 1) * 2, 0);
+                M.Write16(buf + ((uint)(s.Length + 1) * 2), 0);
             }
             else
             {

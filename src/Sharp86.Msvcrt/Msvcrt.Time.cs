@@ -137,7 +137,7 @@ public static partial class Msvcrt
                 'Z' => TimeZoneInfo.Local.StandardName,
                 '%' => "%",
                 'U' => ((t.DayOfYear + 6 - (int)t.DayOfWeek) / 7).ToString("00"),
-                'W' => ((t.DayOfYear + 6 - ((int)t.DayOfWeek + 6) % 7) / 7).ToString("00"),
+                'W' => ((t.DayOfYear + 6 - (((int)t.DayOfWeek + 6) % 7)) / 7).ToString("00"),
                 'V' => ISOWeek.GetWeekOfYear(t).ToString("00"),
                 'G' => ISOWeek.GetYear(t).ToString(),
                 'g' => (ISOWeek.GetYear(t) % 100).ToString("00"),

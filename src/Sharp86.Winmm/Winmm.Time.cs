@@ -55,7 +55,7 @@ public static partial class Winmm
 
                 if (t.Periodic)
                 {
-                    t.NextDue = Math.Max(t.NextDue + t.Delay, now - t.Delay * 10L); // catch up, but never burst endlessly
+                    t.NextDue = Math.Max(t.NextDue + t.Delay, now - (t.Delay * 10L)); // catch up, but never burst endlessly
                 }
                 else
                 {

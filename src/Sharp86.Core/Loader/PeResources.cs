@@ -62,7 +62,7 @@ public static class PeResources
             return (0, 0);
         }
 
-        uint rva = mem.Read32(opt + 96 + 2 * 8), size = mem.Read32(opt + 96 + 2 * 8 + 4);
+        uint rva = mem.Read32(opt + 96 + (2 * 8)), size = mem.Read32(opt + 96 + (2 * 8) + 4);
         return rva == 0 ? (0, 0) : (moduleBase + rva, size);
     }
 
@@ -164,7 +164,7 @@ public static class PeResources
         int count = mem.Read16(dir + 12) + mem.Read16(dir + 14);
         for (int i = 0; i < count; i++)
         {
-            uint e = dir + 16 + (uint)i * 8;
+            uint e = dir + 16 + ((uint)i * 8);
             uint nameField = mem.Read32(e), target = mem.Read32(e + 4);
             ResId id;
             if ((nameField & 0x80000000) != 0)

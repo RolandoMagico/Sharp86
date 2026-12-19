@@ -30,7 +30,7 @@ public static partial class Ddraw
 
         for (uint i = 0; i < count; i++)
         {
-            M.Write32(entries + i * 4, p.Entries[start + i]);
+            M.Write32(entries + (i * 4), p.Entries[start + i]);
         }
 
         return DD_OK;
@@ -52,7 +52,7 @@ public static partial class Ddraw
 
         for (uint i = 0; i < count; i++)
         {
-            p.Entries[start + i] = M.Read32(entries + i * 4);
+            p.Entries[start + i] = M.Read32(entries + (i * 4));
         }
 
         if (Current?.Primary?.Palette == p)

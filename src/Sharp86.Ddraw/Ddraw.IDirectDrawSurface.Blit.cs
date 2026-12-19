@@ -37,7 +37,7 @@ public static partial class Ddraw
     {
         1 => row[x],
         2 => System.Buffers.Binary.BinaryPrimitives.ReadUInt16LittleEndian(row[(x * 2)..]),
-        3 => (uint)(row[x * 3] | row[x * 3 + 1] << 8 | row[x * 3 + 2] << 16),
+        3 => (uint)(row[x * 3] | (row[(x * 3) + 1] << 8) | (row[(x * 3) + 2] << 16)),
         _ => System.Buffers.Binary.BinaryPrimitives.ReadUInt32LittleEndian(row[(x * 4)..]),
     };
 
@@ -47,7 +47,7 @@ public static partial class Ddraw
         {
             case 1: row[x] = (byte)v; break;
             case 2: BitConverter.TryWriteBytes(row.AsSpan(x * 2), (ushort)v); break;
-            case 3: row[x * 3] = (byte)v; row[x * 3 + 1] = (byte)(v >> 8); row[x * 3 + 2] = (byte)(v >> 16); break;
+            case 3: row[x * 3] = (byte)v; row[(x * 3) + 1] = (byte)(v >> 8); row[(x * 3) + 2] = (byte)(v >> 16); break;
             default: BitConverter.TryWriteBytes(row.AsSpan(x * 4), v); break;
         }
     }
@@ -158,7 +158,7 @@ public static partial class Ddraw
                     else
                     {
                         int sx = (int)((long)(x - dr.Left) * sr.Width / dr.Width);
-                        v = srcPixels![sy * sr.Width + sx];
+                        v = srcPixels![(sy * sr.Width) + sx];
                         if (srcKey && v >= skLow && v <= skHigh)
                         {
                             continue;
@@ -207,7 +207,7 @@ public static partial class Ddraw
             for (int x = 0; x < r.Width; x++)
             {
                 int sx = Math.Clamp(r.Left + x, x0, x1 - 1) - x0;
-                result[y * r.Width + x] = ReadPixel(row, sx, bpp);
+                result[(y * r.Width) + x] = ReadPixel(row, sx, bpp);
             }
         }
 

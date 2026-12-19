@@ -14,7 +14,7 @@ public static partial class Gdi32
         public ushort Planes = 1;
         public ushort BitsPerPixel = 32;
 
-        public int WidthBytes => ((this.Width * this.BitsPerPixel + 15) / 16) * 2;
+        public int WidthBytes => (((this.Width * this.BitsPerPixel) + 15) / 16) * 2;
 
         public int DimWidth;
         public int DimHeight;
@@ -67,7 +67,7 @@ public static partial class Gdi32
                 return this.BitsPerPixel == 1 ? 0xFF000000u : 0u;
             }
 
-            return this.Pixels[y * this.Width + x];
+            return this.Pixels[(y * this.Width) + x];
         }
 
         public void SetPixelBgra(int x, int y, uint bgra)
@@ -84,7 +84,7 @@ public static partial class Gdi32
             }
 
             var px = this.EnsurePixels();
-            px[y * this.Width + x] = this.BitsPerPixel == 1
+            px[(y * this.Width) + x] = this.BitsPerPixel == 1
                 ? ((bgra & 0xFFFFFF) == 0 ? 0xFF000000u : 0xFFFFFFFFu)
                 : bgra;
         }
@@ -101,7 +101,7 @@ public static partial class Gdi32
             switch (this.BitsPerPixel)
             {
                 case 32:
-                    uint v32 = M.Read32(row + (uint)x * 4);
+                    uint v32 = M.Read32(row + ((uint)x * 4));
                     if (this.DibCompression == BI_BITFIELDS)
                     {
                         return UnpackBitfields(v32, this.MaskR, this.MaskG, this.MaskB);
@@ -110,14 +110,14 @@ public static partial class Gdi32
                     return (v32 & 0xFF000000u) == 0 ? (v32 | 0xFF000000u) : v32;
                 case 24:
                     {
-                        uint p = row + (uint)x * 3;
+                        uint p = row + ((uint)x * 3);
                         byte b = M.Read8(p), g = M.Read8(p + 1), r = M.Read8(p + 2);
                         return 0xFF000000u | ((uint)r << 16) | ((uint)g << 8) | b;
                     }
 
                 case 16:
                     {
-                        ushort v16 = M.Read16(row + (uint)x * 2);
+                        ushort v16 = M.Read16(row + ((uint)x * 2));
                         return this.DibCompression == BI_BITFIELDS
                             ? UnpackBitfields(v16, this.MaskR, this.MaskG, this.MaskB)
                             : UnpackBitfields(v16, 0x7C00, 0x03E0, 0x001F);
@@ -150,13 +150,13 @@ public static partial class Gdi32
             switch (this.BitsPerPixel)
             {
                 case 32:
-                    M.Write32(row + (uint)x * 4, this.DibCompression == BI_BITFIELDS
+                    M.Write32(row + ((uint)x * 4), this.DibCompression == BI_BITFIELDS
                         ? PackBitfields(bgra, this.MaskR, this.MaskG, this.MaskB)
                         : bgra);
                     break;
                 case 24:
                     {
-                        uint p = row + (uint)x * 3;
+                        uint p = row + ((uint)x * 3);
                         M.Write8(p, (byte)bgra);
                         M.Write8(p + 1, (byte)(bgra >> 8));
                         M.Write8(p + 2, (byte)(bgra >> 16));
@@ -168,7 +168,7 @@ public static partial class Gdi32
                         uint v = this.DibCompression == BI_BITFIELDS
                             ? PackBitfields(bgra, this.MaskR, this.MaskG, this.MaskB)
                             : PackBitfields(bgra, 0x7C00, 0x03E0, 0x001F);
-                        M.Write16(row + (uint)x * 2, (ushort)v);
+                        M.Write16(row + ((uint)x * 2), (ushort)v);
                         break;
                     }
 
@@ -216,7 +216,7 @@ public static partial class Gdi32
         {
             if (this.DibPalette == null || this.DibPalette.Length == 0)
             {
-                int lum = ((int)((bgra >> 16) & 0xFF) * 77 + (int)((bgra >> 8) & 0xFF) * 150 + (int)(bgra & 0xFF) * 29) >> 8;
+                int lum = (((int)((bgra >> 16) & 0xFF) * 77) + ((int)((bgra >> 8) & 0xFF) * 150) + ((int)(bgra & 0xFF) * 29)) >> 8;
                 return this.BitsPerPixel == 1 ? (lum >= 128 ? 1 : 0) : lum;
             }
 
@@ -226,7 +226,7 @@ public static partial class Gdi32
             {
                 uint c = this.DibPalette[i];
                 int dr = r - (int)((c >> 16) & 0xFF), dg = g - (int)((c >> 8) & 0xFF), db = b - (int)(c & 0xFF);
-                int d = dr * dr + dg * dg + db * db;
+                int d = (dr * dr) + (dg * dg) + (db * db);
                 if (d < bestDist)
                 {
                     bestDist = d;

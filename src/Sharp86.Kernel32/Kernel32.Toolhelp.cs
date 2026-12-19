@@ -123,7 +123,7 @@ public static partial class Kernel32
         if (wide)
         {
             M.WriteUtf16(me + 32, name);
-            M.WriteUtf16(me + 32 + 256 * cs, path);
+            M.WriteUtf16(me + 32 + (256 * cs), path);
         }
         else
         {

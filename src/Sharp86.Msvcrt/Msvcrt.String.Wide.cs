@@ -13,7 +13,7 @@ public static partial class Msvcrt
     [Export]
     public static uint wcscat(uint d, uint s)
     {
-        M.WriteUtf16(d + (uint)M.WcsLen(d) * 2, U(s));
+        M.WriteUtf16(d + ((uint)M.WcsLen(d) * 2), U(s));
         return d;
     }
 
@@ -104,7 +104,7 @@ public static partial class Msvcrt
             t = t[..(int)n];
         }
 
-        M.WriteUtf16(d + (uint)M.WcsLen(d) * 2, t);
+        M.WriteUtf16(d + ((uint)M.WcsLen(d) * 2), t);
         return d;
     }
 
@@ -124,8 +124,8 @@ public static partial class Msvcrt
         uint i = 0;
         for (; i < n; i++)
         {
-            ushort c = M.Read16(s + i * 2);
-            M.Write16(d + i * 2, c);
+            ushort c = M.Read16(s + (i * 2));
+            M.Write16(d + (i * 2), c);
             if (c == 0)
             {
                 break;
@@ -134,7 +134,7 @@ public static partial class Msvcrt
 
         for (; i < n; i++)
         {
-            M.Write16(d + i * 2, 0);
+            M.Write16(d + (i * 2), 0);
         }
 
         return d;
@@ -153,7 +153,7 @@ public static partial class Msvcrt
     public static uint wcsnlen(uint s, uint max)
     {
         uint n = 0;
-        while (n < max && M.Read16(s + n * 2) != 0)
+        while (n < max && M.Read16(s + (n * 2)) != 0)
         {
             n++;
         }
@@ -166,7 +166,7 @@ public static partial class Msvcrt
     {
         string t = U(s), st = U(set);
         int i = t.IndexOfAny(st.ToCharArray());
-        return i < 0 ? 0 : s + (uint)i * 2;
+        return i < 0 ? 0 : s + ((uint)i * 2);
     }
 
     [Export]
@@ -205,7 +205,7 @@ public static partial class Msvcrt
     public static uint wcsstr(uint h, uint n)
     {
         int i = U(h).IndexOf(U(n), StringComparison.Ordinal);
-        return i < 0 ? 0 : h + (uint)i * 2;
+        return i < 0 ? 0 : h + ((uint)i * 2);
     }
 
     [Export]
@@ -286,7 +286,7 @@ public static partial class Msvcrt
     {
         for (uint i = 0; i < n; i++)
         {
-            M.Write16(d + i * 2, (ushort)c);
+            M.Write16(d + (i * 2), (ushort)c);
         }
 
         return d;

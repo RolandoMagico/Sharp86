@@ -100,7 +100,7 @@ public static partial class Ddraw
             this.Memory = 0;
         }
 
-        public uint Address(int x, int y) => this.Memory + (uint)(y * this.Pitch + x * (this.Bpp / 8));
+        public uint Address(int x, int y) => this.Memory + (uint)((y * this.Pitch) + (x * (this.Bpp / 8)));
     }
 
     public sealed class Palette : ComObject

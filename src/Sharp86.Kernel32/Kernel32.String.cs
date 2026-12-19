@@ -168,7 +168,7 @@ public static partial class Kernel32
         string s = len < 0 ? A(src) + "\0" : Emulator.Ansi.GetString(M.ReadBytes(src, len));
         for (int i = 0; i < s.Length; i++)
         {
-            M.Write16(dst + (uint)i * 2, type == 1 ? CType1(s[i]) : (ushort)0);
+            M.Write16(dst + ((uint)i * 2), type == 1 ? CType1(s[i]) : (ushort)0);
         }
 
         return true;
@@ -186,7 +186,7 @@ public static partial class Kernel32
         string s = len < 0 ? M.ReadUtf16(src) + "\0" : M.ReadUtf16(src, len).PadRight(len, '\0');
         for (int i = 0; i < s.Length; i++)
         {
-            M.Write16(dst + (uint)i * 2, type == 1 ? CType1(s[i]) : (ushort)0);
+            M.Write16(dst + ((uint)i * 2), type == 1 ? CType1(s[i]) : (ushort)0);
         }
 
         return true;
@@ -237,7 +237,7 @@ public static partial class Kernel32
     [Export]
     public static uint lstrcatW(uint d, uint s)
     {
-        M.WriteUtf16(d + (uint)M.WcsLen(d) * 2, U(s));
+        M.WriteUtf16(d + ((uint)M.WcsLen(d) * 2), U(s));
         return d;
     }
 

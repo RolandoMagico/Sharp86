@@ -22,7 +22,7 @@ public static partial class Kernel32
         var hs = E.Heaps.Keys.ToList();
         for (int i = 0; i < Math.Min(n, hs.Count); i++)
         {
-            M.Write32(p + (uint)i * 4, hs[i]);
+            M.Write32(p + ((uint)i * 4), hs[i]);
         }
 
         return (uint)hs.Count;

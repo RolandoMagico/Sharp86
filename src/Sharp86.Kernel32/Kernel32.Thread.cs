@@ -238,7 +238,7 @@ public static partial class Kernel32
             if (!TlsUsed[i])
             {
                 TlsUsed[i] = true;
-                M.Write32(E.TebAddr + TlsSlots + i * 4, 0);
+                M.Write32(E.TebAddr + TlsSlots + (i * 4), 0);
                 return i;
             }
         }
@@ -266,7 +266,7 @@ public static partial class Kernel32
         }
 
         E.LastError = 0;
-        return M.Read32(E.TebAddr + TlsSlots + i * 4);
+        return M.Read32(E.TebAddr + TlsSlots + (i * 4));
     }
 
     [Export]
@@ -277,7 +277,7 @@ public static partial class Kernel32
             return FailB(ERROR_INVALID_PARAMETER);
         }
 
-        M.Write32(E.TebAddr + TlsSlots + i * 4, v);
+        M.Write32(E.TebAddr + TlsSlots + (i * 4), v);
         return true;
     }
 }

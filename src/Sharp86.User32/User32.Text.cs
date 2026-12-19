@@ -88,7 +88,7 @@ public static partial class User32
         {
             if ((format & DT_VCENTER) != 0)
             {
-                y = r.Top + (r.Height - ch) / 2;
+                y = r.Top + ((r.Height - ch) / 2);
             }
             else if ((format & DT_BOTTOM) != 0)
             {
@@ -101,7 +101,7 @@ public static partial class User32
         foreach (var line in lines)
         {
             int w = CharsWidth(line);
-            int x = (format & DT_CENTER) != 0 ? r.Left + (r.Width - w) / 2 : (format & DT_RIGHT) != 0 ? r.Right - w : r.Left;
+            int x = (format & DT_CENTER) != 0 ? r.Left + ((r.Width - w) / 2) : (format & DT_RIGHT) != 0 ? r.Right - w : r.Left;
             Gdi32.DrawExtTextOut(dc, x, y, 0, 0, line, 0);
             y += ch;
         }

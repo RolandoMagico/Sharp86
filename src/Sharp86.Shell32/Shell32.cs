@@ -110,7 +110,7 @@ public static partial class Shell32
         uint arr = E.ProcessHeap.Alloc((uint)(args.Count + 1) * 4, true);
         for (int i = 0; i < args.Count; i++)
         {
-            M.Write32(arr + (uint)i * 4, E.AllocUtf16(args[i]));
+            M.Write32(arr + ((uint)i * 4), E.AllocUtf16(args[i]));
         }
 
         M.Write32(pArgc, (uint)args.Count);

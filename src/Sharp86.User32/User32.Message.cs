@@ -106,7 +106,7 @@ public static partial class User32
 
             case WM_GETTEXT when lp != 0 && wp > 0:
                 {
-                    uint tmp = E.ProcessHeap.Alloc(wp * 2 + 2, true);
+                    uint tmp = E.ProcessHeap.Alloc((wp * 2) + 2, true);
                     try
                     {
                         uint n = CallProc(proc, w, w.Handle, msg, wp, tmp, w.Wide);

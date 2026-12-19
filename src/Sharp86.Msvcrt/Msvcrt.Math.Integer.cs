@@ -34,7 +34,7 @@ public static partial class Msvcrt
     [Export]
     public static int rand()
     {
-        RandState = RandState * 214013 + 2531011;
+        RandState = (RandState * 214013) + 2531011;
         return (int)((RandState >> 16) & 0x7FFF);
     }
 

@@ -83,8 +83,8 @@ public static partial class User32
 
         if (x == CW_USEDEFAULT)
         {
-            x = child ? 0 : 100 + 26 * (ui.TopLevel.Count % 8);
-            y = child ? 0 : 100 + 26 * (ui.TopLevel.Count % 8);
+            x = child ? 0 : 100 + (26 * (ui.TopLevel.Count % 8));
+            y = child ? 0 : 100 + (26 * (ui.TopLevel.Count % 8));
         }
 
         if (width == CW_USEDEFAULT)
@@ -142,7 +142,7 @@ public static partial class User32
         uint[] fields = [param, hInstance, hMenu, hParent, (uint)w.Height, (uint)w.Width, (uint)y, (uint)x, style, nameCopy, classCopy, exStyle];
         for (int i = 0; i < fields.Length; i++)
         {
-            M.Write32(cs + (uint)i * 4, fields[i]);
+            M.Write32(cs + ((uint)i * 4), fields[i]);
         }
 
         try

@@ -147,7 +147,7 @@ public sealed unsafe class Memory : IDisposable
 
         // Commit whole host pages (16 KB on Apple silicon); pages that were never unmapped are zero.
         ulong hFirst = (first << 12) & ~((ulong)this.hostPage - 1);
-        ulong hEnd = Math.Min(Size, ((last + 1) << 12) + this.hostPage - 1 & ~((ulong)this.hostPage - 1));
+        ulong hEnd = Math.Min(Size, (((last + 1) << 12) + this.hostPage - 1) & ~((ulong)this.hostPage - 1));
         HostVm.Commit(this.@base + hFirst, hEnd - hFirst);
         for (ulong p = first; p <= last; p++)
         {
@@ -219,7 +219,7 @@ public sealed unsafe class Memory : IDisposable
             return *(ushort*)(this.@base + a);
         }
 
-        return (ushort)(this.Read8(a) | this.Read8(a + 1) << 8);
+        return (ushort)(this.Read8(a) | (this.Read8(a + 1) << 8));
     }
 
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
@@ -233,9 +233,9 @@ public sealed unsafe class Memory : IDisposable
         return this.Read32Slow(a);
     }
 
-    private uint Read32Slow(uint a) => this.Read16(a) | (uint)this.Read16(a + 2) << 16;
+    private uint Read32Slow(uint a) => this.Read16(a) | ((uint)this.Read16(a + 2) << 16);
 
-    public ulong Read64(uint a) => this.Read32(a) | (ulong)this.Read32(a + 4) << 32;
+    public ulong Read64(uint a) => this.Read32(a) | ((ulong)this.Read32(a + 4) << 32);
 
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public void Write8(uint a, byte v)

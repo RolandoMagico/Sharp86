@@ -90,17 +90,17 @@ public static partial class Gdi32
             double wx = lx, wy = ly;
             if (this.S.GraphicsMode == GM_ADVANCED)
             {
-                double nx = wx * this.S.M11 + wy * this.S.M21 + this.S.Dx;
-                double ny = wx * this.S.M12 + wy * this.S.M22 + this.S.Dy;
+                double nx = (wx * this.S.M11) + (wy * this.S.M21) + this.S.Dx;
+                double ny = (wx * this.S.M12) + (wy * this.S.M22) + this.S.Dy;
                 wx = nx;
                 wy = ny;
             }
 
             int dx = this.S.WinExtX != 0
-                ? (int)Math.Round((wx - this.S.WinOrgX) * this.S.VpExtX / this.S.WinExtX + this.S.VpOrgX)
+                ? (int)Math.Round(((wx - this.S.WinOrgX) * this.S.VpExtX / this.S.WinExtX) + this.S.VpOrgX)
                 : (int)Math.Round(wx - this.S.WinOrgX + this.S.VpOrgX);
             int dy = this.S.WinExtY != 0
-                ? (int)Math.Round((wy - this.S.WinOrgY) * this.S.VpExtY / this.S.WinExtY + this.S.VpOrgY)
+                ? (int)Math.Round(((wy - this.S.WinOrgY) * this.S.VpExtY / this.S.WinExtY) + this.S.VpOrgY)
                 : (int)Math.Round(wy - this.S.WinOrgY + this.S.VpOrgY);
             if ((this.S.Layout & 1) != 0) // LAYOUT_RTL
             {
@@ -117,16 +117,16 @@ public static partial class Gdi32
                 dx = this.Surface.Width - 1 - dx;
             }
 
-            double wx = this.S.VpExtX != 0 ? (double)(dx - this.S.VpOrgX) * this.S.WinExtX / this.S.VpExtX + this.S.WinOrgX : dx;
-            double wy = this.S.VpExtY != 0 ? (double)(dy - this.S.VpOrgY) * this.S.WinExtY / this.S.VpExtY + this.S.WinOrgY : dy;
+            double wx = this.S.VpExtX != 0 ? ((double)(dx - this.S.VpOrgX) * this.S.WinExtX / this.S.VpExtX) + this.S.WinOrgX : dx;
+            double wy = this.S.VpExtY != 0 ? ((double)(dy - this.S.VpOrgY) * this.S.WinExtY / this.S.VpExtY) + this.S.WinOrgY : dy;
             if (this.S.GraphicsMode == GM_ADVANCED)
             {
-                double det = (double)this.S.M11 * this.S.M22 - (double)this.S.M12 * this.S.M21;
+                double det = ((double)this.S.M11 * this.S.M22) - ((double)this.S.M12 * this.S.M21);
                 if (Math.Abs(det) > 1e-9)
                 {
                     double tx = wx - this.S.Dx, ty = wy - this.S.Dy;
-                    double lx = (tx * this.S.M22 - ty * this.S.M21) / det;
-                    double ly = (ty * this.S.M11 - tx * this.S.M12) / det;
+                    double lx = ((tx * this.S.M22) - (ty * this.S.M21)) / det;
+                    double ly = ((ty * this.S.M11) - (tx * this.S.M12)) / det;
                     return new((int)Math.Round(lx), (int)Math.Round(ly));
                 }
             }

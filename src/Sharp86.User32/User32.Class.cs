@@ -145,7 +145,7 @@ public static partial class User32
         uint[] f = [c.Style, c.WndProc, (uint)c.ClsExtra, (uint)c.WndExtra, c.Instance, c.Icon, c.Cursor, c.Background, c.MenuName, className];
         for (int i = 0; i < f.Length; i++)
         {
-            M.Write32(p + (uint)i * 4, f[i]);
+            M.Write32(p + ((uint)i * 4), f[i]);
         }
 
         if (ex)

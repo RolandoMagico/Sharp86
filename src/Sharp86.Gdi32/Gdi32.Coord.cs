@@ -18,12 +18,12 @@ public static partial class Gdi32
         float a11 = F(p1, 0), a12 = F(p1, 4), a21 = F(p1, 8), a22 = F(p1, 12), adx = F(p1, 16), ady = F(p1, 20);
         float b11 = F(p2, 0), b12 = F(p2, 4), b21 = F(p2, 8), b22 = F(p2, 12), bdx = F(p2, 16), bdy = F(p2, 20);
         void Wf(uint off, float v) => M.Write32(pOut + off, BitConverter.SingleToUInt32Bits(v));
-        Wf(0, a11 * b11 + a12 * b21);
-        Wf(4, a11 * b12 + a12 * b22);
-        Wf(8, a21 * b11 + a22 * b21);
-        Wf(12, a21 * b12 + a22 * b22);
-        Wf(16, adx * b11 + ady * b21 + bdx);
-        Wf(20, adx * b12 + ady * b22 + bdy);
+        Wf(0, (a11 * b11) + (a12 * b21));
+        Wf(4, (a11 * b12) + (a12 * b22));
+        Wf(8, (a21 * b11) + (a22 * b21));
+        Wf(12, (a21 * b12) + (a22 * b22));
+        Wf(16, (adx * b11) + (ady * b21) + bdx);
+        Wf(20, (adx * b12) + (ady * b22) + bdy);
         return true;
     }
 
@@ -38,7 +38,7 @@ public static partial class Gdi32
 
         for (int i = 0; i < count; i++)
         {
-            uint addr = pPts + (uint)i * 8;
+            uint addr = pPts + ((uint)i * 8);
             var p = ReadPoint(addr);
             var lp = dc.DpToLp(p.X, p.Y);
             WritePoint(addr, lp.X, lp.Y);
@@ -135,7 +135,7 @@ public static partial class Gdi32
 
         for (int i = 0; i < count; i++)
         {
-            uint addr = pPts + (uint)i * 8;
+            uint addr = pPts + ((uint)i * 8);
             var p = ReadPoint(addr);
             var dp = dc.LpToDp(p.X, p.Y);
             WritePoint(addr, dp.X, dp.Y);
@@ -173,12 +173,12 @@ public static partial class Gdi32
         float a11 = F(0), a12 = F(4), a21 = F(8), a22 = F(12), adx = F(16), ady = F(20);
         if (mode == MWT_LEFTMULTIPLY)
         {
-            float n11 = a11 * dc.S.M11 + a12 * dc.S.M21;
-            float n12 = a11 * dc.S.M12 + a12 * dc.S.M22;
-            float n21 = a21 * dc.S.M11 + a22 * dc.S.M21;
-            float n22 = a21 * dc.S.M12 + a22 * dc.S.M22;
-            float ndx = adx * dc.S.M11 + ady * dc.S.M21 + dc.S.Dx;
-            float ndy = adx * dc.S.M12 + ady * dc.S.M22 + dc.S.Dy;
+            float n11 = (a11 * dc.S.M11) + (a12 * dc.S.M21);
+            float n12 = (a11 * dc.S.M12) + (a12 * dc.S.M22);
+            float n21 = (a21 * dc.S.M11) + (a22 * dc.S.M21);
+            float n22 = (a21 * dc.S.M12) + (a22 * dc.S.M22);
+            float ndx = (adx * dc.S.M11) + (ady * dc.S.M21) + dc.S.Dx;
+            float ndy = (adx * dc.S.M12) + (ady * dc.S.M22) + dc.S.Dy;
             dc.S.M11 = n11;
             dc.S.M12 = n12;
             dc.S.M21 = n21;
@@ -190,12 +190,12 @@ public static partial class Gdi32
 
         if (mode == MWT_RIGHTMULTIPLY)
         {
-            float n11 = dc.S.M11 * a11 + dc.S.M12 * a21;
-            float n12 = dc.S.M11 * a12 + dc.S.M12 * a22;
-            float n21 = dc.S.M21 * a11 + dc.S.M22 * a21;
-            float n22 = dc.S.M21 * a12 + dc.S.M22 * a22;
-            float ndx = dc.S.Dx * a11 + dc.S.Dy * a21 + adx;
-            float ndy = dc.S.Dx * a12 + dc.S.Dy * a22 + ady;
+            float n11 = (dc.S.M11 * a11) + (dc.S.M12 * a21);
+            float n12 = (dc.S.M11 * a12) + (dc.S.M12 * a22);
+            float n21 = (dc.S.M21 * a11) + (dc.S.M22 * a21);
+            float n22 = (dc.S.M21 * a12) + (dc.S.M22 * a22);
+            float ndx = (dc.S.Dx * a11) + (dc.S.Dy * a21) + adx;
+            float ndy = (dc.S.Dx * a12) + (dc.S.Dy * a22) + ady;
             dc.S.M11 = n11;
             dc.S.M12 = n12;
             dc.S.M21 = n21;
@@ -425,7 +425,7 @@ public static partial class Gdi32
 
         float F(uint off) => BitConverter.UInt32BitsToSingle(M.Read32(pXform + off));
         float m11 = F(0), m12 = F(4), m21 = F(8), m22 = F(12), dx = F(16), dy = F(20);
-        if (Math.Abs(m11 * m22 - m12 * m21) < 1e-12f)
+        if (Math.Abs((m11 * m22) - (m12 * m21)) < 1e-12f)
         {
             return false;
         }

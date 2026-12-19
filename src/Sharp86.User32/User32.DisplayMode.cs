@@ -222,8 +222,8 @@ public static partial class User32
         // DISPLAY_DEVICE: cb, DeviceName[32], DeviceString[128], StateFlags, DeviceID[128], DeviceKey[128]
         uint cs = false ? 2u : 1u;
         WriteText(dd + 4, @"\\.\DISPLAY1", 32, false);
-        WriteText(dd + 4 + 32 * cs, "Sharp86 Display", 128, false);
-        M.Write32(dd + 4 + 160 * cs, 0x5); // ATTACHED_TO_DESKTOP | PRIMARY_DEVICE
+        WriteText(dd + 4 + (32 * cs), "Sharp86 Display", 128, false);
+        M.Write32(dd + 4 + (160 * cs), 0x5); // ATTACHED_TO_DESKTOP | PRIMARY_DEVICE
         return true;
     }
 
@@ -239,8 +239,8 @@ public static partial class User32
         // DISPLAY_DEVICE: cb, DeviceName[32], DeviceString[128], StateFlags, DeviceID[128], DeviceKey[128]
         uint cs = true ? 2u : 1u;
         WriteText(dd + 4, @"\\.\DISPLAY1", 32, true);
-        WriteText(dd + 4 + 32 * cs, "Sharp86 Display", 128, true);
-        M.Write32(dd + 4 + 160 * cs, 0x5); // ATTACHED_TO_DESKTOP | PRIMARY_DEVICE
+        WriteText(dd + 4 + (32 * cs), "Sharp86 Display", 128, true);
+        M.Write32(dd + 4 + (160 * cs), 0x5); // ATTACHED_TO_DESKTOP | PRIMARY_DEVICE
         return true;
     }
 

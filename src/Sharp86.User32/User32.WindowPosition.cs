@@ -108,7 +108,7 @@ public static partial class User32
         uint[] f = [w.Handle, after, (uint)x, (uint)y, (uint)cx, (uint)cy, flags];
         for (int i = 0; i < f.Length; i++)
         {
-            M.Write32(wp + (uint)i * 4, f[i]);
+            M.Write32(wp + ((uint)i * 4), f[i]);
         }
 
         try
@@ -302,8 +302,8 @@ public static partial class User32
         int dx = fx - tx, dy = fy - ty;
         for (uint i = 0; i < count * 2; i += 2)
         {
-            M.Write32(pts + i * 4, (uint)((int)M.Read32(pts + i * 4) + dx));
-            M.Write32(pts + i * 4 + 4, (uint)((int)M.Read32(pts + i * 4 + 4) + dy));
+            M.Write32(pts + (i * 4), (uint)((int)M.Read32(pts + (i * 4)) + dx));
+            M.Write32(pts + (i * 4) + 4, (uint)((int)M.Read32(pts + (i * 4) + 4) + dy));
         }
 
         E.LastError = 0;

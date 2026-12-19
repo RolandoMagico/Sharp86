@@ -195,7 +195,7 @@ public static partial class Gdi32
                         continue;
                     }
 
-                    double ix = a.X + (double)(y - a.Y) * (b.X - a.X) / (b.Y - a.Y);
+                    double ix = a.X + ((double)(y - a.Y) * (b.X - a.X) / (b.Y - a.Y));
                     edges.Add(((int)Math.Round(ix), dir));
                 }
             }
@@ -254,7 +254,7 @@ public static partial class Gdi32
         for (int i = 0; i < n; i++)
         {
             double a = i * 2.0 * Math.PI / n;
-            pts[i] = new((int)Math.Round(cx + rx * Math.Cos(a)), (int)Math.Round(cy + ry * Math.Sin(a)));
+            pts[i] = new((int)Math.Round(cx + (rx * Math.Cos(a))), (int)Math.Round(cy + (ry * Math.Sin(a))));
         }
 
         return pts;
@@ -280,8 +280,8 @@ public static partial class Gdi32
         {
             for (int i = 0; i <= 8; i++)
             {
-                double a = (startDeg + (endDeg - startDeg) * i / 8.0) * Math.PI / 180.0;
-                pts.Add(new((int)Math.Round(cx + rx * Math.Cos(a)), (int)Math.Round(cy + ry * Math.Sin(a))));
+                double a = (startDeg + ((endDeg - startDeg) * i / 8.0)) * Math.PI / 180.0;
+                pts.Add(new((int)Math.Round(cx + (rx * Math.Cos(a))), (int)Math.Round(cy + (ry * Math.Sin(a)))));
             }
         }
 
@@ -316,8 +316,8 @@ public static partial class Gdi32
         var pts = new GdiPoint[steps + 1];
         for (int i = 0; i <= steps; i++)
         {
-            double a = ccw ? (aStart - span * i / steps) : (aStart + span * i / steps);
-            pts[i] = new((int)Math.Round(cx + rx * Math.Cos(a)), (int)Math.Round(cy + ry * Math.Sin(a)));
+            double a = ccw ? (aStart - (span * i / steps)) : (aStart + (span * i / steps));
+            pts[i] = new((int)Math.Round(cx + (rx * Math.Cos(a))), (int)Math.Round(cy + (ry * Math.Sin(a))));
         }
 
         return pts;

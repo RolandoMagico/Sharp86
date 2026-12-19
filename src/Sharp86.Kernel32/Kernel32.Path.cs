@@ -41,7 +41,7 @@ public static partial class Kernel32
                     uint r = wide ? OutW(full, buf, size) : OutA(full, buf, size);
                     if (filePart != 0 && r < size)
                     {
-                        M.Write32(filePart, buf + (uint)(full.LastIndexOf('\\') + 1) * (wide ? 2u : 1u));
+                        M.Write32(filePart, buf + ((uint)(full.LastIndexOf('\\') + 1) * (wide ? 2u : 1u)));
                     }
 
                     return r;
@@ -138,7 +138,7 @@ public static partial class Kernel32
         if (filePart != 0 && r < size)
         {
             int idx = full.LastIndexOf('\\');
-            M.Write32(filePart, idx >= 0 && idx < full.Length - 1 ? buf + (uint)(idx + 1) * 2 : 0);
+            M.Write32(filePart, idx >= 0 && idx < full.Length - 1 ? buf + ((uint)(idx + 1) * 2) : 0);
         }
 
         return r;

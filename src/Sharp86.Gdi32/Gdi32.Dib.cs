@@ -120,7 +120,7 @@ public static partial class Gdi32
         uint copied = 0;
         for (uint i = 0; i < entries && start + i < (uint)pal.Length; i++)
         {
-            M.Write32(pColors + i * 4, pal[start + i] & 0x00FFFFFFu);
+            M.Write32(pColors + (i * 4), pal[start + i] & 0x00FFFFFFu);
             copied++;
         }
 
@@ -177,13 +177,13 @@ public static partial class Gdi32
                         : (uint)(i * 0x010101u * (255 / Math.Max(1, nColors - 1)));
                 if (info.IsCore)
                 {
-                    M.Write8(palPtr + (uint)i * 3, (byte)c);
-                    M.Write8(palPtr + (uint)i * 3 + 1, (byte)(c >> 8));
-                    M.Write8(palPtr + (uint)i * 3 + 2, (byte)(c >> 16));
+                    M.Write8(palPtr + ((uint)i * 3), (byte)c);
+                    M.Write8(palPtr + ((uint)i * 3) + 1, (byte)(c >> 8));
+                    M.Write8(palPtr + ((uint)i * 3) + 2, (byte)(c >> 16));
                 }
                 else
                 {
-                    M.Write32(palPtr + (uint)i * 4, c);
+                    M.Write32(palPtr + ((uint)i * 4), c);
                 }
             }
         }
@@ -202,20 +202,20 @@ public static partial class Gdi32
                 switch (info.BitCount)
                 {
                     case 32:
-                        M.Write32(dstRow + (uint)x * 4, info.Compression == BI_BITFIELDS
+                        M.Write32(dstRow + ((uint)x * 4), info.Compression == BI_BITFIELDS
                             ? PackBitfields(c, info.MaskR, info.MaskG, info.MaskB) : c);
                         break;
                     case 24:
-                        M.Write8(dstRow + (uint)x * 3, (byte)c);
-                        M.Write8(dstRow + (uint)x * 3 + 1, (byte)(c >> 8));
-                        M.Write8(dstRow + (uint)x * 3 + 2, (byte)(c >> 16));
+                        M.Write8(dstRow + ((uint)x * 3), (byte)c);
+                        M.Write8(dstRow + ((uint)x * 3) + 1, (byte)(c >> 8));
+                        M.Write8(dstRow + ((uint)x * 3) + 2, (byte)(c >> 16));
                         break;
                     case 16:
-                        M.Write16(dstRow + (uint)x * 2, (ushort)PackBitfields(c, info.MaskR, info.MaskG, info.MaskB));
+                        M.Write16(dstRow + ((uint)x * 2), (ushort)PackBitfields(c, info.MaskR, info.MaskG, info.MaskB));
                         break;
                     case 8:
                         {
-                            byte lum = (byte)(((c >> 16 & 0xFF) * 77 + (c >> 8 & 0xFF) * 150 + (c & 0xFF) * 29) >> 8);
+                            byte lum = (byte)(((((c >> 16) & 0xFF) * 77) + (((c >> 8) & 0xFF) * 150) + ((c & 0xFF) * 29)) >> 8);
                             M.Write8(dstRow + (uint)x, lum);
                             break;
                         }
@@ -252,7 +252,7 @@ public static partial class Gdi32
         uint updated = 0;
         for (uint i = 0; i < entries && start + i < (uint)dc.Surface.DibPalette.Length; i++)
         {
-            dc.Surface.DibPalette[start + i] = 0xFF000000u | (M.Read32(pColors + i * 4) & 0x00FFFFFFu);
+            dc.Surface.DibPalette[start + i] = 0xFF000000u | (M.Read32(pColors + (i * 4)) & 0x00FFFFFFu);
             updated++;
         }
 
@@ -284,7 +284,7 @@ public static partial class Gdi32
             {
                 for (int x = 0; x < w; x++)
                 {
-                    bmp.SetPixelBgra(x, y, pixels[y * info.Width + x]);
+                    bmp.SetPixelBgra(x, y, pixels[(y * info.Width) + x]);
                 }
 
                 copied++;
@@ -320,7 +320,7 @@ public static partial class Gdi32
                 int dx = dp.X + px, dy = dp.Y + py;
                 if (IsPointVisible(dc, dx, dy))
                 {
-                    dc.Surface.SetPixelBgra(dx, dy, pixels[(ySrc + py) * info.Width + (xSrc + px)]);
+                    dc.Surface.SetPixelBgra(dx, dy, pixels[((ySrc + py) * info.Width) + (xSrc + px)]);
                 }
             }
         }

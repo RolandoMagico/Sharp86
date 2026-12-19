@@ -83,7 +83,7 @@ public static partial class Ddraw
         int count = (flags & DDPCAPS_4BIT) != 0 ? 16 : (flags & 0x2) != 0 ? 4 : (flags & 0x800) != 0 ? 2 : 256;
         for (int i = 0; i < count && entries != 0; i++)
         {
-            p.Entries[i] = M.Read32(entries + (uint)i * 4);
+            p.Entries[i] = M.Read32(entries + ((uint)i * 4));
         }
 
         M.Write32(ppPalette, E.Com.Expose(p, "IDirectDrawPalette"));
@@ -329,7 +329,7 @@ public static partial class Ddraw
     {
         if (pLine != 0)
         {
-            M.Write32(pLine, (uint)(Environment.TickCount64 % 17 * User32.ScreenHeight / 17));
+            M.Write32(pLine, (uint)((Environment.TickCount64 % 17) * User32.ScreenHeight / 17));
         }
 
         return DD_OK;

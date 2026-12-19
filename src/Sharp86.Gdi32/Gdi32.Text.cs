@@ -17,7 +17,7 @@ public static partial class Gdi32
         // POLYTEXTA/W is 40 bytes on 32-bit x86
         for (int i = 0; i < nstrings; i++)
         {
-            uint p = ppt + (uint)i * 40;
+            uint p = ppt + ((uint)i * 40);
             int x = (int)M.Read32(p + 0);
             int y = (int)M.Read32(p + 4);
             uint n = M.Read32(p + 8);
@@ -47,7 +47,7 @@ public static partial class Gdi32
             var chars = new char[count];
             for (int i = 0; i < count; i++)
             {
-                chars[i] = (char)M.Read16(ptr + (uint)i * 2);
+                chars[i] = (char)M.Read16(ptr + ((uint)i * 2));
             }
 
             return new string(chars);
@@ -71,7 +71,7 @@ public static partial class Gdi32
         var widths = new int[text.Length];
         for (int i = 0; i < text.Length; i++)
         {
-            widths[i] = pDx != 0 ? (int)M.Read32(pDx + (uint)i * 4) : (chW + dc.S.TextCharExtra);
+            widths[i] = pDx != 0 ? (int)M.Read32(pDx + ((uint)i * 4)) : (chW + dc.S.TextCharExtra);
             totalW += widths[i];
         }
 
@@ -193,7 +193,7 @@ public static partial class Gdi32
 
             if (dc.S.Font.StrikeOut != 0)
             {
-                int sy = drawY + chH / 2;
+                int sy = drawY + (chH / 2);
                 for (int px = 0; px < adv; px++)
                 {
                     if ((clipRect == null || clipRect.Value.Contains(curX + px, sy)) && IsPointVisible(dc, curX + px, sy))

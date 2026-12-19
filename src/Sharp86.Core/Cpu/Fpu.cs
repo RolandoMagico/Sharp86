@@ -297,12 +297,12 @@ public sealed partial class X86Cpu
         this.Mem.Write32(a + 28, 0xFFFF);
         for (int i = 0; i < 8; i++)
         {
-            this.WriteExtended(a + 32 + (uint)i * 16, this.ST(i));
+            this.WriteExtended(a + 32 + ((uint)i * 16), this.ST(i));
         }
 
         for (int i = 0; i < 8; i++)
         {
-            this.Mem.Write(a + 160 + (uint)i * 16, this.Xmm(i));
+            this.Mem.Write(a + 160 + ((uint)i * 16), this.Xmm(i));
         }
     }
 
@@ -316,7 +316,7 @@ public sealed partial class X86Cpu
         this.Mxcsr = this.Mem.Read32(a + 24);
         for (int i = 0; i < 8; i++)
         {
-            this.ST(i) = this.ReadExtended(a + 32 + (uint)i * 16);
+            this.ST(i) = this.ReadExtended(a + 32 + ((uint)i * 16));
         }
 
         for (int i = 0; i < 8; i++)
@@ -326,7 +326,7 @@ public sealed partial class X86Cpu
 
         for (int i = 0; i < 8; i++)
         {
-            this.Mem.Read(a + 160 + (uint)i * 16, this.Xmm(i));
+            this.Mem.Read(a + 160 + ((uint)i * 16), this.Xmm(i));
         }
     }
 
@@ -381,7 +381,7 @@ public sealed partial class X86Cpu
                                 this.FLoadEnv(a);
                                 for (int k = 0; k < 8; k++)
                                 {
-                                    this.ST(k) = this.ReadExtended(a + 28 + (uint)k * 10);
+                                    this.ST(k) = this.ReadExtended(a + 28 + ((uint)k * 10));
                                 }
 
                                 return;
@@ -392,7 +392,7 @@ public sealed partial class X86Cpu
                                 this.FStoreEnv(a);
                                 for (int k = 0; k < 8; k++)
                                 {
-                                    this.WriteExtended(a + 28 + (uint)k * 10, this.ST(k));
+                                    this.WriteExtended(a + 28 + ((uint)k * 10), this.ST(k));
                                 }
 
                                 this.FInit();
@@ -542,7 +542,7 @@ public sealed partial class X86Cpu
                         {
                             double a = this.ST(0), b = this.ST(1);
                             double q = Math.Truncate(a / b);
-                            this.ST(0) = (reg << 3 | i) == 0x35 ? Math.IEEERemainder(a, b) : a % b;
+                            this.ST(0) = ((reg << 3) | i) == 0x35 ? Math.IEEERemainder(a, b) : a % b;
                             long qi = double.IsFinite(q) ? (long)Math.Abs(q) : 0;
                             this.SetCC((qi & 4) != 0, (qi & 1) != 0, false, (qi & 2) != 0);
                             return;

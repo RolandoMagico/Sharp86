@@ -102,7 +102,7 @@ public static partial class Ntdll
     [Export]
     public static uint RtlRandom(uint seed)
     {
-        uint s = M.Read32(seed) * 1103515245 + 12345;
+        uint s = (M.Read32(seed) * 1103515245) + 12345;
         M.Write32(seed, s);
         return s & 0x7FFFFFFF;
     }

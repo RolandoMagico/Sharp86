@@ -65,9 +65,9 @@ public sealed class ApiCall(Emulator emu, uint argBase, uint returnAddress, stri
     /// <summary>The handler has set EIP/ESP itself (e.g. longjmp) – no normal return.</summary>
     public bool ControlTransferred { get; set; }
 
-    public uint Arg(int slot) => this.Mem.Read32(this.ArgBase + (uint)slot * 4);
+    public uint Arg(int slot) => this.Mem.Read32(this.ArgBase + ((uint)slot * 4));
 
-    public VaList Args(int fromSlot) => new(this.Mem, this.ArgBase + (uint)fromSlot * 4);
+    public VaList Args(int fromSlot) => new(this.Mem, this.ArgBase + ((uint)fromSlot * 4));
 }
 
 /// <summary>va_list on x86: simply a pointer into the stack.</summary>
@@ -318,7 +318,7 @@ public sealed class ApiRegistry
 
     private ApiEntry NewThunk(string dll, string name)
     {
-        var e = new ApiEntry { Dll = dll, Name = name, Address = ThunkBase + (uint)this.thunks.Count * ThunkStride };
+        var e = new ApiEntry { Dll = dll, Name = name, Address = ThunkBase + ((uint)this.thunks.Count * ThunkStride) };
         this.thunks.Add(e);
         return e;
     }

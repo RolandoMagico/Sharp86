@@ -27,8 +27,8 @@ public static partial class Gdi32
 
         if (b.Style == BS_PATTERN && b.Pattern != null && b.Pattern.Width > 0 && b.Pattern.Height > 0)
         {
-            int px = ((x - dc.S.BrushOrgX) % b.Pattern.Width + b.Pattern.Width) % b.Pattern.Width;
-            int py = ((y - dc.S.BrushOrgY) % b.Pattern.Height + b.Pattern.Height) % b.Pattern.Height;
+            int px = (((x - dc.S.BrushOrgX) % b.Pattern.Width) + b.Pattern.Width) % b.Pattern.Width;
+            int py = (((y - dc.S.BrushOrgY) % b.Pattern.Height) + b.Pattern.Height) % b.Pattern.Height;
             bgra = b.Pattern.GetPixelBgra(px, py);
             if (b.Pattern.BitsPerPixel == 1)
             {
@@ -107,7 +107,7 @@ public static partial class Gdi32
         {
             for (int x = 0; x < bmp.Width; x++)
             {
-                px[y * bmp.Width + x] = bmp.GetPixelBgra(x, y);
+                px[(y * bmp.Width) + x] = bmp.GetPixelBgra(x, y);
             }
         }
 

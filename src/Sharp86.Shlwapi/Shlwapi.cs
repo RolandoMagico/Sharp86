@@ -19,7 +19,7 @@ public static partial class Shlwapi
         }
         else
         {
-            double q = l < 0.5 ? l * (1 + s) : l + s - l * s, p = 2 * l - q;
+            double q = l < 0.5 ? l * (1 + s) : l + s - (l * s), p = (2 * l) - q;
             double Hue(double t)
             {
                 if (t < 0)
@@ -32,12 +32,12 @@ public static partial class Shlwapi
                     t -= 1;
                 }
 
-                return t < 1 / 6.0 ? p + (q - p) * 6 * t : t < 0.5 ? q : t < 2 / 3.0 ? p + (q - p) * (2 / 3.0 - t) * 6 : p;
+                return t < 1 / 6.0 ? p + ((q - p) * 6 * t) : t < 0.5 ? q : t < 2 / 3.0 ? p + ((q - p) * ((2 / 3.0) - t) * 6) : p;
             }
 
-            r = Hue(h + 1 / 3.0);
+            r = Hue(h + (1 / 3.0));
             g = Hue(h);
-            b = Hue(h - 1 / 3.0);
+            b = Hue(h - (1 / 3.0));
         }
 
         uint C(double v) => (uint)Math.Clamp((int)Math.Round(v * 255), 0, 255);
@@ -51,13 +51,13 @@ public static partial class Shlwapi
         // HLS in the Windows range 0..240
         int r = (int)(rgb & 0xFF), g = (int)((rgb >> 8) & 0xFF), b = (int)((rgb >> 16) & 0xFF);
         int max = Math.Max(r, Math.Max(g, b)), min = Math.Min(r, Math.Min(g, b));
-        int l = ((max + min) * 240 + 255) / 510;
+        int l = (((max + min) * 240) + 255) / 510;
         int h = 0, s = 0;
         if (max != min)
         {
             int sum = max + min, diff = max - min;
-            s = l <= 120 ? (diff * 240 + sum / 2) / sum : (diff * 240 + (510 - sum) / 2) / (510 - sum);
-            double hue = r == max ? (double)(g - b) / diff : g == max ? 2 + (double)(b - r) / diff : 4 + (double)(r - g) / diff;
+            s = l <= 120 ? ((diff * 240) + (sum / 2)) / sum : ((diff * 240) + ((510 - sum) / 2)) / (510 - sum);
+            double hue = r == max ? (double)(g - b) / diff : g == max ? 2 + ((double)(b - r) / diff) : 4 + ((double)(r - g) / diff);
             h = (int)Math.Round(hue * 40);
             if (h < 0)
             {
@@ -97,7 +97,7 @@ public static partial class Shlwapi
     public static uint StrChrW(uint s, uint c)
     {
         int i = U(s).IndexOf((char)c);
-        return i < 0 ? 0 : s + (uint)i * 2;
+        return i < 0 ? 0 : s + ((uint)i * 2);
     }
 
     [Export]
@@ -122,7 +122,7 @@ public static partial class Shlwapi
     public static uint StrRChrW(uint s, uint end, uint c)
     {
         int i = U(s).LastIndexOf((char)c);
-        return i < 0 ? 0 : s + (uint)i * 2;
+        return i < 0 ? 0 : s + ((uint)i * 2);
     }
 
     [Export]
@@ -143,14 +143,14 @@ public static partial class Shlwapi
     public static uint StrStrIW(uint h, uint n)
     {
         int i = U(h).IndexOf(U(n), StringComparison.OrdinalIgnoreCase);
-        return i < 0 ? 0 : h + (uint)i * 2;
+        return i < 0 ? 0 : h + ((uint)i * 2);
     }
 
     [Export]
     public static uint StrStrW(uint h, uint n)
     {
         int i = U(h).IndexOf(U(n), StringComparison.Ordinal);
-        return i < 0 ? 0 : h + (uint)i * 2;
+        return i < 0 ? 0 : h + ((uint)i * 2);
     }
 
     [Export]

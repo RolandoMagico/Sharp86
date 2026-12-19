@@ -67,7 +67,7 @@ public static partial class Opengl32
     {
         for (int i = 0; i < n; i++)
         {
-            M.Write32(textures + (uint)i * 4, (uint)(i + 1));
+            M.Write32(textures + ((uint)i * 4), (uint)(i + 1));
         }
 
         ;

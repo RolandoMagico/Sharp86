@@ -269,7 +269,7 @@ public static partial class Gdi32
             return 0;
         }
 
-        uint need = 32 + (uint)rgn.Rects.Count * 16;
+        uint need = 32 + ((uint)rgn.Rects.Count * 16);
         if (pRgnData == 0)
         {
             return need;
@@ -287,7 +287,7 @@ public static partial class Gdi32
         WriteRect(pRgnData + 16, rgn.Bounds);
         for (int i = 0; i < rgn.Rects.Count; i++)
         {
-            WriteRect(pRgnData + 32 + (uint)i * 16, rgn.Rects[i]);
+            WriteRect(pRgnData + 32 + ((uint)i * 16), rgn.Rects[i]);
         }
 
         return need;

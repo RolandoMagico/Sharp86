@@ -170,7 +170,7 @@ public sealed partial class X86Cpu
                     {
                         // TZCNT/LZCNT (only if the guest uses them despite CPUID)
                         uint r = op == 0xBC ? (v == 0 ? (uint)(s * 8) : (uint)BitOperations.TrailingZeroCount(v))
-                                            : (uint)(BitOperations.LeadingZeroCount(v) - (32 - s * 8));
+                                            : (uint)(BitOperations.LeadingZeroCount(v) - (32 - (s * 8)));
                         this.CF = v == 0;
                         this.ZF = r == 0;
                         this.SetReg(this.reg, s, r);
@@ -262,7 +262,7 @@ public sealed partial class X86Cpu
             if (fromRegister)
             {
                 int off = SignExtend(bitOffset, s);
-                addr = (uint)(this.ea + (off >> (s == 4 ? 5 : 4)) * s);
+                addr = (uint)(this.ea + ((off >> (s == 4 ? 5 : 4)) * s));
                 bit = off & (bits - 1);
             }
             else

@@ -700,7 +700,7 @@ public sealed partial class X86Cpu
                 {
                     for (uint i = 0; i < count; i++)
                     {
-                        this.WriteMem(this.R[EDI] + i * (uint)s, s, this.R[EAX]);
+                        this.WriteMem(this.R[EDI] + (i * (uint)s), s, this.R[EAX]);
                     }
                 }
             }
@@ -711,7 +711,7 @@ public sealed partial class X86Cpu
                 {
                     for (uint i = 0; i < count; i++)
                     {
-                        this.WriteMem(dst + i * (uint)s, s, this.ReadMem(src + i * (uint)s, s));
+                        this.WriteMem(dst + (i * (uint)s), s, this.ReadMem(src + (i * (uint)s), s));
                     }
                 }
                 else

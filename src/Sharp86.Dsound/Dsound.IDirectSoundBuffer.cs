@@ -447,7 +447,7 @@ public static partial class Dsound
         var list = new List<(uint, uint)>();
         for (uint i = 0; i < count; i++)
         {
-            uint offset = M.Read32(positions + i * 8), ev = M.Read32(positions + i * 8 + 4);
+            uint offset = M.Read32(positions + (i * 8)), ev = M.Read32(positions + (i * 8) + 4);
             if (offset != DSBPN_OFFSETSTOP && offset >= b.Size)
             {
                 return DSERR_INVALIDPARAM;

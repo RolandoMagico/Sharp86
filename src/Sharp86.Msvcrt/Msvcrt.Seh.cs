@@ -26,7 +26,7 @@ public static partial class Msvcrt
             uint level = M.Read32(frame + 12);
             while (level != scope.Topmost)
             {
-                uint entry = scope.Records + level * 12;
+                uint entry = scope.Records + (level * 12);
                 uint enclosing = M.Read32(entry), filter = M.Read32(entry + 4), handler = M.Read32(entry + 8);
                 if (filter != 0)
                 {
@@ -88,7 +88,7 @@ public static partial class Msvcrt
                 break;
             }
 
-            uint entry = records + level * 12;
+            uint entry = records + (level * 12);
             M.Write32(frame + 12, M.Read32(entry));
             if (M.Read32(entry + 4) == 0)
             {

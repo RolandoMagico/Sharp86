@@ -137,7 +137,7 @@ public static partial class Ws2_32
         uint count = M.Read32(set);
         for (uint i = 0; i < Math.Min(count, 1024u); i++)
         {
-            if (M.Read32(set + 4 + i * 4) == s)
+            if (M.Read32(set + 4 + (i * 4)) == s)
             {
                 return 1;
             }

@@ -24,8 +24,8 @@ public static partial class Gdi32
         var pts = new GdiPoint[steps + 1];
         for (int i = 0; i <= steps; i++)
         {
-            double a = (startAngle + sweepAngle * i / steps) * Math.PI / 180.0;
-            pts[i] = new((int)Math.Round(c.X + r * Math.Cos(a)), (int)Math.Round(c.Y - r * Math.Sin(a)));
+            double a = (startAngle + (sweepAngle * i / steps)) * Math.PI / 180.0;
+            pts[i] = new((int)Math.Round(c.X + (r * Math.Cos(a))), (int)Math.Round(c.Y - (r * Math.Sin(a))));
         }
 
         var cur = dc.LpToDp(dc.S.CurX, dc.S.CurY);
@@ -195,7 +195,7 @@ public static partial class Gdi32
         var visited = new bool[w * h];
         var q = new Queue<(int x, int y)>();
         q.Enqueue((dp.X, dp.Y));
-        visited[dp.Y * w + dp.X] = true;
+        visited[(dp.Y * w) + dp.X] = true;
 
         while (q.Count > 0)
         {
@@ -213,7 +213,7 @@ public static partial class Gdi32
                     continue;
                 }
 
-                int idx = ny * w + nx;
+                int idx = (ny * w) + nx;
                 if (visited[idx] || !IsPointVisible(dc, nx, ny))
                 {
                     continue;

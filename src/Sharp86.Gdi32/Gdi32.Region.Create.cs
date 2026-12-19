@@ -67,7 +67,7 @@ public static partial class Gdi32
                         continue;
                     }
 
-                    int ix = (int)Math.Round(a.X + (double)(y - a.Y) * (b.X - a.X) / (b.Y - a.Y));
+                    int ix = (int)Math.Round(a.X + ((double)(y - a.Y) * (b.X - a.X) / (b.Y - a.Y)));
                     edges.Add((ix, a.Y < b.Y ? 1 : -1));
                 }
             }
@@ -126,7 +126,7 @@ public static partial class Gdi32
                     return [];
                 }
 
-                double dx = rx * Math.Sqrt(1.0 - dy * dy);
+                double dx = rx * Math.Sqrt(1.0 - (dy * dy));
                 return [((int)Math.Ceiling(cx - dx), (int)Math.Floor(cx + dx + 0.5))];
             });
         }
@@ -158,7 +158,7 @@ public static partial class Gdi32
         var poly = new GdiPoint[cPoints];
         for (int i = 0; i < cPoints; i++)
         {
-            poly[i] = ReadPoint(pPts + (uint)i * 8);
+            poly[i] = ReadPoint(pPts + ((uint)i * 8));
         }
 
         return RasterizeContours([poly], fillMode);
@@ -176,11 +176,11 @@ public static partial class Gdi32
         uint off = 0;
         for (int p = 0; p < cPolys; p++)
         {
-            int n = Math.Max(0, (int)M.Read32(pCounts + (uint)p * 4));
+            int n = Math.Max(0, (int)M.Read32(pCounts + ((uint)p * 4)));
             contours[p] = new GdiPoint[n];
             for (int i = 0; i < n; i++)
             {
-                contours[p][i] = ReadPoint(pPts + (off + (uint)i) * 8);
+                contours[p][i] = ReadPoint(pPts + ((off + (uint)i) * 8));
             }
 
             off += (uint)n;
@@ -236,12 +236,12 @@ public static partial class Gdi32
                     if (py < r.Top + ry)
                     {
                         double dy = (r.Top + ry - py) / ry;
-                        inset = rx * (1.0 - Math.Sqrt(Math.Max(0, 1.0 - dy * dy)));
+                        inset = rx * (1.0 - Math.Sqrt(Math.Max(0, 1.0 - (dy * dy))));
                     }
                     else if (py > r.Bottom - ry)
                     {
                         double dy = (py - (r.Bottom - ry)) / ry;
-                        inset = rx * (1.0 - Math.Sqrt(Math.Max(0, 1.0 - dy * dy)));
+                        inset = rx * (1.0 - Math.Sqrt(Math.Max(0, 1.0 - (dy * dy))));
                     }
 
                     return [((int)Math.Round(r.Left + inset), (int)Math.Round(r.Right - inset))];
@@ -263,9 +263,9 @@ public static partial class Gdi32
 
         uint count = M.Read32(lpRgnData + 8);
         var rects = new List<GdiRect>((int)count);
-        for (uint i = 0; i < count && 32 + (i + 1) * 16 <= nCount; i++)
+        for (uint i = 0; i < count && 32 + ((i + 1) * 16) <= nCount; i++)
         {
-            var r = ReadRect(lpRgnData + 32 + i * 16).Normalized();
+            var r = ReadRect(lpRgnData + 32 + (i * 16)).Normalized();
             if (!r.IsEmpty)
             {
                 rects.Add(r);

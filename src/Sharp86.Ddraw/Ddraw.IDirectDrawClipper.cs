@@ -37,7 +37,7 @@ public static partial class Ddraw
             rects = rects.Select(r => r.Intersect(lim)).Where(r => !r.IsEmpty).ToArray();
         }
 
-        uint size = 32 + (uint)rects.Length * 16;
+        uint size = 32 + ((uint)rects.Length * 16);
         if (rgnData == 0)
         {
             M.Write32(pSize, size);
@@ -59,7 +59,7 @@ public static partial class Ddraw
         Gdi32.WriteRect(rgnData + 16, bound);
         for (int i = 0; i < rects.Length; i++)
         {
-            Gdi32.WriteRect(rgnData + 32 + (uint)i * 16, rects[i]);
+            Gdi32.WriteRect(rgnData + 32 + ((uint)i * 16), rects[i]);
         }
 
         return DD_OK;
@@ -115,7 +115,7 @@ public static partial class Ddraw
         }
 
         uint n = M.Read32(rgnData + 8);
-        c.ClipList = Enumerable.Range(0, (int)n).Select(i => Gdi32.ReadRect(rgnData + 32 + (uint)i * 16)).ToArray();
+        c.ClipList = Enumerable.Range(0, (int)n).Select(i => Gdi32.ReadRect(rgnData + 32 + ((uint)i * 16))).ToArray();
         return DD_OK;
     }
 

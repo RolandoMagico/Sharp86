@@ -128,7 +128,7 @@ public static partial class Msvcrt
         int guard = 0;
         while (state > target && state >= 0 && guard++ < 10000)
         {
-            uint entry = unwindMap + (uint)state * 8;
+            uint entry = unwindMap + ((uint)state * 8);
             int next = (int)M.Read32(entry);
             uint action = M.Read32(entry + 4);
             M.Write32(rn + 8, (uint)next);
@@ -266,7 +266,7 @@ public static partial class Msvcrt
         int nTypes = (int)M.Read32(cta);
         for (uint t = 0; t < nTry; t++)
         {
-            uint entry = tryMap + t * 20;
+            uint entry = tryMap + (t * 20);
             int tryLow = (int)M.Read32(entry), tryHigh = (int)M.Read32(entry + 4);
             if (state < tryLow || state > tryHigh)
             {
@@ -276,10 +276,10 @@ public static partial class Msvcrt
             uint nCatches = M.Read32(entry + 12), handlers = M.Read32(entry + 16);
             for (uint h = 0; h < nCatches; h++)
             {
-                uint ht = handlers + h * 16;
+                uint ht = handlers + (h * 16);
                 for (int k = 0; k < nTypes; k++)
                 {
-                    uint ct = M.Read32(cta + 4 + (uint)k * 4);
+                    uint ct = M.Read32(cta + 4 + ((uint)k * 4));
                     if (!TypeMatches(ht, ct))
                     {
                         continue;

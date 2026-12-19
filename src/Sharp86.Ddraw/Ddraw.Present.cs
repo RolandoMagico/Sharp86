@@ -141,7 +141,7 @@ public static partial class Ddraw
             }
 
             var row = M.ReadSpan(p.Address(x0, sy), (x1 - x0) * bpp);
-            int baseIndex = y * target.Width + (x0 - ox);
+            int baseIndex = (y * target.Width) + (x0 - ox);
             if (bpp == 4)
             {
                 // the host ignores the alpha byte: a plain copy
@@ -169,7 +169,7 @@ public static partial class Ddraw
                     16 => Rgb565(v),
                     _ => 0xFF000000u | (v & 0xFFFFFF),
                 };
-                px[y * target.Width + (sx - ox)] = argb;
+                px[(y * target.Width) + (sx - ox)] = argb;
             }
         }
     }

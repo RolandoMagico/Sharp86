@@ -196,9 +196,9 @@ public static partial class Ws2_32
         ulong host = parts.Length switch
         {
             1 => values[0],
-            2 => values[0] << 24 | values[1],
-            3 => values[0] << 24 | values[1] << 16 | values[2],
-            _ => values[0] << 24 | values[1] << 16 | values[2] << 8 | values[3],
+            2 => (values[0] << 24) | values[1],
+            3 => (values[0] << 24) | (values[1] << 16) | values[2],
+            _ => (values[0] << 24) | (values[1] << 16) | (values[2] << 8) | values[3],
         };
         for (int i = 0; i < parts.Length - 1; i++)
         {

@@ -33,18 +33,18 @@ public static partial class Gdi32
                 uint c = info.BitCount switch
                 {
                     32 => info.Compression == BI_BITFIELDS
-                        ? UnpackBitfields(M.Read32(rowPtr + (uint)x * 4), info.MaskR, info.MaskG, info.MaskB)
-                        : (M.Read32(rowPtr + (uint)x * 4) | 0xFF000000u),
-                    24 => 0xFF000000u | ((uint)M.Read8(rowPtr + (uint)x * 3 + 2) << 16)
-                                      | ((uint)M.Read8(rowPtr + (uint)x * 3 + 1) << 8)
-                                      | M.Read8(rowPtr + (uint)x * 3),
-                    16 => UnpackBitfields(M.Read16(rowPtr + (uint)x * 2), info.MaskR, info.MaskG, info.MaskB),
+                        ? UnpackBitfields(M.Read32(rowPtr + ((uint)x * 4)), info.MaskR, info.MaskG, info.MaskB)
+                        : (M.Read32(rowPtr + ((uint)x * 4)) | 0xFF000000u),
+                    24 => 0xFF000000u | ((uint)M.Read8(rowPtr + ((uint)x * 3) + 2) << 16)
+                                      | ((uint)M.Read8(rowPtr + ((uint)x * 3) + 1) << 8)
+                                      | M.Read8(rowPtr + ((uint)x * 3)),
+                    16 => UnpackBitfields(M.Read16(rowPtr + ((uint)x * 2)), info.MaskR, info.MaskG, info.MaskB),
                     8 => PaletteLookup(pal, M.Read8(rowPtr + (uint)x)),
                     4 => PaletteLookup(pal, (x & 1) == 0 ? (M.Read8(rowPtr + (uint)(x >> 1)) >> 4) & 0xF : M.Read8(rowPtr + (uint)(x >> 1)) & 0xF),
                     1 => PaletteLookup(pal, (M.Read8(rowPtr + (uint)(x >> 3)) >> (7 - (x & 7))) & 1),
                     _ => 0xFF000000u,
                 };
-                pixels[y * w + x] = c;
+                pixels[(y * w) + x] = c;
             }
         }
 
@@ -76,7 +76,7 @@ public static partial class Gdi32
                     int dstY = topDown ? y : (h - 1 - y);
                     if ((uint)dstY < (uint)h)
                     {
-                        pixels[dstY * w + x] = PaletteLookup(pal, idx);
+                        pixels[(dstY * w) + x] = PaletteLookup(pal, idx);
                     }
 
                     x++;
@@ -119,7 +119,7 @@ public static partial class Gdi32
                     int dstY = topDown ? y : (h - 1 - y);
                     if (x < w && (uint)dstY < (uint)h)
                     {
-                        pixels[dstY * w + x] = PaletteLookup(pal, idx);
+                        pixels[(dstY * w) + x] = PaletteLookup(pal, idx);
                     }
 
                     x++;
@@ -166,7 +166,7 @@ public static partial class Gdi32
             int shift = System.Numerics.BitOperations.TrailingZeroCount(m);
             int bits = System.Numerics.BitOperations.PopCount(m);
             uint max = (1u << bits) - 1;
-            uint v = (c * max + 127) / 255;
+            uint v = ((c * max) + 127) / 255;
             return (v << shift) & m;
         }
 
@@ -265,18 +265,18 @@ public static partial class Gdi32
         {
             if (usage == DIB_PAL_COLORS)
             {
-                int idx = M.Read16(palPtr + (uint)i * 2);
+                int idx = M.Read16(palPtr + ((uint)i * 2));
                 var p = dc?.S.Palette.Entries;
                 pal[i] = p != null && (uint)idx < (uint)p.Length ? ColorRefToBgra(p[idx]) : 0xFF000000u;
             }
             else if (info.IsCore)
             {
-                uint p = palPtr + (uint)i * 3;
+                uint p = palPtr + ((uint)i * 3);
                 pal[i] = 0xFF000000u | ((uint)M.Read8(p + 2) << 16) | ((uint)M.Read8(p + 1) << 8) | M.Read8(p);
             }
             else
             {
-                uint q = M.Read32(palPtr + (uint)i * 4);
+                uint q = M.Read32(palPtr + ((uint)i * 4));
                 pal[i] = 0xFF000000u | (q & 0x00FFFFFFu);
             }
         }
@@ -284,5 +284,5 @@ public static partial class Gdi32
         return pal;
     }
 
-    public static int DibStrideBytes(int width, int bpp) => ((width * bpp + 31) / 32) * 4;
+    public static int DibStrideBytes(int width, int bpp) => (((width * bpp) + 31) / 32) * 4;
 }

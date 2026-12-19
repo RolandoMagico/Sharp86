@@ -143,7 +143,7 @@ public static partial class Kernel32
         var info = new uint[Math.Min(nArgs, 15)];
         for (int i = 0; i < info.Length; i++)
         {
-            info[i] = M.Read32(args + (uint)i * 4);
+            info[i] = M.Read32(args + ((uint)i * 4));
         }
 
         // Prepare the return after the call so that EXCEPTION_CONTINUE_EXECUTION resumes there

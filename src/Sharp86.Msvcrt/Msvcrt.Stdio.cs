@@ -471,7 +471,7 @@ public static partial class Msvcrt
     public static uint _wfsopen(uint name, uint mode, int share) => OpenFile(U(name), U(mode));
 
     [Export]
-    public static uint __acrt_iob_func(uint i) => Iob + i * FileSize;
+    public static uint __acrt_iob_func(uint i) => Iob + (i * FileSize);
 
     [Export]
     public static uint __iob_func() => Iob;

@@ -53,7 +53,7 @@ public static partial class Ws2_32
             return Fail(WSAEINVAL) | WSA_WAIT_FAILED;
         }
 
-        var hs = Enumerable.Range(0, (int)count).Select(i => M.Read32(events + (uint)i * 4)).ToArray();
+        var hs = Enumerable.Range(0, (int)count).Select(i => M.Read32(events + ((uint)i * 4))).ToArray();
         if (hs.Any(h => E.Handles.Get(h) is not EventObject))
         {
             E.LastError = WSA_INVALID_HANDLE;

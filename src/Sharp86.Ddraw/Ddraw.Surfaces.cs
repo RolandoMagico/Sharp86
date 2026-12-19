@@ -20,7 +20,7 @@ public static partial class Ddraw
 
     public static bool Allocate(Surface s)
     {
-        s.Pitch = (s.Width * (s.Bpp / 8) + 3) & ~3;
+        s.Pitch = ((s.Width * (s.Bpp / 8)) + 3) & ~3;
         uint size = (uint)Math.Max(1, s.Pitch * s.Height);
         s.Memory = E.Space.Allocate(0, size, true, 0x04);
         return s.Memory != 0;
@@ -237,7 +237,7 @@ public static partial class Ddraw
         M.Write32(desc + 4, DDSD_HEIGHT | DDSD_WIDTH | DDSD_PITCH | DDSD_PIXELFORMAT | DDSD_REFRESHRATE);
         M.Write32(desc + 8, (uint)h);
         M.Write32(desc + 12, (uint)w);
-        M.Write32(desc + 16, (uint)((w * (bpp / 8) + 3) & ~3));
+        M.Write32(desc + 16, (uint)(((w * (bpp / 8)) + 3) & ~3));
         M.Write32(desc + 24, 60);
         var tmp = new Surface { Owner = null!, Width = w, Height = h };
         SetPixelFormat(tmp, bpp);

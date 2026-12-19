@@ -317,7 +317,7 @@ public static partial class Gdi32
                 for (int i = 0; i < 256; i++)
                 {
                     ushort val = (ushort)(i << 8);
-                    int off = (ch * 256 + i) * 2;
+                    int off = ((ch * 256) + i) * 2;
                     r[off] = (byte)val;
                     r[off + 1] = (byte)(val >> 8);
                 }

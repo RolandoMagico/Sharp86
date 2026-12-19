@@ -22,7 +22,7 @@ public static partial class Gdi32
             dc.PathPoints.Add(new PathPoint { X = d0.X, Y = d0.Y, Type = PT_MOVETO });
             for (uint i = 1; i < cpt; i++)
             {
-                var lp = ReadPoint(pPts + i * 8);
+                var lp = ReadPoint(pPts + (i * 8));
                 var dp = dc.LpToDp(lp.X, lp.Y);
                 dc.PathPoints.Add(new PathPoint { X = dp.X, Y = dp.Y, Type = PT_BEZIERTO });
             }
@@ -33,9 +33,9 @@ public static partial class Gdi32
         var flat = new List<GdiPoint> { d0 };
         for (uint i = 1; i + 2 < cpt; i += 3)
         {
-            var lp1 = ReadPoint(pPts + i * 8);
-            var lp2 = ReadPoint(pPts + (i + 1) * 8);
-            var lp3 = ReadPoint(pPts + (i + 2) * 8);
+            var lp1 = ReadPoint(pPts + (i * 8));
+            var lp2 = ReadPoint(pPts + ((i + 1) * 8));
+            var lp3 = ReadPoint(pPts + ((i + 2) * 8));
             FlattenBezier(flat[^1], dc.LpToDp(lp1.X, lp1.Y), dc.LpToDp(lp2.X, lp2.Y), dc.LpToDp(lp3.X, lp3.Y), flat);
         }
 
@@ -63,7 +63,7 @@ public static partial class Gdi32
 
             for (uint i = 0; i < cpt; i++)
             {
-                lastLp = ReadPoint(pPts + i * 8);
+                lastLp = ReadPoint(pPts + (i * 8));
                 var dp = dc.LpToDp(lastLp.X, lastLp.Y);
                 dc.PathPoints.Add(new PathPoint { X = dp.X, Y = dp.Y, Type = PT_BEZIERTO });
             }
@@ -76,9 +76,9 @@ public static partial class Gdi32
         var flat = new List<GdiPoint> { d0 };
         for (uint i = 0; i + 2 < cpt; i += 3)
         {
-            var lp1 = ReadPoint(pPts + i * 8);
-            var lp2 = ReadPoint(pPts + (i + 1) * 8);
-            lastLp = ReadPoint(pPts + (i + 2) * 8);
+            var lp1 = ReadPoint(pPts + (i * 8));
+            var lp2 = ReadPoint(pPts + ((i + 1) * 8));
+            lastLp = ReadPoint(pPts + ((i + 2) * 8));
             FlattenBezier(flat[^1], dc.LpToDp(lp1.X, lp1.Y), dc.LpToDp(lp2.X, lp2.Y), dc.LpToDp(lastLp.X, lastLp.Y), flat);
         }
 
@@ -100,7 +100,7 @@ public static partial class Gdi32
         var subStart = dc.LpToDp(dc.S.CurX, dc.S.CurY);
         for (int i = 0; i < cpt; i++)
         {
-            var lp = ReadPoint(pPts + (uint)i * 8);
+            var lp = ReadPoint(pPts + ((uint)i * 8));
             var dp = dc.LpToDp(lp.X, lp.Y);
             byte t = M.Read8(pTypes + (uint)i);
             byte baseT = (byte)(t & ~PT_CLOSEFIGURE);
@@ -124,8 +124,8 @@ public static partial class Gdi32
             else if (baseT == PT_BEZIERTO && i + 2 < cpt)
             {
                 var cur = dc.LpToDp(dc.S.CurX, dc.S.CurY);
-                var lp2 = ReadPoint(pPts + (uint)(i + 1) * 8);
-                var lp3 = ReadPoint(pPts + (uint)(i + 2) * 8);
+                var lp2 = ReadPoint(pPts + ((uint)(i + 1) * 8));
+                var lp3 = ReadPoint(pPts + ((uint)(i + 2) * 8));
                 var flat = new List<GdiPoint> { cur };
                 FlattenBezier(cur, dp, dc.LpToDp(lp2.X, lp2.Y), dc.LpToDp(lp3.X, lp3.Y), flat);
                 DrawPolylineDevice(dc, flat.ToArray(), closed: false);
@@ -159,7 +159,7 @@ public static partial class Gdi32
         var pts = new GdiPoint[cpt];
         for (int i = 0; i < cpt; i++)
         {
-            var lp = ReadPoint(pPts + (uint)i * 8);
+            var lp = ReadPoint(pPts + ((uint)i * 8));
             pts[i] = dc.LpToDp(lp.X, lp.Y);
         }
 
@@ -186,7 +186,7 @@ public static partial class Gdi32
         var pts = new GdiPoint[cpt];
         for (int i = 0; i < cpt; i++)
         {
-            var lp = ReadPoint(pPts + (uint)i * 8);
+            var lp = ReadPoint(pPts + ((uint)i * 8));
             pts[i] = dc.LpToDp(lp.X, lp.Y);
         }
 
@@ -217,7 +217,7 @@ public static partial class Gdi32
         GdiPoint lastLp = new(dc.S.CurX, dc.S.CurY);
         for (int i = 0; i < (int)cpt; i++)
         {
-            lastLp = ReadPoint(pPts + (uint)i * 8);
+            lastLp = ReadPoint(pPts + ((uint)i * 8));
             pts[i + 1] = dc.LpToDp(lastLp.X, lastLp.Y);
         }
 
@@ -248,11 +248,11 @@ public static partial class Gdi32
         uint off = 0;
         for (int p = 0; p < cPolys; p++)
         {
-            int n = Math.Max(0, (int)M.Read32(pCounts + (uint)p * 4));
+            int n = Math.Max(0, (int)M.Read32(pCounts + ((uint)p * 4)));
             var arr = new GdiPoint[n];
             for (int i = 0; i < n; i++)
             {
-                var lp = ReadPoint(pPts + (off + (uint)i) * 8);
+                var lp = ReadPoint(pPts + ((off + (uint)i) * 8));
                 arr[i] = dc.LpToDp(lp.X, lp.Y);
             }
 
@@ -291,10 +291,10 @@ public static partial class Gdi32
         uint off = 0;
         for (uint p = 0; p < cPolys; p++)
         {
-            int n = (int)M.Read32(pCounts + p * 4);
+            int n = (int)M.Read32(pCounts + (p * 4));
             if (n >= 2)
             {
-                Polyline(hdc, pPts + off * 8, n);
+                Polyline(hdc, pPts + (off * 8), n);
             }
 
             off += (uint)Math.Max(0, n);

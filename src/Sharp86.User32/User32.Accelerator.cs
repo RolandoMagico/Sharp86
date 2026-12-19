@@ -43,7 +43,7 @@ public static partial class User32
         var t = new AcceleratorTable();
         for (int i = 0; i < count; i++)
         {
-            uint p = entries + (uint)i * 6; // ACCEL: fVirt (BYTE), key (WORD), cmd (WORD)
+            uint p = entries + ((uint)i * 6); // ACCEL: fVirt (BYTE), key (WORD), cmd (WORD)
             t.Entries.Add((M.Read8(p), M.Read16(p + 2), M.Read16(p + 4)));
         }
 
@@ -57,7 +57,7 @@ public static partial class User32
         var t = new AcceleratorTable();
         for (int i = 0; i < count; i++)
         {
-            uint p = entries + (uint)i * 6; // ACCEL: fVirt (BYTE), key (WORD), cmd (WORD)
+            uint p = entries + ((uint)i * 6); // ACCEL: fVirt (BYTE), key (WORD), cmd (WORD)
             t.Entries.Add((M.Read8(p), M.Read16(p + 2), M.Read16(p + 4)));
         }
 

@@ -41,7 +41,7 @@ public static partial class Gdi32
 
         for (int py = 0; py < hDest; py++)
         {
-            int sy = s0.Y + py * hSrc / hDest;
+            int sy = s0.Y + (py * hSrc / hDest);
             int dy = d0.Y + py;
             for (int px = 0; px < wDest; px++)
             {
@@ -51,16 +51,16 @@ public static partial class Gdi32
                     continue;
                 }
 
-                int sx = s0.X + px * wSrc / wDest;
+                int sx = s0.X + (px * wSrc / wDest);
                 uint sp = src.Surface.GetPixelBgra(sx, sy);
                 uint dp = dst.Surface.GetPixelBgra(dx, dy);
                 uint sa = perPixel ? ((sp >> 24) & 0xFF) * sca / 255u : sca;
                 uint inv = 255u - sa;
                 uint sr = (sp >> 16) & 0xFF, sg = (sp >> 8) & 0xFF, sb = sp & 0xFF;
                 uint dr = (dp >> 16) & 0xFF, dg = (dp >> 8) & 0xFF, db = dp & 0xFF;
-                uint r = perPixel ? Math.Min(255u, sr * sca / 255u + dr * inv / 255u) : (sr * sa + dr * inv) / 255u;
-                uint g = perPixel ? Math.Min(255u, sg * sca / 255u + dg * inv / 255u) : (sg * sa + dg * inv) / 255u;
-                uint b = perPixel ? Math.Min(255u, sb * sca / 255u + db * inv / 255u) : (sb * sa + db * inv) / 255u;
+                uint r = perPixel ? Math.Min(255u, (sr * sca / 255u) + (dr * inv / 255u)) : ((sr * sa) + (dr * inv)) / 255u;
+                uint g = perPixel ? Math.Min(255u, (sg * sca / 255u) + (dg * inv / 255u)) : ((sg * sa) + (dg * inv)) / 255u;
+                uint b = perPixel ? Math.Min(255u, (sb * sca / 255u) + (db * inv / 255u)) : ((sb * sa) + (db * inv)) / 255u;
                 dst.Surface.SetPixelBgra(dx, dy, 0xFF000000u | (r << 16) | (g << 8) | b);
             }
         }
@@ -81,13 +81,13 @@ public static partial class Gdi32
         {
             for (uint i = 0; i < nMesh; i++)
             {
-                uint u = M.Read32(pMesh + i * 8), l = M.Read32(pMesh + i * 8 + 4);
+                uint u = M.Read32(pMesh + (i * 8)), l = M.Read32(pMesh + (i * 8) + 4);
                 if (u >= nVertex || l >= nVertex)
                 {
                     continue;
                 }
 
-                uint v0 = pVertex + u * 16, v1 = pVertex + l * 16;
+                uint v0 = pVertex + (u * 16), v1 = pVertex + (l * 16);
                 var p0 = dc.LpToDp((int)M.Read32(v0), (int)M.Read32(v0 + 4));
                 var p1 = dc.LpToDp((int)M.Read32(v1), (int)M.Read32(v1 + 4));
                 int x0 = Math.Min(p0.X, p1.X), x1 = Math.Max(p0.X, p1.X);
@@ -105,9 +105,9 @@ public static partial class Gdi32
                         }
 
                         int t = ulMode == 0 ? x - x0 : y - y0;
-                        uint r = (uint)(r0 + (r1 - r0) * t / span);
-                        uint g = (uint)(g0 + (g1 - g0) * t / span);
-                        uint b = (uint)(b0 + (b1 - b0) * t / span);
+                        uint r = (uint)(r0 + ((r1 - r0) * t / span));
+                        uint g = (uint)(g0 + ((g1 - g0) * t / span));
+                        uint b = (uint)(b0 + ((b1 - b0) * t / span));
                         dc.Surface.SetPixelBgra(x, y, 0xFF000000u | (r << 16) | (g << 8) | b);
                     }
                 }
@@ -135,7 +135,7 @@ public static partial class Gdi32
         var s0 = src.LpToDp(xSrc, ySrc);
         for (int py = 0; py < hDest; py++)
         {
-            int sy = s0.Y + py * hSrc / hDest;
+            int sy = s0.Y + (py * hSrc / hDest);
             int dy = d0.Y + py;
             for (int px = 0; px < wDest; px++)
             {
@@ -145,7 +145,7 @@ public static partial class Gdi32
                     continue;
                 }
 
-                int sx = s0.X + px * wSrc / wDest;
+                int sx = s0.X + (px * wSrc / wDest);
                 uint sp = src.Surface.GetPixelBgra(sx, sy);
                 if ((sp & 0x00FFFFFFu) == transBgra)
                 {
@@ -236,7 +236,7 @@ public static partial class Gdi32
         int maxX = Math.Max(Math.Max(p0.X, p1.X), Math.Max(p2.X, p1.X + vx));
         int minY = Math.Min(Math.Min(p0.Y, p1.Y), Math.Min(p2.Y, p1.Y + vy));
         int maxY = Math.Max(Math.Max(p0.Y, p1.Y), Math.Max(p2.Y, p1.Y + vy));
-        double det = (double)ux * vy - (double)uy * vx;
+        double det = ((double)ux * vy) - ((double)uy * vx);
         if (Math.Abs(det) < 1e-6)
         {
             return true;
@@ -252,8 +252,8 @@ public static partial class Gdi32
                 }
 
                 double dx = x - p0.X, dy = y - p0.Y;
-                double u = (dx * vy - dy * vx) / det;
-                double v = (ux * dy - uy * dx) / det;
+                double u = ((dx * vy) - (dy * vx)) / det;
+                double v = ((ux * dy) - (uy * dx)) / det;
                 if (u < 0 || u >= 1 || v < 0 || v >= 1)
                 {
                     continue;

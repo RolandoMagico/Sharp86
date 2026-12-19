@@ -59,7 +59,7 @@ public static partial class Dsound
     {
         for (int i = 0; i < 3; i++)
         {
-            WriteFloat(p + (uint)i * 4, v[i]);
+            WriteFloat(p + ((uint)i * 4), v[i]);
         }
     }
 

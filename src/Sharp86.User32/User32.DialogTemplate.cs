@@ -59,7 +59,7 @@ public static partial class User32
         }
 
         string s = M.ReadUtf16(p);
-        return (new ResId(0, s), p + (uint)(s.Length + 1) * 2);
+        return (new ResId(0, s), p + ((uint)(s.Length + 1) * 2));
     }
 
     private static string ControlClass(ResId? id) => id switch

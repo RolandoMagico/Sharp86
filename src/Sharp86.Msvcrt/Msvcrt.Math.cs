@@ -46,8 +46,8 @@ public static partial class Msvcrt
     [Export]
     public static double erf(double x)
     {
-        double t = 1 / (1 + 0.3275911 * Math.Abs(x));
-        double y = 1 - (((((1.061405429 * t - 1.453152027) * t) + 1.421413741) * t - 0.284496736) * t + 0.254829592) * t * Math.Exp(-x * x);
+        double t = 1 / (1 + (0.3275911 * Math.Abs(x)));
+        double y = 1 - (((((((((1.061405429 * t) - 1.453152027) * t) + 1.421413741) * t) - 0.284496736) * t) + 0.254829592) * t * Math.Exp(-x * x));
         return x >= 0 ? y : -y;
     }
 
@@ -100,7 +100,7 @@ public static partial class Msvcrt
 
     [Export("hypot")]
     [Export("_hypot")]
-    public static double hypot(double x, double y) => Math.Sqrt(x * x + y * y);
+    public static double hypot(double x, double y) => Math.Sqrt((x * x) + (y * y));
 
     [Export("ldexp")]
     [Export("scalbn")]
@@ -124,7 +124,7 @@ public static partial class Msvcrt
             a += g[i] / (x + i);
         }
 
-        return 0.5 * Math.Log(2 * Math.PI) + (x + 0.5) * Math.Log(t) - t + Math.Log(a);
+        return (0.5 * Math.Log(2 * Math.PI)) + ((x + 0.5) * Math.Log(t)) - t + Math.Log(a);
     }
 
     [Export]

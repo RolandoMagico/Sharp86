@@ -148,7 +148,7 @@ public static partial class Dsound
                     // The buffer stays "playing" until its last sample is audible
                     b.Draining = true;
                     int gen = b.Generation;
-                    this.Schedule(queued + (b.Size - startByte) / bytesPerSecond, () =>
+                    this.Schedule(queued + ((b.Size - startByte) / bytesPerSecond), () =>
                     {
                         if (gen != b.Generation)
                         {
@@ -165,7 +165,7 @@ public static partial class Dsound
             for (int i = 0; i < ChunkFrames; i++)
             {
                 BitConverter.TryWriteBytes(pcm.AsSpan(i * 4), (short)Math.Clamp(left[i] * 32767f, -32768f, 32767f));
-                BitConverter.TryWriteBytes(pcm.AsSpan(i * 4 + 2), (short)Math.Clamp(right[i] * 32767f, -32768f, 32767f));
+                BitConverter.TryWriteBytes(pcm.AsSpan((i * 4) + 2), (short)Math.Clamp(right[i] * 32767f, -32768f, 32767f));
             }
 
             this.@out!.Submit(pcm);

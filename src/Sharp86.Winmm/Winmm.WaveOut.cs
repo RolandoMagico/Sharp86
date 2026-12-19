@@ -43,7 +43,7 @@ public static partial class Winmm
 
     public static (float, float) MasterVolume = (1, 1);
 
-    public static uint EncodeVolume((float l, float r) v) => (uint)(v.l * 0xFFFF) | (uint)(v.r * 0xFFFF) << 16;
+    public static uint EncodeVolume((float l, float r) v) => (uint)(v.l * 0xFFFF) | ((uint)(v.r * 0xFFFF) << 16);
 
     public static (float, float) DecodeVolume(uint v) => ((v & 0xFFFF) / 65535f, (v >> 16) / 65535f);
 

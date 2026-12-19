@@ -183,17 +183,17 @@ internal sealed class MonoGameStream : IAudioStream
         {
             for (int ch = 0; ch < this.outChannels; ch++)
             {
-                int o = i * f.BlockAlign + ch * bytesPerSample;
+                int o = (i * f.BlockAlign) + (ch * bytesPerSample);
                 short s = f.IsFloat && bytesPerSample == 4
                     ? (short)Math.Clamp(BitConverter.ToSingle(pcm.Slice(o, 4)) * 32767f, -32768f, 32767f)
                     : bytesPerSample switch
                     {
                         1 => (short)((pcm[o] - 128) << 8),
                         2 => BitConverter.ToInt16(pcm.Slice(o, 2)),
-                        3 => (short)(pcm[o + 1] | pcm[o + 2] << 8),
-                        _ => (short)(pcm[o + 2] | pcm[o + 3] << 8),
+                        3 => (short)(pcm[o + 1] | (pcm[o + 2] << 8)),
+                        _ => (short)(pcm[o + 2] | (pcm[o + 3] << 8)),
                     };
-                BitConverter.TryWriteBytes(output.AsSpan((i * this.outChannels + ch) * 2), s);
+                BitConverter.TryWriteBytes(output.AsSpan(((i * this.outChannels) + ch) * 2), s);
             }
         }
 

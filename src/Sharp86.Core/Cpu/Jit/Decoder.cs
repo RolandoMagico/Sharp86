@@ -185,12 +185,12 @@ internal static class Decoder
             switch (imm)
             {
                 case 1: d.Imm = Next(); d.ImmSize = 1; break;
-                case 2: d.Imm = (uint)(Next() | Next() << 8); d.ImmSize = 2; break;
+                case 2: d.Imm = (uint)(Next() | (Next() << 8)); d.ImmSize = 2; break;
                 case 4: d.Imm = Read32(mem, ref p); d.ImmSize = 4; break;
                 case 3: // ENTER imm16, imm8
-                    d.Imm = (uint)(Next() | Next() << 8); d.Imm2 = Next(); d.ImmSize = 2; break;
+                    d.Imm = (uint)(Next() | (Next() << 8)); d.Imm2 = Next(); d.ImmSize = 2; break;
                 case 6: // far pointer
-                    d.Imm = Read32(mem, ref p); d.Imm2 = (uint)(Next() | Next() << 8); d.ImmSize = 4; break;
+                    d.Imm = Read32(mem, ref p); d.Imm2 = (uint)(Next() | (Next() << 8)); d.ImmSize = 4; break;
             }
 
             d.Len = (int)(p - addr);
