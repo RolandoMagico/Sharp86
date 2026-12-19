@@ -6,6 +6,18 @@ namespace Sharp86.Dlls;
 /// <content>user32.dll: window classes.</content>
 public static partial class User32
 {
+    public const int GCL_MENUNAME = -8;
+    public const int GCL_HBRBACKGROUND = -10;
+    public const int GCL_HCURSOR = -12;
+    public const int GCL_HICON = -14;
+    public const int GCL_HMODULE = -16;
+    public const int GCL_CBWNDEXTRA = -18;
+    public const int GCL_CBCLSEXTRA = -20;
+    public const int GCL_WNDPROC = -24;
+    public const int GCL_STYLE = -26;
+    public const int GCW_ATOM = -32;
+    public const int GCL_HICONSM = -34;
+
     public static WndClass? FindClass(uint namePtr, bool wide)
     {
         if (namePtr == 0)
@@ -20,18 +32,6 @@ public static partial class User32
 
         return Ui.Classes.GetValueOrDefault(wide ? U(namePtr) : A(namePtr));
     }
-
-    public const int GCL_MENUNAME = -8;
-    public const int GCL_HBRBACKGROUND = -10;
-    public const int GCL_HCURSOR = -12;
-    public const int GCL_HICON = -14;
-    public const int GCL_HMODULE = -16;
-    public const int GCL_CBWNDEXTRA = -18;
-    public const int GCL_CBCLSEXTRA = -20;
-    public const int GCL_WNDPROC = -24;
-    public const int GCL_STYLE = -26;
-    public const int GCW_ATOM = -32;
-    public const int GCL_HICONSM = -34;
 
     public static uint GetClassLongCore(WndClass c, int index)
     {

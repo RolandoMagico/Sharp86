@@ -6,6 +6,40 @@ namespace Sharp86.Dlls;
 /// <content>ddraw.dll: state of the COM objects (device, surface, palette, clipper).</content>
 public static partial class Ddraw
 {
+    public static DirectDraw? Current;
+
+    public static DirectDraw? Draw(uint self) => E.Com.Get<DirectDraw>(self);
+
+    public static Surface? Surf(uint self) => E.Com.Get<Surface>(self);
+
+    public static Palette? Pal(uint self) => E.Com.Get<Palette>(self);
+
+    public static Clipper? Clip(uint self) => E.Com.Get<Clipper>(self);
+
+    /// <summary>Interface version of a guest pointer: 1, 2, 3, 4 or 7.</summary>
+    public static int VersionOf(uint self)
+    {
+        string? n = E.Com.InterfaceOf(self);
+        if (n == null)
+        {
+            return 1;
+        }
+
+        char last = n[^1];
+        return char.IsAsciiDigit(last) ? last - '0' : 1;
+    }
+
+    private static string SurfaceInterface(int version) => version switch { 7 => "IDirectDrawSurface7", 4 => "IDirectDrawSurface4", 3 => "IDirectDrawSurface3", 2 => "IDirectDrawSurface2", _ => "IDirectDrawSurface" };
+
+    /// <summary>The surface interface that matches a DirectDraw interface (IDirectDraw4 creates IDirectDrawSurface4, …).</summary>
+    public static string SurfaceInterfaceFor(uint ddSelf) => VersionOf(ddSelf) switch { 7 => "IDirectDrawSurface7", 4 => "IDirectDrawSurface4", _ => "IDirectDrawSurface" };
+
+    public static uint Expose(Surface s, int version)
+    {
+        s.RefCount++;
+        return E.Com.Expose(s, SurfaceInterface(version));
+    }
+
     public sealed class DirectDraw : ComObject
     {
         public uint CoopHwnd;
@@ -117,39 +151,5 @@ public static partial class Ddraw
         public Gdi32.GdiRect[]? ClipList;
 
         public override string? InterfaceFor(Guid iid) => iid == IDirectDrawClipper.Iid ? "IDirectDrawClipper" : null;
-    }
-
-    public static DirectDraw? Current;
-
-    public static DirectDraw? Draw(uint self) => E.Com.Get<DirectDraw>(self);
-
-    public static Surface? Surf(uint self) => E.Com.Get<Surface>(self);
-
-    public static Palette? Pal(uint self) => E.Com.Get<Palette>(self);
-
-    public static Clipper? Clip(uint self) => E.Com.Get<Clipper>(self);
-
-    /// <summary>Interface version of a guest pointer: 1, 2, 3, 4 or 7.</summary>
-    public static int VersionOf(uint self)
-    {
-        string? n = E.Com.InterfaceOf(self);
-        if (n == null)
-        {
-            return 1;
-        }
-
-        char last = n[^1];
-        return char.IsAsciiDigit(last) ? last - '0' : 1;
-    }
-
-    private static string SurfaceInterface(int version) => version switch { 7 => "IDirectDrawSurface7", 4 => "IDirectDrawSurface4", 3 => "IDirectDrawSurface3", 2 => "IDirectDrawSurface2", _ => "IDirectDrawSurface" };
-
-    /// <summary>The surface interface that matches a DirectDraw interface (IDirectDraw4 creates IDirectDrawSurface4, …).</summary>
-    public static string SurfaceInterfaceFor(uint ddSelf) => VersionOf(ddSelf) switch { 7 => "IDirectDrawSurface7", 4 => "IDirectDrawSurface4", _ => "IDirectDrawSurface" };
-
-    public static uint Expose(Surface s, int version)
-    {
-        s.RefCount++;
-        return E.Com.Expose(s, SurfaceInterface(version));
     }
 }

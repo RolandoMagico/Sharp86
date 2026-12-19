@@ -7,13 +7,6 @@ namespace Sharp86.Dlls;
 /// <content>user32.dll: cursors and icons.</content>
 public static partial class User32
 {
-    /// <summary>An icon or cursor handle (the image itself is not needed headless).</summary>
-    public sealed class IconObject
-    {
-        public bool Cursor;
-        public string Name = string.Empty;
-    }
-
     private static readonly Dictionary<(bool, uint), uint> StockIcons = new();
 
     /// <summary>LoadIcon/LoadCursor: predefined IDI_*/IDC_* (hInst 0) or a group resource of the module.</summary>
@@ -190,5 +183,12 @@ public static partial class User32
         int n = Ui.CursorShow += show ? 1 : -1;
         UpdateMouseMode();
         return n;
+    }
+
+    /// <summary>An icon or cursor handle (the image itself is not needed headless).</summary>
+    public sealed class IconObject
+    {
+        public bool Cursor;
+        public string Name = string.Empty;
     }
 }

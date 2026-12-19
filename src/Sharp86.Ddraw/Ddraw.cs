@@ -143,6 +143,9 @@ public static partial class Ddraw
     private static readonly ComInterface[] DrawInterfaces = [IDirectDraw, IDirectDraw2, IDirectDraw4, IDirectDraw7];
     private static readonly ComInterface[] SurfaceInterfaces = [IDirectDrawSurface, IDirectDrawSurface2, IDirectDrawSurface3, IDirectDrawSurface4, IDirectDrawSurface7];
 
+    /// <summary>GUID reported for the (single) display device.</summary>
+    public static readonly Guid DeviceGuid = new("5348ac86-0001-4d44-8a00-536861727038");
+
     public static void DefineInterfaces()
     {
         foreach (var i in DrawInterfaces.Concat(SurfaceInterfaces))
@@ -194,9 +197,6 @@ public static partial class Ddraw
         Trace($"{iface} created");
         return DD_OK;
     }
-
-    /// <summary>GUID reported for the (single) display device.</summary>
-    public static readonly Guid DeviceGuid = new("5348ac86-0001-4d44-8a00-536861727038");
 
     // ------------------------------------------------------------------ exported functions
 

@@ -27,6 +27,18 @@ public static partial class Dsound
         public int MasterVolume;              // volume of the primary buffer
         public int MasterPan;
 
+        // Events that must happen when audio becomes audible (notifications, end of a one-shot buffer)
+        private readonly List<(long due, Action action)> scheduled = [];
+
+        public double QueuedSeconds => this.@out == null ? 0 : (this.@out.SubmittedBytes - this.@out.PlayedBytes) / (double)MixFormat.BytesPerSecond;
+
+        private static long NowMs => Environment.TickCount64;
+
+        private bool Mixing => this.buffers.Any(b => b.Playing && !b.Draining);
+
+        public bool HasDueWork =>
+            this.@out != null && ((this.Mixing && this.QueuedSeconds < TargetLatency) || this.scheduled.Any(s => s.due <= NowMs));
+
         public bool Open()
         {
             if (this.@out != null)
@@ -60,20 +72,8 @@ public static partial class Dsound
             this.buffers.Clear();
         }
 
-        public double QueuedSeconds => this.@out == null ? 0 : (this.@out.SubmittedBytes - this.@out.PlayedBytes) / (double)MixFormat.BytesPerSecond;
-
-        // Events that must happen when audio becomes audible (notifications, end of a one-shot buffer)
-        private readonly List<(long due, Action action)> scheduled = [];
-
-        private static long NowMs => Environment.TickCount64;
-
         public void Schedule(double delaySeconds, Action action) =>
             this.scheduled.Add((NowMs + (long)Math.Round(delaySeconds * 1000), action));
-
-        private bool Mixing => this.buffers.Any(b => b.Playing && !b.Draining);
-
-        public bool HasDueWork =>
-            this.@out != null && ((this.Mixing && this.QueuedSeconds < TargetLatency) || this.scheduled.Any(s => s.due <= NowMs));
 
         public void Poll()
         {

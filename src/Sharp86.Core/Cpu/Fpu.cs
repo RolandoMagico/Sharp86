@@ -24,6 +24,12 @@ public sealed partial class X86Cpu
     /// <summary>Gets the FPU status word including the stack top (TOP).</summary>
     public ushort FpuStatus => (ushort)((this.fswFlags & ~0x3800) | (this.top << 11));
 
+    /// <summary>Gets the value of ST(0).</summary>
+    public double FpuTop => this.ST(0);
+
+    /// <summary>Gets the number of used FPU registers.</summary>
+    public int FpuDepth => this.stEmpty.Count(e => !e);
+
     private ref double ST(int i) => ref this.st[(this.top + i) & 7];
 
     /// <summary>Pushes a value onto the FPU stack.</summary>
@@ -44,12 +50,6 @@ public sealed partial class X86Cpu
         this.top = (this.top + 1) & 7;
         return v;
     }
-
-    /// <summary>Gets the value of ST(0).</summary>
-    public double FpuTop => this.ST(0);
-
-    /// <summary>Gets the number of used FPU registers.</summary>
-    public int FpuDepth => this.stEmpty.Count(e => !e);
 
     private void SetCC(bool c0, bool c1, bool c2, bool c3)
     {

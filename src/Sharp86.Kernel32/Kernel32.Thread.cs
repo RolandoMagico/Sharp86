@@ -11,12 +11,6 @@ public static partial class Kernel32
     public static readonly bool[] TlsUsed = new bool[64];
     public static readonly List<uint> Fls = [];
 
-    // ------------------------------------------------------------------ Threads (sequential)
-    public sealed class ThreadExit(uint code) : Exception
-    {
-        public uint Code { get; } = code;
-    }
-
     public static int ThreadDepth;
     public static uint NextThreadId = 0x3000;
 
@@ -279,5 +273,11 @@ public static partial class Kernel32
 
         M.Write32(E.TebAddr + TlsSlots + (i * 4), v);
         return true;
+    }
+
+    // ------------------------------------------------------------------ Threads (sequential)
+    public sealed class ThreadExit(uint code) : Exception
+    {
+        public uint Code { get; } = code;
     }
 }

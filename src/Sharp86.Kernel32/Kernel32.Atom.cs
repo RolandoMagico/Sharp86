@@ -6,72 +6,6 @@ namespace Sharp86.Dlls;
 /// <content>kernel32.dll: local and global atoms.</content>
 public static partial class Kernel32
 {
-    public sealed class AtomTable
-    {
-        public readonly Dictionary<ushort, (string name, int refs)> Atoms = new();
-        public ushort Next = 0xC000;
-
-        public ushort Add(string name)
-        {
-            if (name.StartsWith('#') && ushort.TryParse(name.AsSpan(1), out ushort id) && id is > 0 and < 0xC000)
-            {
-                return id;
-            }
-
-            foreach (var (a, e) in this.Atoms)
-                if (string.Equals(e.name, name, StringComparison.OrdinalIgnoreCase))
-                {
-                    this.Atoms[a] = (e.name, e.refs + 1);
-                    return a;
-                }
-
-            ushort atom = this.Next++;
-            this.Atoms[atom] = (name, 1);
-            return atom;
-        }
-
-        public ushort Find(string name)
-        {
-            if (name.StartsWith('#') && ushort.TryParse(name.AsSpan(1), out ushort id) && id is > 0 and < 0xC000)
-            {
-                return id;
-            }
-
-            foreach (var (a, e) in this.Atoms) if (string.Equals(e.name, name, StringComparison.OrdinalIgnoreCase))
-            {
-                return a;
-            }
-
-            return 0;
-        }
-
-        public string? Name(ushort atom) => atom < 0xC000 ? (atom == 0 ? null : "#" + atom) : this.Atoms.TryGetValue(atom, out var e) ? e.name : null;
-
-        public bool Delete(ushort atom)
-        {
-            if (atom < 0xC000)
-            {
-                return atom != 0;
-            }
-
-            if (!this.Atoms.TryGetValue(atom, out var e))
-            {
-                return false;
-            }
-
-            if (e.refs <= 1)
-            {
-                this.Atoms.Remove(atom);
-            }
-            else
-            {
-                this.Atoms[atom] = (e.name, e.refs - 1);
-            }
-
-            return true;
-        }
-    }
-
     public static AtomTable Atoms(bool global)
     {
         string key = global ? "kernel32.globalatoms" : "kernel32.localatoms";
@@ -220,4 +154,70 @@ public static partial class Kernel32
     /// <summary>Initializes the local atom table.</summary>
     [Export]
     public static bool InitAtomTable(uint size) => true;
+
+    public sealed class AtomTable
+    {
+        public readonly Dictionary<ushort, (string name, int refs)> Atoms = new();
+        public ushort Next = 0xC000;
+
+        public ushort Add(string name)
+        {
+            if (name.StartsWith('#') && ushort.TryParse(name.AsSpan(1), out ushort id) && id is > 0 and < 0xC000)
+            {
+                return id;
+            }
+
+            foreach (var (a, e) in this.Atoms)
+                if (string.Equals(e.name, name, StringComparison.OrdinalIgnoreCase))
+                {
+                    this.Atoms[a] = (e.name, e.refs + 1);
+                    return a;
+                }
+
+            ushort atom = this.Next++;
+            this.Atoms[atom] = (name, 1);
+            return atom;
+        }
+
+        public ushort Find(string name)
+        {
+            if (name.StartsWith('#') && ushort.TryParse(name.AsSpan(1), out ushort id) && id is > 0 and < 0xC000)
+            {
+                return id;
+            }
+
+            foreach (var (a, e) in this.Atoms) if (string.Equals(e.name, name, StringComparison.OrdinalIgnoreCase))
+            {
+                return a;
+            }
+
+            return 0;
+        }
+
+        public string? Name(ushort atom) => atom < 0xC000 ? (atom == 0 ? null : "#" + atom) : this.Atoms.TryGetValue(atom, out var e) ? e.name : null;
+
+        public bool Delete(ushort atom)
+        {
+            if (atom < 0xC000)
+            {
+                return atom != 0;
+            }
+
+            if (!this.Atoms.TryGetValue(atom, out var e))
+            {
+                return false;
+            }
+
+            if (e.refs <= 1)
+            {
+                this.Atoms.Remove(atom);
+            }
+            else
+            {
+                this.Atoms[atom] = (e.name, e.refs - 1);
+            }
+
+            return true;
+        }
+    }
 }

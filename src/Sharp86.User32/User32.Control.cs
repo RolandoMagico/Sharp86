@@ -50,19 +50,7 @@ public static partial class User32
     public const uint CB_FINDSTRINGEXACT = 0x158;
     public const uint BN_CLICKED = 0;
 
-    /// <summary>Per-control state (list items, check state, selection).</summary>
-    public sealed class ControlData
-    {
-        public readonly List<(string text, uint data)> Items = [];
-        public int Selected = -1;
-        public uint Check;
-        public uint SelStart;
-        public uint SelEnd;
-        public uint Limit = 30000;
-        public bool Pressed; // button: pressed with the mouse and holding the capture
-        public bool Modified;
-        public bool WantsVScroll; // list box created with WS_VSCROLL: the bar is shown only while needed
-    }
+    private const uint LB_ERR = 0xFFFFFFFF;
 
     private static ControlData Data(Window w)
     {
@@ -76,8 +64,6 @@ public static partial class User32
     }
 
     private static uint Lb(int v) => (uint)v;
-
-    private const uint LB_ERR = 0xFFFFFFFF;
 
     /// <summary>Window procedure of the system control classes.</summary>
     public static uint ControlProcCore(uint hwnd, uint msg, uint wp, uint lp, bool wide)
@@ -488,5 +474,19 @@ public static partial class User32
         }
 
         return DefWindowProcCore(hwnd, msg, wp, lp, wide);
+    }
+
+    /// <summary>Per-control state (list items, check state, selection).</summary>
+    public sealed class ControlData
+    {
+        public readonly List<(string text, uint data)> Items = [];
+        public int Selected = -1;
+        public uint Check;
+        public uint SelStart;
+        public uint SelEnd;
+        public uint Limit = 30000;
+        public bool Pressed; // button: pressed with the mouse and holding the capture
+        public bool Modified;
+        public bool WantsVScroll; // list box created with WS_VSCROLL: the bar is shown only while needed
     }
 }

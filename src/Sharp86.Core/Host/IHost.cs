@@ -1,5 +1,18 @@
 namespace Sharp86.Host;
 
+/// <summary>Kind of an input event coming from the host window.</summary>
+public enum InputKind
+{
+    KeyDown,
+    KeyUp,
+    Char,
+    MouseMove,
+    MouseDown,
+    MouseUp,
+    Wheel,
+    Close,
+}
+
 /// <summary>
 /// Connection of the emulator to the machine it runs on: audio, display and input.
 /// The DLL projects (Sharp86.Winmm, …) only talk to these interfaces, so the backend can be
@@ -18,34 +31,6 @@ public interface IHost
     IHostDisplay Display { get; }
 }
 
-/// <summary>Kind of an input event coming from the host window.</summary>
-public enum InputKind
-{
-    KeyDown,
-    KeyUp,
-    Char,
-    MouseMove,
-    MouseDown,
-    MouseUp,
-    Wheel,
-    Close,
-}
-
-/// <summary>
-/// An input event. Keys use Windows virtual-key codes (<paramref name="Code"/>); mouse events carry the position in
-/// pixels of the last presented frame (<paramref name="X"/>, <paramref name="Y"/>), the button (0 left, 1 right,
-/// 2 middle) or the wheel delta (120 per notch) in <paramref name="Code"/>. <paramref name="DX"/>/<paramref name="DY"/>
-/// are the movement since the last event in frame pixels (used in relative mouse mode).
-/// </summary>
-/// <param name="Kind">What happened.</param>
-/// <param name="Code">Virtual-key code, mouse button or wheel delta.</param>
-/// <param name="X">Horizontal mouse position in frame pixels.</param>
-/// <param name="Y">Vertical mouse position in frame pixels.</param>
-/// <param name="Char">Typed character (<see cref="InputKind.Char"/>).</param>
-/// <param name="DX">Horizontal mouse movement in frame pixels.</param>
-/// <param name="DY">Vertical mouse movement in frame pixels.</param>
-public readonly record struct InputEvent(InputKind Kind, int Code = 0, int X = 0, int Y = 0, char Char = '\0', int DX = 0, int DY = 0);
-
 /// <summary>
 /// Display and input. The emulator presents frames (32-bit 0xAARRGGBB, top-down; the alpha byte is ignored) from its own thread; the host shows
 /// the latest one and queues input events, which the emulator turns into window messages.
@@ -55,15 +40,18 @@ public interface IHostDisplay
     /// <summary>True if frames can be shown and input can arrive (false for headless runs).</summary>
     bool Available { get; }
 
+    /// <summary>True if input events are waiting.</summary>
+    bool HasInput { get; }
+
+    /// <summary>Size of the host's display (used as the native resolution of the virtual monitor), if known.</summary>
+    (int Width, int Height)? DesktopSize => null;
+
     /// <summary>Shows a frame. The host copies the pixels; it may skip frames.</summary>
     /// <param name="argb">The pixels, row by row from the top.</param>
     /// <param name="width">Width in pixels.</param>
     /// <param name="height">Height in pixels.</param>
     /// <param name="title">Title for the window.</param>
     void Present(ReadOnlySpan<uint> argb, int width, int height, string title);
-
-    /// <summary>True if input events are waiting.</summary>
-    bool HasInput { get; }
 
     /// <summary>Takes the oldest waiting input event.</summary>
     /// <param name="e">Receives the event.</param>
@@ -79,9 +67,6 @@ public interface IHostDisplay
     {
     }
 
-    /// <summary>Size of the host's display (used as the native resolution of the virtual monitor), if known.</summary>
-    (int Width, int Height)? DesktopSize => null;
-
     /// <summary>
     /// Relative mouse mode: the program hides the cursor and re-centers it with SetCursorPos after every move (games
     /// steering with the mouse). The host then hides its cursor, keeps it inside the window and reports movements
@@ -91,49 +76,6 @@ public interface IHostDisplay
     void SetRelativeMouse(bool relative)
     {
     }
-}
-
-/// <summary>Display of headless runs: frames are dropped, there is no input.</summary>
-public sealed class NullDisplay : IHostDisplay
-{
-    /// <summary>The only instance.</summary>
-    public static readonly NullDisplay Instance = new();
-
-    /// <inheritdoc/>
-    public bool Available => false;
-
-    /// <inheritdoc/>
-    public void Present(ReadOnlySpan<uint> argb, int width, int height, string title)
-    {
-    }
-
-    /// <inheritdoc/>
-    public bool HasInput => false;
-
-    /// <inheritdoc/>
-    public bool TryGetInput(out InputEvent e)
-    {
-        e = default;
-        return false;
-    }
-}
-
-/// <summary>PCM format of an audio stream (integer PCM, or 32-bit IEEE float).</summary>
-/// <param name="SampleRate">Samples per second and channel.</param>
-/// <param name="Channels">Number of channels.</param>
-/// <param name="BitsPerSample">Size of a sample in bits.</param>
-/// <param name="IsFloat">The samples are floating-point numbers.</param>
-public readonly record struct AudioFormat(int SampleRate, int Channels, int BitsPerSample, bool IsFloat = false)
-{
-    /// <summary>Gets the size of one frame (one sample per channel) in bytes.</summary>
-    public int BlockAlign => this.Channels * this.BitsPerSample / 8;
-
-    /// <summary>Gets the number of bytes per second of sound.</summary>
-    public int BytesPerSecond => this.SampleRate * this.BlockAlign;
-
-    /// <summary>Formats the format as text, e.g. "44100 Hz, 16 bit, 2 ch".</summary>
-    /// <returns>The text.</returns>
-    public override string ToString() => $"{this.SampleRate} Hz, {this.BitsPerSample} bit{(this.IsFloat ? " float" : string.Empty)}, {this.Channels} ch";
 }
 
 /// <summary>Sound output of the host.</summary>
@@ -173,15 +115,18 @@ public interface IAudioStream : IDisposable
     /// <summary>Gets the PCM format of the submitted data.</summary>
     AudioFormat Format { get; }
 
-    /// <summary>Queues PCM data for playback.</summary>
-    /// <param name="pcm">The data in the format of the stream.</param>
-    void Submit(ReadOnlySpan<byte> pcm);
-
     /// <summary>Total number of bytes submitted so far.</summary>
     long SubmittedBytes { get; }
 
     /// <summary>Number of bytes the device has consumed so far (never more than <see cref="SubmittedBytes"/>).</summary>
     long PlayedBytes { get; }
+
+    /// <summary>Volume 0.0 … 1.0 per channel (left, right).</summary>
+    (float Left, float Right) Volume { get; set; }
+
+    /// <summary>Queues PCM data for playback.</summary>
+    /// <param name="pcm">The data in the format of the stream.</param>
+    void Submit(ReadOnlySpan<byte> pcm);
 
     /// <summary>Stops playback; queued data is kept.</summary>
     void Pause();
@@ -191,7 +136,62 @@ public interface IAudioStream : IDisposable
 
     /// <summary>Discards everything still queued; PlayedBytes jumps to SubmittedBytes.</summary>
     void Reset();
+}
 
-    /// <summary>Volume 0.0 … 1.0 per channel (left, right).</summary>
-    (float Left, float Right) Volume { get; set; }
+/// <summary>
+/// An input event. Keys use Windows virtual-key codes (<paramref name="Code"/>); mouse events carry the position in
+/// pixels of the last presented frame (<paramref name="X"/>, <paramref name="Y"/>), the button (0 left, 1 right,
+/// 2 middle) or the wheel delta (120 per notch) in <paramref name="Code"/>. <paramref name="DX"/>/<paramref name="DY"/>
+/// are the movement since the last event in frame pixels (used in relative mouse mode).
+/// </summary>
+/// <param name="Kind">What happened.</param>
+/// <param name="Code">Virtual-key code, mouse button or wheel delta.</param>
+/// <param name="X">Horizontal mouse position in frame pixels.</param>
+/// <param name="Y">Vertical mouse position in frame pixels.</param>
+/// <param name="Char">Typed character (<see cref="InputKind.Char"/>).</param>
+/// <param name="DX">Horizontal mouse movement in frame pixels.</param>
+/// <param name="DY">Vertical mouse movement in frame pixels.</param>
+public readonly record struct InputEvent(InputKind Kind, int Code = 0, int X = 0, int Y = 0, char Char = '\0', int DX = 0, int DY = 0);
+
+/// <summary>PCM format of an audio stream (integer PCM, or 32-bit IEEE float).</summary>
+/// <param name="SampleRate">Samples per second and channel.</param>
+/// <param name="Channels">Number of channels.</param>
+/// <param name="BitsPerSample">Size of a sample in bits.</param>
+/// <param name="IsFloat">The samples are floating-point numbers.</param>
+public readonly record struct AudioFormat(int SampleRate, int Channels, int BitsPerSample, bool IsFloat = false)
+{
+    /// <summary>Gets the size of one frame (one sample per channel) in bytes.</summary>
+    public int BlockAlign => this.Channels * this.BitsPerSample / 8;
+
+    /// <summary>Gets the number of bytes per second of sound.</summary>
+    public int BytesPerSecond => this.SampleRate * this.BlockAlign;
+
+    /// <summary>Formats the format as text, e.g. "44100 Hz, 16 bit, 2 ch".</summary>
+    /// <returns>The text.</returns>
+    public override string ToString() => $"{this.SampleRate} Hz, {this.BitsPerSample} bit{(this.IsFloat ? " float" : string.Empty)}, {this.Channels} ch";
+}
+
+/// <summary>Display of headless runs: frames are dropped, there is no input.</summary>
+public sealed class NullDisplay : IHostDisplay
+{
+    /// <summary>The only instance.</summary>
+    public static readonly NullDisplay Instance = new();
+
+    /// <inheritdoc/>
+    public bool Available => false;
+
+    /// <inheritdoc/>
+    public bool HasInput => false;
+
+    /// <inheritdoc/>
+    public void Present(ReadOnlySpan<uint> argb, int width, int height, string title)
+    {
+    }
+
+    /// <inheritdoc/>
+    public bool TryGetInput(out InputEvent e)
+    {
+        e = default;
+        return false;
+    }
 }

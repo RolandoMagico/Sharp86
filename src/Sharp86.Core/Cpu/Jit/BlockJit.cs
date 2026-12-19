@@ -16,13 +16,6 @@ public sealed class BlockJit
     private const int CacheBits = 16;
     private const int MaxPageRewrites = 32;     // after that many code drops a page is only interpreted
 
-    private struct Entry
-    {
-        public uint Eip;
-        public BlockFn? Fn;
-        public bool Interpret;
-    } // Interpret: known not to compile
-
     private readonly X86Cpu cpu;
     private readonly Memory mem;
     private readonly BlockCompiler compiler;
@@ -35,21 +28,6 @@ public sealed class BlockJit
     private readonly Dictionary<uint, int> pageRewrites = [];
     private readonly HashSet<uint> interpretOnly = [];
     private readonly Stopwatch compileTime = new();
-
-    /// <summary>Gets the number of blocks compiled so far.</summary>
-    public int BlocksCompiled { get; private set; }
-
-    /// <summary>x86 instructions executed inside compiled blocks (the rest ran in the interpreter).</summary>
-    public ulong CompiledInstructions { get; private set; }
-
-    /// <summary>Times the dispatcher started a compiled block.</summary>
-    public ulong BlockRuns { get; private set; }
-
-    /// <summary>Gets the number of compiled blocks that were dropped because their code was overwritten or unmapped.</summary>
-    public int BlocksDropped { get; private set; }
-
-    /// <summary>Gets the total time spent compiling.</summary>
-    public TimeSpan CompileTime => this.compileTime.Elapsed;
 
     /// <summary>Initializes a new instance of the <see cref="BlockJit"/> class for the given CPU.</summary>
     /// <param name="cpu">The CPU that runs the compiled blocks.</param>
@@ -65,6 +43,21 @@ public sealed class BlockJit
         };
         this.mem.Unmapped += this.DropRange;
     }
+
+    /// <summary>Gets the number of blocks compiled so far.</summary>
+    public int BlocksCompiled { get; private set; }
+
+    /// <summary>x86 instructions executed inside compiled blocks (the rest ran in the interpreter).</summary>
+    public ulong CompiledInstructions { get; private set; }
+
+    /// <summary>Times the dispatcher started a compiled block.</summary>
+    public ulong BlockRuns { get; private set; }
+
+    /// <summary>Gets the number of compiled blocks that were dropped because their code was overwritten or unmapped.</summary>
+    public int BlocksDropped { get; private set; }
+
+    /// <summary>Gets the total time spent compiling.</summary>
+    public TimeSpan CompileTime => this.compileTime.Elapsed;
 
     private static int Slot(uint eip) => (int)((eip ^ (eip >> CacheBits)) & ((1 << CacheBits) - 1));
 
@@ -247,4 +240,11 @@ public sealed class BlockJit
             this.pageRewrites[page] = k;
         }
     }
+
+    private struct Entry
+    {
+        public uint Eip;
+        public BlockFn? Fn;
+        public bool Interpret;
+    } // Interpret: known not to compile
 }

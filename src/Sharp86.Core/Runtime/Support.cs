@@ -2,6 +2,14 @@ using System.Text;
 
 namespace Sharp86.Runtime;
 
+/// <summary>The standard streams of the console.</summary>
+public enum ConsoleKind
+{
+    In,
+    Out,
+    Err,
+}
+
 /// <summary>Windows handles (files, console, events, threads …) as .NET objects.</summary>
 public sealed class HandleTable
 {
@@ -49,14 +57,6 @@ public sealed class HandleTable
 
         return true;
     }
-}
-
-/// <summary>The standard streams of the console.</summary>
-public enum ConsoleKind
-{
-    In,
-    Out,
-    Err,
 }
 
 /// <summary>Object behind a file or console handle.</summary>
@@ -157,9 +157,6 @@ public sealed class ConsoleIO
     private Decoder decErr;
     private readonly Queue<byte> pendingInput = new();
 
-    /// <summary>Gets a value indicating whether the end of the standard input was reached.</summary>
-    public bool InputEof { get; private set; }
-
     /// <summary>Current text attributes (colours) as set with SetConsoleTextAttribute.</summary>
     public ushort Attributes = 0x07;
 
@@ -170,20 +167,8 @@ public sealed class ConsoleIO
         this.decErr = Enc(this.outputCp).GetDecoder();
     }
 
-    /// <summary>Determines the encoding for a Windows code page.</summary>
-    /// <param name="cp">Number of the code page.</param>
-    /// <returns>The encoding; Latin-1 if the code page is unknown.</returns>
-    public static Encoding Enc(uint cp)
-    {
-        try
-        {
-            return cp == 65001 ? new UTF8Encoding(false) : Encoding.GetEncoding((int)cp);
-        }
-        catch
-        {
-            return Encoding.Latin1;
-        }
-    }
+    /// <summary>Gets a value indicating whether the end of the standard input was reached.</summary>
+    public bool InputEof { get; private set; }
 
     /// <summary>Gets or sets the code page in which the program writes.</summary>
     public uint OutputCodePage
@@ -203,6 +188,21 @@ public sealed class ConsoleIO
 
     /// <summary>Gets or sets the code page in which the program reads.</summary>
     public uint InputCodePage { get => this.inputCp; set => this.inputCp = value; }
+
+    /// <summary>Determines the encoding for a Windows code page.</summary>
+    /// <param name="cp">Number of the code page.</param>
+    /// <returns>The encoding; Latin-1 if the code page is unknown.</returns>
+    public static Encoding Enc(uint cp)
+    {
+        try
+        {
+            return cp == 65001 ? new UTF8Encoding(false) : Encoding.GetEncoding((int)cp);
+        }
+        catch
+        {
+            return Encoding.Latin1;
+        }
+    }
 
     /// <summary>Writes bytes in the output code page to the standard output or error output.</summary>
     /// <param name="err">Write to the standard error output.</param>
@@ -325,9 +325,6 @@ public sealed class ConsoleIO
 /// </summary>
 public sealed class PathMapper
 {
-    /// <summary>Gets the host directory that stands for drive C:\.</summary>
-    public string CDrive { get; }
-
     /// <summary>Initializes a new instance of the <see cref="PathMapper"/> class and creates the usual Windows directories on drive C:\.</summary>
     /// <param name="cDrive">Host directory for drive C:\; it is created if necessary.</param>
     public PathMapper(string cDrive)
@@ -339,6 +336,9 @@ public sealed class PathMapper
             Directory.CreateDirectory(Path.Combine(this.CDrive, d));
         }
     }
+
+    /// <summary>Gets the host directory that stands for drive C:\.</summary>
+    public string CDrive { get; }
 
     /// <summary>Converts a Windows path to a host path; device names such as CON and NUL are returned in upper case.</summary>
     /// <param name="win">Windows path, absolute or relative.</param>

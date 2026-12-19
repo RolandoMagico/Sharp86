@@ -28,6 +28,8 @@ public static partial class User32
     private static (int button, long time, int x, int y) lastClick = (-1, 0, 0, 0);
     private static bool pumping;
 
+    private static readonly bool InputLog = Environment.GetEnvironmentVariable("SHARP86_INPUTLOG") == "1";
+
     /// <summary>Turns the host's input events into window messages (called from the message functions).</summary>
     public static void PumpInput()
     {
@@ -142,8 +144,6 @@ public static partial class User32
             E.Log($"sharp86: input 0x{msg:X4} -> hwnd 0x{w.Handle:X} \"{w.Class.Name}\" wp=0x{wp:X} lp=0x{lp:X}");
         }
     }
-
-    private static readonly bool InputLog = Environment.GetEnvironmentVariable("SHARP86_INPUTLOG") == "1";
 
     /// <summary>
     /// Like Windows after a capture change (and other changes under the cursor): queues a synthetic WM_MOUSEMOVE at the

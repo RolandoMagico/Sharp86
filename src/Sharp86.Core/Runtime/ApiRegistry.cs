@@ -5,6 +5,19 @@ using Sharp86.Cpu;
 
 namespace Sharp86.Runtime;
 
+/// <summary>How a parameter of an API method is read from the guest stack.</summary>
+public enum ParamKind
+{
+    Call,
+    U32,
+    I32,
+    Bool,
+    F64,
+    F32,
+    I64,
+    U64,
+}
+
 /// <summary>
 /// Marks a static class as the simulation of the given DLL. Its exported functions are the public static
 /// methods marked with <see cref="ExportAttribute"/> (or <see cref="ComMethodAttribute"/>); everything else in the
@@ -165,19 +178,6 @@ public sealed class ApiEntry
     public string FullName => $"{this.Dll}!{this.Name}";
 }
 
-/// <summary>How a parameter of an API method is read from the guest stack.</summary>
-public enum ParamKind
-{
-    Call,
-    U32,
-    I32,
-    Bool,
-    F64,
-    F32,
-    I64,
-    U64,
-}
-
 /// <summary>
 /// Knows all Windows functions implemented in C#. Every imported function gets a
 /// "thunk" address in the reserved range starting at 0xF0000000. When the guest jumps there, instead of
@@ -190,9 +190,6 @@ public sealed class ApiRegistry
 
     /// <summary>Distance between two thunks in bytes.</summary>
     public const uint ThunkStride = 16;
-
-    /// <summary>Gets the address of thunk 0, to which guest callbacks return.</summary>
-    public uint ReturnGate => ThunkBase;
 
     private readonly Emulator emu;
     private readonly Dictionary<(string, string), MethodInfo> methods = new();
@@ -234,6 +231,15 @@ public sealed class ApiRegistry
             }
         }
     }
+
+    /// <summary>Gets the address of thunk 0, to which guest callbacks return.</summary>
+    public uint ReturnGate => ThunkBase;
+
+    /// <summary>Gets the number of implemented API functions (without COM methods).</summary>
+    public int ImplementedCount => this.methods.Where(kv => !kv.Key.Item2.Contains("::")).Select(kv => kv.Value).Distinct().Count();
+
+    /// <summary>Number of implemented COM interface methods.</summary>
+    public int ComMethodCount => this.methods.Where(kv => kv.Key.Item2.Contains("::")).Select(kv => kv.Value).Distinct().Count();
 
     /// <summary>Registers a method under all its export names; methods without an export attribute are helpers.</summary>
     private void Register(string dll, bool cdeclDefault, MethodInfo m)
@@ -288,12 +294,6 @@ public sealed class ApiRegistry
             }
         }
     }
-
-    /// <summary>Gets the number of implemented API functions (without COM methods).</summary>
-    public int ImplementedCount => this.methods.Where(kv => !kv.Key.Item2.Contains("::")).Select(kv => kv.Value).Distinct().Count();
-
-    /// <summary>Number of implemented COM interface methods.</summary>
-    public int ComMethodCount => this.methods.Where(kv => kv.Key.Item2.Contains("::")).Select(kv => kv.Value).Distinct().Count();
 
     /// <summary>Folds the many names of the C runtime and the Windows API sets together.</summary>
     /// <param name="dll">Name of the DLL.</param>

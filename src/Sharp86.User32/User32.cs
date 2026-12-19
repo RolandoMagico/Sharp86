@@ -146,6 +146,48 @@ public static partial class User32
     public const uint ERROR_RESOURCE_NAME_NOT_FOUND = 1814;
     public const uint ERROR_RESOURCE_TYPE_NOT_FOUND = 1813;
 
+    /// <summary>Pseudo DLL for internal window procedures that guest code may call (subclassed controls).</summary>
+    public const string PseudoDll = "sharp86-user32.dll";
+
+    public static UiState Ui
+    {
+        get
+        {
+            if (!E.State.TryGetValue("user32.ui", out var s))
+            {
+                E.State["user32.ui"] = s = new UiState();
+            }
+
+            return (UiState)s;
+        }
+    }
+
+    public static void Trace(string message)
+    {
+        if (E.Options.Trace)
+        {
+            E.Log("[user32] " + message);
+        }
+    }
+
+    /// <summary>Registers a system window class served by the built-in control procedure (e.g. comctl32's controls).</summary>
+    public static void RegisterSystemClass(string name)
+    {
+        var ui = Ui;
+        if (ui.Classes.ContainsKey(name))
+        {
+            return;
+        }
+
+        ui.Classes[name] = new WndClass { Name = name, Atom = ui.NextAtom++, WndProc = ui.ControlProc, Wide = true, System = true, Style = CS_PARENTDC, Cursor = 1 };
+    }
+
+    // ------------------------------------------------------------------ lookups
+
+    public static Window? Win(uint hwnd) => E.Handles.Get(hwnd) is Window { Destroyed: false } w ? w : null;
+
+    public readonly record struct Msg(uint Hwnd, uint Message, uint WParam, uint LParam, uint Time, int X, int Y);
+
     // ------------------------------------------------------------------ objects
 
     /// <summary>A registered window class (RegisterClass/RegisterClassEx or a system class like "BUTTON").</summary>
@@ -238,8 +280,6 @@ public static partial class User32
         public bool Visible = true;
     }
 
-    public readonly record struct Msg(uint Hwnd, uint Message, uint WParam, uint LParam, uint Time, int X, int Y);
-
     public sealed class WinTimer
     {
         public uint Hwnd;
@@ -301,44 +341,4 @@ public static partial class User32
             this.Classes["#32770"] = new WndClass { Name = "#32770", Atom = 0x8002, WndProc = this.DefDlgW, Wide = true, System = true, WndExtra = 30, Background = 16 };
         }
     }
-
-    /// <summary>Pseudo DLL for internal window procedures that guest code may call (subclassed controls).</summary>
-    public const string PseudoDll = "sharp86-user32.dll";
-
-    public static UiState Ui
-    {
-        get
-        {
-            if (!E.State.TryGetValue("user32.ui", out var s))
-            {
-                E.State["user32.ui"] = s = new UiState();
-            }
-
-            return (UiState)s;
-        }
-    }
-
-    public static void Trace(string message)
-    {
-        if (E.Options.Trace)
-        {
-            E.Log("[user32] " + message);
-        }
-    }
-
-    /// <summary>Registers a system window class served by the built-in control procedure (e.g. comctl32's controls).</summary>
-    public static void RegisterSystemClass(string name)
-    {
-        var ui = Ui;
-        if (ui.Classes.ContainsKey(name))
-        {
-            return;
-        }
-
-        ui.Classes[name] = new WndClass { Name = name, Atom = ui.NextAtom++, WndProc = ui.ControlProc, Wide = true, System = true, Style = CS_PARENTDC, Cursor = 1 };
-    }
-
-    // ------------------------------------------------------------------ lookups
-
-    public static Window? Win(uint hwnd) => E.Handles.Get(hwnd) is Window { Destroyed: false } w ? w : null;
 }

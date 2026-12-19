@@ -17,34 +17,6 @@ public static partial class User32
     public const int DlgBaseX = 6;
     public const int DlgBaseY = 13;
 
-    private sealed class DlgItem
-    {
-        public uint Style;
-        public uint ExStyle;
-        public uint Id;
-        public uint CreationData;
-        public int X;
-        public int Y;
-        public int Cx;
-        public int Cy;
-        public string Class = string.Empty;
-        public string Title = string.Empty;
-    }
-
-    private sealed class DlgTemplate
-    {
-        public uint Style;
-        public uint ExStyle;
-        public int X;
-        public int Y;
-        public int Cx;
-        public int Cy;
-        public ResId? Menu;
-        public string? Class;
-        public string Title = string.Empty;
-        public readonly List<DlgItem> Items = [];
-    }
-
     private static (ResId? id, uint next) ReadSzOrOrd(uint p)
     {
         ushort first = M.Read16(p);
@@ -188,5 +160,33 @@ public static partial class User32
         var r = Gdi32.ReadRect(rect);
         Gdi32.WriteRect(rect, new(r.Left * DlgBaseX / 4, r.Top * DlgBaseY / 8, r.Right * DlgBaseX / 4, r.Bottom * DlgBaseY / 8));
         return true;
+    }
+
+    private sealed class DlgItem
+    {
+        public uint Style;
+        public uint ExStyle;
+        public uint Id;
+        public uint CreationData;
+        public int X;
+        public int Y;
+        public int Cx;
+        public int Cy;
+        public string Class = string.Empty;
+        public string Title = string.Empty;
+    }
+
+    private sealed class DlgTemplate
+    {
+        public uint Style;
+        public uint ExStyle;
+        public int X;
+        public int Y;
+        public int Cx;
+        public int Cy;
+        public ResId? Menu;
+        public string? Class;
+        public string Title = string.Empty;
+        public readonly List<DlgItem> Items = [];
     }
 }

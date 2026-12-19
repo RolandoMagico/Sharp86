@@ -11,8 +11,6 @@ public static partial class Msvcrt
     public const int ContinueExecution = 0;
     public const int ContinueSearch = 1;
 
-    public sealed record ScopeInfo(uint Records, uint Topmost);
-
     public static int ExceptHandlerCore(uint rec, uint frame, uint ctx, ScopeInfo scope, ApiCall c)
     {
         uint framePtr = frame + 16;
@@ -184,4 +182,6 @@ public static partial class Msvcrt
 
     [Export]
     public static int _XcptFilter(uint code, uint ptrs) => 0;
+
+    public sealed record ScopeInfo(uint Records, uint Topmost);
 }

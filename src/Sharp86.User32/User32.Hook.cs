@@ -35,17 +35,6 @@ public static partial class User32
     public const int HCBT_SETFOCUS = 9;
     public const int MSGF_DIALOGBOX = 0;
 
-    public sealed class HookObject
-    {
-        public uint Handle;
-        public uint Proc;
-        public uint Module;
-        public uint Thread;
-        public int Type;
-        public bool Wide;
-        public bool Removed;
-    }
-
     private static Dictionary<int, List<HookObject>> HookTable
     {
         get
@@ -205,4 +194,15 @@ public static partial class User32
     /// <summary>Removes a hook procedure.</summary>
     [Export]
     public static bool UnhookWindowsHookEx(uint hhook) => Unhook(hhook);
+
+    public sealed class HookObject
+    {
+        public uint Handle;
+        public uint Proc;
+        public uint Module;
+        public uint Thread;
+        public int Type;
+        public bool Wide;
+        public bool Removed;
+    }
 }

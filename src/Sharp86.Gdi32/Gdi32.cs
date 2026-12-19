@@ -172,6 +172,19 @@ public static partial class Gdi32
     public const uint BLACKNESS = 0x00000042;
     public const uint WHITENESS = 0x00FF0062;
 
+    public static GdiState State
+    {
+        get
+        {
+            if (!E.State.TryGetValue("gdi32", out var s))
+            {
+                E.State["gdi32"] = s = new GdiState();
+            }
+
+            return (GdiState)s;
+        }
+    }
+
     public static void Trace(string message)
     {
         if (E.Options.Trace)
@@ -202,23 +215,6 @@ public static partial class Gdi32
 
     // ------------------------------------------------------------------ Geometry structs
 
-    public readonly record struct GdiPoint(int X, int Y);
-
-    public readonly record struct GdiRect(int Left, int Top, int Right, int Bottom)
-    {
-        public int Width => this.Right - this.Left;
-        public int Height => this.Bottom - this.Top;
-        public bool IsEmpty => this.Right <= this.Left || this.Bottom <= this.Top;
-
-        public bool Contains(int x, int y) => x >= this.Left && x < this.Right && y >= this.Top && y < this.Bottom;
-
-        public GdiRect Normalized() => new(Math.Min(this.Left, this.Right), Math.Min(this.Top, this.Bottom), Math.Max(this.Left, this.Right), Math.Max(this.Top, this.Bottom));
-
-        public GdiRect Offset(int dx, int dy) => new(this.Left + dx, this.Top + dy, this.Right + dx, this.Bottom + dy);
-
-        public GdiRect Intersect(GdiRect o) => new(Math.Max(this.Left, o.Left), Math.Max(this.Top, o.Top), Math.Min(this.Right, o.Right), Math.Min(this.Bottom, o.Bottom));
-    }
-
     public static GdiRect ReadRect(uint p) => new((int)M.Read32(p), (int)M.Read32(p + 4), (int)M.Read32(p + 8), (int)M.Read32(p + 12));
 
     public static void WriteRect(uint p, GdiRect r)
@@ -244,6 +240,43 @@ public static partial class Gdi32
     }
 
     // ------------------------------------------------------------------ Per-emulator GDI state
+
+    public static GdiDc? GetDc(uint hdc)
+    {
+        if (hdc == ScreenDcHandle)
+        {
+            return State.ScreenDc;
+        }
+
+        return E.Handles.Get<GdiDc>(hdc);
+    }
+
+    public static GdiObject? GetObj(uint h)
+    {
+        if (h == ScreenDcHandle)
+        {
+            return State.ScreenDc;
+        }
+
+        return E.Handles.Get<GdiObject>(h);
+    }
+
+    public readonly record struct GdiPoint(int X, int Y);
+
+    public readonly record struct GdiRect(int Left, int Top, int Right, int Bottom)
+    {
+        public int Width => this.Right - this.Left;
+        public int Height => this.Bottom - this.Top;
+        public bool IsEmpty => this.Right <= this.Left || this.Bottom <= this.Top;
+
+        public bool Contains(int x, int y) => x >= this.Left && x < this.Right && y >= this.Top && y < this.Bottom;
+
+        public GdiRect Normalized() => new(Math.Min(this.Left, this.Right), Math.Min(this.Top, this.Bottom), Math.Max(this.Left, this.Right), Math.Max(this.Top, this.Bottom));
+
+        public GdiRect Offset(int dx, int dy) => new(this.Left + dx, this.Top + dy, this.Right + dx, this.Bottom + dy);
+
+        public GdiRect Intersect(GdiRect o) => new(Math.Max(this.Left, o.Left), Math.Max(this.Top, o.Top), Math.Min(this.Right, o.Right), Math.Min(this.Bottom, o.Bottom));
+    }
 
     public sealed class GdiState
     {
@@ -325,38 +358,5 @@ public static partial class Gdi32
 
             return r;
         }
-    }
-
-    public static GdiState State
-    {
-        get
-        {
-            if (!E.State.TryGetValue("gdi32", out var s))
-            {
-                E.State["gdi32"] = s = new GdiState();
-            }
-
-            return (GdiState)s;
-        }
-    }
-
-    public static GdiDc? GetDc(uint hdc)
-    {
-        if (hdc == ScreenDcHandle)
-        {
-            return State.ScreenDc;
-        }
-
-        return E.Handles.Get<GdiDc>(hdc);
-    }
-
-    public static GdiObject? GetObj(uint h)
-    {
-        if (h == ScreenDcHandle)
-        {
-            return State.ScreenDc;
-        }
-
-        return E.Handles.Get<GdiObject>(h);
     }
 }

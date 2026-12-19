@@ -6,6 +6,9 @@ namespace Sharp86.Dlls;
 /// <content>msvcrt.dll: environment variables.</content>
 public static partial class Msvcrt
 {
+    // ------------------------------------------------------------------ Environment
+    public static readonly Dictionary<string, uint> EnvCache = new();
+
     public static void RebuildEnviron()
     {
         var lines = E.Environment.Select(kv => kv.Key + "=" + kv.Value).ToList();
@@ -15,9 +18,6 @@ public static partial class Msvcrt
         M.Write32(Data + O_wenviron, w);
         M.Write32(Data + O_winitenv, w);
     }
-
-    // ------------------------------------------------------------------ Environment
-    public static readonly Dictionary<string, uint> EnvCache = new();
 
     public static int PutEnv(string s)
     {

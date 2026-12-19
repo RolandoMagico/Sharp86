@@ -6,16 +6,6 @@ namespace Sharp86.Dlls;
 /// <content>kernel32.dll: toolhelp snapshots.</content>
 public static partial class Kernel32
 {
-    public sealed class Snapshot
-    {
-        public readonly List<(uint pid, uint parent, string exe, int threads)> Processes = [];
-        public readonly List<(string name, string path, uint baseAddr, uint size)> Modules = [];
-        public readonly List<(uint tid, uint pid)> Threads = [];
-        public int ProcessIndex;
-        public int ModuleIndex;
-        public int ThreadIndex;
-    }
-
     public const uint TH32CS_SNAPPROCESS = 0x2;
     public const uint TH32CS_SNAPTHREAD = 0x4;
     public const uint TH32CS_SNAPMODULE = 0x8;
@@ -207,4 +197,14 @@ public static partial class Kernel32
     /// <summary>Returns the next thread of a snapshot.</summary>
     [Export]
     public static bool Thread32Next(uint h, uint te) => NextThread(h, te, false);
+
+    public sealed class Snapshot
+    {
+        public readonly List<(uint pid, uint parent, string exe, int threads)> Processes = [];
+        public readonly List<(string name, string path, uint baseAddr, uint size)> Modules = [];
+        public readonly List<(uint tid, uint pid)> Threads = [];
+        public int ProcessIndex;
+        public int ModuleIndex;
+        public int ThreadIndex;
+    }
 }

@@ -7,11 +7,6 @@ namespace Sharp86.Dlls;
 /// <content>user32.dll: keyboard accelerators.</content>
 public static partial class User32
 {
-    public sealed class AcceleratorTable
-    {
-        public readonly List<(byte virt, ushort key, ushort cmd)> Entries = [];
-    }
-
     public static uint LoadAcceleratorsCore(uint hInst, uint name, bool wide)
     {
         var (data, size) = Res.LoadAny(hInst, ResId.FromId(PeResources.RT_ACCELERATOR), Res.Id(name, wide));
@@ -151,4 +146,9 @@ public static partial class User32
     /// <summary>Translates MDI accelerator keys (no keyboard input headless).</summary>
     [Export]
     public static bool TranslateMDISysAccel(uint hwnd, uint pMsg) => false;
+
+    public sealed class AcceleratorTable
+    {
+        public readonly List<(byte virt, ushort key, ushort cmd)> Entries = [];
+    }
 }

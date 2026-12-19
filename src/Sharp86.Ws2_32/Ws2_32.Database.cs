@@ -11,6 +11,29 @@ namespace Sharp86.Dlls;
 /// </content>
 public static partial class Ws2_32
 {
+    // ------------------------------------------------------------------ protocols and services (no network needed)
+
+    public static readonly (string name, int number)[] Protocols = [("ip", 0), ("icmp", 1), ("ggp", 3), ("tcp", 6), ("pup", 12), ("udp", 17), ("idp", 22), ("ipv6", 41), ("icmpv6", 58), ("nd", 77), ("raw", 255)];
+
+    public static readonly (string name, int port, string proto)[] Services =
+    [
+        ("echo", 7, "tcp"), ("echo", 7, "udp"), ("discard", 9, "tcp"), ("daytime", 13, "tcp"), ("ftp-data", 20, "tcp"),
+        ("ftp", 21, "tcp"), ("ssh", 22, "tcp"), ("telnet", 23, "tcp"), ("smtp", 25, "tcp"), ("time", 37, "tcp"),
+        ("domain", 53, "tcp"), ("domain", 53, "udp"), ("bootps", 67, "udp"), ("bootpc", 68, "udp"), ("tftp", 69, "udp"),
+        ("gopher", 70, "tcp"), ("finger", 79, "tcp"), ("http", 80, "tcp"), ("pop3", 110, "tcp"), ("nntp", 119, "tcp"),
+        ("ntp", 123, "udp"), ("imap", 143, "tcp"), ("snmp", 161, "udp"), ("ldap", 389, "tcp"), ("https", 443, "tcp"),
+        ("smtps", 465, "tcp"), ("syslog", 514, "udp"), ("imaps", 993, "tcp"), ("pop3s", 995, "tcp"),
+    ];
+
+    private static uint hostent;
+    private static uint protoent;
+    private static uint servent;
+
+    /// <summary>Guest allocations of every addrinfo list, so freeaddrinfo can release them.</summary>
+    private static readonly Dictionary<uint, List<uint>> AddrInfoAllocations = new();
+
+    public static string HostName => Environment.MachineName is { Length: > 0 } n ? n : "localhost";
+
     /// <summary>
     /// Resolves names that need no network: numeric IPv4/IPv6 addresses, "localhost" and the own host name.
     /// Returns null for every other name (no DNS without a network).
@@ -29,22 +52,6 @@ public static partial class Ws2_32
 
         return null;
     }
-
-    public static string HostName => Environment.MachineName is { Length: > 0 } n ? n : "localhost";
-
-    // ------------------------------------------------------------------ protocols and services (no network needed)
-
-    public static readonly (string name, int number)[] Protocols = [("ip", 0), ("icmp", 1), ("ggp", 3), ("tcp", 6), ("pup", 12), ("udp", 17), ("idp", 22), ("ipv6", 41), ("icmpv6", 58), ("nd", 77), ("raw", 255)];
-
-    public static readonly (string name, int port, string proto)[] Services =
-    [
-        ("echo", 7, "tcp"), ("echo", 7, "udp"), ("discard", 9, "tcp"), ("daytime", 13, "tcp"), ("ftp-data", 20, "tcp"),
-        ("ftp", 21, "tcp"), ("ssh", 22, "tcp"), ("telnet", 23, "tcp"), ("smtp", 25, "tcp"), ("time", 37, "tcp"),
-        ("domain", 53, "tcp"), ("domain", 53, "udp"), ("bootps", 67, "udp"), ("bootpc", 68, "udp"), ("tftp", 69, "udp"),
-        ("gopher", 70, "tcp"), ("finger", 79, "tcp"), ("http", 80, "tcp"), ("pop3", 110, "tcp"), ("nntp", 119, "tcp"),
-        ("ntp", 123, "udp"), ("imap", 143, "tcp"), ("snmp", 161, "udp"), ("ldap", 389, "tcp"), ("https", 443, "tcp"),
-        ("smtps", 465, "tcp"), ("syslog", 514, "udp"), ("imaps", 993, "tcp"), ("pop3s", 995, "tcp"),
-    ];
 
     /// <summary>Port for a service string: numeric, or a well-known name. Null if unknown.</summary>
     public static int? ServicePort(string? service, int socktype)
@@ -79,10 +86,6 @@ public static partial class Ws2_32
         E.WriteAnsiString(p, s);
         return p;
     }
-
-    private static uint hostent;
-    private static uint protoent;
-    private static uint servent;
 
     /// <summary>Fills the static hostent (h_name, h_aliases, h_addrtype, h_length, h_addr_list) with one IPv4 address.</summary>
     public static uint HostEnt(string name, IPAddress ip)
@@ -141,9 +144,6 @@ public static partial class Ws2_32
     }
 
     // ------------------------------------------------------------------ addrinfo lists
-
-    /// <summary>Guest allocations of every addrinfo list, so freeaddrinfo can release them.</summary>
-    private static readonly Dictionary<uint, List<uint>> AddrInfoAllocations = new();
 
     /// <summary>
     /// Common part of getaddrinfo and GetAddrInfoW. Returns 0 or a WinSock error code (EAI_*).

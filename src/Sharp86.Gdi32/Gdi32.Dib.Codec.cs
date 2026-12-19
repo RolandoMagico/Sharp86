@@ -173,22 +173,6 @@ public static partial class Gdi32
         return Insert((bgra >> 16) & 0xFF, maskR) | Insert((bgra >> 8) & 0xFF, maskG) | Insert(bgra & 0xFF, maskB);
     }
 
-    public struct DibHeaderInfo
-    {
-        public int Width;
-        public int Height;
-        public bool TopDown;
-        public ushort Planes;
-        public ushort BitCount;
-        public uint Compression;
-        public uint ClrUsed;
-        public uint MaskR;
-        public uint MaskG;
-        public uint MaskB;
-        public int HeaderSize;
-        public bool IsCore;
-    }
-
     public static bool ReadDibHeader(uint pbmi, out DibHeaderInfo info)
     {
         info = default;
@@ -286,4 +270,20 @@ public static partial class Gdi32
     }
 
     public static int DibStrideBytes(int width, int bpp) => (((width * bpp) + 31) / 32) * 4;
+
+    public struct DibHeaderInfo
+    {
+        public int Width;
+        public int Height;
+        public bool TopDown;
+        public ushort Planes;
+        public ushort BitCount;
+        public uint Compression;
+        public uint ClrUsed;
+        public uint MaskR;
+        public uint MaskG;
+        public uint MaskB;
+        public int HeaderSize;
+        public bool IsCore;
+    }
 }

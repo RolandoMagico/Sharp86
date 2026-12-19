@@ -87,6 +87,8 @@ public static partial class Winmm
     public static readonly uint FOURCC_LIST = FourCC("LIST");
     public static readonly uint FOURCC_MEM = FourCC("MEM ");
 
+    public static IHostAudio Audio => E.Host.Audio;
+
     public static uint FourCC(string s) => (uint)(s[0] | (s[1] << 8) | (s[2] << 16) | (s[3] << 24));
 
     public static void Trace(string message)
@@ -96,8 +98,6 @@ public static partial class Winmm
             E.Log("[winmm] " + message);
         }
     }
-
-    public static IHostAudio Audio => E.Host.Audio;
 
     // ------------------------------------------------------------------ callbacks
 

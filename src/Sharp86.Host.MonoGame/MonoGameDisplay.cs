@@ -19,10 +19,22 @@ public sealed class MonoGameDisplay : IHostDisplay
     /// <summary>Frames can be shown; cleared if the window cannot be opened.</summary>
     public volatile bool Available = true;
 
-    bool IHostDisplay.Available => this.Available;
-
     /// <summary>Set when the first frame arrives (the main thread then opens the window).</summary>
     public readonly ManualResetEventSlim FrameArrived = new();
+
+    /// <summary>Fullscreen requested by the program (read by the window thread).</summary>
+    public volatile bool WantFullscreen;
+
+    /// <summary>Relative mouse mode requested by the program (read by the window thread).</summary>
+    public volatile bool WantRelativeMouse;
+
+    bool IHostDisplay.Available => this.Available;
+
+    /// <summary>Size of the display the window will open on (queried from SDL before the window exists).</summary>
+    public (int Width, int Height)? DesktopSize { get; init; }
+
+    /// <inheritdoc/>
+    public bool HasInput => !this.input.IsEmpty;
 
     /// <inheritdoc/>
     public void Present(ReadOnlySpan<uint> argb, int width, int height, string title)
@@ -101,17 +113,8 @@ public sealed class MonoGameDisplay : IHostDisplay
         }
     }
 
-    /// <summary>Fullscreen requested by the program (read by the window thread).</summary>
-    public volatile bool WantFullscreen;
-
-    /// <summary>Relative mouse mode requested by the program (read by the window thread).</summary>
-    public volatile bool WantRelativeMouse;
-
     /// <inheritdoc/>
     public void SetFullscreen(bool fullscreen) => this.WantFullscreen = fullscreen;
-
-    /// <summary>Size of the display the window will open on (queried from SDL before the window exists).</summary>
-    public (int Width, int Height)? DesktopSize { get; init; }
 
     /// <inheritdoc/>
     public void SetRelativeMouse(bool relative) => this.WantRelativeMouse = relative;
@@ -119,9 +122,6 @@ public sealed class MonoGameDisplay : IHostDisplay
     /// <summary>Queues an input event for the emulator (called by the window thread).</summary>
     /// <param name="e">The event.</param>
     public void Enqueue(InputEvent e) => this.input.Enqueue(e);
-
-    /// <inheritdoc/>
-    public bool HasInput => !this.input.IsEmpty;
 
     /// <inheritdoc/>
     public bool TryGetInput(out InputEvent e) => this.input.TryDequeue(out e);

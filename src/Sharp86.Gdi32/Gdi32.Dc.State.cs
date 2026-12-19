@@ -64,8 +64,6 @@ public static partial class Gdi32
         public bool IsMeta;
         public bool IsEnhMeta;
 
-        public override uint ObjectType => this.IsMemory ? OBJ_MEMDC : this.IsEnhMeta ? OBJ_ENHMETADC : this.IsMeta ? OBJ_METADC : OBJ_DC;
-
         public GdiDcState S = new();
         public readonly Stack<GdiDcState> Saved = new();
         public int PixelFormat;
@@ -82,6 +80,8 @@ public static partial class Gdi32
         // Metafile recording backing
         public string? MetaFilePath;
         public GdiRect MetaBounds;
+
+        public override uint ObjectType => this.IsMemory ? OBJ_MEMDC : this.IsEnhMeta ? OBJ_ENHMETADC : this.IsMeta ? OBJ_METADC : OBJ_DC;
 
         public GdiBitmap Surface => this.S.Bitmap;
 

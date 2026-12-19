@@ -6,21 +6,7 @@ namespace Sharp86.Dlls;
 /// <content>kernel32.dll: file mappings (shared memory).</content>
 public static partial class Kernel32
 {
-    /// <summary>
-    /// A file mapping. The whole mapping lives in one guest memory block that is filled from the file when the
-    /// first view is mapped and written back on FlushViewOfFile/UnmapViewOfFile (if the view is writable).
-    /// Mappings without a file (INVALID_HANDLE_VALUE) are shared memory and keep their block.
-    /// </summary>
-    public sealed class MappingObject
-    {
-        public FileObject? File;
-        public uint Size;
-        public uint Protect;
-        public uint View;
-        public int Views;
-        public bool Writable;
-        public string? Name;
-    }
+    private static readonly List<MappingObject> AllMappings = [];
 
     private static Dictionary<string, MappingObject> NamedMappings
     {
@@ -34,8 +20,6 @@ public static partial class Kernel32
             return (Dictionary<string, MappingObject>)d;
         }
     }
-
-    private static readonly List<MappingObject> AllMappings = [];
 
     public static uint CreateFileMappingCore(uint hFile, uint protect, uint sizeHigh, uint sizeLow, string? name)
     {
@@ -233,4 +217,20 @@ public static partial class Kernel32
     /// <summary>Unmaps a view; changes of a writable view are written back to the file.</summary>
     [Export]
     public static bool UnmapViewOfFile(uint address) => UnmapViewCore(address);
+
+    /// <summary>
+    /// A file mapping. The whole mapping lives in one guest memory block that is filled from the file when the
+    /// first view is mapped and written back on FlushViewOfFile/UnmapViewOfFile (if the view is writable).
+    /// Mappings without a file (INVALID_HANDLE_VALUE) are shared memory and keep their block.
+    /// </summary>
+    public sealed class MappingObject
+    {
+        public FileObject? File;
+        public uint Size;
+        public uint Protect;
+        public uint View;
+        public int Views;
+        public bool Writable;
+        public string? Name;
+    }
 }

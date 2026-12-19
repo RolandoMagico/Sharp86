@@ -96,6 +96,73 @@ public sealed class Module
 /// <summary>The emulated Windows process.</summary>
 public sealed class Emulator
 {
+    /// <summary>Handle of the standard input.</summary>
+    public uint StdIn;
+
+    /// <summary>Handle of the standard output.</summary>
+    public uint StdOut;
+
+    /// <summary>Handle of the standard error output.</summary>
+    public uint StdErr;
+
+    /// <summary>Guest address of the filter set with SetUnhandledExceptionFilter; 0 = none.</summary>
+    public uint TopLevelFilter;
+
+    /// <summary>Exit code of the program.</summary>
+    public int ExitCode;
+
+    /// <summary>Process ID reported to the program.</summary>
+    public readonly uint ProcessId = 0x1000 + (((uint)System.Environment.ProcessId % 0x1000) * 4);
+
+    /// <summary>Thread ID of the main thread.</summary>
+    public readonly uint ThreadId = 0x2004;
+
+    private readonly List<(uint low, uint high)> frames = [];
+
+    private static readonly long StartTicks = System.Environment.TickCount64;
+
+    /// <summary>Size of the Windows CONTEXT structure for x86 in bytes.</summary>
+    public const int ContextSize = 0x2CC;
+
+    private int exceptionDepth;
+
+    /// <summary>ANSI code page (1252) &lt;-&gt; .NET string.</summary>
+    public static readonly Encoding Ansi = InitAnsi();
+
+    /// <summary>Initializes a new instance of the <see cref="Emulator"/> class; the program is loaded by <see cref="Load"/>.</summary>
+    /// <param name="options">Settings of this run.</param>
+    public Emulator(EmulatorOptions options)
+    {
+        this.Options = options;
+        Sharp86.Api.W.E = this;
+        System.Text.Encoding.RegisterProvider(CodePagesEncodingProvider.Instance);
+        this.Space = new AddressSpace(this.Mem);
+        this.Cpu = new X86Cpu(this.Mem);
+        if (options.Jit && System.Environment.GetEnvironmentVariable("SHARP86_JIT") != "0")
+        {
+            this.Cpu.Jit = new Sharp86.Cpu.Jit.BlockJit(this.Cpu);
+        }
+
+        this.Api = new ApiRegistry(this, options.ApiAssemblies) { Trace = options.Trace };
+        this.Host = options.Host ?? new Sharp86.Host.HeadlessHost();
+        this.Async = new AsyncScheduler(this);
+        this.Com = new ComRegistry(this);
+        this.Paths = new PathMapper(options.CDrive ?? Path.Combine(System.Environment.GetFolderPath(System.Environment.SpecialFolder.UserProfile), ".sharp86", "drive_c"));
+
+        // Map the thunk range (filled with INT3) so that reads of function addresses do not crash
+        this.Mem.Map(ApiRegistry.ThunkBase, 0x100000);
+        this.Mem.Fill(ApiRegistry.ThunkBase, 0xCC, 0x100000);
+        this.ProcessHeapHandle = this.Space.Allocate(0, 0x1000, true, 0x04, AddressSpace.MEM_PRIVATE, "heap-handle");
+        this.ProcessHeap = new Heap(this.Space, "process");
+        this.Heaps[this.ProcessHeapHandle] = this.ProcessHeap;
+        this.StdIn = this.Handles.Add(new FileObject { Console = ConsoleKind.In });
+        this.StdOut = this.Handles.Add(new FileObject { Console = ConsoleKind.Out });
+        this.StdErr = this.Handles.Add(new FileObject { Console = ConsoleKind.Err });
+    }
+
+    /// <summary>Raised once when the program ends (normally or not), e.g. to save the registry.</summary>
+    public event Action? Exiting;
+
     /// <summary>Gets the settings of this run.</summary>
     public EmulatorOptions Options { get; }
 
@@ -165,70 +232,21 @@ public sealed class Emulator
     /// <summary>Gets the complete command line (GetCommandLine).</summary>
     public string CommandLine { get; private set; } = string.Empty;
 
-    /// <summary>Handle of the standard input.</summary>
-    public uint StdIn;
-
-    /// <summary>Handle of the standard output.</summary>
-    public uint StdOut;
-
-    /// <summary>Handle of the standard error output.</summary>
-    public uint StdErr;
-
-    /// <summary>Guest address of the filter set with SetUnhandledExceptionFilter; 0 = none.</summary>
-    public uint TopLevelFilter;
-
-    /// <summary>Exit code of the program.</summary>
-    public int ExitCode;
-
-    /// <summary>Process ID reported to the program.</summary>
-    public readonly uint ProcessId = 0x1000 + (((uint)System.Environment.ProcessId % 0x1000) * 4);
-
-    /// <summary>Thread ID of the main thread.</summary>
-    public readonly uint ThreadId = 0x2004;
-
     /// <summary>Gets the environment variables of the program.</summary>
     public SortedDictionary<string, string> Environment { get; } = new(StringComparer.OrdinalIgnoreCase);
 
     /// <summary>Gets the guest functions registered with atexit; they run in reverse order.</summary>
     public List<uint> AtExit { get; } = [];
 
-    private readonly List<(uint low, uint high)> frames = [];
-
-    /// <summary>Initializes a new instance of the <see cref="Emulator"/> class; the program is loaded by <see cref="Load"/>.</summary>
-    /// <param name="options">Settings of this run.</param>
-    public Emulator(EmulatorOptions options)
-    {
-        this.Options = options;
-        Sharp86.Api.W.E = this;
-        System.Text.Encoding.RegisterProvider(CodePagesEncodingProvider.Instance);
-        this.Space = new AddressSpace(this.Mem);
-        this.Cpu = new X86Cpu(this.Mem);
-        if (options.Jit && System.Environment.GetEnvironmentVariable("SHARP86_JIT") != "0")
-        {
-            this.Cpu.Jit = new Sharp86.Cpu.Jit.BlockJit(this.Cpu);
-        }
-
-        this.Api = new ApiRegistry(this, options.ApiAssemblies) { Trace = options.Trace };
-        this.Host = options.Host ?? new Sharp86.Host.HeadlessHost();
-        this.Async = new AsyncScheduler(this);
-        this.Com = new ComRegistry(this);
-        this.Paths = new PathMapper(options.CDrive ?? Path.Combine(System.Environment.GetFolderPath(System.Environment.SpecialFolder.UserProfile), ".sharp86", "drive_c"));
-
-        // Map the thunk range (filled with INT3) so that reads of function addresses do not crash
-        this.Mem.Map(ApiRegistry.ThunkBase, 0x100000);
-        this.Mem.Fill(ApiRegistry.ThunkBase, 0xCC, 0x100000);
-        this.ProcessHeapHandle = this.Space.Allocate(0, 0x1000, true, 0x04, AddressSpace.MEM_PRIVATE, "heap-handle");
-        this.ProcessHeap = new Heap(this.Space, "process");
-        this.Heaps[this.ProcessHeapHandle] = this.ProcessHeap;
-        this.StdIn = this.Handles.Add(new FileObject { Console = ConsoleKind.In });
-        this.StdOut = this.Handles.Add(new FileObject { Console = ConsoleKind.Out });
-        this.StdErr = this.Handles.Add(new FileObject { Console = ConsoleKind.Err });
-    }
-
-    private static readonly long StartTicks = System.Environment.TickCount64;
-
     /// <summary>Milliseconds "since boot" as reported by GetTickCount/timeGetTime (starts at one hour).</summary>
     public uint TickCount => (uint)(System.Environment.TickCount64 - StartTicks + 3_600_000);
+
+    /// <summary>Gets or sets the last error (GetLastError), which is stored in the TEB.</summary>
+    public uint LastError
+    {
+        get => this.Mem.Read32(this.TebAddr + 0x34);
+        set => this.Mem.Write32(this.TebAddr + 0x34, value);
+    }
 
     /// <summary>Writes a line to the log, after any pending console output.</summary>
     /// <param name="s">The text.</param>
@@ -236,13 +254,6 @@ public sealed class Emulator
     {
         this.Console.Flush();
         this.Options.Log.WriteLine(s);
-    }
-
-    /// <summary>Gets or sets the last error (GetLastError), which is stored in the TEB.</summary>
-    public uint LastError
-    {
-        get => this.Mem.Read32(this.TebAddr + 0x34);
-        set => this.Mem.Write32(this.TebAddr + 0x34, value);
     }
 
     // ------------------------------------------------------------------ Loading
@@ -647,9 +658,6 @@ public sealed class Emulator
 
     // ------------------------------------------------------------------ Execution
 
-    /// <summary>Raised once when the program ends (normally or not), e.g. to save the registry.</summary>
-    public event Action? Exiting;
-
     /// <summary>Runs the loaded program until it ends.</summary>
     /// <returns>Exit code of the program.</returns>
     public int Run()
@@ -721,11 +729,6 @@ public sealed class Emulator
             this.AtExit.RemoveAt(this.AtExit.Count - 1);
             this.CallGuest(fn);
         }
-    }
-
-    private sealed class GateUnwind(int frame) : Exception
-    {
-        public int Frame { get; } = frame;
     }
 
     /// <summary>Calls guest code (cdecl or stdcall) and returns as soon as it returns via "ret".</summary>
@@ -842,9 +845,6 @@ public sealed class Emulator
 
     // ------------------------------------------------------------------ Structured Exception Handling
 
-    /// <summary>Size of the Windows CONTEXT structure for x86 in bytes.</summary>
-    public const int ContextSize = 0x2CC;
-
     /// <summary>Writes the integer registers, EIP and flags to a CONTEXT structure.</summary>
     /// <param name="ctx">Guest address of the structure.</param>
     public void SaveContext(uint ctx)
@@ -884,8 +884,6 @@ public sealed class Emulator
         this.Cpu.Eflags = this.Mem.Read32(ctx + 0xC0);
         this.Cpu.R[X86Cpu.ESP] = this.Mem.Read32(ctx + 0xC4);
     }
-
-    private int exceptionDepth;
 
     /// <summary>
     /// Like KiUserExceptionDispatcher: builds EXCEPTION_RECORD + CONTEXT on the guest stack and calls the
@@ -1038,9 +1036,6 @@ public sealed class Emulator
         return a;
     }
 
-    /// <summary>ANSI code page (1252) &lt;-&gt; .NET string.</summary>
-    public static readonly Encoding Ansi = InitAnsi();
-
     private static Encoding InitAnsi()
     {
         Encoding.RegisterProvider(CodePagesEncodingProvider.Instance);
@@ -1064,5 +1059,10 @@ public sealed class Emulator
         {
             this.Mem.Write8(a + (uint)b.Length, 0);
         }
+    }
+
+    private sealed class GateUnwind(int frame) : Exception
+    {
+        public int Frame { get; } = frame;
     }
 }

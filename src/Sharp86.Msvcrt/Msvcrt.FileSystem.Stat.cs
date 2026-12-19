@@ -6,6 +6,8 @@ namespace Sharp86.Dlls;
 /// <content>msvcrt.dll: file status and searching for files.</content>
 public static partial class Msvcrt
 {
+    public static readonly Dictionary<int, CrtFind> Finds = new();
+
     public // stat variants: 0=_stat32 (36 B) 1=_stat32i64 (48) 2=_stat64i32 (48) 3=_stat64 (56)
     static int StatCore(string? winPath, CrtFd? fd, uint buf, int kind)
     {
@@ -89,16 +91,6 @@ public static partial class Msvcrt
 
         return 0;
     }
-
-    public // _findfirst/_findnext (io.h): _finddata32_t = attrib, time_create, time_access, time_write, size, name[260]
-    sealed class CrtFind
-    {
-        public required List<string> Entries;
-        public int Pos;
-        public required string Dir;
-    }
-
-    public static readonly Dictionary<int, CrtFind> Finds = new();
 
     public static int FindFirstCore(string spec, uint data, int kind)
     {
@@ -271,4 +263,12 @@ public static partial class Msvcrt
 
     [Export]
     public static int _wstat64i32(uint p, uint buf) => StatCore(U(p), null, buf, 2);
+
+    public // _findfirst/_findnext (io.h): _finddata32_t = attrib, time_create, time_access, time_write, size, name[260]
+    sealed class CrtFind
+    {
+        public required List<string> Entries;
+        public int Pos;
+        public required string Dir;
+    }
 }

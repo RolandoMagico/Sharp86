@@ -11,12 +11,6 @@ namespace Sharp86.Cpu;
 /// <param name="info">Additional parameters of the exception.</param>
 public sealed class GuestException(uint code, string message, params uint[] info) : Exception(message)
 {
-    /// <summary>Gets the exception code (an NTSTATUS value such as <see cref="AccessViolation"/>).</summary>
-    public uint Code { get; } = code;
-
-    /// <summary>Gets the additional parameters (ExceptionInformation of the EXCEPTION_RECORD).</summary>
-    public uint[] Info { get; } = info;
-
     /// <summary>Access to an address that is not mapped.</summary>
     public const uint AccessViolation = 0xC0000005;
 
@@ -37,6 +31,12 @@ public sealed class GuestException(uint code, string message, params uint[] info
 
     /// <summary>The stack is used up.</summary>
     public const uint StackOverflow = 0xC00000FD;
+
+    /// <summary>Gets the exception code (an NTSTATUS value such as <see cref="AccessViolation"/>).</summary>
+    public uint Code { get; } = code;
+
+    /// <summary>Gets the additional parameters (ExceptionInformation of the EXCEPTION_RECORD).</summary>
+    public uint[] Info { get; } = info;
 }
 
 /// <summary>
@@ -45,15 +45,6 @@ public sealed class GuestException(uint code, string message, params uint[] info
 /// </summary>
 public sealed partial class X86Cpu
 {
-    /// <summary>Initializes a new instance of the <see cref="X86Cpu"/> class that runs code from the given memory.</summary>
-    /// <param name="mem">The guest memory.</param>
-    public unsafe X86Cpu(Memory mem)
-    {
-        this.Mem = mem;
-        this.memBase = mem.Base;
-        mem.Unmapped += (_, _) => this.DropCodePage();
-    }
-
     /// <summary>Index of EAX in <see cref="R"/>.</summary>
     public const int EAX = 0;
 
@@ -83,10 +74,6 @@ public sealed partial class X86Cpu
 
     /// <summary>The eight general registers (index: <see cref="EAX"/> … <see cref="EDI"/>).</summary>
     public readonly uint[] R = new uint[8];
-
-    /// <summary>Register access without a bounds check (r is always 0..7).</summary>
-    [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    private ref uint Reg(int r) => ref Unsafe.Add(ref MemoryMarshal.GetArrayDataReference(this.R), r);
 
     /// <summary>Instruction pointer: address of the next instruction.</summary>
     public uint Eip;
@@ -128,6 +115,50 @@ public sealed partial class X86Cpu
     private uint lr;
     private uint lmask;
     private uint lsign;
+
+    /// <summary>Base address of the FS segment (the TEB).</summary>
+    public uint FsBase;
+
+    /// <summary>Base address of the GS segment.</summary>
+    public uint GsBase;
+
+    /// <summary>The guest memory.</summary>
+    public readonly Memory Mem;
+    private readonly unsafe byte* memBase; // Mem.Base: host address of guest address 0
+
+    /// <summary>Number of instructions executed so far.</summary>
+    public ulong InstructionCount;
+
+    /// <summary>Dynamic recompiler (null = interpret everything).</summary>
+    public Jit.BlockJit? Jit;
+
+    // Decoding state of the current instruction
+    private uint seg;          // segment base from prefix (only FS/GS != 0)
+    private bool opSize;       // 0x66
+    private int rep;           // 0, 0xF2, 0xF3
+    private int reg;
+    private int rm;
+    private uint ea;
+    private bool eIsReg;
+
+    private static readonly bool[] Parity = BuildParity();
+
+    private static readonly Stopwatch Clock = Stopwatch.StartNew();
+
+    // Page of the code being executed: while EIP stays inside it, instructions are read directly from host memory.
+    private uint codePageBase = 1; // never equal to a page base = invalid
+
+    /// <summary>Set when a write hit a page with compiled code.</summary>
+    internal bool SmcHit;
+
+    /// <summary>Initializes a new instance of the <see cref="X86Cpu"/> class that runs code from the given memory.</summary>
+    /// <param name="mem">The guest memory.</param>
+    public unsafe X86Cpu(Memory mem)
+    {
+        this.Mem = mem;
+        this.memBase = mem.Base;
+        mem.Unmapped += (_, _) => this.DropCodePage();
+    }
 
     /// <summary>Gets or sets a value indicating whether the carry flag is set.</summary>
     public bool CF
@@ -219,106 +250,8 @@ public sealed partial class X86Cpu
         }
     }
 
-    private bool LazyCF() => this.lop switch
-    {
-        LAdd => (ulong)this.la + this.lb + this.lc > this.lmask,
-        LSub => (ulong)this.la < (ulong)this.lb + this.lc,
-        _ => false,
-    };
-
-    private bool LazyOF() => this.lop switch
-    {
-        LAdd => ((this.la ^ this.lr) & (this.lb ^ this.lr) & this.lsign) != 0,
-        LSub => ((this.la ^ this.lb) & (this.la ^ this.lr) & this.lsign) != 0,
-        _ => false,
-    };
-
-    private bool LazyAF() => this.lop != LLogic && ((this.la ^ this.lb ^ this.lr) & 0x10) != 0;
-
-    /// <summary>Stores the lazily computed value of the given flags, so the record can be reused.</summary>
-    private void Materialize(uint flags)
-    {
-        flags &= this.lazy;
-        if (flags == 0)
-        {
-            return;
-        }
-
-        uint v = 0;
-        if ((flags & FC) != 0 && this.LazyCF())
-        {
-            v |= FC;
-        }
-
-        if ((flags & FA) != 0 && this.LazyAF())
-        {
-            v |= FA;
-        }
-
-        if ((flags & FO) != 0 && this.LazyOF())
-        {
-            v |= FO;
-        }
-
-        if ((flags & FP) != 0 && Parity[this.lr & 0xFF])
-        {
-            v |= FP;
-        }
-
-        if ((flags & FZ) != 0 && this.lr == 0)
-        {
-            v |= FZ;
-        }
-
-        if ((flags & FS) != 0 && (this.lr & this.lsign) != 0)
-        {
-            v |= FS;
-        }
-
-        this.fv = (this.fv & ~flags) | v;
-        this.lazy &= ~flags;
-    }
-
-    /// <summary>Base address of the FS segment (the TEB).</summary>
-    public uint FsBase;
-
-    /// <summary>Base address of the GS segment.</summary>
-    public uint GsBase;
-
-    /// <summary>The guest memory.</summary>
-    public readonly Memory Mem;
-    private readonly unsafe byte* memBase; // Mem.Base: host address of guest address 0
-
-    /// <summary>Number of instructions executed so far.</summary>
-    public ulong InstructionCount;
-
-    /// <summary>Dynamic recompiler (null = interpret everything).</summary>
-    public Jit.BlockJit? Jit;
-
     /// <summary>Gets the address of the instruction being executed (for exceptions).</summary>
     public uint InstrStart { get; internal set; }
-
-    // Decoding state of the current instruction
-    private uint seg;          // segment base from prefix (only FS/GS != 0)
-    private bool opSize;       // 0x66
-    private int rep;           // 0, 0xF2, 0xF3
-    private int reg;
-    private int rm;
-    private uint ea;
-    private bool eIsReg;
-
-    private static readonly bool[] Parity = BuildParity();
-
-    private static bool[] BuildParity()
-    {
-        var p = new bool[256];
-        for (int i = 0; i < 256; i++)
-        {
-            p[i] = (System.Numerics.BitOperations.PopCount((uint)i) & 1) == 0;
-        }
-
-        return p;
-    }
 
     /// <summary>1 for the instruction prefix bytes.</summary>
     private static ReadOnlySpan<byte> IsPrefix =>
@@ -332,8 +265,6 @@ public sealed partial class X86Cpu
         0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
         0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
     ];
-
-    private static readonly Stopwatch Clock = Stopwatch.StartNew();
 
     /// <summary>Gets or sets the complete EFLAGS register.</summary>
     public uint Eflags
@@ -414,10 +345,84 @@ public sealed partial class X86Cpu
         }
     }
 
-    // ------------------------------------------------------------------ Helpers
+    private int OS => this.opSize ? 2 : 4;
 
-    // Page of the code being executed: while EIP stays inside it, instructions are read directly from host memory.
-    private uint codePageBase = 1; // never equal to a page base = invalid
+    /// <summary>Register access without a bounds check (r is always 0..7).</summary>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    private ref uint Reg(int r) => ref Unsafe.Add(ref MemoryMarshal.GetArrayDataReference(this.R), r);
+
+    private bool LazyCF() => this.lop switch
+    {
+        LAdd => (ulong)this.la + this.lb + this.lc > this.lmask,
+        LSub => (ulong)this.la < (ulong)this.lb + this.lc,
+        _ => false,
+    };
+
+    private bool LazyOF() => this.lop switch
+    {
+        LAdd => ((this.la ^ this.lr) & (this.lb ^ this.lr) & this.lsign) != 0,
+        LSub => ((this.la ^ this.lb) & (this.la ^ this.lr) & this.lsign) != 0,
+        _ => false,
+    };
+
+    private bool LazyAF() => this.lop != LLogic && ((this.la ^ this.lb ^ this.lr) & 0x10) != 0;
+
+    /// <summary>Stores the lazily computed value of the given flags, so the record can be reused.</summary>
+    private void Materialize(uint flags)
+    {
+        flags &= this.lazy;
+        if (flags == 0)
+        {
+            return;
+        }
+
+        uint v = 0;
+        if ((flags & FC) != 0 && this.LazyCF())
+        {
+            v |= FC;
+        }
+
+        if ((flags & FA) != 0 && this.LazyAF())
+        {
+            v |= FA;
+        }
+
+        if ((flags & FO) != 0 && this.LazyOF())
+        {
+            v |= FO;
+        }
+
+        if ((flags & FP) != 0 && Parity[this.lr & 0xFF])
+        {
+            v |= FP;
+        }
+
+        if ((flags & FZ) != 0 && this.lr == 0)
+        {
+            v |= FZ;
+        }
+
+        if ((flags & FS) != 0 && (this.lr & this.lsign) != 0)
+        {
+            v |= FS;
+        }
+
+        this.fv = (this.fv & ~flags) | v;
+        this.lazy &= ~flags;
+    }
+
+    private static bool[] BuildParity()
+    {
+        var p = new bool[256];
+        for (int i = 0; i < 256; i++)
+        {
+            p[i] = (System.Numerics.BitOperations.PopCount((uint)i) & 1) == 0;
+        }
+
+        return p;
+    }
+
+    // ------------------------------------------------------------------ Helpers
 
     private void DropCodePage() => this.codePageBase = 1;
 
@@ -476,8 +481,6 @@ public sealed partial class X86Cpu
 
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     private uint FetchImm(int size) => size == 1 ? this.Fetch8() : size == 2 ? this.Fetch16() : this.Fetch32();
-
-    private int OS => this.opSize ? 2 : 4;
 
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     private static uint Mask(int s) => s == 4 ? 0xFFFFFFFFu : s == 2 ? 0xFFFFu : 0xFFu;
@@ -961,9 +964,6 @@ public sealed partial class X86Cpu
     }
 
     // ---- Helpers called by compiled blocks (Jit/BlockCompiler.cs) on their slow paths ----
-
-    /// <summary>Set when a write hit a page with compiled code.</summary>
-    internal bool SmcHit;
 
     /// <summary>Reads a byte for the instruction at <paramref name="at"/>.</summary>
     /// <param name="a">Guest address.</param>

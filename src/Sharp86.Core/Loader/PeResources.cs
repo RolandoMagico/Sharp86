@@ -10,6 +10,9 @@ namespace Sharp86.Loader;
 /// <param name="Name">The string; null for an integer ID.</param>
 public readonly record struct ResId(ushort Id, string? Name)
 {
+    /// <summary>Gets a value indicating whether this is an integer ID and not a string.</summary>
+    public bool IsId => this.Name == null;
+
     /// <summary>Creates an integer ID.</summary>
     /// <param name="id">The ID.</param>
     /// <returns>The new ID.</returns>
@@ -29,9 +32,6 @@ public readonly record struct ResId(ushort Id, string? Name)
     /// <returns>The type or name.</returns>
     public static ResId Read(Memory mem, uint p, bool wide, Func<uint, string> readAnsi) =>
         (p >> 16) == 0 ? FromId((ushort)p) : FromString(wide ? mem.ReadUtf16(p) : readAnsi(p));
-
-    /// <summary>Gets a value indicating whether this is an integer ID and not a string.</summary>
-    public bool IsId => this.Name == null;
 
     /// <summary>Formats the ID as its name, or as "#" and the number.</summary>
     /// <returns>The name or number as text.</returns>

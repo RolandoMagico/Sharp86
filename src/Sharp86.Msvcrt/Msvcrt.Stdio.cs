@@ -26,6 +26,8 @@ public static partial class Msvcrt
         }
     }
 
+    public static uint StdoutFile => Iob + FileSize;
+
     public static void InitStdio()
     {
         IobBase = E.ProcessHeap.Alloc(FileSize * 20, true);
@@ -107,8 +109,6 @@ public static partial class Msvcrt
 
         return FdWrite(fd, data);
     }
-
-    public static uint StdoutFile => Iob + FileSize;
 
     public static uint OpenFile(string winPath, string mode)
     {

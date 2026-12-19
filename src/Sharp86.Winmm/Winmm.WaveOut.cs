@@ -8,40 +8,9 @@ namespace Sharp86.Dlls;
 /// <content>winmm.dll: wave output.</content>
 public static partial class Winmm
 {
-    /// <summary>An open waveOut device: forwards PCM blocks to a host stream and reports finished blocks.</summary>
-    public sealed class WaveOutDevice(IAudioStream stream, uint flags, uint callback, uint instance) : IAsyncSource
-    {
-        public uint Handle;
-
-        public IAudioStream Stream { get; } = stream;
-        public uint Flags { get; } = flags;
-        public uint Callback { get; } = callback;
-        public uint Instance { get; } = instance;
-
-        public readonly Queue<(uint header, long end)> Pending = new();
-
-        public bool HasDueWork => this.Pending.Count > 0 && this.Pending.Peek().end <= this.Stream.PlayedBytes;
-
-        public void Poll()
-        {
-            long played = this.Stream.PlayedBytes;
-            while (this.Pending.Count > 0 && this.Pending.Peek().end <= played)
-            {
-                this.Complete(this.Pending.Dequeue().header);
-            }
-        }
-
-        /// <summary>Marks a header as done and sends WOM_DONE.</summary>
-        public void Complete(uint header)
-        {
-            M.Write32(header + 16, (M.Read32(header + 16) & ~WHDR_INQUEUE) | WHDR_DONE);
-            Notify(this.Flags, this.Callback, this.Handle, WOM_DONE, this.Instance, header, 0);
-        }
-    }
+    public static (float, float) MasterVolume = (1, 1);
 
     public static WaveOutDevice? WaveOut(uint h) => E.Handles.Get<WaveOutDevice>(h);
-
-    public static (float, float) MasterVolume = (1, 1);
 
     public static uint EncodeVolume((float l, float r) v) => (uint)(v.l * 0xFFFF) | ((uint)(v.r * 0xFFFF) << 16);
 
@@ -388,5 +357,39 @@ public static partial class Winmm
         M.Write32(hdr + 16, (flags & ~WHDR_DONE) | WHDR_INQUEUE);
         dev.Pending.Enqueue((hdr, dev.Stream.SubmittedBytes));
         return MMSYSERR_NOERROR;
+    }
+
+    /// <summary>An open waveOut device: forwards PCM blocks to a host stream and reports finished blocks.</summary>
+    public sealed class WaveOutDevice(IAudioStream stream, uint flags, uint callback, uint instance) : IAsyncSource
+    {
+        public uint Handle;
+
+        public readonly Queue<(uint header, long end)> Pending = new();
+
+        public IAudioStream Stream { get; } = stream;
+
+        public uint Flags { get; } = flags;
+
+        public uint Callback { get; } = callback;
+
+        public uint Instance { get; } = instance;
+
+        public bool HasDueWork => this.Pending.Count > 0 && this.Pending.Peek().end <= this.Stream.PlayedBytes;
+
+        public void Poll()
+        {
+            long played = this.Stream.PlayedBytes;
+            while (this.Pending.Count > 0 && this.Pending.Peek().end <= played)
+            {
+                this.Complete(this.Pending.Dequeue().header);
+            }
+        }
+
+        /// <summary>Marks a header as done and sends WOM_DONE.</summary>
+        public void Complete(uint header)
+        {
+            M.Write32(header + 16, (M.Read32(header + 16) & ~WHDR_INQUEUE) | WHDR_DONE);
+            Notify(this.Flags, this.Callback, this.Handle, WOM_DONE, this.Instance, header, 0);
+        }
     }
 }

@@ -7,6 +7,9 @@ public static partial class Ddraw
 {
     private static long nextVBlank;
 
+    private static bool dirty;
+    private static bool hooked;
+
     /// <summary>Waits for the next vertical blank of a 60 Hz display (keeps frame-paced programs at their speed).</summary>
     public static void WaitVBlank()
     {
@@ -64,9 +67,6 @@ public static partial class Ddraw
     }
 
     // ------------------------------------------------------------------ presenting the primary surface
-
-    private static bool dirty;
-    private static bool hooked;
 
     public static void MarkDirty()
     {

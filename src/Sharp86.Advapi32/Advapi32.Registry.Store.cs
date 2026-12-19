@@ -6,6 +6,12 @@ namespace Sharp86.Dlls;
 /// <content>advapi32.dll: registry storage: keys, values and import/export of .reg files.</content>
 public static partial class Advapi32
 {
+    private static readonly (string longName, string shortName)[] Roots =
+    [
+        ("HKEY_CLASSES_ROOT", "HKCR"), ("HKEY_CURRENT_USER", "HKCU"), ("HKEY_LOCAL_MACHINE", "HKLM"),
+        ("HKEY_USERS", "HKU"), ("HKEY_CURRENT_CONFIG", "HKCC"),
+    ];
+
     /// <summary>
     /// The registry: key path ("HKCU\\Software\\…") → values. It is loaded from and saved to a .reg file on drive C:
     /// (C:\\windows\\sharp86-registry.reg), so settings survive between runs like on Windows.
@@ -51,12 +57,6 @@ public static partial class Advapi32
     }
 
     public static string RegistryFile => E.Paths.ToHost(@"C:\windows\sharp86-registry.reg");
-
-    private static readonly (string longName, string shortName)[] Roots =
-    [
-        ("HKEY_CLASSES_ROOT", "HKCR"), ("HKEY_CURRENT_USER", "HKCU"), ("HKEY_LOCAL_MACHINE", "HKLM"),
-        ("HKEY_USERS", "HKU"), ("HKEY_CURRENT_CONFIG", "HKCC"),
-    ];
 
     private static string? ShortPath(string regPath)
     {

@@ -52,48 +52,6 @@ public sealed class PeSection
 /// <summary>Reads a PE32 file (Windows x86) and maps it into the emulated address space.</summary>
 public sealed class PeImage
 {
-    /// <summary>Gets the address at which the image is loaded (the preferred base until it is mapped).</summary>
-    public uint ImageBase { get; private set; }
-
-    /// <summary>Gets the base address requested in the file.</summary>
-    public uint PreferredBase { get; private set; }
-
-    /// <summary>Gets the size of the mapped image in bytes.</summary>
-    public uint SizeOfImage { get; private set; }
-
-    /// <summary>Gets the address of the entry point relative to the image base.</summary>
-    public uint EntryPointRva { get; private set; }
-
-    /// <summary>Gets the subsystem (2 = GUI, 3 = console).</summary>
-    public ushort Subsystem { get; private set; }
-
-    /// <summary>Gets the file flags (IMAGE_FILE_*).</summary>
-    public ushort Characteristics { get; private set; }
-
-    /// <summary>Gets the stack size to reserve for the main thread.</summary>
-    public uint StackReserve { get; private set; }
-
-    /// <summary>Gets the stack size to commit at the start.</summary>
-    public uint StackCommit { get; private set; }
-
-    /// <summary>Gets the sections of the file.</summary>
-    public List<PeSection> Sections { get; } = [];
-
-    /// <summary>Gets the imported functions.</summary>
-    public List<PeImport> Imports { get; } = [];
-
-    /// <summary>Delay-load imports (IMAGE_DIRECTORY_ENTRY_DELAY_IMPORT); informational only.</summary>
-    public List<PeImport> DelayImports { get; } = [];
-
-    /// <summary>Gets the address of the TLS directory relative to the image base; 0 = none.</summary>
-    public uint TlsDirRva { get; private set; }
-
-    /// <summary>Gets the address of the export directory relative to the image base; 0 = none.</summary>
-    public uint ExportDirRva { get; private set; }
-
-    /// <summary>Gets a value indicating whether the file is a DLL.</summary>
-    public bool IsDll => (this.Characteristics & 0x2000) != 0;
-
     private readonly byte[] file;
     private readonly uint[] dirRva = new uint[16];
     private readonly uint[] dirSize = new uint[16];
@@ -167,6 +125,48 @@ public sealed class PeImage
             });
         }
     }
+
+    /// <summary>Gets the address at which the image is loaded (the preferred base until it is mapped).</summary>
+    public uint ImageBase { get; private set; }
+
+    /// <summary>Gets the base address requested in the file.</summary>
+    public uint PreferredBase { get; private set; }
+
+    /// <summary>Gets the size of the mapped image in bytes.</summary>
+    public uint SizeOfImage { get; private set; }
+
+    /// <summary>Gets the address of the entry point relative to the image base.</summary>
+    public uint EntryPointRva { get; private set; }
+
+    /// <summary>Gets the subsystem (2 = GUI, 3 = console).</summary>
+    public ushort Subsystem { get; private set; }
+
+    /// <summary>Gets the file flags (IMAGE_FILE_*).</summary>
+    public ushort Characteristics { get; private set; }
+
+    /// <summary>Gets the stack size to reserve for the main thread.</summary>
+    public uint StackReserve { get; private set; }
+
+    /// <summary>Gets the stack size to commit at the start.</summary>
+    public uint StackCommit { get; private set; }
+
+    /// <summary>Gets the sections of the file.</summary>
+    public List<PeSection> Sections { get; } = [];
+
+    /// <summary>Gets the imported functions.</summary>
+    public List<PeImport> Imports { get; } = [];
+
+    /// <summary>Delay-load imports (IMAGE_DIRECTORY_ENTRY_DELAY_IMPORT); informational only.</summary>
+    public List<PeImport> DelayImports { get; } = [];
+
+    /// <summary>Gets the address of the TLS directory relative to the image base; 0 = none.</summary>
+    public uint TlsDirRva { get; private set; }
+
+    /// <summary>Gets the address of the export directory relative to the image base; 0 = none.</summary>
+    public uint ExportDirRva { get; private set; }
+
+    /// <summary>Gets a value indicating whether the file is a DLL.</summary>
+    public bool IsDll => (this.Characteristics & 0x2000) != 0;
 
     private ushort U16(int off) => BinaryPrimitives.ReadUInt16LittleEndian(this.file.AsSpan(off));
 

@@ -6,15 +6,15 @@ namespace Sharp86.Dlls;
 /// <content>msvcrt.dll: starting and ending processes, signals and exit handlers.</content>
 public static partial class Msvcrt
 {
+    public static readonly Dictionary<uint, List<uint>> OnExitTables = new();
+    public static readonly Dictionary<int, uint> Signals = new();
+
     public static int ExecUnsupported(string what)
     {
         E.Log($"sharp86: {what} – starting other programs is not supported.");
         SetErrno(2);
         return -1;
     }
-
-    public static readonly Dictionary<uint, List<uint>> OnExitTables = new();
-    public static readonly Dictionary<int, uint> Signals = new();
 
     // ------------------------------------------------------------------ exported functions
 

@@ -133,15 +133,6 @@ public static partial class Msvcrt
         return d.Stream.Seek(off, (SeekOrigin)origin);
     }
 
-    public sealed class CrtFd
-    {
-        public Stream? Stream;
-        public ConsoleKind? Console;
-        public bool Text = true;
-        public bool Append;
-        public string HostPath = string.Empty;
-    }
-
     // ------------------------------------------------------------------ exported functions
 
     [Export]
@@ -371,5 +362,14 @@ public static partial class Msvcrt
         int fd = OpenLow(U(name), flags);
         M.Write32(pfd, (uint)fd);
         return fd < 0 ? GetErrno() : 0;
+    }
+
+    public sealed class CrtFd
+    {
+        public Stream? Stream;
+        public ConsoleKind? Console;
+        public bool Text = true;
+        public bool Append;
+        public string HostPath = string.Empty;
     }
 }

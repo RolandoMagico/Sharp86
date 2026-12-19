@@ -24,6 +24,8 @@ public static partial class User32
     /// <summary>Windows 10 default system colours as COLORREF (0x00BBGGRR).</summary>
     public static readonly uint[] SysColors = InitSysColors();
 
+    private static uint[]? sysBrushes;
+
     private static uint[] InitSysColors()
     {
         uint[] rgb =
@@ -34,8 +36,6 @@ public static partial class User32
         ];
         return rgb.Select(c => ((c & 0xFF) << 16) | (c & 0xFF00) | ((c >> 16) & 0xFF)).ToArray();
     }
-
-    private static uint[]? sysBrushes;
 
     /// <summary>The stock brush of a system colour (GetSysColorBrush).</summary>
     public static uint SysColorBrush(int index)

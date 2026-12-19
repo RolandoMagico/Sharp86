@@ -7,14 +7,10 @@ public static partial class Gdi32
 {
     public sealed class GdiBitmap : GdiObject
     {
-        public override uint ObjectType => OBJ_BITMAP;
-
         public int Width;
         public int Height;
         public ushort Planes = 1;
         public ushort BitsPerPixel = 32;
-
-        public int WidthBytes => (((this.Width * this.BitsPerPixel) + 15) / 16) * 2;
 
         public int DimWidth;
         public int DimHeight;
@@ -35,6 +31,10 @@ public static partial class Gdi32
         public bool OwnsGuestMemory;
         public uint DibSectionHandle;
         public uint DibSectionOffset;
+
+        public override uint ObjectType => OBJ_BITMAP;
+
+        public int WidthBytes => (((this.Width * this.BitsPerPixel) + 15) / 16) * 2;
 
         public uint[] EnsurePixels()
         {

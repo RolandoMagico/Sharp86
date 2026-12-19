@@ -15,14 +15,6 @@ public static partial class User32
     public const int DWL_USER = 8;
     public const int DLGWINDOWEXTRA = 30;
 
-    public sealed class DialogState
-    {
-        public bool Modal;
-        public bool Ended;
-        public uint Result;
-        public bool AutoClosed;
-    }
-
     /// <summary>Creates a dialog from a template in memory (CreateDialogIndirectParam, DialogBoxIndirectParam).</summary>
     public static uint CreateDialogCore(uint hInst, uint template, uint hOwner, uint dlgProc, uint param, bool wide, bool modal)
     {
@@ -432,4 +424,12 @@ public static partial class User32
     /// <summary>Handles keyboard navigation for a dialog (Enter, Escape, Tab) and dispatches its other messages.</summary>
     [Export]
     public static bool IsDialogMessageW(uint hDlg, uint pMsg) => pMsg != 0 && DialogMessageCore(hDlg, ReadMsg(pMsg), true);
+
+    public sealed class DialogState
+    {
+        public bool Modal;
+        public bool Ended;
+        public uint Result;
+        public bool AutoClosed;
+    }
 }

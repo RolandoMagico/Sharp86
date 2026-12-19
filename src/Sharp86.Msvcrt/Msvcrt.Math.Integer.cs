@@ -7,13 +7,14 @@ namespace Sharp86.Dlls;
 /// <content>msvcrt.dll: integer arithmetic and compiler helpers.</content>
 public static partial class Msvcrt
 {
-    public // MSVC intrinsics: arguments on the FPU stack instead of the memory stack
-    static double Pop() => CPU.FpuPop();
+    public static uint RandState = 1;
 
     public static ulong EdxEax => ((ulong)CPU.R[X86Cpu.EDX] << 32) | CPU.R[X86Cpu.EAX];
+
     public static int Cl => (int)(CPU.R[X86Cpu.ECX] & 0xFF);
 
-    public static uint RandState = 1;
+    public // MSVC intrinsics: arguments on the FPU stack instead of the memory stack
+    static double Pop() => CPU.FpuPop();
 
     // ------------------------------------------------------------------ exported functions
 

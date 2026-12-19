@@ -50,14 +50,6 @@ public static partial class Dsound
     /// <summary>GUID reported for the (single) sound device.</summary>
     public static readonly Guid DeviceGuid = new("5348ac86-0000-4d53-8a00-536861727038");
 
-    public static void Trace(string message)
-    {
-        if (E.Options.Trace)
-        {
-            E.Log("[dsound] " + message);
-        }
-    }
-
     // ------------------------------------------------------------------ COM interfaces
 
     private static readonly string[] IDirectSoundMethods = [
@@ -97,6 +89,14 @@ public static partial class Dsound
         ]);
 
     private static readonly ComInterface[] All = [IDirectSound, IDirectSound8, IDirectSoundBuffer, IDirectSoundBuffer8, IDirectSoundNotify, IDirectSound3DListener, IDirectSound3DBuffer];
+
+    public static void Trace(string message)
+    {
+        if (E.Options.Trace)
+        {
+            E.Log("[dsound] " + message);
+        }
+    }
 
     public static void DefineInterfaces()
     {

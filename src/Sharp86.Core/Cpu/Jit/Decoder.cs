@@ -2,6 +2,25 @@ using Sharp86.Core;
 
 namespace Sharp86.Cpu.Jit;
 
+/// <summary>How the block compiler handles an instruction.</summary>
+internal enum InsnKind
+{
+    Native,      // compiled to IL
+    NativeEnd,   // compiled; always leaves the linear path (JMP, CALL, RET)
+    Fallback,    // executed by the interpreter from inside the block
+    FallbackEnd, // executed by the interpreter, then the block ends
+}
+
+/// <summary>How an instruction uses the arithmetic flags.</summary>
+[Flags]
+internal enum FlagUse
+{
+    None = 0,
+    Read = 1,
+    Write = 2,
+    ReadWrite = 3,
+}
+
 /// <summary>One decoded x86 instruction (32-bit code, flat model).</summary>
 internal sealed class Insn
 {
@@ -10,9 +29,6 @@ internal sealed class Insn
 
     /// <summary>Length in bytes, including prefixes.</summary>
     public int Len;
-
-    /// <summary>Gets the address of the following instruction.</summary>
-    public uint Next => this.Addr + (uint)this.Len;
 
     /// <summary>First opcode byte (0x0F for two-byte opcodes).</summary>
     public byte Op;
@@ -53,9 +69,6 @@ internal sealed class Insn
     /// <summary>Displacement of the memory operand.</summary>
     public uint Disp;
 
-    /// <summary>Gets a value indicating whether the r/m operand is a register instead of memory.</summary>
-    public bool IsRegOperand => this.Mod == 3;
-
     /// <summary>First immediate (zero-extended raw value).</summary>
     public uint Imm;
 
@@ -75,25 +88,12 @@ internal sealed class Insn
 
     /// <summary>How the instruction uses the arithmetic flags.</summary>
     public FlagUse Flags;
-}
 
-/// <summary>How the block compiler handles an instruction.</summary>
-internal enum InsnKind
-{
-    Native,      // compiled to IL
-    NativeEnd,   // compiled; always leaves the linear path (JMP, CALL, RET)
-    Fallback,    // executed by the interpreter from inside the block
-    FallbackEnd, // executed by the interpreter, then the block ends
-}
+    /// <summary>Gets the address of the following instruction.</summary>
+    public uint Next => this.Addr + (uint)this.Len;
 
-/// <summary>How an instruction uses the arithmetic flags.</summary>
-[Flags]
-internal enum FlagUse
-{
-    None = 0,
-    Read = 1,
-    Write = 2,
-    ReadWrite = 3,
+    /// <summary>Gets a value indicating whether the r/m operand is a register instead of memory.</summary>
+    public bool IsRegOperand => this.Mod == 3;
 }
 
 /// <summary>

@@ -34,6 +34,8 @@ internal sealed class Sharp86Game : Game
     private float fracY;
     private static readonly bool MouseLog = Environment.GetEnvironmentVariable("SHARP86_MOUSELOG") == "1"; // window/mouse geometry
 
+    private RenderTarget2D? prescaled; // frame enlarged by an integer factor (for non-integer upscaling)
+
     /// <summary>Initializes a new instance of the <see cref="Sharp86Game"/> class and sets up the window.</summary>
     /// <param name="display">Source of the frames and target of the input events.</param>
     /// <param name="finished">Set when the program has ended; the window then closes.</param>
@@ -266,8 +268,6 @@ internal sealed class Sharp86Game : Game
             }
         }
     }
-
-    private RenderTarget2D? prescaled; // frame enlarged by an integer factor (for non-integer upscaling)
 
     /// <summary>
     /// Scales the frame to the window keeping the aspect ratio:

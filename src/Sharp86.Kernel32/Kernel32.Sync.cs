@@ -8,6 +8,11 @@ public static partial class Kernel32
 {
     public static readonly Dictionary<string, uint> Named = new(StringComparer.Ordinal);
 
+    public const uint WAIT_OBJECT_0 = 0;
+    public const uint WAIT_TIMEOUT = 0x102;
+    public const uint WAIT_FAILED = 0xFFFFFFFF;
+    public const uint INFINITE = 0xFFFFFFFF;
+
     public static uint NamedObject(string? name, Func<object> create)
     {
         if (name != null && Named.TryGetValue(name, out var h))
@@ -27,11 +32,6 @@ public static partial class Kernel32
     }
 
     public static uint FindNamed(string name) => Named.TryGetValue(name, out var h) ? h : Fail(ERROR_FILE_NOT_FOUND);
-
-    public const uint WAIT_OBJECT_0 = 0;
-    public const uint WAIT_TIMEOUT = 0x102;
-    public const uint WAIT_FAILED = 0xFFFFFFFF;
-    public const uint INFINITE = 0xFFFFFFFF;
 
     public static bool TryAcquire(uint h)
     {

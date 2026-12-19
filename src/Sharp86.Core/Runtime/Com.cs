@@ -76,6 +76,9 @@ public sealed class ComRegistry(Emulator emu)
     private readonly Dictionary<string, uint> vtables = new();
     private readonly Dictionary<uint, (ComObject obj, string iface)> objects = new();
 
+    /// <summary>Pseudo DLL under which the generic IUnknown methods are registered.</summary>
+    public const string ComDll = "sharp86-com.dll";
+
     /// <summary>Registers an interface definition; an existing one of the same name is kept.</summary>
     /// <param name="iface">The definition.</param>
     public void Define(ComInterface iface) => this.interfaces.TryAdd(iface.Name, iface);
@@ -166,9 +169,6 @@ public sealed class ComRegistry(Emulator emu)
         this.vtables[name] = vt;
         return vt;
     }
-
-    /// <summary>Pseudo DLL under which the generic IUnknown methods are registered.</summary>
-    public const string ComDll = "sharp86-com.dll";
 
     /// <summary>Reads a GUID from guest memory.</summary>
     /// <param name="p">Guest address of the GUID.</param>

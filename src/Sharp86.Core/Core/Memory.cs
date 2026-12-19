@@ -41,8 +41,14 @@ public sealed unsafe class Memory : IDisposable
     public const byte PageCode = 2;
     private readonly uint hostPage = (uint)Math.Max(Environment.SystemPageSize, (int)PageSize);
 
-    /// <summary>Incremented on every Map/Unmap.</summary>
-    public int Version { get; private set; }
+    /// <summary>Initializes a new instance of the <see cref="Memory"/> class and reserves the 4 GB address space.</summary>
+    public Memory()
+    {
+        this.@base = (byte*)HostVm.Reserve(Size);
+    }
+
+    /// <summary>Finalizes an instance of the <see cref="Memory"/> class.</summary>
+    ~Memory() => this.Free();
 
     /// <summary>Raised after pages were unmapped (the CPU drops its cached code page).</summary>
     public event Action<uint, uint>? Unmapped;
@@ -50,8 +56,14 @@ public sealed unsafe class Memory : IDisposable
     /// <summary>Raised before a page that holds compiled code is written (argument: page number).</summary>
     public event Action<uint>? CodeWritten;
 
+    /// <summary>Incremented on every Map/Unmap.</summary>
+    public int Version { get; private set; }
+
     /// <summary>Host address of the page state table (one byte per 4 KB page).</summary>
     public byte* PageTable => this.present;
+
+    /// <summary>Host address of guest address 0.</summary>
+    public byte* Base => this.@base;
 
     /// <summary>Marks a mapped page as holding compiled code: writes to it raise <see cref="CodeWritten"/>.</summary>
     /// <param name="page">Page number (guest address divided by <see cref="PageSize"/>).</param>
@@ -98,18 +110,6 @@ public sealed unsafe class Memory : IDisposable
             }
         }
     }
-
-    /// <summary>Host address of guest address 0.</summary>
-    public byte* Base => this.@base;
-
-    /// <summary>Initializes a new instance of the <see cref="Memory"/> class and reserves the 4 GB address space.</summary>
-    public Memory()
-    {
-        this.@base = (byte*)HostVm.Reserve(Size);
-    }
-
-    /// <summary>Finalizes an instance of the <see cref="Memory"/> class.</summary>
-    ~Memory() => this.Free();
 
     /// <summary>Releases the host memory of the address space.</summary>
     public void Dispose()
@@ -599,10 +599,10 @@ public sealed class AddressSpace(Memory mem)
     /// <summary>Allocation granularity of Windows: new ranges start at multiples of 64 KB.</summary>
     public const uint Granularity = 0x10000;
 
+    private readonly List<MemRegion> regions = [];
+
     /// <summary>Gets the memory in which the ranges are mapped.</summary>
     public Memory Mem { get; } = mem;
-
-    private readonly List<MemRegion> regions = [];
 
     /// <summary>Gets all reserved ranges, sorted by address.</summary>
     public IReadOnlyList<MemRegion> Regions => this.regions;

@@ -6,14 +6,6 @@ namespace Sharp86.Dlls;
 /// <content>winmm.dll: RIFF files (mmio).</content>
 public static partial class Winmm
 {
-    /// <summary>An open mmio file (disk file or memory buffer).</summary>
-    public sealed class MmioFile
-    {
-        public required Stream Stream;
-        public uint MemoryBuffer;      // guest buffer for MEM files (written back on close)
-        public bool Writable;
-    }
-
     public static MmioFile? Mmio(uint h) => E.Handles.Get<MmioFile>(h);
 
     public static uint MmioOpenCore(string? name, uint info, uint flags, uint nameBuf, bool wide)
@@ -412,5 +404,13 @@ public static partial class Winmm
 
         f.Stream.Write(M.ReadBytes(buf, count));
         return count;
+    }
+
+    /// <summary>An open mmio file (disk file or memory buffer).</summary>
+    public sealed class MmioFile
+    {
+        public required Stream Stream;
+        public uint MemoryBuffer;      // guest buffer for MEM files (written back on close)
+        public bool Writable;
     }
 }

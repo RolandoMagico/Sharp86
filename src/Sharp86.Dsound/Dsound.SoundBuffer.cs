@@ -7,6 +7,8 @@ namespace Sharp86.Dlls;
 /// <content>dsound.dll: state of a sound buffer.</content>
 public static partial class Dsound
 {
+    public static float DbToGain(int hundredthsDb) => hundredthsDb <= DSBVOLUME_MIN ? 0 : MathF.Pow(10, hundredthsDb / 2000f);
+
     /// <summary>A sound buffer. The audio data lives in guest memory, so Lock simply returns pointers into it.</summary>
     public sealed class SoundBuffer : ComObject
     {
@@ -29,9 +31,6 @@ public static partial class Dsound
         public double Position;          // read position in frames (fractional while resampling)
         public List<(uint offset, uint ev)> Notifications = [];
 
-        public bool IsPrimary => (this.Flags & DSBCAPS_PRIMARYBUFFER) != 0;
-        public uint Frames => this.Size / (uint)Math.Max(this.Format.BlockAlign, 1);
-
         // 3D parameters (stored and returned, not used for mixing)
         public float[] Position3D = [0, 0, 0];
         public float[] Velocity3D = [0, 0, 0];
@@ -49,6 +48,43 @@ public static partial class Dsound
         public float DistanceFactor = 1;
         public float DopplerFactor = 1;
         public float RolloffFactor = 1;
+
+        /// <summary>True for duplicates created with DuplicateSoundBuffer (they share the memory of the original).</summary>
+        public bool SharedMemory;
+
+        public bool IsPrimary => (this.Flags & DSBCAPS_PRIMARYBUFFER) != 0;
+
+        public uint Frames => this.Size / (uint)Math.Max(this.Format.BlockAlign, 1);
+
+        /// <summary>Byte offset of the mixer's read position (= DirectSound's write cursor).</summary>
+        public uint WriteCursor => (uint)(((long)this.Position * this.Format.BlockAlign) % Math.Max(this.Size, 1));
+
+        /// <summary>Byte offset of the audible position: the read position minus what is still queued at the host.</summary>
+        public uint PlayCursor
+        {
+            get
+            {
+                if (!this.Playing)
+                {
+                    return this.WriteCursor;
+                }
+
+                if (this.Draining)
+                {
+                    return this.Size == 0 ? 0 : (uint)Math.Max(0, (long)this.Size - ((long)(Mixer.Instance.QueuedSeconds * this.Frequency) * this.Format.BlockAlign)) % this.Size;
+                }
+
+                double queuedSeconds = Mixer.Instance.QueuedSeconds;
+                long back = (long)(queuedSeconds * this.Frequency) * this.Format.BlockAlign;
+                long play = ((long)this.Position * this.Format.BlockAlign) - back;
+                if (play < 0)
+                {
+                    play = this.Looping ? ((play % this.Size) + this.Size) % this.Size : 0;
+                }
+
+                return (uint)(play % Math.Max(this.Size, 1));
+            }
+        }
 
         public override string? InterfaceFor(Guid iid)
         {
@@ -91,39 +127,6 @@ public static partial class Dsound
             else if (!this.SharedMemory)
             {
                 E.ProcessHeap.Free(this.Memory);
-            }
-        }
-
-        /// <summary>True for duplicates created with DuplicateSoundBuffer (they share the memory of the original).</summary>
-        public bool SharedMemory;
-
-        /// <summary>Byte offset of the mixer's read position (= DirectSound's write cursor).</summary>
-        public uint WriteCursor => (uint)(((long)this.Position * this.Format.BlockAlign) % Math.Max(this.Size, 1));
-
-        /// <summary>Byte offset of the audible position: the read position minus what is still queued at the host.</summary>
-        public uint PlayCursor
-        {
-            get
-            {
-                if (!this.Playing)
-                {
-                    return this.WriteCursor;
-                }
-
-                if (this.Draining)
-                {
-                    return this.Size == 0 ? 0 : (uint)Math.Max(0, (long)this.Size - ((long)(Mixer.Instance.QueuedSeconds * this.Frequency) * this.Format.BlockAlign)) % this.Size;
-                }
-
-                double queuedSeconds = Mixer.Instance.QueuedSeconds;
-                long back = (long)(queuedSeconds * this.Frequency) * this.Format.BlockAlign;
-                long play = ((long)this.Position * this.Format.BlockAlign) - back;
-                if (play < 0)
-                {
-                    play = this.Looping ? ((play % this.Size) + this.Size) % this.Size : 0;
-                }
-
-                return (uint)(play % Math.Max(this.Size, 1));
             }
         }
 
@@ -202,6 +205,4 @@ public static partial class Dsound
             return (Sample(p), Sample(p + (uint)bytes));
         }
     }
-
-    public static float DbToGain(int hundredthsDb) => hundredthsDb <= DSBVOLUME_MIN ? 0 : MathF.Pow(10, hundredthsDb / 2000f);
 }

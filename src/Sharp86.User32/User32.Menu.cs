@@ -18,23 +18,6 @@ public static partial class User32
     public const uint MF_OWNERDRAW = 0x100;
     public const uint MF_BITMAP = 0x4;
 
-    public sealed class MenuItem
-    {
-        public uint Flags;
-        public uint Id;
-        public string Text = string.Empty;
-        public MenuObject? Sub;
-
-        public bool Separator => (this.Flags & MF_SEPARATOR) != 0;
-    }
-
-    public sealed class MenuObject
-    {
-        public uint Handle;
-        public readonly List<MenuItem> Items = [];
-        public bool Popup;
-    }
-
     public static MenuObject? Menu(uint h) => E.Handles.Get(h) as MenuObject;
 
     public static MenuObject NewMenu(bool popup)
@@ -161,4 +144,21 @@ public static partial class User32
     /// <summary>Shows a context menu and waits for a choice (no input headless: nothing is chosen).</summary>
     [Export]
     public static int TrackPopupMenuEx(uint menu, uint flags, int x, int y, uint hwnd, uint parms) => 0;
+
+    public sealed class MenuItem
+    {
+        public uint Flags;
+        public uint Id;
+        public string Text = string.Empty;
+        public MenuObject? Sub;
+
+        public bool Separator => (this.Flags & MF_SEPARATOR) != 0;
+    }
+
+    public sealed class MenuObject
+    {
+        public uint Handle;
+        public readonly List<MenuItem> Items = [];
+        public bool Popup;
+    }
 }

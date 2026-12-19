@@ -8,10 +8,10 @@ namespace Sharp86.Dlls;
 /// <content>msvcrt.dll: dates and times.</content>
 public static partial class Msvcrt
 {
+    public static readonly long ClockStart = Environment.TickCount64;
+
     // ------------------------------------------------------------------ Time (time_t: msvcrt = 32 bit, _time64 = 64 bit)
     public static long Now() => DateTimeOffset.UtcNow.ToUnixTimeSeconds();
-
-    public static readonly long ClockStart = Environment.TickCount64;
 
     public static void WriteTm(uint p, DateTime t, bool dst)
     {

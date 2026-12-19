@@ -6,12 +6,6 @@ namespace Sharp86.Dlls;
 /// <content>advapi32.dll: the registry (Reg* functions).</content>
 public static partial class Advapi32
 {
-    /// <summary>An open registry key handle.</summary>
-    public sealed class RegKey
-    {
-        public required string Path;
-    }
-
     // ------------------------------------------------------------------ exported functions
 
     [Export]
@@ -393,5 +387,11 @@ public static partial class Advapi32
         }
 
         return result;
+    }
+
+    /// <summary>An open registry key handle.</summary>
+    public sealed class RegKey
+    {
+        public required string Path;
     }
 }

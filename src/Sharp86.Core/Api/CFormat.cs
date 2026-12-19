@@ -500,52 +500,6 @@ public static class CFormat
 
     // ------------------------------------------------------------------ scanf
 
-    /// <summary>Character source for scanf that counts the consumed characters and can take characters back.</summary>
-    /// <param name="get">Returns the next character, or a negative value at the end of the input.</param>
-    /// <param name="unget">Puts a character back.</param>
-    public sealed class ScanInput(Func<int> get, Action<int> unget)
-    {
-        /// <summary>Number of characters consumed so far (the value stored by %n).</summary>
-        public int Consumed;
-
-        /// <summary>Consumes the next character.</summary>
-        /// <returns>The character, or a negative value at the end of the input.</returns>
-        public int Get()
-        {
-            int c = get();
-            if (c >= 0)
-            {
-                this.Consumed++;
-            }
-
-            return c;
-        }
-
-        /// <summary>Puts the last character back (ignored for the negative end marker).</summary>
-        /// <param name="c">The character returned by <see cref="Get"/>.</param>
-        public void Unget(int c)
-        {
-            if (c >= 0)
-            {
-                unget(c);
-                this.Consumed--;
-            }
-        }
-
-        /// <summary>Looks at the next character without consuming it.</summary>
-        /// <returns>The character, or a negative value at the end of the input.</returns>
-        public int Peek()
-        {
-            int c = get();
-            if (c >= 0)
-            {
-                unget(c);
-            }
-
-            return c;
-        }
-    }
-
     /// <summary>Creates an input that reads from a string (sscanf).</summary>
     /// <param name="s">Text to read.</param>
     /// <returns>The new input.</returns>
@@ -1234,5 +1188,51 @@ public static class CFormat
 
         double.TryParse(s[start..i], NumberStyles.Float, Inv, out double r);
         return (r, i);
+    }
+
+    /// <summary>Character source for scanf that counts the consumed characters and can take characters back.</summary>
+    /// <param name="get">Returns the next character, or a negative value at the end of the input.</param>
+    /// <param name="unget">Puts a character back.</param>
+    public sealed class ScanInput(Func<int> get, Action<int> unget)
+    {
+        /// <summary>Number of characters consumed so far (the value stored by %n).</summary>
+        public int Consumed;
+
+        /// <summary>Consumes the next character.</summary>
+        /// <returns>The character, or a negative value at the end of the input.</returns>
+        public int Get()
+        {
+            int c = get();
+            if (c >= 0)
+            {
+                this.Consumed++;
+            }
+
+            return c;
+        }
+
+        /// <summary>Puts the last character back (ignored for the negative end marker).</summary>
+        /// <param name="c">The character returned by <see cref="Get"/>.</param>
+        public void Unget(int c)
+        {
+            if (c >= 0)
+            {
+                unget(c);
+                this.Consumed--;
+            }
+        }
+
+        /// <summary>Looks at the next character without consuming it.</summary>
+        /// <returns>The character, or a negative value at the end of the input.</returns>
+        public int Peek()
+        {
+            int c = get();
+            if (c >= 0)
+            {
+                unget(c);
+            }
+
+            return c;
+        }
     }
 }

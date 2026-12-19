@@ -11,12 +11,6 @@ public static class W
     /// <summary>The running emulator; set by its constructor.</summary>
     public static Emulator E = null!;
 
-    /// <summary>Gets the guest memory.</summary>
-    public static Memory M => E.Mem;
-
-    /// <summary>Gets the emulated CPU.</summary>
-    public static X86Cpu CPU => E.Cpu;
-
     /// <summary>Win32 BOOL value for "true".</summary>
     public const uint TRUE = 1;
 
@@ -88,6 +82,18 @@ public static class W
 
     /// <summary>There are no more items (end of an enumeration).</summary>
     public const uint ERROR_NO_MORE_ITEMS = 259;
+
+    /// <summary>Start of the FILETIME time scale: January 1, 1601 (UTC).</summary>
+    public static readonly DateTime FileTimeEpoch = new(1601, 1, 1, 0, 0, 0, DateTimeKind.Utc);
+
+    /// <summary>Gets the guest memory.</summary>
+    public static Memory M => E.Mem;
+
+    /// <summary>Gets the emulated CPU.</summary>
+    public static X86Cpu CPU => E.Cpu;
+
+    /// <summary>Gets the Latin-1 encoding, which maps bytes 0..255 to the same character codes.</summary>
+    public static Encoding Latin1 => Encoding.Latin1;
 
     /// <summary>Sets the last error, for API functions that report failure with 0 or NULL.</summary>
     /// <param name="error">Win32 error code.</param>
@@ -216,9 +222,6 @@ public static class W
 
     // ---- Time
 
-    /// <summary>Start of the FILETIME time scale: January 1, 1601 (UTC).</summary>
-    public static readonly DateTime FileTimeEpoch = new(1601, 1, 1, 0, 0, 0, DateTimeKind.Utc);
-
     /// <summary>Converts a time to a FILETIME value.</summary>
     /// <param name="utc">The time; a local time is converted to UTC.</param>
     /// <returns>Number of 100 ns units since 1601 (UTC).</returns>
@@ -256,7 +259,4 @@ public static class W
     /// <param name="wide">The string is UTF-16 instead of ANSI.</param>
     /// <returns>The string; empty for a null pointer.</returns>
     public static string Utf16OrAnsi(uint p, bool wide) => wide ? U(p) : A(p);
-
-    /// <summary>Gets the Latin-1 encoding, which maps bytes 0..255 to the same character codes.</summary>
-    public static Encoding Latin1 => Encoding.Latin1;
 }

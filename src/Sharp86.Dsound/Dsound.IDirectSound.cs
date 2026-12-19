@@ -6,25 +6,6 @@ namespace Sharp86.Dlls;
 /// <content>dsound.dll: the IDirectSound interfaces.</content>
 public static partial class Dsound
 {
-    // ------------------------------------------------------------------ device object (IDirectSound / IDirectSound8)
-
-    public sealed class SoundDevice : ComObject
-    {
-        public bool Is8;
-        public uint CooperativeLevel;
-        public uint SpeakerConfig = 0x00000004; // DSSPEAKER_STEREO
-        public SoundBuffer? Primary;
-
-        public override string? InterfaceFor(Guid iid) =>
-            iid == IDirectSound.Iid ? "IDirectSound" : iid == IDirectSound8.Iid ? "IDirectSound8" : null;
-
-        public override void OnFinalRelease()
-        {
-            Trace("device released");
-            Mixer.Instance.StopAll();
-        }
-    }
-
     // ------------------------------------------------------------------ exported functions
 
     /// <summary>Reports whether the driver is certified (it is not).</summary>
@@ -159,5 +140,24 @@ public static partial class Dsound
 
         dev.SpeakerConfig = config;
         return DS_OK;
+    }
+
+    // ------------------------------------------------------------------ device object (IDirectSound / IDirectSound8)
+
+    public sealed class SoundDevice : ComObject
+    {
+        public bool Is8;
+        public uint CooperativeLevel;
+        public uint SpeakerConfig = 0x00000004; // DSSPEAKER_STEREO
+        public SoundBuffer? Primary;
+
+        public override string? InterfaceFor(Guid iid) =>
+            iid == IDirectSound.Iid ? "IDirectSound" : iid == IDirectSound8.Iid ? "IDirectSound8" : null;
+
+        public override void OnFinalRelease()
+        {
+            Trace("device released");
+            Mixer.Instance.StopAll();
+        }
     }
 }

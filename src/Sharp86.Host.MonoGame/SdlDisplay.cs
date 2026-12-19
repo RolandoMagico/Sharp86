@@ -10,16 +10,6 @@ internal static unsafe class SdlDisplay
 {
     private const uint SDL_INIT_VIDEO = 0x20;
 
-    [StructLayout(LayoutKind.Sequential)]
-    private struct SDL_DisplayMode
-    {
-        public uint Format;
-        public int W;
-        public int H;
-        public int RefreshRate;
-        public nint DriverData;
-    }
-
     /// <summary>Determines the size of the main display.</summary>
     /// <returns>Width and height in pixels, or null if the size cannot be determined.</returns>
     public static (int Width, int Height)? DesktopSize()
@@ -75,5 +65,15 @@ internal static unsafe class SdlDisplay
 
         lib = 0;
         return false;
+    }
+
+    [StructLayout(LayoutKind.Sequential)]
+    private struct SDL_DisplayMode
+    {
+        public uint Format;
+        public int W;
+        public int H;
+        public int RefreshRate;
+        public nint DriverData;
     }
 }

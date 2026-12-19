@@ -6,17 +6,6 @@ namespace Sharp86.Dlls;
 /// <content>comctl32.dll: image lists.</content>
 public static partial class Comctl32
 {
-    /// <summary>An image list: image size and count (images are not drawn headless).</summary>
-    public sealed class ImageList
-    {
-        public int Cx;
-        public int Cy;
-        public int Count;
-        public int Max;
-        public uint Flags;
-        public uint BkColor = 0xFFFFFFFF;
-    }
-
     public static ImageList? List(uint h) => E.Handles.Get(h) as ImageList;
 
     // ------------------------------------------------------------------ exported functions
@@ -174,4 +163,15 @@ public static partial class Comctl32
     /// <summary>Sets the number of images.</summary>
     [Export]
     public static bool ImageList_SetImageCount(uint h, uint count) => List(h) is { } l && (l.Count = (int)count) >= 0;
+
+    /// <summary>An image list: image size and count (images are not drawn headless).</summary>
+    public sealed class ImageList
+    {
+        public int Cx;
+        public int Cy;
+        public int Count;
+        public int Max;
+        public uint Flags;
+        public uint BkColor = 0xFFFFFFFF;
+    }
 }

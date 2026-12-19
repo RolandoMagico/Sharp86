@@ -11,13 +11,6 @@ public static partial class Wininet
     public const uint ERROR_INTERNET_CANNOT_CONNECT = 12029;
     public const uint ERROR_INTERNET_INCORRECT_HANDLE_TYPE = 12018;
 
-    /// <summary>An internet handle (session, connection or request).</summary>
-    public sealed class InternetHandle
-    {
-        public string Kind = string.Empty;
-        public string Host = string.Empty;
-    }
-
     public static uint NewHandle(string kind, string host = "") => E.Handles.Add(new InternetHandle { Kind = kind, Host = host });
 
     public static void Trace(string s)
@@ -171,4 +164,11 @@ public static partial class Wininet
     /// <summary>Sets an internet option (accepted).</summary>
     [Export]
     public static bool InternetSetOptionW(uint handle, uint option, uint buf, uint length) => true;
+
+    /// <summary>An internet handle (session, connection or request).</summary>
+    public sealed class InternetHandle
+    {
+        public string Kind = string.Empty;
+        public string Host = string.Empty;
+    }
 }

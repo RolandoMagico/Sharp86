@@ -26,12 +26,6 @@ internal sealed unsafe class BlockCompiler
     private static readonly Type T = typeof(X86Cpu);
     private const BindingFlags All = BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Static;
 
-    private static FieldInfo F(string n) => T.GetField(n, All) ?? throw new MissingFieldException(n);
-
-    private static MethodInfo M(string n) => T.GetMethod(n, All) ?? throw new MissingMethodException(n);
-
-    private static int C(string n) => Convert.ToInt32(F(n).GetRawConstantValue());
-
     private static readonly FieldInfo FR = F("R");
     private static readonly FieldInfo FEip = F("Eip");
     private static readonly FieldInfo FFs = F("FsBase");
@@ -113,6 +107,12 @@ internal sealed unsafe class BlockCompiler
 
     /// <summary>The instructions of the last compiled block.</summary>
     public IReadOnlyList<Insn> Insns => this.insns;
+
+    private static FieldInfo F(string n) => T.GetField(n, All) ?? throw new MissingFieldException(n);
+
+    private static MethodInfo M(string n) => T.GetMethod(n, All) ?? throw new MissingMethodException(n);
+
+    private static int C(string n) => Convert.ToInt32(F(n).GetRawConstantValue());
 
     // ------------------------------------------------------------------ Planning
 

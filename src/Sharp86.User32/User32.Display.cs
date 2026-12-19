@@ -11,6 +11,18 @@ public static partial class User32
     private static Gdi32.GdiBitmap? canvas;
     private static uint canvasDc;
 
+    // ------------------------------------------------------------------ presenting
+
+    private static long lastPresent;
+    private static int frameX;
+    private static int frameY;
+
+    private static bool fullscreen;
+    private static bool relativeMouse;
+
+    /// <summary>True while a host window can deliver input, so waiting for messages is not "idle forever".</summary>
+    public static bool InteractiveDisplay => E.Host.Display.Available;
+
     /// <summary>The window the frame is built around: the first visible top-level window without owner.</summary>
     public static Window? MainWindow() =>
         Ui.TopLevel.FirstOrDefault(t => t.Visible && t.Owner == 0) ?? Ui.TopLevel.FirstOrDefault(t => t.Visible);
@@ -155,12 +167,6 @@ public static partial class User32
         }
     }
 
-    // ------------------------------------------------------------------ presenting
-
-    private static long lastPresent;
-    private static int frameX;
-    private static int frameY;
-
     /// <summary>Presents the screen to the host window (at most every 16 ms unless forced).</summary>
     public static void PumpDisplay(bool force = false)
     {
@@ -195,9 +201,6 @@ public static partial class User32
         }
     }
 
-    private static bool fullscreen;
-    private static bool relativeMouse;
-
     /// <summary>
     /// Relative mouse mode: a program that hides the cursor and moves it with SetCursorPos (to steer by mouse
     /// movement) gets the host's movements added to the cursor position instead of absolute positions.
@@ -220,9 +223,6 @@ public static partial class User32
         Trace($"relative mouse mode {(relative ? "on" : "off")}");
         E.Host.Display.SetRelativeMouse(relative);
     }
-
-    /// <summary>True while a host window can deliver input, so waiting for messages is not "idle forever".</summary>
-    public static bool InteractiveDisplay => E.Host.Display.Available;
 
     // ------------------------------------------------------------------ screenshots
 

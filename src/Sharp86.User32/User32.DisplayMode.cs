@@ -11,15 +11,21 @@ public static partial class User32
     public static int ScreenHeight = 1080;
     public static int ScreenBpp = 32;
 
-    /// <summary>Size of the (virtual) monitor: its native mode, the largest one offered.</summary>
-    public static int DesktopWidth { get; private set; } = 1920;
-    public static int DesktopHeight { get; private set; } = 1080;
-
     private static readonly (int w, int h)[] StandardSizes = [
         (320, 200), (320, 240), (640, 400), (640, 480), (800, 600), (1024, 768),
         (1152, 864), (1280, 720), (1280, 800), (1280, 1024), (1366, 768), (1440, 900), (1600, 900), (1680, 1050), (1920, 1080),
         (1920, 1200), (2560, 1080), (2560, 1440), (2560, 1600), (3440, 1440), (3840, 2160),
     ];
+
+    public static readonly int[] DisplayDepths = [8, 16, 32];
+
+    /// <summary>Called before a screenshot is taken, so that e.g. DirectDraw can copy its primary surface into the window.</summary>
+    public static event Action? BeforeScreenshot;
+
+    /// <summary>Size of the (virtual) monitor: its native mode, the largest one offered.</summary>
+    public static int DesktopWidth { get; private set; } = 1920;
+
+    public static int DesktopHeight { get; private set; } = 1080;
 
     /// <summary>The display modes the (virtual) monitor offers, each with 8, 16 and 32 bits per pixel.</summary>
     public static (int w, int h)[] DisplaySizes { get; private set; } = BuildSizes(1920, 1080);
@@ -37,8 +43,6 @@ public static partial class User32
         DesktopHeight = ScreenHeight = h;
         DisplaySizes = BuildSizes(w, h);
     }
-
-    public static readonly int[] DisplayDepths = [8, 16, 32];
 
     public static IEnumerable<(int w, int h, int bpp)> DisplayModes() =>
         from bpp in DisplayDepths from s in DisplaySizes select (s.w, s.h, bpp);
@@ -67,9 +71,6 @@ public static partial class User32
             Send(t, 0x7E /* WM_DISPLAYCHANGE */, (uint)bpp, (uint)(w & 0xFFFF) | ((uint)h << 16));
         }
     }
-
-    /// <summary>Called before a screenshot is taken, so that e.g. DirectDraw can copy its primary surface into the window.</summary>
-    public static event Action? BeforeScreenshot;
 
     public static void RaiseBeforeScreenshot() => BeforeScreenshot?.Invoke();
 

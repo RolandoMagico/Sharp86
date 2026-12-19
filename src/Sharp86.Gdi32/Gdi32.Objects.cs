@@ -3,6 +3,13 @@ namespace Sharp86.Dlls;
 /// <content>gdi32.dll: GDI objects: pens, brushes, fonts, palettes, regions, metafiles.</content>
 public static partial class Gdi32
 {
+    public struct PathPoint
+    {
+        public int X;
+        public int Y;
+        public byte Type; // PT_MOVETO, PT_LINETO, PT_BEZIERTO, optionally | PT_CLOSEFIGURE
+    }
+
     public abstract class GdiObject
     {
         public uint Handle;
@@ -17,8 +24,6 @@ public static partial class Gdi32
 
     public sealed class GdiPen : GdiObject
     {
-        public override uint ObjectType => this.IsExt ? OBJ_EXTPEN : OBJ_PEN;
-
         public uint Style;
         public int Width;
         public uint Color; // COLORREF
@@ -26,25 +31,25 @@ public static partial class Gdi32
         public uint BrushStyle;
         public uint Hatch;
 
+        public override uint ObjectType => this.IsExt ? OBJ_EXTPEN : OBJ_PEN;
+
         public bool IsNull => (this.Style & PS_STYLE_MASK) == PS_NULL;
     }
 
     public sealed class GdiBrush : GdiObject
     {
-        public override uint ObjectType => OBJ_BRUSH;
-
         public uint Style;
         public uint Color; // COLORREF
         public uint Hatch;
         public GdiBitmap? Pattern;
+
+        public override uint ObjectType => OBJ_BRUSH;
 
         public bool IsNull => this.Style == BS_NULL;
     }
 
     public sealed class GdiFont : GdiObject
     {
-        public override uint ObjectType => OBJ_FONT;
-
         public int Height = 16;
         public int Width;
         public int Escapement;
@@ -60,22 +65,24 @@ public static partial class Gdi32
         public byte PitchAndFamily = 0x30; // FF_MODERN
         public string FaceName = "System";
 
+        public override uint ObjectType => OBJ_FONT;
+
         public int PixelHeight => this.Height == 0 ? 16 : Math.Max(1, Math.Abs(this.Height));
+
         public int CharWidth => this.Width != 0 ? Math.Max(1, Math.Abs(this.Width)) : Math.Max(1, (int)Math.Round(this.PixelHeight * 0.5));
+
         public bool IsBold => this.Weight >= 700;
     }
 
     public sealed class GdiPalette : GdiObject
     {
-        public override uint ObjectType => OBJ_PAL;
-
         public uint[] Entries = []; // COLORREF (0x00BBGGRR)
+
+        public override uint ObjectType => OBJ_PAL;
     }
 
     public sealed class GdiRegion : GdiObject
     {
-        public override uint ObjectType => OBJ_REGION;
-
         public List<GdiRect> Rects = [];
 
         public GdiRegion()
@@ -83,6 +90,8 @@ public static partial class Gdi32
         }
 
         public GdiRegion(IEnumerable<GdiRect> rects) => this.Rects = rects.Where(r => !r.IsEmpty).ToList();
+
+        public override uint ObjectType => OBJ_REGION;
 
         public int Complexity => this.Rects.Count switch { 0 => NULLREGION, 1 => SIMPLEREGION, _ => COMPLEXREGION };
 
@@ -154,23 +163,16 @@ public static partial class Gdi32
 
     public sealed class GdiEnhMetaFile : GdiObject
     {
-        public override uint ObjectType => OBJ_ENHMETAFILE;
-
         public GdiRect Bounds;
         public byte[] Data = [];
+
+        public override uint ObjectType => OBJ_ENHMETAFILE;
     }
 
     public sealed class GdiMetaFile : GdiObject
     {
-        public override uint ObjectType => OBJ_METAFILE;
-
         public byte[] Data = [];
-    }
 
-    public struct PathPoint
-    {
-        public int X;
-        public int Y;
-        public byte Type; // PT_MOVETO, PT_LINETO, PT_BEZIERTO, optionally | PT_CLOSEFIGURE
+        public override uint ObjectType => OBJ_METAFILE;
     }
 }
