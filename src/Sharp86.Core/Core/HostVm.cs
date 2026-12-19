@@ -85,6 +85,7 @@ internal static unsafe partial class HostVm
         }
     }
 
+    /// <summary>Gives a complete reserved range back to the host.</summary>
     public static void Release(void* addr, ulong size)
     {
         if (OperatingSystem.IsWindows())

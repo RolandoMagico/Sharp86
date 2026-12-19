@@ -8,6 +8,7 @@ public sealed class HandleTable
     private readonly Dictionary<uint, object> map = new();
     private uint next = 0x100;
 
+    /// <summary>Stores an object and returns its new handle.</summary>
     public uint Add(object o)
     {
         uint h = this.next;
@@ -16,12 +17,16 @@ public sealed class HandleTable
         return h;
     }
 
+    /// <summary>Returns the object behind a handle, or null.</summary>
     public object? Get(uint h) => this.map.TryGetValue(h, out var o) ? o : null;
 
+    /// <summary>Returns the object behind a handle, or null if it is unknown or of another type.</summary>
+    /// <typeparam name="T">Expected class of the object.</typeparam>
     public T? Get<T>(uint h)
         where T : class
         => this.Get(h) as T;
 
+    /// <summary>Closes a handle (and the stream of a file); false if it is unknown.</summary>
     public bool Close(uint h)
     {
         if (!this.map.Remove(h, out var o))
@@ -38,6 +43,7 @@ public sealed class HandleTable
     }
 }
 
+/// <summary>The standard streams of the console.</summary>
 public enum ConsoleKind
 {
     In,
@@ -45,49 +51,85 @@ public enum ConsoleKind
     Err,
 }
 
+/// <summary>Object behind a file or console handle.</summary>
 public sealed class FileObject
 {
+    /// <summary>The open file; null for the console.</summary>
     public Stream? Stream;
+
+    /// <summary>Path of the file on the host.</summary>
     public string HostPath = string.Empty;
+
+    /// <summary>The console stream this handle stands for; null = a file.</summary>
     public ConsoleKind? Console;
+
+    /// <summary>The handle refers to a directory.</summary>
     public bool IsDirectory;
+
+    /// <summary>Delete the file when the handle is closed.</summary>
     public bool DeleteOnClose;
 }
 
+/// <summary>Object behind an event handle.</summary>
 public sealed class EventObject
 {
+    /// <summary>The event is signaled.</summary>
     public bool Signaled;
+
+    /// <summary>The event stays signaled until it is reset; otherwise one wait resets it.</summary>
     public bool ManualReset;
+
+    /// <summary>Name of the event; null = unnamed.</summary>
     public string? Name;
 }
 
+/// <summary>Object behind a mutex handle.</summary>
 public sealed class MutexObject
 {
+    /// <summary>How many times the mutex is held.</summary>
     public int Count;
+
+    /// <summary>Name of the mutex; null = unnamed.</summary>
     public string? Name;
 }
 
+/// <summary>Object behind a semaphore handle.</summary>
 public sealed class SemaphoreObject
 {
+    /// <summary>Current count.</summary>
     public int Count;
+
+    /// <summary>Maximum count.</summary>
     public int Max;
 }
 
+/// <summary>Object behind a thread handle.</summary>
 public sealed class ThreadObject
 {
+    /// <summary>Thread ID.</summary>
     public uint Id;
+
+    /// <summary>Exit code; 259 (STILL_ACTIVE) while the thread runs.</summary>
     public uint ExitCode = 259;
+
+    /// <summary>The thread has ended.</summary>
     public bool Finished;
 }
 
+/// <summary>Object behind a process handle.</summary>
 public sealed class ProcessObject
 {
+    /// <summary>Process ID.</summary>
     public uint Id;
 }
 
+/// <summary>State of a file search (FindFirstFile, FindNextFile).</summary>
 public sealed class FindObject
 {
+    /// <summary>The remaining entries of the search.</summary>
     public required IEnumerator<string> Entries;
+
+    /// <summary>The host directory that is searched.</summary>
     public required string Dir;
 }
 
@@ -107,16 +149,20 @@ public sealed class ConsoleIO
     private Decoder decErr;
     private readonly Queue<byte> pendingInput = new();
 
+    /// <summary>Gets a value indicating whether the end of the standard input was reached.</summary>
     public bool InputEof { get; private set; }
 
+    /// <summary>Current text attributes (colours) as set with SetConsoleTextAttribute.</summary>
     public ushort Attributes = 0x07;
 
+    /// <summary>Initializes a new instance of the <see cref="ConsoleIO"/> class.</summary>
     public ConsoleIO()
     {
         this.decOut = Enc(this.outputCp).GetDecoder();
         this.decErr = Enc(this.outputCp).GetDecoder();
     }
 
+    /// <summary>Returns the encoding for a Windows code page (Latin-1 if it is unknown).</summary>
     public static Encoding Enc(uint cp)
     {
         try
@@ -129,6 +175,7 @@ public sealed class ConsoleIO
         }
     }
 
+    /// <summary>Gets or sets the code page in which the program writes.</summary>
     public uint OutputCodePage
     {
         get
@@ -144,8 +191,10 @@ public sealed class ConsoleIO
         }
     }
 
+    /// <summary>Gets or sets the code page in which the program reads.</summary>
     public uint InputCodePage { get => this.inputCp; set => this.inputCp = value; }
 
+    /// <summary>Writes bytes in the output code page to the standard output or error output.</summary>
     public void Write(bool err, ReadOnlySpan<byte> data)
     {
         var dec = err ? this.decErr : this.decOut;
@@ -154,6 +203,7 @@ public sealed class ConsoleIO
         this.WriteText(err, new string(chars));
     }
 
+    /// <summary>Writes text to the standard output (buffered up to the end of a line) or error output.</summary>
     public void WriteText(bool err, string s)
     {
         s = s.Replace("\r\n", "\n");
@@ -173,6 +223,7 @@ public sealed class ConsoleIO
         }
     }
 
+    /// <summary>Writes out the buffered standard output.</summary>
     public void Flush()
     {
         if (this.outBuf.Length == 0)
@@ -230,6 +281,7 @@ public sealed class ConsoleIO
         return n;
     }
 
+    /// <summary>Sets the text attributes; on a terminal this changes the colours.</summary>
     public void SetAttributes(ushort attr)
     {
         this.Attributes = attr;
@@ -255,8 +307,10 @@ public sealed class ConsoleIO
 /// </summary>
 public sealed class PathMapper
 {
+    /// <summary>Gets the host directory that stands for drive C:\.</summary>
     public string CDrive { get; }
 
+    /// <summary>Initializes a new instance of the <see cref="PathMapper"/> class and creates the usual Windows directories on drive C:\.</summary>
     public PathMapper(string cDrive)
     {
         this.CDrive = Path.GetFullPath(cDrive);
@@ -267,6 +321,7 @@ public sealed class PathMapper
         }
     }
 
+    /// <summary>Converts a Windows path to a host path; device names such as CON and NUL are returned in upper case.</summary>
     public string ToHost(string win)
     {
         if (string.IsNullOrEmpty(win))
@@ -346,6 +401,7 @@ public sealed class PathMapper
         return relativeTop ? path : Path.Combine(dir!, name);
     }
 
+    /// <summary>Converts a host path to a Windows path on drive C:\ or Z:\.</summary>
     public string ToWin(string host)
     {
         string full = Path.GetFullPath(host);

@@ -36,6 +36,7 @@ public sealed class BlockJit
     private readonly HashSet<uint> interpretOnly = [];
     private readonly Stopwatch compileTime = new();
 
+    /// <summary>Gets the number of blocks compiled so far.</summary>
     public int BlocksCompiled { get; private set; }
 
     /// <summary>x86 instructions executed inside compiled blocks (the rest ran in the interpreter).</summary>
@@ -43,9 +44,14 @@ public sealed class BlockJit
 
     /// <summary>Times the dispatcher started a compiled block.</summary>
     public ulong BlockRuns { get; private set; }
+
+    /// <summary>Gets the number of compiled blocks that were dropped because their code was overwritten or unmapped.</summary>
     public int BlocksDropped { get; private set; }
+
+    /// <summary>Gets the total time spent compiling.</summary>
     public TimeSpan CompileTime => this.compileTime.Elapsed;
 
+    /// <summary>Initializes a new instance of the <see cref="BlockJit"/> class for the given CPU.</summary>
     public BlockJit(X86Cpu cpu)
     {
         this.cpu = cpu;

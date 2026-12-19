@@ -4,6 +4,7 @@ namespace Sharp86.Cpu;
 
 public sealed partial class X86Cpu
 {
+    /// <summary>SSE control and status register (all exceptions masked by default).</summary>
     public uint Mxcsr = 0x1F80;
 
     private void Execute0F()

@@ -11,8 +11,10 @@ public interface IHost
     /// <summary>Human-readable name of the backend (shown with --trace).</summary>
     string Name { get; }
 
+    /// <summary>Gets the sound output.</summary>
     IHostAudio Audio { get; }
 
+    /// <summary>Gets the display and the input devices.</summary>
     IHostDisplay Display { get; }
 }
 
@@ -35,6 +37,13 @@ public enum InputKind
 /// 2 middle) or the wheel delta (120 per notch) in <paramref name="Code"/>. <paramref name="DX"/>/<paramref name="DY"/>
 /// are the movement since the last event in frame pixels (used in relative mouse mode).
 /// </summary>
+/// <param name="Kind">What happened.</param>
+/// <param name="Code">Virtual-key code, mouse button or wheel delta.</param>
+/// <param name="X">Horizontal mouse position in frame pixels.</param>
+/// <param name="Y">Vertical mouse position in frame pixels.</param>
+/// <param name="Char">Typed character (<see cref="InputKind.Char"/>).</param>
+/// <param name="DX">Horizontal mouse movement in frame pixels.</param>
+/// <param name="DY">Vertical mouse movement in frame pixels.</param>
 public readonly record struct InputEvent(InputKind Kind, int Code = 0, int X = 0, int Y = 0, char Char = '\0', int DX = 0, int DY = 0);
 
 /// <summary>
@@ -52,6 +61,7 @@ public interface IHostDisplay
     /// <summary>True if input events are waiting.</summary>
     bool HasInput { get; }
 
+    /// <summary>Takes the oldest waiting input event; false if there is none.</summary>
     bool TryGetInput(out InputEvent e);
 
     /// <summary>
@@ -78,16 +88,21 @@ public interface IHostDisplay
 /// <summary>Display of headless runs: frames are dropped, there is no input.</summary>
 public sealed class NullDisplay : IHostDisplay
 {
+    /// <summary>The only instance.</summary>
     public static readonly NullDisplay Instance = new();
 
+    /// <inheritdoc/>
     public bool Available => false;
 
+    /// <inheritdoc/>
     public void Present(ReadOnlySpan<uint> argb, int width, int height, string title)
     {
     }
 
+    /// <inheritdoc/>
     public bool HasInput => false;
 
+    /// <inheritdoc/>
     public bool TryGetInput(out InputEvent e)
     {
         e = default;
@@ -96,14 +111,23 @@ public sealed class NullDisplay : IHostDisplay
 }
 
 /// <summary>PCM format of an audio stream (integer PCM, or 32-bit IEEE float).</summary>
+/// <param name="SampleRate">Samples per second and channel.</param>
+/// <param name="Channels">Number of channels.</param>
+/// <param name="BitsPerSample">Size of a sample in bits.</param>
+/// <param name="IsFloat">The samples are floating-point numbers.</param>
 public readonly record struct AudioFormat(int SampleRate, int Channels, int BitsPerSample, bool IsFloat = false)
 {
+    /// <summary>Gets the size of one frame (one sample per channel) in bytes.</summary>
     public int BlockAlign => this.Channels * this.BitsPerSample / 8;
+
+    /// <summary>Gets the number of bytes per second of sound.</summary>
     public int BytesPerSecond => this.SampleRate * this.BlockAlign;
 
+    /// <summary>Returns the format as text, e.g. "44100 Hz, 16 bit, 2 ch".</summary>
     public override string ToString() => $"{this.SampleRate} Hz, {this.BitsPerSample} bit{(this.IsFloat ? " float" : string.Empty)}, {this.Channels} ch";
 }
 
+/// <summary>Sound output of the host.</summary>
 public interface IHostAudio
 {
     /// <summary>True if the backend offers a wave output device.</summary>
@@ -128,6 +152,7 @@ public interface IHostAudio
 /// </summary>
 public interface IAudioStream : IDisposable
 {
+    /// <summary>Gets the PCM format of the submitted data.</summary>
     AudioFormat Format { get; }
 
     /// <summary>Queues PCM data for playback.</summary>
@@ -139,8 +164,10 @@ public interface IAudioStream : IDisposable
     /// <summary>Number of bytes the device has consumed so far (never more than <see cref="SubmittedBytes"/>).</summary>
     long PlayedBytes { get; }
 
+    /// <summary>Stops playback; queued data is kept.</summary>
     void Pause();
 
+    /// <summary>Continues playback after <see cref="Pause"/>.</summary>
     void Resume();
 
     /// <summary>Discards everything still queued; PlayedBytes jumps to SubmittedBytes.</summary>

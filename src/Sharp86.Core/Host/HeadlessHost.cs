@@ -9,8 +9,13 @@ namespace Sharp86.Host;
 /// </summary>
 public sealed class HeadlessHost(bool sound = true) : IHost
 {
+    /// <inheritdoc/>
     public string Name => "headless" + (sound && OperatingSystem.IsMacOS() ? " (PlaySound via afplay)" : string.Empty);
+
+    /// <inheritdoc/>
     public IHostAudio Audio { get; } = new HeadlessAudio(sound && OperatingSystem.IsMacOS());
+
+    /// <inheritdoc/>
     public IHostDisplay Display => NullDisplay.Instance;
 }
 
@@ -21,10 +26,13 @@ public sealed class HeadlessAudio(bool useAfplay) : IHostAudio
     private CancellationTokenSource? loop;
     private readonly object @lock = new();
 
+    /// <inheritdoc/>
     public bool HasOutputDevice => true;
 
+    /// <inheritdoc/>
     public IAudioStream? OpenStream(AudioFormat format) => new TimedNullStream(format);
 
+    /// <inheritdoc/>
     public bool PlayWave(byte[] wav, bool loop, bool wait)
     {
         if (wav.Length < 12 || wav[0] != 'R' || wav[1] != 'I' || wav[2] != 'F' || wav[3] != 'F')
@@ -42,6 +50,7 @@ public sealed class HeadlessAudio(bool useAfplay) : IHostAudio
         return this.PlayFile(file, loop, wait, deleteAfterwards: true);
     }
 
+    /// <inheritdoc/>
     public bool PlaySystemSound(string alias, bool wait)
     {
         string name = alias.ToLowerInvariant() switch
@@ -144,6 +153,7 @@ public sealed class HeadlessAudio(bool useAfplay) : IHostAudio
         return true;
     }
 
+    /// <inheritdoc/>
     public void StopSound()
     {
         lock (this.@lock)
@@ -170,10 +180,16 @@ public sealed class TimedNullStream(AudioFormat format) : IAudioStream
     private long playedBase;
     private bool paused;
 
+    /// <inheritdoc/>
     public AudioFormat Format { get; } = format;
+
+    /// <inheritdoc/>
     public (float Left, float Right) Volume { get; set; } = (1, 1);
+
+    /// <inheritdoc/>
     public long SubmittedBytes => this.submitted;
 
+    /// <inheritdoc/>
     public long PlayedBytes
     {
         get
@@ -196,6 +212,7 @@ public sealed class TimedNullStream(AudioFormat format) : IAudioStream
         }
     }
 
+    /// <inheritdoc/>
     public void Submit(ReadOnlySpan<byte> pcm)
     {
         long now = this.PlayedBytes;
@@ -207,6 +224,7 @@ public sealed class TimedNullStream(AudioFormat format) : IAudioStream
         }
     }
 
+    /// <inheritdoc/>
     public void Pause()
     {
         this.playedBase = this.PlayedBytes;
@@ -214,6 +232,7 @@ public sealed class TimedNullStream(AudioFormat format) : IAudioStream
         this.paused = true;
     }
 
+    /// <inheritdoc/>
     public void Resume()
     {
         this.paused = false;
@@ -223,11 +242,13 @@ public sealed class TimedNullStream(AudioFormat format) : IAudioStream
         }
     }
 
+    /// <inheritdoc/>
     public void Reset()
     {
         this.clock.Reset();
         this.playedBase = this.submitted;
     }
 
+    /// <inheritdoc/>
     public void Dispose() => this.clock.Stop();
 }

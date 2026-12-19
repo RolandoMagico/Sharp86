@@ -7,6 +7,7 @@ namespace Sharp86;
 /// <summary>All projects with simulated Windows DLLs (one class per DLL).</summary>
 internal static class ApiModules
 {
+    /// <summary>The assemblies in which the emulator looks for DLL classes.</summary>
     public static readonly System.Reflection.Assembly[] All =
     [
         typeof(Kernel32).Assembly,
@@ -35,6 +36,7 @@ internal static class ApiModules
     ];
 }
 
+/// <summary>The command-line program.</summary>
 public static class Program
 {
     private const string Usage = """
@@ -61,6 +63,7 @@ public static class Program
         Drives:  C:\ -> --c-drive,  Z:\ -> the Mac's root "/" (as in Wine)
         """;
 
+    /// <summary>Runs the program given on the command line and returns its exit code.</summary>
     public static int Main(string[] args)
     {
         bool trace = false, imports = false, noGui = false, stats = false, noSound = false, noJit = false, windowed = false;

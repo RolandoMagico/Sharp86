@@ -5,14 +5,22 @@ using Sharp86.Loader;
 
 namespace Sharp86.Runtime;
 
+/// <summary>Settings for running a program.</summary>
 public sealed class EmulatorOptions
 {
+    /// <summary>Path of the EXE on the host.</summary>
     public required string ExePath;
+
+    /// <summary>Command-line arguments of the program (without the program name).</summary>
     public string[] Args = [];
+
+    /// <summary>Log every API call.</summary>
     public bool Trace;
 
     /// <summary>Assemblies containing the DLL classes (Kernel32, Msvcrt, …).</summary>
     public IReadOnlyList<System.Reflection.Assembly> ApiAssemblies = [];
+
+    /// <summary>Run without showing windows.</summary>
     public bool NoGui;
 
     /// <summary>Windows version reported to the program (GetVersion, GetVersionEx, PEB).</summary>
@@ -26,6 +34,8 @@ public sealed class EmulatorOptions
 
     /// <summary>Backend for audio (and later display/input). Default: <see cref="Sharp86.Host.HeadlessHost"/>.</summary>
     public Sharp86.Host.IHost? Host;
+
+    /// <summary>Host directory for drive C:\; null = ~/.sharp86/drive_c.</summary>
     public string? CDrive;
 
     /// <summary>Saves the main window as a BMP file when the program first waits for input (--screenshot).</summary>
@@ -33,73 +43,155 @@ public sealed class EmulatorOptions
 
     /// <summary>Closes the main window (WM_CLOSE) this many milliseconds after it was created; 0 = never (--close-after).</summary>
     public uint CloseAfterMs;
+
+    /// <summary>Receives log and error messages.</summary>
     public TextWriter Log = Console.Error;
 }
 
+/// <summary>Ends the program (ExitProcess); thrown by the API function and caught by <see cref="Emulator.Run"/>.</summary>
 public sealed class ProcessExitException(int code) : Exception($"ExitProcess({code})")
 {
+    /// <summary>Gets the exit code.</summary>
     public int Code { get; } = code;
 }
 
+/// <summary>A guest exception that no handler took; it ends the program.</summary>
 public sealed class UnhandledGuestException(string message, uint code) : Exception(message)
 {
+    /// <summary>Gets the exception code (NTSTATUS), which becomes the exit code.</summary>
     public uint Code { get; } = code;
 }
 
 /// <summary>A loaded module: either a real PE DLL/EXE or a built-in (.NET) DLL.</summary>
 public sealed class Module
 {
-    public required string Name;         // e.g. "KERNEL32.dll"
+    /// <summary>File name, e.g. "KERNEL32.dll".</summary>
+    public required string Name;
+
+    /// <summary>Load address, which is also the module handle (HMODULE).</summary>
     public uint Base;
-    public PeImage? Image;               // null = built-in (implemented in .NET)
+
+    /// <summary>The PE file; null = built-in (implemented in .NET).</summary>
+    public PeImage? Image;
+
+    /// <summary>Path of the file on the host; empty for built-in DLLs.</summary>
     public string HostPath = string.Empty;
+
+    /// <summary>Addresses of the functions exported by name.</summary>
     public Dictionary<string, uint> Exports = new(StringComparer.Ordinal);
+
+    /// <summary>Addresses of the functions exported by ordinal.</summary>
     public Dictionary<ushort, uint> OrdinalExports = new();
+
+    /// <summary>Exports that are implemented in another DLL (export name -> "dll.name").</summary>
     public Dictionary<string, string> Forwarders = new(StringComparer.Ordinal);
+
+    /// <summary>The entry point (DllMain) has been called.</summary>
     public bool Initialized;
 }
 
 /// <summary>The emulated Windows process.</summary>
 public sealed class Emulator
 {
+    /// <summary>Gets the settings of this run.</summary>
     public EmulatorOptions Options { get; }
-    public Memory Mem { get; } = new();
-    public AddressSpace Space { get; }
-    public X86Cpu Cpu { get; }
-    public ApiRegistry Api { get; }
-    public Sharp86.Host.IHost Host { get; }
-    public AsyncScheduler Async { get; }
-    public ComRegistry Com { get; }
-    public HandleTable Handles { get; } = new();
-    public ConsoleIO Console { get; } = new();
-    public PathMapper Paths { get; }
-    public Heap ProcessHeap { get; }
-    public uint ProcessHeapHandle { get; }
-    public Dictionary<uint, Heap> Heaps { get; } = new();
-    public Dictionary<string, object> State { get; } = new(); // free-form storage for API implementations
 
+    /// <summary>Gets the guest memory.</summary>
+    public Memory Mem { get; } = new();
+
+    /// <summary>Gets the manager of the guest's address ranges (VirtualAlloc).</summary>
+    public AddressSpace Space { get; }
+
+    /// <summary>Gets the emulated CPU.</summary>
+    public X86Cpu Cpu { get; }
+
+    /// <summary>Gets the registry of the API functions implemented in .NET.</summary>
+    public ApiRegistry Api { get; }
+
+    /// <summary>Gets the backend for sound, display and input.</summary>
+    public Sharp86.Host.IHost Host { get; }
+
+    /// <summary>Gets the scheduler for timer and audio callbacks.</summary>
+    public AsyncScheduler Async { get; }
+
+    /// <summary>Gets the registry of COM objects.</summary>
+    public ComRegistry Com { get; }
+
+    /// <summary>Gets the handle table.</summary>
+    public HandleTable Handles { get; } = new();
+
+    /// <summary>Gets the console.</summary>
+    public ConsoleIO Console { get; } = new();
+
+    /// <summary>Gets the translation between Windows and host paths.</summary>
+    public PathMapper Paths { get; }
+
+    /// <summary>Gets the default heap of the process.</summary>
+    public Heap ProcessHeap { get; }
+
+    /// <summary>Gets the handle of the default heap (GetProcessHeap).</summary>
+    public uint ProcessHeapHandle { get; }
+
+    /// <summary>Gets all heaps by handle.</summary>
+    public Dictionary<uint, Heap> Heaps { get; } = new();
+
+    /// <summary>Gets a free-form storage for API implementations.</summary>
+    public Dictionary<string, object> State { get; } = new();
+
+    /// <summary>Gets the address of the thread environment block (TEB).</summary>
     public uint TebAddr { get; private set; }
+
+    /// <summary>Gets the address of the process environment block (PEB).</summary>
     public uint PebAddr { get; private set; }
+
+    /// <summary>Gets the address after the end of the stack (the stack grows down from here).</summary>
     public uint StackTop { get; private set; }
+
+    /// <summary>Gets the lowest address of the stack.</summary>
     public uint StackLimit { get; private set; }
+
+    /// <summary>Gets the module of the EXE.</summary>
     public Module MainModule { get; private set; } = null!;
+
+    /// <summary>Gets all loaded modules.</summary>
     public List<Module> Modules { get; } = [];
+
+    /// <summary>Gets the path of the EXE as a Windows path.</summary>
     public string ExeWinPath { get; private set; } = string.Empty;
+
+    /// <summary>Gets the complete command line (GetCommandLine).</summary>
     public string CommandLine { get; private set; } = string.Empty;
 
+    /// <summary>Handle of the standard input.</summary>
     public uint StdIn;
+
+    /// <summary>Handle of the standard output.</summary>
     public uint StdOut;
+
+    /// <summary>Handle of the standard error output.</summary>
     public uint StdErr;
+
+    /// <summary>Guest address of the filter set with SetUnhandledExceptionFilter; 0 = none.</summary>
     public uint TopLevelFilter;
+
+    /// <summary>Exit code of the program.</summary>
     public int ExitCode;
+
+    /// <summary>Process ID reported to the program.</summary>
     public readonly uint ProcessId = 0x1000 + (((uint)System.Environment.ProcessId % 0x1000) * 4);
+
+    /// <summary>Thread ID of the main thread.</summary>
     public readonly uint ThreadId = 0x2004;
 
+    /// <summary>Gets the environment variables of the program.</summary>
     public SortedDictionary<string, string> Environment { get; } = new(StringComparer.OrdinalIgnoreCase);
+
+    /// <summary>Gets the guest functions registered with atexit; they run in reverse order.</summary>
     public List<uint> AtExit { get; } = [];
 
     private readonly List<(uint low, uint high)> frames = [];
 
+    /// <summary>Initializes a new instance of the <see cref="Emulator"/> class; the program is loaded by <see cref="Load"/>.</summary>
     public Emulator(EmulatorOptions options)
     {
         this.Options = options;
@@ -134,12 +226,14 @@ public sealed class Emulator
     /// <summary>Milliseconds "since boot" as reported by GetTickCount/timeGetTime (starts at one hour).</summary>
     public uint TickCount => (uint)(System.Environment.TickCount64 - StartTicks + 3_600_000);
 
+    /// <summary>Writes a line to the log, after any pending console output.</summary>
     public void Log(string s)
     {
         this.Console.Flush();
         this.Options.Log.WriteLine(s);
     }
 
+    /// <summary>Gets or sets the last error (GetLastError), which is stored in the TEB.</summary>
     public uint LastError
     {
         get => this.Mem.Read32(this.TebAddr + 0x34);
@@ -148,6 +242,7 @@ public sealed class Emulator
 
     // ------------------------------------------------------------------ Loading
 
+    /// <summary>Loads the EXE with its DLLs and sets up the process.</summary>
     public void Load()
     {
         string exe = Path.GetFullPath(this.Options.ExePath);
@@ -475,6 +570,7 @@ public sealed class Emulator
         }
     }
 
+    /// <summary>Returns the address of a function exported by name (following forwarders); 0 = not found.</summary>
     public uint GetExport(Module m, string name)
     {
         if (m.Image == null)
@@ -492,6 +588,7 @@ public sealed class Emulator
         return m.Exports.TryGetValue(name, out var a) ? a : 0;
     }
 
+    /// <summary>Returns the address of a function exported by ordinal; 0 = not found.</summary>
     public uint GetExportByOrdinal(Module m, ushort ord)
     {
         if (m.Image == null)
@@ -502,6 +599,7 @@ public sealed class Emulator
         return m.OrdinalExports.TryGetValue(ord, out var a) ? a : 0;
     }
 
+    /// <summary>Returns the module with the given handle (0 = the EXE), or null.</summary>
     public Module? ModuleByHandle(uint h) => h == 0 ? this.MainModule : this.Modules.FirstOrDefault(m => m.Base == h);
 
     private void ResolveImports(Module mod)
@@ -537,6 +635,7 @@ public sealed class Emulator
     /// <summary>Raised once when the program ends (normally or not), e.g. to save the registry.</summary>
     public event Action? Exiting;
 
+    /// <summary>Runs the loaded program until it ends and returns its exit code.</summary>
     public int Run()
     {
         try
@@ -597,6 +696,7 @@ public sealed class Emulator
         return this.ExitCode;
     }
 
+    /// <summary>Calls the functions registered with atexit, the last one first.</summary>
     public void RunAtExit()
     {
         while (this.AtExit.Count > 0)
@@ -615,6 +715,7 @@ public sealed class Emulator
     /// <summary>Calls guest code (cdecl or stdcall) and returns as soon as it returns via "ret".</summary>
     public uint CallGuest(uint addr, params uint[] args) => this.CallGuestOnStack(addr, 0, args);
 
+    /// <summary>Like <see cref="CallGuest"/>, but on another stack; <paramref name="stackTop"/> 0 = the current one.</summary>
     public uint CallGuestOnStack(uint addr, uint stackTop, params uint[] args)
     {
         var cpu = this.Cpu;
@@ -718,8 +819,10 @@ public sealed class Emulator
 
     // ------------------------------------------------------------------ Structured Exception Handling
 
+    /// <summary>Size of the Windows CONTEXT structure for x86 in bytes.</summary>
     public const int ContextSize = 0x2CC;
 
+    /// <summary>Writes the integer registers, EIP and flags to a CONTEXT structure.</summary>
     public void SaveContext(uint ctx)
     {
         this.Mem.Fill(ctx, 0, ContextSize);
@@ -742,6 +845,7 @@ public sealed class Emulator
         this.Mem.Write32(ctx + 0xC8, 0x2B);
     }
 
+    /// <summary>Sets the integer registers, EIP and flags from a CONTEXT structure.</summary>
     public void LoadContext(uint ctx)
     {
         this.Cpu.R[X86Cpu.EDI] = this.Mem.Read32(ctx + 0x9C);
@@ -882,6 +986,7 @@ public sealed class Emulator
 
     // ------------------------------------------------------------------ Helpers for API implementations
 
+    /// <summary>Allocates a byte string (Latin-1, NUL-terminated) on the process heap and returns its address.</summary>
     public uint AllocAnsi(string s)
     {
         uint a = this.ProcessHeap.Alloc((uint)s.Length + 1);
@@ -889,6 +994,7 @@ public sealed class Emulator
         return a;
     }
 
+    /// <summary>Allocates a UTF-16 string (NUL-terminated) on the process heap and returns its address.</summary>
     public uint AllocUtf16(string s)
     {
         uint a = this.ProcessHeap.Alloc((uint)(s.Length + 1) * 2);
@@ -905,8 +1011,10 @@ public sealed class Emulator
         return Encoding.GetEncoding(1252);
     }
 
+    /// <summary>Reads a NUL-terminated string in the ANSI code page (1252); address 0 gives an empty string.</summary>
     public string ReadAnsiString(uint a) => a == 0 ? string.Empty : Ansi.GetString(this.Mem.ReadBytes(a, this.Mem.StrLen(a)));
 
+    /// <summary>Writes a string in the ANSI code page (1252), with a NUL at the end if <paramref name="terminate"/> is set.</summary>
     public void WriteAnsiString(uint a, string s, bool terminate = true)
     {
         var b = Ansi.GetBytes(s);

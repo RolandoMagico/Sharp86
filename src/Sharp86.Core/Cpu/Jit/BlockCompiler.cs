@@ -17,6 +17,7 @@ internal delegate int BlockFn(X86Cpu cpu);
 /// </summary>
 internal sealed unsafe class BlockCompiler
 {
+    /// <summary>Maximum number of x86 instructions in one block.</summary>
     public const int MaxInsns = 128;
     private const int LoopBudget = 20000; // instructions a block may loop before it returns to the dispatcher
 
@@ -104,6 +105,7 @@ internal sealed unsafe class BlockCompiler
     private bool wrote;                   // the current instruction wrote memory
     private int cur;                      // index of the instruction being emitted
 
+    /// <summary>Initializes a new instance of the <see cref="BlockCompiler"/> class for code in the given memory.</summary>
     public BlockCompiler(Memory mem) => this.mem = mem;
 
     /// <summary>The instructions of the last compiled block.</summary>
@@ -293,6 +295,10 @@ internal sealed unsafe class BlockCompiler
 
     // ------------------------------------------------------------------ Compilation
 
+    /// <summary>
+    /// Compiles the block at <paramref name="start"/>; null if it is not worth compiling. <paramref name="allowed"/>
+    /// says which code may be compiled.
+    /// </summary>
     public BlockFn? Compile(uint start, Func<uint, bool> allowed)
     {
         var list = this.Plan(start, allowed);

@@ -388,6 +388,7 @@ public static class CFormat
         return d;
     }
 
+    /// <summary>Formats a number like printf's %f, %e or %g (<paramref name="conv"/>); <paramref name="alt"/> is the '#' flag.</summary>
     public static string FormatDouble(double v, char conv, int prec, bool alt)
     {
         if (prec < 0)
@@ -489,10 +490,13 @@ public static class CFormat
 
     // ------------------------------------------------------------------ scanf
 
+    /// <summary>Character source for scanf that counts the consumed characters and can take characters back.</summary>
     public sealed class ScanInput(Func<int> get, Action<int> unget)
     {
+        /// <summary>Number of characters consumed so far (the value stored by %n).</summary>
         public int Consumed;
 
+        /// <summary>Consumes the next character; negative at the end of the input.</summary>
         public int Get()
         {
             int c = get();
@@ -504,6 +508,7 @@ public static class CFormat
             return c;
         }
 
+        /// <summary>Puts the last character back (ignored for the negative end marker).</summary>
         public void Unget(int c)
         {
             if (c >= 0)
@@ -513,6 +518,7 @@ public static class CFormat
             }
         }
 
+        /// <summary>Returns the next character without consuming it; negative at the end of the input.</summary>
         public int Peek()
         {
             int c = get();
@@ -525,6 +531,7 @@ public static class CFormat
         }
     }
 
+    /// <summary>Creates an input that reads from a string (sscanf).</summary>
     public static ScanInput FromString(string s)
     {
         int pos = 0;
@@ -1044,6 +1051,7 @@ public static class CFormat
 
     private static int HexVal(char c) => c <= '9' ? c - '0' : (char.ToLowerInvariant(c) - 'a' + 10);
 
+    /// <summary>Parses a complete number as the C runtime does, including "inf" and "nan" with an optional sign.</summary>
     public static bool TryParseDouble(string s, out double v)
     {
         string t = s.Trim().ToLowerInvariant();

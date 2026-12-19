@@ -8,15 +8,31 @@ namespace Sharp86.Cpu;
 /// <summary>A CPU exception raised by guest code (translated into a Windows SEH exception).</summary>
 public sealed class GuestException(uint code, string message, params uint[] info) : Exception(message)
 {
+    /// <summary>Gets the exception code (an NTSTATUS value such as <see cref="AccessViolation"/>).</summary>
     public uint Code { get; } = code;
+
+    /// <summary>Gets the additional parameters (ExceptionInformation of the EXCEPTION_RECORD).</summary>
     public uint[] Info { get; } = info;
 
+    /// <summary>Access to an address that is not mapped.</summary>
     public const uint AccessViolation = 0xC0000005;
+
+    /// <summary>Invalid or unsupported instruction.</summary>
     public const uint IllegalInstruction = 0xC000001D;
+
+    /// <summary>Instruction that is only allowed in kernel mode.</summary>
     public const uint PrivilegedInstruction = 0xC0000096;
+
+    /// <summary>Integer division by zero.</summary>
     public const uint IntDivideByZero = 0xC0000094;
+
+    /// <summary>The quotient of an integer division does not fit into the target register.</summary>
     public const uint IntOverflow = 0xC0000095;
+
+    /// <summary>Breakpoint (INT3).</summary>
     public const uint Breakpoint = 0x80000003;
+
+    /// <summary>The stack is used up.</summary>
     public const uint StackOverflow = 0xC00000FD;
 }
 
@@ -26,6 +42,7 @@ public sealed class GuestException(uint code, string message, params uint[] info
 /// </summary>
 public sealed partial class X86Cpu
 {
+    /// <summary>Initializes a new instance of the <see cref="X86Cpu"/> class that runs code from the given memory.</summary>
     public unsafe X86Cpu(Memory mem)
     {
         this.Mem = mem;
@@ -33,27 +50,56 @@ public sealed partial class X86Cpu
         mem.Unmapped += (_, _) => this.DropCodePage();
     }
 
+    /// <summary>Index of EAX in <see cref="R"/>.</summary>
     public const int EAX = 0;
+
+    /// <summary>Index of ECX in <see cref="R"/>.</summary>
     public const int ECX = 1;
+
+    /// <summary>Index of EDX in <see cref="R"/>.</summary>
     public const int EDX = 2;
+
+    /// <summary>Index of EBX in <see cref="R"/>.</summary>
     public const int EBX = 3;
+
+    /// <summary>Index of ESP in <see cref="R"/>.</summary>
     public const int ESP = 4;
+
+    /// <summary>Index of EBP in <see cref="R"/>.</summary>
     public const int EBP = 5;
+
+    /// <summary>Index of ESI in <see cref="R"/>.</summary>
     public const int ESI = 6;
+
+    /// <summary>Index of EDI in <see cref="R"/>.</summary>
     public const int EDI = 7;
+
+    /// <summary>Names of the general registers in the order of their index.</summary>
     public static readonly string[] RegNames = ["EAX", "ECX", "EDX", "EBX", "ESP", "EBP", "ESI", "EDI"];
 
+    /// <summary>The eight general registers (index: <see cref="EAX"/> … <see cref="EDI"/>).</summary>
     public readonly uint[] R = new uint[8];
 
     /// <summary>Register access without a bounds check (r is always 0..7).</summary>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     private ref uint Reg(int r) => ref Unsafe.Add(ref MemoryMarshal.GetArrayDataReference(this.R), r);
 
+    /// <summary>Instruction pointer: address of the next instruction.</summary>
     public uint Eip;
+
+    /// <summary>Direction flag: string instructions run towards lower addresses.</summary>
     public bool DF;
+
+    /// <summary>Trap flag (only stored, no single-step exceptions).</summary>
     public bool TF;
+
+    /// <summary>Interrupt flag (only stored).</summary>
     public bool IF = true;
+
+    /// <summary>Alignment check flag (only stored).</summary>
     public bool AC;
+
+    /// <summary>ID flag: programs toggle it to find out whether CPUID exists.</summary>
     public bool ID;
 
     // ---- Lazy arithmetic flags ----
@@ -79,6 +125,7 @@ public sealed partial class X86Cpu
     private uint lmask;
     private uint lsign;
 
+    /// <summary>Gets or sets a value indicating whether the carry flag is set.</summary>
     public bool CF
     {
         get
@@ -93,6 +140,7 @@ public sealed partial class X86Cpu
         }
     }
 
+    /// <summary>Gets or sets a value indicating whether the parity flag is set (even number of one bits in the low byte).</summary>
     public bool PF
     {
         get
@@ -107,6 +155,7 @@ public sealed partial class X86Cpu
         }
     }
 
+    /// <summary>Gets or sets a value indicating whether the auxiliary carry flag is set (carry out of bit 3).</summary>
     public bool AF
     {
         get
@@ -121,6 +170,7 @@ public sealed partial class X86Cpu
         }
     }
 
+    /// <summary>Gets or sets a value indicating whether the zero flag is set.</summary>
     public bool ZF
     {
         get
@@ -135,6 +185,7 @@ public sealed partial class X86Cpu
         }
     }
 
+    /// <summary>Gets or sets a value indicating whether the sign flag is set.</summary>
     public bool SF
     {
         get
@@ -149,6 +200,7 @@ public sealed partial class X86Cpu
         }
     }
 
+    /// <summary>Gets or sets a value indicating whether the overflow flag is set.</summary>
     public bool OF
     {
         get
@@ -223,15 +275,23 @@ public sealed partial class X86Cpu
         this.lazy &= ~flags;
     }
 
+    /// <summary>Base address of the FS segment (the TEB).</summary>
     public uint FsBase;
+
+    /// <summary>Base address of the GS segment.</summary>
     public uint GsBase;
+
+    /// <summary>The guest memory.</summary>
     public readonly Memory Mem;
     private readonly unsafe byte* memBase; // Mem.Base: host address of guest address 0
+
+    /// <summary>Number of instructions executed so far.</summary>
     public ulong InstructionCount;
 
     /// <summary>Dynamic recompiler (null = interpret everything).</summary>
     public Jit.BlockJit? Jit;
 
+    /// <summary>Gets the address of the instruction being executed (for exceptions).</summary>
     public uint InstrStart { get; internal set; }
 
     // Decoding state of the current instruction
@@ -271,6 +331,7 @@ public sealed partial class X86Cpu
 
     private static readonly Stopwatch Clock = Stopwatch.StartNew();
 
+    /// <summary>Gets or sets the complete EFLAGS register.</summary>
     public uint Eflags
     {
         get
@@ -422,12 +483,14 @@ public sealed partial class X86Cpu
 
     private static int SignExtend(uint v, int s) => s == 4 ? (int)v : s == 2 ? (short)v : (sbyte)v;
 
+    /// <summary>Pushes a 32-bit value onto the stack.</summary>
     public void Push32(uint v)
     {
         this.R[ESP] -= 4;
         this.Mem.Write32(this.R[ESP], v);
     }
 
+    /// <summary>Pops a 32-bit value from the stack.</summary>
     public uint Pop32()
     {
         uint v = this.Mem.Read32(this.R[ESP]);
@@ -462,6 +525,7 @@ public sealed partial class X86Cpu
 
     private uint PopOS() => this.opSize ? this.Pop16() : this.Pop32();
 
+    /// <summary>Reads a register with 1, 2 or 4 bytes; for one byte the indexes 4..7 are AH, CH, DH and BH.</summary>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public uint GetReg(int r, int size) => size switch
     {
@@ -470,6 +534,7 @@ public sealed partial class X86Cpu
         _ => r < 4 ? this.Reg(r) & 0xFF : (this.Reg(r - 4) >> 8) & 0xFF,
     };
 
+    /// <summary>Writes a register with 1, 2 or 4 bytes and leaves its other bits unchanged (byte registers as in <see cref="GetReg"/>).</summary>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public void SetReg(int r, int size, uint v)
     {
@@ -805,6 +870,7 @@ public sealed partial class X86Cpu
         }
     }
 
+    /// <summary>Returns the registers and flags as one line for error messages.</summary>
     public override string ToString()
     {
         var sb = new System.Text.StringBuilder();
@@ -881,26 +947,31 @@ public sealed partial class X86Cpu
 
     // ---- Helpers called by compiled blocks (Jit/BlockCompiler.cs) on their slow paths ----
 
-    internal bool SmcHit; // set when a write hit a page with compiled code
+    /// <summary>Set when a write hit a page with compiled code.</summary>
+    internal bool SmcHit;
 
+    /// <summary>Reads a byte for the instruction at <paramref name="at"/>.</summary>
     internal uint JitRead8(uint a, uint at)
     {
         this.InstrStart = this.Eip = at;
         return this.Mem.Read8(a);
     }
 
+    /// <summary>Reads a 16-bit value for the instruction at <paramref name="at"/>.</summary>
     internal uint JitRead16(uint a, uint at)
     {
         this.InstrStart = this.Eip = at;
         return this.Mem.Read16(a);
     }
 
+    /// <summary>Reads a 32-bit value for the instruction at <paramref name="at"/>.</summary>
     internal uint JitRead32(uint a, uint at)
     {
         this.InstrStart = this.Eip = at;
         return this.Mem.Read32(a);
     }
 
+    /// <summary>Writes a byte; returns true if the write hit compiled code, so the block must be left.</summary>
     internal bool JitWrite8(uint a, uint v, uint at)
     {
         this.InstrStart = this.Eip = at;
@@ -909,6 +980,7 @@ public sealed partial class X86Cpu
         return this.SmcHit;
     }
 
+    /// <summary>Writes a 16-bit value; returns true if the write hit compiled code, so the block must be left.</summary>
     internal bool JitWrite16(uint a, uint v, uint at)
     {
         this.InstrStart = this.Eip = at;
@@ -917,6 +989,7 @@ public sealed partial class X86Cpu
         return this.SmcHit;
     }
 
+    /// <summary>Writes a 32-bit value; returns true if the write hit compiled code, so the block must be left.</summary>
     internal bool JitWrite32(uint a, uint v, uint at)
     {
         this.InstrStart = this.Eip = at;
@@ -925,24 +998,32 @@ public sealed partial class X86Cpu
         return this.SmcHit;
     }
 
+    /// <summary>Executes a shift or rotate instruction including its flags.</summary>
     internal uint JitShift(int op, uint v, int count, int size) => this.Shift(op, v, count, size);
 
+    /// <summary>Multiplies two signed 32-bit values (IMUL) including the flags.</summary>
     internal uint JitIMul(uint a, uint b) => this.IMul2((int)a, (int)b, 4);
 
+    /// <summary>Executes INC including its flags.</summary>
     internal uint JitInc(uint v, int size) => this.Inc(v, size);
 
+    /// <summary>Executes DEC including its flags.</summary>
     internal uint JitDec(uint v, int size) => this.Dec(v, size);
 
+    /// <summary>Evaluates a condition code (the low four bits of Jcc, SETcc and CMOVcc).</summary>
     internal bool JitCond(int cc) => this.Cond(cc);
 
+    /// <summary>Copies one XMM register to another.</summary>
     internal void JitXmmMove(int dst, int src) => this.Xmm(src).CopyTo(this.Xmm(dst));
 
+    /// <summary>Loads an XMM register from memory.</summary>
     internal void JitXmmLoad(uint a, int reg, uint at)
     {
         this.InstrStart = this.Eip = at;
         this.Mem.Read(a, this.Xmm(reg));
     }
 
+    /// <summary>Stores an XMM register; returns true if the write hit compiled code, so the block must be left.</summary>
     internal bool JitXmmStore(uint a, int reg, uint at)
     {
         this.InstrStart = this.Eip = at;
@@ -951,8 +1032,10 @@ public sealed partial class X86Cpu
         return this.SmcHit;
     }
 
+    /// <summary>Returns the carry flag as 0 or 1.</summary>
     internal uint JitCarry() => this.CF ? 1u : 0u;
 
+    /// <summary>Executes the instruction at <paramref name="at"/> with the interpreter.</summary>
     [MethodImpl(MethodImplOptions.AggressiveOptimization)] // called from compiled code: no slow warm-up phase
     internal void JitStep(uint at)
     {

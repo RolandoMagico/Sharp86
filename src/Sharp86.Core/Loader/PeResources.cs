@@ -6,10 +6,14 @@ namespace Sharp86.Loader;
 /// A resource type or name as Windows passes it: an integer ID (MAKEINTRESOURCE, pointer value
 /// below 0x10000) or a string. A string of the form "#123" means ID 123.
 /// </summary>
+/// <param name="Id">The integer ID; 0 for a string.</param>
+/// <param name="Name">The string; null for an integer ID.</param>
 public readonly record struct ResId(ushort Id, string? Name)
 {
+    /// <summary>Creates an integer ID.</summary>
     public static ResId FromId(ushort id) => new(id, null);
 
+    /// <summary>Creates an ID from a string; "#123" becomes the integer ID 123.</summary>
     public static ResId FromString(string s) =>
         s.StartsWith('#') && ushort.TryParse(s.AsSpan(1), out ushort id) ? new(id, null) : new(0, s);
 
@@ -17,8 +21,10 @@ public readonly record struct ResId(ushort Id, string? Name)
     public static ResId Read(Memory mem, uint p, bool wide, Func<uint, string> readAnsi) =>
         (p >> 16) == 0 ? FromId((ushort)p) : FromString(wide ? mem.ReadUtf16(p) : readAnsi(p));
 
+    /// <summary>Gets a value indicating whether this is an integer ID and not a string.</summary>
     public bool IsId => this.Name == null;
 
+    /// <summary>Returns the name, or "#" and the integer ID.</summary>
     public override string ToString() => this.Name ?? "#" + this.Id;
 }
 
@@ -30,16 +36,38 @@ public static class PeResources
 {
     /// <summary>Well-known resource types (RT_*).</summary>
     public const ushort RT_CURSOR = 1;
+
+    /// <summary>Bitmap (without file header).</summary>
     public const ushort RT_BITMAP = 2;
+
+    /// <summary>Single image of an icon.</summary>
     public const ushort RT_ICON = 3;
+
+    /// <summary>Menu.</summary>
     public const ushort RT_MENU = 4;
+
+    /// <summary>Dialog box.</summary>
     public const ushort RT_DIALOG = 5;
+
+    /// <summary>Block of 16 strings (string table).</summary>
     public const ushort RT_STRING = 6;
+
+    /// <summary>Keyboard shortcuts (accelerator table).</summary>
     public const ushort RT_ACCELERATOR = 9;
+
+    /// <summary>Raw data defined by the program.</summary>
     public const ushort RT_RCDATA = 10;
+
+    /// <summary>Directory of the images of a cursor.</summary>
     public const ushort RT_GROUP_CURSOR = 12;
+
+    /// <summary>Directory of the images of an icon.</summary>
     public const ushort RT_GROUP_ICON = 14;
+
+    /// <summary>Version information.</summary>
     public const ushort RT_VERSION = 16;
+
+    /// <summary>Side-by-side manifest (XML).</summary>
     public const ushort RT_MANIFEST = 24;
 
     /// <summary>Address and size of the resource directory, or (0, 0) if the module has none.</summary>

@@ -34,6 +34,7 @@ internal sealed class Sharp86Game : Game
     private float fracY;
     private static readonly bool MouseLog = Environment.GetEnvironmentVariable("SHARP86_MOUSELOG") == "1"; // window/mouse geometry
 
+    /// <summary>Initializes a new instance of the <see cref="Sharp86Game"/> class and sets up the window.</summary>
     public Sharp86Game(MonoGameDisplay display, ManualResetEventSlim finished, bool windowed)
     {
         this.display = display;
@@ -54,8 +55,10 @@ internal sealed class Sharp86Game : Game
         };
     }
 
+    /// <inheritdoc/>
     protected override void LoadContent() => this.batch = new SpriteBatch(this.GraphicsDevice);
 
+    /// <inheritdoc/>
     protected override void Update(GameTime gameTime)
     {
         if (this.finished.IsSet)

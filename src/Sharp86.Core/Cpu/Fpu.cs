@@ -11,6 +11,8 @@ public sealed partial class X86Cpu
     private readonly double[] st = new double[8];
     private readonly bool[] stEmpty = [true, true, true, true, true, true, true, true];
     private int top;
+
+    /// <summary>FPU control word (default: all exceptions masked, 64-bit precision, round to nearest).</summary>
     public ushort FpuControl = 0x037F;
     private ushort fswFlags; // C0..C3 + exception bits (without TOP)
 
@@ -19,10 +21,12 @@ public sealed partial class X86Cpu
     private const ushort C2 = 0x400;
     private const ushort C3 = 0x4000;
 
+    /// <summary>Gets the FPU status word including the stack top (TOP).</summary>
     public ushort FpuStatus => (ushort)((this.fswFlags & ~0x3800) | (this.top << 11));
 
     private ref double ST(int i) => ref this.st[(this.top + i) & 7];
 
+    /// <summary>Pushes a value onto the FPU stack.</summary>
     public void FpuPush(double v)
     {
         this.top = (this.top - 1) & 7;
@@ -30,6 +34,7 @@ public sealed partial class X86Cpu
         this.stEmpty[this.top] = false;
     }
 
+    /// <summary>Pops a value from the FPU stack.</summary>
     public double FpuPop()
     {
         double v = this.st[this.top];
@@ -38,7 +43,10 @@ public sealed partial class X86Cpu
         return v;
     }
 
+    /// <summary>Gets the value of ST(0).</summary>
     public double FpuTop => this.ST(0);
+
+    /// <summary>Gets the number of used FPU registers.</summary>
     public int FpuDepth => this.stEmpty.Count(e => !e);
 
     private void SetCC(bool c0, bool c1, bool c2, bool c3)
@@ -144,6 +152,8 @@ public sealed partial class X86Cpu
     };
 
     // ---- 80-bit conversion
+
+    /// <summary>Converts an 80-bit value (64-bit mantissa, sign and exponent) to double.</summary>
     public static double FromExtended(ulong mant, ushort sexp)
     {
         bool neg = (sexp & 0x8000) != 0;
@@ -165,6 +175,7 @@ public sealed partial class X86Cpu
         return neg ? -v : v;
     }
 
+    /// <summary>Converts a double to an 80-bit value (64-bit mantissa, sign and exponent).</summary>
     public static (ulong mant, ushort sexp) ToExtended(double d)
     {
         ulong bits = BitConverter.DoubleToUInt64Bits(d);

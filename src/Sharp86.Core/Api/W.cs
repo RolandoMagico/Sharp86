@@ -8,42 +8,95 @@ namespace Sharp86.Api;
 /// <summary>Common helpers for all API implementations.</summary>
 public static class W
 {
+    /// <summary>The running emulator; set by its constructor.</summary>
     public static Emulator E = null!;
 
+    /// <summary>Gets the guest memory.</summary>
     public static Memory M => E.Mem;
+
+    /// <summary>Gets the emulated CPU.</summary>
     public static X86Cpu CPU => E.Cpu;
 
+    /// <summary>Win32 BOOL value for "true".</summary>
     public const uint TRUE = 1;
+
+    /// <summary>Win32 BOOL value for "false".</summary>
     public const uint FALSE = 0;
+
+    /// <summary>Handle value returned by CreateFile and similar functions on failure.</summary>
     public const uint INVALID_HANDLE_VALUE = 0xFFFFFFFF;
+
+    /// <summary>The operation succeeded.</summary>
     public const uint ERROR_SUCCESS = 0;
+
+    /// <summary>The file was not found.</summary>
     public const uint ERROR_FILE_NOT_FOUND = 2;
+
+    /// <summary>The directory was not found.</summary>
     public const uint ERROR_PATH_NOT_FOUND = 3;
+
+    /// <summary>Access was denied.</summary>
     public const uint ERROR_ACCESS_DENIED = 5;
+
+    /// <summary>The handle is invalid.</summary>
     public const uint ERROR_INVALID_HANDLE = 6;
+
+    /// <summary>Not enough memory is available.</summary>
     public const uint ERROR_NOT_ENOUGH_MEMORY = 8;
+
+    /// <summary>There are no more files (end of a FindNextFile search).</summary>
     public const uint ERROR_NO_MORE_FILES = 18;
+
+    /// <summary>The file is in use by another process.</summary>
     public const uint ERROR_SHARING_VIOLATION = 32;
+
+    /// <summary>The end of the file was reached.</summary>
     public const uint ERROR_HANDLE_EOF = 38;
+
+    /// <summary>The request is not supported.</summary>
     public const uint ERROR_NOT_SUPPORTED = 50;
+
+    /// <summary>The file already exists.</summary>
     public const uint ERROR_FILE_EXISTS = 80;
+
+    /// <summary>A parameter is invalid.</summary>
     public const uint ERROR_INVALID_PARAMETER = 87;
+
+    /// <summary>The function is not implemented.</summary>
     public const uint ERROR_CALL_NOT_IMPLEMENTED = 120;
+
+    /// <summary>The caller's buffer is too small.</summary>
     public const uint ERROR_INSUFFICIENT_BUFFER = 122;
+
+    /// <summary>The module (DLL) was not found.</summary>
     public const uint ERROR_MOD_NOT_FOUND = 126;
+
+    /// <summary>The exported function was not found.</summary>
     public const uint ERROR_PROC_NOT_FOUND = 127;
+
+    /// <summary>The directory is not empty.</summary>
     public const uint ERROR_DIR_NOT_EMPTY = 145;
+
+    /// <summary>The object or file already exists.</summary>
     public const uint ERROR_ALREADY_EXISTS = 183;
+
+    /// <summary>The environment variable does not exist.</summary>
     public const uint ERROR_ENVVAR_NOT_FOUND = 203;
+
+    /// <summary>More data is available than fits into the buffer.</summary>
     public const uint ERROR_MORE_DATA = 234;
+
+    /// <summary>There are no more items (end of an enumeration).</summary>
     public const uint ERROR_NO_MORE_ITEMS = 259;
 
+    /// <summary>Sets the last error and returns 0, for API functions that report failure with 0 or NULL.</summary>
     public static uint Fail(uint error)
     {
         E.LastError = error;
         return 0;
     }
 
+    /// <summary>Sets the last error and returns false, for API functions that return a BOOL.</summary>
     public static bool FailB(uint error)
     {
         E.LastError = error;
@@ -53,6 +106,7 @@ public static class W
     /// <summary>Reads an ANSI string (code page 1252) from guest memory.</summary>
     public static string A(uint p) => E.ReadAnsiString(p);
 
+    /// <summary>Reads a UTF-16 string from guest memory; a null pointer gives an empty string.</summary>
     public static string U(uint p) => p == 0 ? string.Empty : M.ReadUtf16(p);
 
     /// <summary>
@@ -72,6 +126,7 @@ public static class W
         return (uint)b.Length;
     }
 
+    /// <summary>UTF-16 version of <see cref="OutA"/>; the size is in characters.</summary>
     public static uint OutW(string s, uint buf, uint size)
     {
         if (buf == 0 || size < s.Length + 1)
@@ -104,6 +159,7 @@ public static class W
         return (uint)n;
     }
 
+    /// <summary>UTF-16 version of <see cref="OutTruncA"/>; the size is in characters.</summary>
     public static uint OutTruncW(string s, uint buf, uint size)
     {
         if (size == 0)
@@ -122,6 +178,7 @@ public static class W
         return (uint)n;
     }
 
+    /// <summary>Translates a .NET exception (mostly from file access) into a Win32 error code.</summary>
     public static uint ErrorFromException(Exception ex) => ex switch
     {
         FileNotFoundException => ERROR_FILE_NOT_FOUND,
@@ -135,12 +192,17 @@ public static class W
     };
 
     // ---- Time
+
+    /// <summary>Start of the FILETIME time scale: January 1, 1601 (UTC).</summary>
     public static readonly DateTime FileTimeEpoch = new(1601, 1, 1, 0, 0, 0, DateTimeKind.Utc);
 
+    /// <summary>Converts a time to a FILETIME value (100 ns units since 1601, UTC).</summary>
     public static ulong ToFileTime(DateTime utc) => (ulong)(utc.ToUniversalTime() - FileTimeEpoch).Ticks;
 
+    /// <summary>Converts a FILETIME value to a UTC time; values beyond the .NET range are limited to the maximum.</summary>
     public static DateTime FromFileTime(ulong ft) => FileTimeEpoch.AddTicks((long)Math.Min(ft, (ulong)DateTime.MaxValue.Ticks - (ulong)FileTimeEpoch.Ticks));
 
+    /// <summary>Writes a SYSTEMTIME structure (eight 16-bit fields) to guest memory.</summary>
     public static void WriteSystemTime(uint p, DateTime t)
     {
         M.Write16(p, (ushort)t.Year);
@@ -153,10 +215,13 @@ public static class W
         M.Write16(p + 14, (ushort)t.Millisecond);
     }
 
+    /// <summary>Reads a SYSTEMTIME structure from guest memory; a month or day of 0 is read as 1.</summary>
     public static DateTime ReadSystemTime(uint p, DateTimeKind kind) =>
         new(M.Read16(p), Math.Max((int)M.Read16(p + 2), 1), Math.Max((int)M.Read16(p + 6), 1), M.Read16(p + 8), M.Read16(p + 10), M.Read16(p + 12), M.Read16(p + 14), kind);
 
+    /// <summary>Reads a string as UTF-16 (<paramref name="wide"/>) or ANSI, for code shared by the W and A versions of a function.</summary>
     public static string Utf16OrAnsi(uint p, bool wide) => wide ? U(p) : A(p);
 
+    /// <summary>Gets the Latin-1 encoding, which maps bytes 0..255 to the same character codes.</summary>
     public static Encoding Latin1 => Encoding.Latin1;
 }

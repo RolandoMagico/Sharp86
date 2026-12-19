@@ -10,8 +10,13 @@ namespace Sharp86.Runtime;
 [AttributeUsage(AttributeTargets.Method, AllowMultiple = true)]
 public sealed class ComMethodAttribute(string iface, string method) : Attribute
 {
+    /// <summary>Gets the name of the interface.</summary>
     public string Interface { get; } = iface;
+
+    /// <summary>Gets the name of the interface method.</summary>
     public string Method { get; } = method;
+
+    /// <summary>Gets the name under which the method is registered ("interface::method").</summary>
     public string ExportName => this.Interface + "::" + this.Method;
 }
 
@@ -22,6 +27,7 @@ public sealed class ComMethodAttribute(string iface, string method) : Attribute
 /// </summary>
 public abstract class ComObject
 {
+    /// <summary>Reference count shared by all interfaces of the object.</summary>
     public int RefCount = 1;
 
     /// <summary>Guest pointers per interface name.</summary>
@@ -37,23 +43,38 @@ public abstract class ComObject
 }
 
 /// <summary>A COM interface definition: method names in vtable order (IUnknown methods first).</summary>
+/// <param name="Name">Name of the interface, e.g. "IDirectSound".</param>
+/// <param name="Dll">DLL whose class implements the methods.</param>
+/// <param name="Iid">Interface ID.</param>
+/// <param name="Methods">Method names in vtable order.</param>
 public sealed record ComInterface(string Name, string Dll, Guid Iid, string[] Methods);
 
 /// <summary>Creates guest-visible COM objects whose vtables point to thunks of .NET methods.</summary>
 public sealed class ComRegistry(Emulator emu)
 {
+    /// <summary>IID of IUnknown.</summary>
     public static readonly Guid IID_IUnknown = new("00000000-0000-0000-C000-000000000046");
+
+    /// <summary>The operation succeeded.</summary>
     public const uint S_OK = 0;
+
+    /// <summary>The object does not support the interface.</summary>
     public const uint E_NOINTERFACE = 0x80004002;
+
+    /// <summary>A pointer is null or invalid.</summary>
     public const uint E_POINTER = 0x80004003;
+
+    /// <summary>The method is not implemented.</summary>
     public const uint E_NOTIMPL = 0x80004001;
 
     private readonly Dictionary<string, ComInterface> interfaces = new();
     private readonly Dictionary<string, uint> vtables = new();
     private readonly Dictionary<uint, (ComObject obj, string iface)> objects = new();
 
+    /// <summary>Registers an interface definition; an existing one of the same name is kept.</summary>
     public void Define(ComInterface iface) => this.interfaces.TryAdd(iface.Name, iface);
 
+    /// <summary>Returns the definition of an interface, or null.</summary>
     public ComInterface? Interface(string name) => this.interfaces.GetValueOrDefault(name);
 
     /// <summary>Returns a guest pointer for the object exposed as the given interface (creating it on first use).</summary>
@@ -72,10 +93,13 @@ public sealed class ComRegistry(Emulator emu)
         return p;
     }
 
+    /// <summary>Returns the object behind a guest interface pointer, or null if it is unknown or of another type.</summary>
+    /// <typeparam name="T">Expected class of the object.</typeparam>
     public T? Get<T>(uint self)
         where T : ComObject
         => this.objects.TryGetValue(self, out var e) ? e.obj as T : null;
 
+    /// <summary>Returns the object behind a guest interface pointer, or null.</summary>
     public ComObject? Get(uint self) => this.objects.TryGetValue(self, out var e) ? e.obj : null;
 
     /// <summary>The interface name through which a guest pointer exposes its object (e.g. "IDirectDrawSurface7").</summary>
@@ -128,8 +152,10 @@ public sealed class ComRegistry(Emulator emu)
     /// <summary>Pseudo DLL under which the generic IUnknown methods are registered.</summary>
     public const string ComDll = "sharp86-com.dll";
 
+    /// <summary>Reads a GUID from guest memory.</summary>
     public static Guid ReadGuid(uint p) => new(M.ReadBytes(p, 16));
 
+    /// <summary>Writes a GUID to guest memory.</summary>
     public static void WriteGuid(uint p, Guid g) => M.Write(p, g.ToByteArray());
 }
 
@@ -137,6 +163,7 @@ public sealed class ComRegistry(Emulator emu)
 [Dll(ComRegistry.ComDll)]
 public static class ComUnknown
 {
+    /// <summary>Returns another interface of the same object and adds a reference.</summary>
     [ComMethod("IUnknown", "QueryInterface")]
     public static uint QueryInterface(uint self, uint riid, uint ppv)
     {
@@ -164,6 +191,7 @@ public static class ComUnknown
         return ComRegistry.S_OK;
     }
 
+    /// <summary>Adds a reference and returns the new count.</summary>
     [ComMethod("IUnknown", "AddRef")]
     public static uint AddRef(uint self)
     {
@@ -171,6 +199,7 @@ public static class ComUnknown
         return obj == null ? 0 : (uint)++obj.RefCount;
     }
 
+    /// <summary>Removes a reference and returns the new count; the object is destroyed when it reaches 0.</summary>
     [ComMethod("IUnknown", "Release")]
     public static uint Release(uint self)
     {

@@ -18,6 +18,7 @@ public sealed class MonoGameAudio : IHostAudio
     /// <summary>Set while the window runs (its game loop then updates MonoGame's audio buffers).</summary>
     internal static volatile bool GameLoopRunning;
 
+    /// <summary>Initializes a new instance of the <see cref="MonoGameAudio"/> class and checks whether there is an audio device.</summary>
     public MonoGameAudio()
     {
         try
@@ -31,8 +32,10 @@ public sealed class MonoGameAudio : IHostAudio
         }
     }
 
+    /// <inheritdoc/>
     public bool HasOutputDevice => true;
 
+    /// <inheritdoc/>
     public IAudioStream? OpenStream(AudioFormat format)
     {
         if (!this.available || format.SampleRate is < 8000 or > 48000 || format.Channels < 1)
@@ -50,6 +53,7 @@ public sealed class MonoGameAudio : IHostAudio
         }
     }
 
+    /// <inheritdoc/>
     public bool PlayWave(byte[] wav, bool loop, bool wait)
     {
         if (!this.available)
@@ -77,8 +81,10 @@ public sealed class MonoGameAudio : IHostAudio
         }
     }
 
+    /// <inheritdoc/>
     public bool PlaySystemSound(string alias, bool wait) => this.fallback.PlaySystemSound(alias, wait);
 
+    /// <inheritdoc/>
     public void StopSound()
     {
         this.sound?.Stop();
@@ -115,6 +121,7 @@ internal sealed class MonoGameStream : IAudioStream
     private bool paused;
     private (float Left, float Right) volume = (1, 1);
 
+    /// <summary>Initializes a new instance of the <see cref="MonoGameStream"/> class for the given format.</summary>
     public MonoGameStream(AudioFormat format)
     {
         this.Format = format;
@@ -123,9 +130,13 @@ internal sealed class MonoGameStream : IAudioStream
         this.instance = new DynamicSoundEffectInstance(format.SampleRate, this.outChannels == 2 ? AudioChannels.Stereo : AudioChannels.Mono);
     }
 
+    /// <inheritdoc/>
     public AudioFormat Format { get; }
+
+    /// <inheritdoc/>
     public long SubmittedBytes => this.timing.SubmittedBytes;
 
+    /// <inheritdoc/>
     public long PlayedBytes
     {
         get
@@ -135,6 +146,7 @@ internal sealed class MonoGameStream : IAudioStream
         }
     }
 
+    /// <inheritdoc/>
     public (float Left, float Right) Volume
     {
         get
@@ -151,6 +163,7 @@ internal sealed class MonoGameStream : IAudioStream
         }
     }
 
+    /// <inheritdoc/>
     public void Submit(ReadOnlySpan<byte> pcm)
     {
         this.timing.Submit(pcm);
@@ -200,6 +213,7 @@ internal sealed class MonoGameStream : IAudioStream
         return output;
     }
 
+    /// <inheritdoc/>
     public void Pause()
     {
         this.paused = true;
@@ -207,6 +221,7 @@ internal sealed class MonoGameStream : IAudioStream
         this.instance.Pause();
     }
 
+    /// <inheritdoc/>
     public void Resume()
     {
         this.paused = false;
@@ -217,12 +232,14 @@ internal sealed class MonoGameStream : IAudioStream
         }
     }
 
+    /// <inheritdoc/>
     public void Reset()
     {
         this.timing.Reset();
         this.instance.Stop();
     }
 
+    /// <inheritdoc/>
     public void Dispose()
     {
         this.instance.Stop();

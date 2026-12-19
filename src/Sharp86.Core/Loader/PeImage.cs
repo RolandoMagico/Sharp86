@@ -4,47 +4,93 @@ using Sharp86.Core;
 
 namespace Sharp86.Loader;
 
+/// <summary>One imported function of a PE file.</summary>
 public sealed class PeImport
 {
+    /// <summary>Name of the DLL as written in the import table.</summary>
     public required string Dll;
-    public string? Name;       // null => import by ordinal
+
+    /// <summary>Name of the function; null = import by <see cref="Ordinal"/>.</summary>
+    public string? Name;
+
+    /// <summary>Ordinal of the function, if it is imported by number.</summary>
     public ushort Ordinal;
-    public uint IatAddress;    // absolute address of the IAT entry
+
+    /// <summary>Absolute address of the IAT entry that receives the function's address.</summary>
+    public uint IatAddress;
 
     /// <summary>True for delay-load imports: resolved at the first call by the program's own helper (LoadLibrary + GetProcAddress).</summary>
     public bool Delay;
 
+    /// <summary>Returns the import as "dll!name" or "dll!#ordinal".</summary>
     public override string ToString() => this.Name != null ? $"{this.Dll}!{this.Name}" : $"{this.Dll}!#{this.Ordinal}";
 }
 
+/// <summary>One entry of the section table of a PE file.</summary>
 public sealed class PeSection
 {
+    /// <summary>Name of the section, e.g. ".text".</summary>
     public required string Name;
+
+    /// <summary>Address of the section relative to the image base.</summary>
     public uint VirtualAddress;
+
+    /// <summary>Size of the section in memory.</summary>
     public uint VirtualSize;
+
+    /// <summary>Position of the section's data in the file.</summary>
     public uint RawOffset;
+
+    /// <summary>Size of the section's data in the file.</summary>
     public uint RawSize;
+
+    /// <summary>Section flags (IMAGE_SCN_*).</summary>
     public uint Characteristics;
 }
 
 /// <summary>Reads a PE32 file (Windows x86) and maps it into the emulated address space.</summary>
 public sealed class PeImage
 {
+    /// <summary>Gets the address at which the image is loaded (the preferred base until it is mapped).</summary>
     public uint ImageBase { get; private set; }
+
+    /// <summary>Gets the base address requested in the file.</summary>
     public uint PreferredBase { get; private set; }
+
+    /// <summary>Gets the size of the mapped image in bytes.</summary>
     public uint SizeOfImage { get; private set; }
+
+    /// <summary>Gets the address of the entry point relative to the image base.</summary>
     public uint EntryPointRva { get; private set; }
+
+    /// <summary>Gets the subsystem (2 = GUI, 3 = console).</summary>
     public ushort Subsystem { get; private set; }
+
+    /// <summary>Gets the file flags (IMAGE_FILE_*).</summary>
     public ushort Characteristics { get; private set; }
+
+    /// <summary>Gets the stack size to reserve for the main thread.</summary>
     public uint StackReserve { get; private set; }
+
+    /// <summary>Gets the stack size to commit at the start.</summary>
     public uint StackCommit { get; private set; }
+
+    /// <summary>Gets the sections of the file.</summary>
     public List<PeSection> Sections { get; } = [];
+
+    /// <summary>Gets the imported functions.</summary>
     public List<PeImport> Imports { get; } = [];
 
     /// <summary>Delay-load imports (IMAGE_DIRECTORY_ENTRY_DELAY_IMPORT); informational only.</summary>
     public List<PeImport> DelayImports { get; } = [];
+
+    /// <summary>Gets the address of the TLS directory relative to the image base; 0 = none.</summary>
     public uint TlsDirRva { get; private set; }
+
+    /// <summary>Gets the address of the export directory relative to the image base; 0 = none.</summary>
     public uint ExportDirRva { get; private set; }
+
+    /// <summary>Gets a value indicating whether the file is a DLL.</summary>
     public bool IsDll => (this.Characteristics & 0x2000) != 0;
 
     private readonly byte[] file;
@@ -52,6 +98,7 @@ public sealed class PeImage
     private readonly uint[] dirSize = new uint[16];
     private uint sizeOfHeaders;
 
+    /// <summary>Initializes a new instance of the <see cref="PeImage"/> class and reads the headers of the file.</summary>
     public PeImage(byte[] file)
     {
         this.file = file;

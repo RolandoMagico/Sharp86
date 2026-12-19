@@ -29,6 +29,7 @@ public sealed class AsyncScheduler(Emulator emu)
     /// <summary>True if at least one source is registered.</summary>
     public bool Active => this.sources.Count > 0;
 
+    /// <summary>Adds a source; nothing happens if it is already registered.</summary>
     public void Register(IAsyncSource source)
     {
         if (!this.sources.Contains(source))
@@ -37,8 +38,10 @@ public sealed class AsyncScheduler(Emulator emu)
         }
     }
 
+    /// <summary>Removes a source.</summary>
     public void Unregister(IAsyncSource source) => this.sources.Remove(source);
 
+    /// <summary>Runs all due callbacks, unless this is already happening.</summary>
     public void Service()
     {
         if (this.inService || this.sources.Count == 0)

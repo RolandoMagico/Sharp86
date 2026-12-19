@@ -13,6 +13,7 @@ namespace Sharp86.Runtime;
 [AttributeUsage(AttributeTargets.Class)]
 public sealed class DllAttribute(string name) : Attribute
 {
+    /// <summary>Gets the file name of the DLL.</summary>
     public string Name { get; } = name;
 
     /// <summary>Default calling convention of the functions: cdecl (C runtime) instead of stdcall (WINAPI).</summary>
@@ -26,6 +27,7 @@ public sealed class DllAttribute(string name) : Attribute
 [AttributeUsage(AttributeTargets.Method, AllowMultiple = true)]
 public sealed class ExportAttribute(string? name = null) : Attribute
 {
+    /// <summary>Gets the export name; null = name of the method.</summary>
     public string? Name { get; } = name;
 }
 
@@ -33,12 +35,15 @@ public sealed class ExportAttribute(string? name = null) : Attribute
 [AttributeUsage(AttributeTargets.Method)]
 public sealed class OrdinalAttribute(ushort ordinal) : Attribute
 {
+    /// <summary>Gets the export ordinal.</summary>
     public ushort Ordinal { get; } = ordinal;
 }
 
+/// <summary>Marks an exported function as cdecl (the caller removes the arguments), overriding the default of its DLL.</summary>
 [AttributeUsage(AttributeTargets.Method)]
 public sealed class CdeclAttribute : Attribute;
 
+/// <summary>Marks an exported function as stdcall (the function removes the arguments), overriding the default of its DLL.</summary>
 [AttributeUsage(AttributeTargets.Method)]
 public sealed class StdcallAttribute : Attribute;
 
@@ -46,35 +51,52 @@ public sealed class StdcallAttribute : Attribute;
 [AttributeUsage(AttributeTargets.Method)]
 public sealed class DataExportAttribute : Attribute;
 
+/// <summary>The program called a Windows function that Sharp86 does not implement; this ends the program.</summary>
 public sealed class UnimplementedApiException(string api, uint caller)
     : Exception($"Unimplemented Windows API called: {api} (caller 0x{caller:X8})")
 {
+    /// <summary>Gets the full name of the function ("dll!name").</summary>
     public string Api { get; } = api;
 }
 
 /// <summary>Context of an API call: access to the emulator, memory and (variadic) arguments.</summary>
 public sealed class ApiCall(Emulator emu, uint argBase, uint returnAddress, string name)
 {
+    /// <summary>Gets the emulator.</summary>
     public Emulator Emu { get; } = emu;
+
+    /// <summary>Gets the guest memory.</summary>
     public Memory Mem => this.Emu.Mem;
+
+    /// <summary>Gets the emulated CPU.</summary>
     public X86Cpu Cpu => this.Emu.Cpu;
+
+    /// <summary>Gets the guest address of the first argument on the stack.</summary>
     public uint ArgBase { get; } = argBase;
+
+    /// <summary>Gets the guest address to which the call returns.</summary>
     public uint ReturnAddress { get; } = returnAddress;
+
+    /// <summary>Gets the name under which the function was imported.</summary>
     public string Name { get; } = name;
 
     /// <summary>The handler has set EIP/ESP itself (e.g. longjmp) – no normal return.</summary>
     public bool ControlTransferred { get; set; }
 
+    /// <summary>Reads the 32-bit argument in the given stack slot (0 = first).</summary>
     public uint Arg(int slot) => this.Mem.Read32(this.ArgBase + ((uint)slot * 4));
 
+    /// <summary>Returns the variadic arguments starting at the given stack slot.</summary>
     public VaList Args(int fromSlot) => new(this.Mem, this.ArgBase + ((uint)fromSlot * 4));
 }
 
 /// <summary>va_list on x86: simply a pointer into the stack.</summary>
 public sealed class VaList(Memory mem, uint ptr)
 {
+    /// <summary>Gets the guest address of the next argument.</summary>
     public uint Ptr { get; private set; } = ptr;
 
+    /// <summary>Reads the next 32-bit argument.</summary>
     public uint U32()
     {
         uint v = mem.Read32(this.Ptr);
@@ -82,6 +104,7 @@ public sealed class VaList(Memory mem, uint ptr)
         return v;
     }
 
+    /// <summary>Reads the next 64-bit argument.</summary>
     public ulong U64()
     {
         ulong v = mem.Read64(this.Ptr);
@@ -89,23 +112,42 @@ public sealed class VaList(Memory mem, uint ptr)
         return v;
     }
 
+    /// <summary>Reads the next double argument.</summary>
     public double F64() => BitConverter.UInt64BitsToDouble(this.U64());
 }
 
+/// <summary>An imported API function or variable together with its thunk.</summary>
 public sealed class ApiEntry
 {
+    /// <summary>Name of the DLL as requested by the program.</summary>
     public required string Dll;
+
+    /// <summary>Export name, or "#" and the ordinal.</summary>
     public required string Name;
+
+    /// <summary>The .NET implementation; null = not implemented.</summary>
     public MethodInfo? Method;
+
+    /// <summary>The caller removes the arguments (cdecl) instead of the function (stdcall).</summary>
     public bool Cdecl;
+
+    /// <summary>Size of the arguments on the stack in bytes.</summary>
     public int ArgBytes;
+
+    /// <summary>Types of the parameters, used to read the arguments from the stack.</summary>
     public ParamKind[] Params = [];
+
+    /// <summary>Guest address: the thunk of a function or the address of a variable.</summary>
     public uint Address;
+
+    /// <summary>The export is a variable, not a function.</summary>
     public bool IsData;
 
+    /// <summary>Gets the name as "dll!name".</summary>
     public string FullName => $"{this.Dll}!{this.Name}";
 }
 
+/// <summary>How a parameter of an API method is read from the guest stack.</summary>
 public enum ParamKind
 {
     Call,
@@ -125,10 +167,14 @@ public enum ParamKind
 /// </summary>
 public sealed class ApiRegistry
 {
+    /// <summary>First address of the thunk range.</summary>
     public const uint ThunkBase = 0xF0000000;
+
+    /// <summary>Distance between two thunks in bytes.</summary>
     public const uint ThunkStride = 16;
 
-    public uint ReturnGate => ThunkBase; // thunk 0: return from guest callbacks
+    /// <summary>Gets the address of thunk 0, to which guest callbacks return.</summary>
+    public uint ReturnGate => ThunkBase;
 
     private readonly Emulator emu;
     private readonly Dictionary<(string, string), MethodInfo> methods = new();
@@ -136,10 +182,17 @@ public sealed class ApiRegistry
     private readonly Dictionary<string, List<string>> byName = new(StringComparer.Ordinal);
     private readonly List<ApiEntry> thunks = [];
     private readonly Dictionary<(string, string), ApiEntry> resolved = new();
+
+    /// <summary>Names of the DLLs implemented in .NET.</summary>
     public readonly HashSet<string> BuiltinDlls = new(StringComparer.OrdinalIgnoreCase);
+
+    /// <summary>Log every API call.</summary>
     public bool Trace;
+
+    /// <summary>Number of API calls so far.</summary>
     public long CallCount;
 
+    /// <summary>Initializes a new instance of the <see cref="ApiRegistry"/> class with all DLL classes of the given assemblies.</summary>
     public ApiRegistry(Emulator emu, IEnumerable<Assembly> apiAssemblies)
     {
         this.emu = emu;
@@ -216,6 +269,7 @@ public sealed class ApiRegistry
         }
     }
 
+    /// <summary>Gets the number of implemented API functions (without COM methods).</summary>
     public int ImplementedCount => this.methods.Where(kv => !kv.Key.Item2.Contains("::")).Select(kv => kv.Value).Distinct().Count();
 
     /// <summary>Number of implemented COM interface methods.</summary>
@@ -248,8 +302,10 @@ public sealed class ApiRegistry
     public string? NameForOrdinal(string dll, ushort ordinal) =>
         this.methods.TryGetValue((NormalizeDll(dll), "#" + ordinal), out var m) ? m.Name : null;
 
+    /// <summary>Returns whether the DLL is implemented in .NET; alternative names such as ucrtbase.dll are recognized.</summary>
     public bool IsBuiltinDll(string dll) => this.BuiltinDlls.Contains(NormalizeDll(dll));
 
+    /// <summary>Returns whether the function has a .NET implementation.</summary>
     public bool IsImplemented(string dll, string name) => this.FindMethod(NormalizeDll(dll), name, out _, out _);
 
     private bool FindMethod(string dll, string name, out MethodInfo m, out string actualDll)
@@ -337,6 +393,7 @@ public sealed class ApiRegistry
         return e;
     }
 
+    /// <summary>Returns the API function whose thunk contains the address, or null.</summary>
     public ApiEntry? EntryAt(uint addr)
     {
         if (addr < ThunkBase)

@@ -8,7 +8,10 @@ namespace Sharp86.Core;
 public sealed class MemoryFault(uint address, bool write)
     : Exception($"Memory access fault while {(write ? "writing" : "reading")} at address 0x{address:X8}")
 {
+    /// <summary>Gets the guest address that was accessed.</summary>
     public uint Address { get; } = address;
+
+    /// <summary>Gets a value indicating whether the access was a write.</summary>
     public bool IsWrite { get; } = write;
 }
 
@@ -20,6 +23,7 @@ public sealed class MemoryFault(uint address, bool write)
 /// </summary>
 public sealed unsafe class Memory : IDisposable
 {
+    /// <summary>Size of a guest page in bytes (4 KB).</summary>
     public const uint PageSize = 0x1000;
     private const ulong Size = 0x1_0000_0000;
 
@@ -27,7 +31,11 @@ public sealed unsafe class Memory : IDisposable
 
     // Page states: 0 = unmapped, 1 = mapped, 2 = mapped and holds compiled code (writes go through CodeWritten).
     private readonly byte* present = (byte*)NativeMemory.AllocZeroed(0x100000);
+
+    /// <summary>Page state: mapped, without compiled code.</summary>
     public const byte PageMapped = 1;
+
+    /// <summary>Page state: mapped and holds compiled code, so writes raise <see cref="CodeWritten"/>.</summary>
     public const byte PageCode = 2;
     private readonly uint hostPage = (uint)Math.Max(Environment.SystemPageSize, (int)PageSize);
 
@@ -90,13 +98,16 @@ public sealed unsafe class Memory : IDisposable
     /// <summary>Host address of guest address 0.</summary>
     public byte* Base => this.@base;
 
+    /// <summary>Initializes a new instance of the <see cref="Memory"/> class and reserves the 4 GB address space.</summary>
     public Memory()
     {
         this.@base = (byte*)HostVm.Reserve(Size);
     }
 
+    /// <summary>Finalizes an instance of the <see cref="Memory"/> class.</summary>
     ~Memory() => this.Free();
 
+    /// <summary>Releases the host memory of the address space.</summary>
     public void Dispose()
     {
         this.Free();
@@ -115,8 +126,10 @@ public sealed unsafe class Memory : IDisposable
         this.@base = null;
     }
 
+    /// <summary>Returns whether the page that contains the address is mapped.</summary>
     public bool IsMapped(uint addr) => this.present[addr >> 12] != 0;
 
+    /// <summary>Returns whether all pages of a range are mapped (an empty range always is).</summary>
     public bool IsRangeMapped(uint addr, uint size)
     {
         if (size == 0)
@@ -136,6 +149,7 @@ public sealed unsafe class Memory : IDisposable
         return true;
     }
 
+    /// <summary>Maps all pages touched by a range. New pages read as zero; pages that are already mapped keep their content.</summary>
     public void Map(uint addr, uint size)
     {
         if (size == 0)
@@ -160,6 +174,7 @@ public sealed unsafe class Memory : IDisposable
         this.Version++;
     }
 
+    /// <summary>Unmaps all pages touched by a range; their content is lost.</summary>
     public void Unmap(uint addr, uint size)
     {
         if (size == 0)
@@ -200,6 +215,7 @@ public sealed unsafe class Memory : IDisposable
     [MethodImpl(MethodImplOptions.NoInlining)]
     private static Exception Fault(uint a, bool write) => new MemoryFault(a, write);
 
+    /// <summary>Reads a byte.</summary>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public byte Read8(uint a)
     {
@@ -211,6 +227,7 @@ public sealed unsafe class Memory : IDisposable
         return this.@base[a];
     }
 
+    /// <summary>Reads a 16-bit value.</summary>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public ushort Read16(uint a)
     {
@@ -222,6 +239,7 @@ public sealed unsafe class Memory : IDisposable
         return (ushort)(this.Read8(a) | (this.Read8(a + 1) << 8));
     }
 
+    /// <summary>Reads a 32-bit value.</summary>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public uint Read32(uint a)
     {
@@ -235,8 +253,10 @@ public sealed unsafe class Memory : IDisposable
 
     private uint Read32Slow(uint a) => this.Read16(a) | ((uint)this.Read16(a + 2) << 16);
 
+    /// <summary>Reads a 64-bit value.</summary>
     public ulong Read64(uint a) => this.Read32(a) | ((ulong)this.Read32(a + 4) << 32);
 
+    /// <summary>Writes a byte.</summary>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public void Write8(uint a, byte v)
     {
@@ -248,6 +268,7 @@ public sealed unsafe class Memory : IDisposable
         this.@base[a] = v;
     }
 
+    /// <summary>Writes a 16-bit value.</summary>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public void Write16(uint a, ushort v)
     {
@@ -259,6 +280,7 @@ public sealed unsafe class Memory : IDisposable
         *(ushort*)(this.@base + a) = v;
     }
 
+    /// <summary>Writes a 32-bit value.</summary>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public void Write32(uint a, uint v)
     {
@@ -270,6 +292,7 @@ public sealed unsafe class Memory : IDisposable
         *(uint*)(this.@base + a) = v;
     }
 
+    /// <summary>Writes a 64-bit value.</summary>
     public void Write64(uint a, ulong v)
     {
         this.Write32(a, (uint)v);
@@ -305,24 +328,28 @@ public sealed unsafe class Memory : IDisposable
         }
     }
 
+    /// <summary>Copies guest memory into <paramref name="dst"/>.</summary>
     public void Read(uint a, Span<byte> dst)
     {
         this.Check(a, (ulong)dst.Length, false);
         new ReadOnlySpan<byte>(this.@base + a, dst.Length).CopyTo(dst);
     }
 
+    /// <summary>Copies <paramref name="src"/> into guest memory.</summary>
     public void Write(uint a, ReadOnlySpan<byte> src)
     {
         this.Check(a, (ulong)src.Length, true);
         src.CopyTo(new Span<byte>(this.@base + a, src.Length));
     }
 
+    /// <summary>Fills a range with a byte value.</summary>
     public void Fill(uint a, byte value, uint count)
     {
         this.Check(a, count, true);
         NativeMemory.Fill(this.@base + a, count, value);
     }
 
+    /// <summary>Copies within guest memory; the ranges may overlap (like memmove).</summary>
     public void Copy(uint dst, uint src, uint count)
     {
         if (count == 0)
@@ -349,6 +376,7 @@ public sealed unsafe class Memory : IDisposable
         return new Span<byte>(this.@base + a, count);
     }
 
+    /// <summary>Reads a range into a new array.</summary>
     public byte[] ReadBytes(uint a, int count)
     {
         var b = new byte[count];
@@ -358,6 +386,7 @@ public sealed unsafe class Memory : IDisposable
 
     // ---- Strings: "ANSI" is handled internally as lossless Latin-1 (1 byte = 1 char) ----
 
+    /// <summary>Length of a NUL-terminated byte string, without the NUL.</summary>
     public int StrLen(uint a)
     {
         int n = 0;
@@ -369,6 +398,7 @@ public sealed unsafe class Memory : IDisposable
         return n;
     }
 
+    /// <summary>Length of a NUL-terminated UTF-16 string in characters, without the NUL.</summary>
     public int WcsLen(uint a)
     {
         int n = 0;
@@ -380,6 +410,7 @@ public sealed unsafe class Memory : IDisposable
         return n;
     }
 
+    /// <summary>Reads a byte string as Latin-1 up to the NUL or <paramref name="max"/> characters; address 0 gives an empty string.</summary>
     public string ReadAnsi(uint a, int max = int.MaxValue)
     {
         if (a == 0)
@@ -402,6 +433,7 @@ public sealed unsafe class Memory : IDisposable
         return sb.ToString();
     }
 
+    /// <summary>Reads a UTF-16 string up to the NUL or <paramref name="max"/> characters; address 0 gives an empty string.</summary>
     public string ReadUtf16(uint a, int max = int.MaxValue)
     {
         if (a == 0)
@@ -424,6 +456,7 @@ public sealed unsafe class Memory : IDisposable
         return sb.ToString();
     }
 
+    /// <summary>Writes a string as Latin-1 (other characters become '?'), with a NUL at the end if <paramref name="terminate"/> is set.</summary>
     public void WriteAnsi(uint a, string s, bool terminate = true)
     {
         for (int i = 0; i < s.Length; i++)
@@ -437,6 +470,7 @@ public sealed unsafe class Memory : IDisposable
         }
     }
 
+    /// <summary>Writes a string as UTF-16, with a NUL at the end if <paramref name="terminate"/> is set.</summary>
     public void WriteUtf16(uint a, string s, bool terminate = true)
     {
         for (int i = 0; i < s.Length; i++)
@@ -451,37 +485,67 @@ public sealed unsafe class Memory : IDisposable
     }
 }
 
+/// <summary>A range of the guest address space reserved with <see cref="AddressSpace.Allocate"/>.</summary>
 public sealed class MemRegion
 {
+    /// <summary>First address of the range.</summary>
     public uint Base;
+
+    /// <summary>Size in bytes.</summary>
     public uint Size;
+
+    /// <summary>Current page protection (PAGE_* value).</summary>
     public uint Protect;
+
+    /// <summary>Page protection given when the range was allocated (PAGE_* value).</summary>
     public uint AllocProtect;
+
+    /// <summary>Kind of the memory: <see cref="AddressSpace.MEM_PRIVATE"/>, MEM_MAPPED or MEM_IMAGE.</summary>
     public uint Type;
+
+    /// <summary>Description for diagnostics, e.g. the name of the module.</summary>
     public string Name = string.Empty;
 
+    /// <summary>Gets the first address after the range.</summary>
     public uint End => this.Base + this.Size;
 }
 
 /// <summary>Manages reserved ranges (VirtualAlloc semantics) on top of the flat memory.</summary>
 public sealed class AddressSpace(Memory mem)
 {
+    /// <summary>Allocation type or state: pages are committed (usable).</summary>
     public const uint MEM_COMMIT = 0x1000;
+
+    /// <summary>Allocation type or state: the range is only reserved.</summary>
     public const uint MEM_RESERVE = 0x2000;
+
+    /// <summary>State: the range is free.</summary>
     public const uint MEM_FREE = 0x10000;
+
+    /// <summary>Memory type: private memory of the process.</summary>
     public const uint MEM_PRIVATE = 0x20000;
+
+    /// <summary>Memory type: view of a file mapping.</summary>
     public const uint MEM_MAPPED = 0x40000;
+
+    /// <summary>Memory type: loaded EXE or DLL.</summary>
     public const uint MEM_IMAGE = 0x1000000;
+
+    /// <summary>Allocation granularity of Windows: new ranges start at multiples of 64 KB.</summary>
     public const uint Granularity = 0x10000;
 
+    /// <summary>Gets the memory in which the ranges are mapped.</summary>
     public Memory Mem { get; } = mem;
 
     private readonly List<MemRegion> regions = [];
 
+    /// <summary>Gets all reserved ranges, sorted by address.</summary>
     public IReadOnlyList<MemRegion> Regions => this.regions;
 
+    /// <summary>Rounds up to a multiple of <paramref name="a"/>, which must be a power of two.</summary>
     public static uint AlignUp(uint v, uint a) => (uint)(((ulong)v + a - 1) & ~((ulong)a - 1));
 
+    /// <summary>Returns the range that contains the address, or null.</summary>
     public MemRegion? Find(uint addr)
     {
         foreach (var r in this.regions)
@@ -495,6 +559,7 @@ public sealed class AddressSpace(Memory mem)
         return null;
     }
 
+    /// <summary>Returns whether a range lies in user space (64 KB up to 2 GB) and overlaps no reserved range.</summary>
     public bool IsFree(uint b, uint size)
     {
         ulong e = (ulong)b + size;
@@ -514,6 +579,7 @@ public sealed class AddressSpace(Memory mem)
         return true;
     }
 
+    /// <summary>Finds a free range at or above <paramref name="hint"/>; 0 if there is none.</summary>
     public uint FindFree(uint size, uint hint = 0x10000)
     {
         uint cand = AlignUp(Math.Max(hint, 0x10000), Granularity);
@@ -573,10 +639,13 @@ public sealed class AddressSpace(Memory mem)
         return addr;
     }
 
+    /// <summary>Makes the pages of a reserved range usable.</summary>
     public void Commit(uint addr, uint size) => this.Mem.Map(addr & ~(Memory.PageSize - 1), AlignUp(size + (addr & 0xFFF), Memory.PageSize));
 
+    /// <summary>Takes back the pages of a range; the range stays reserved.</summary>
     public void Decommit(uint addr, uint size) => this.Mem.Unmap(addr & ~(Memory.PageSize - 1), AlignUp(size + (addr & 0xFFF), Memory.PageSize));
 
+    /// <summary>Frees the range that starts at the address; false if there is none.</summary>
     public bool Release(uint addr)
     {
         var r = this.regions.FirstOrDefault(x => x.Base == addr);
@@ -598,8 +667,10 @@ public sealed class Heap(AddressSpace space, string name)
     private readonly Dictionary<uint, uint> used = new();          // address -> size (aligned)
     private readonly Dictionary<uint, uint> requested = new();     // address -> requested size
 
+    /// <summary>Gets the name of the heap (shown in the names of its memory ranges).</summary>
     public string Name { get; } = name;
 
+    /// <summary>Allocates a block, aligned to 16 bytes; 0 if the address space is exhausted.</summary>
     public uint Alloc(uint size, bool zero = false)
     {
         uint need = Math.Max(16u, AddressSpace.AlignUp(size, 16));
@@ -675,8 +746,10 @@ public sealed class Heap(AddressSpace space, string name)
         this.free[addr] = size;
     }
 
+    /// <summary>Returns whether the address is the start of an allocated block.</summary>
     public bool Owns(uint addr) => this.used.ContainsKey(addr);
 
+    /// <summary>Frees a block; false if the address is not an allocated block (address 0 is allowed).</summary>
     public bool Free(uint addr)
     {
         if (addr == 0)
@@ -694,8 +767,10 @@ public sealed class Heap(AddressSpace space, string name)
         return true;
     }
 
+    /// <summary>Requested size of a block, or 0xFFFFFFFF if the address is not an allocated block (as HeapSize returns).</summary>
     public uint Size(uint addr) => this.requested.TryGetValue(addr, out var s) ? s : 0xFFFFFFFF;
 
+    /// <summary>Changes the size of a block and returns its new address (it may move); 0 on failure.</summary>
     public uint ReAlloc(uint addr, uint size, bool zero = false)
     {
         if (addr == 0)

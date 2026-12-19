@@ -20,8 +20,13 @@ public sealed class MonoGameHost : IHost
         this.display = new MonoGameDisplay { DesktopSize = SdlDisplay.DesktopSize() };
     }
 
+    /// <inheritdoc/>
     public string Name => "MonoGame (DesktopGL)";
+
+    /// <inheritdoc/>
     public IHostAudio Audio { get; }
+
+    /// <inheritdoc/>
     public IHostDisplay Display => this.display;
 
     /// <summary>
