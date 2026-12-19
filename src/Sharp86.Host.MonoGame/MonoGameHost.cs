@@ -11,6 +11,7 @@ public sealed class MonoGameHost : IHost
 
     private readonly bool windowed;
 
+    /// <summary>Initializes a new instance of the <see cref="MonoGameHost"/> class.</summary>
     /// <param name="sound">Play sound.</param>
     /// <param name="windowed">Stay in a window even when the program asks for fullscreen (Alt+Enter still toggles).</param>
     public MonoGameHost(bool sound, bool windowed = false)
