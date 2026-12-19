@@ -10,7 +10,7 @@ public static partial class Msvcrt
 {
     // ------------------------------------------------------------------ Time (time_t: msvcrt = 32 bit, _time64 = 64 bit)
     public static long Now() => DateTimeOffset.UtcNow.ToUnixTimeSeconds();
-    public static readonly long _clockStart = Environment.TickCount64;
+    public static readonly long ClockStart = Environment.TickCount64;
     public static void WriteTm(uint p, DateTime t, bool dst)
     {
         M.Write32(p, (uint)t.Second);
@@ -178,7 +178,7 @@ public static partial class Msvcrt
     }
 
     [Export]
-    public static int clock() => (int)(Environment.TickCount64 - _clockStart);
+    public static int clock() => (int)(Environment.TickCount64 - ClockStart);
 
     [Export("ctime")]
     [Export("_ctime32")]

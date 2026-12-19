@@ -12,7 +12,7 @@ public static partial class Msvcrt
     public static ulong EdxEax => ((ulong)CPU.R[X86Cpu.EDX] << 32) | CPU.R[X86Cpu.EAX];
     public static int Cl => (int)(CPU.R[X86Cpu.ECX] & 0xFF);
 
-    public static uint _randState = 1;
+    public static uint RandState = 1;
 
     // ------------------------------------------------------------------ exported functions
 
@@ -33,8 +33,8 @@ public static partial class Msvcrt
     [Export]
     public static int rand()
     {
-        _randState = _randState * 214013 + 2531011;
-        return (int)((_randState >> 16) & 0x7FFF);
+        RandState = RandState * 214013 + 2531011;
+        return (int)((RandState >> 16) & 0x7FFF);
     }
 
     [Export]
@@ -45,7 +45,7 @@ public static partial class Msvcrt
     }
 
     [Export]
-    public static void srand(uint seed) => _randState = seed;
+    public static void srand(uint seed) => RandState = seed;
 
     [Export]
     [Stdcall]

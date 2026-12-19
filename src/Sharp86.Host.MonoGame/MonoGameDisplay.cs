@@ -7,14 +7,14 @@ namespace Sharp86.Host.MonoGame;
 /// </summary>
 public sealed class MonoGameDisplay : IHostDisplay
 {
-    readonly object _lock = new();
-    readonly ConcurrentQueue<InputEvent> _input = new();
-    uint[] _frame = []; // latest frame
-    uint[] _spare = []; // buffer the next frame is converted into
-    int _width;
-    int _height;
-    int _version;
-    string _title = "";
+    readonly object @lock = new();
+    readonly ConcurrentQueue<InputEvent> input = new();
+    uint[] frame = []; // latest frame
+    uint[] spare = []; // buffer the next frame is converted into
+    int width;
+    int height;
+    int version;
+    string title = "";
 
     public volatile bool Available = true;
     bool IHostDisplay.Available => this.Available;
@@ -25,19 +25,19 @@ public sealed class MonoGameDisplay : IHostDisplay
     public void Present(ReadOnlySpan<uint> argb, int width, int height, string title)
     {
         int n = width * height;
-        if (this._spare.Length != n)
+        if (this.spare.Length != n)
         {
-            this._spare = new uint[n];
+            this.spare = new uint[n];
         }
 
-        SwapRedBlue(argb[..n], this._spare); // outside the lock: the window thread never holds _spare
-        lock (this._lock)
+        SwapRedBlue(argb[..n], this.spare); // outside the lock: the window thread never holds spare
+        lock (this.@lock)
         {
-            (this._frame, this._spare) = (this._spare, this._frame);
-            this._width = width;
-            this._height = height;
-            this._title = title;
-            this._version++;
+            (this.frame, this.spare) = (this.spare, this.frame);
+            this.width = width;
+            this.height = height;
+            this.title = title;
+            this.version++;
         }
         this.FrameArrived.Set();
     }
@@ -74,18 +74,18 @@ public sealed class MonoGameDisplay : IHostDisplay
     /// </summary>
     public bool TryTakeFrame(ref int version, ref uint[] buffer, out int width, out int height, out string title)
     {
-        lock (this._lock)
+        lock (this.@lock)
         {
-            width = this._width;
-            height = this._height;
-            title = this._title;
-            if (this._version == version || this._width == 0)
+            width = this.width;
+            height = this.height;
+            title = this.title;
+            if (this.version == version || this.width == 0)
             {
                 return false;
             }
 
-            (buffer, this._frame) = (this._frame, buffer);
-            version = this._version;
+            (buffer, this.frame) = (this.frame, buffer);
+            version = this.version;
             return true;
         }
     }
@@ -101,7 +101,7 @@ public sealed class MonoGameDisplay : IHostDisplay
     public (int Width, int Height)? DesktopSize { get; init; }
     public void SetRelativeMouse(bool relative) => this.WantRelativeMouse = relative;
 
-    public void Enqueue(InputEvent e) => this._input.Enqueue(e);
-    public bool HasInput => !this._input.IsEmpty;
-    public bool TryGetInput(out InputEvent e) => this._input.TryDequeue(out e);
+    public void Enqueue(InputEvent e) => this.input.Enqueue(e);
+    public bool HasInput => !this.input.IsEmpty;
+    public bool TryGetInput(out InputEvent e) => this.input.TryDequeue(out e);
 }

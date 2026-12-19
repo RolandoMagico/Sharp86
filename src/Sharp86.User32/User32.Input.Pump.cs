@@ -25,19 +25,19 @@ public static partial class User32
     public const uint WM_SYSDEADCHAR = 0x107;
     public const uint CS_DBLCLKS = 0x8;
 
-    static (int button, long time, int x, int y) _lastClick = (-1, 0, 0, 0);
-    static bool _pumping;
+    static (int button, long time, int x, int y) lastClick = (-1, 0, 0, 0);
+    static bool pumping;
 
     /// <summary>Turns the host's input events into window messages (called from the message functions).</summary>
     public static void PumpInput()
     {
         var display = E.Host.Display;
-        if (_pumping || !display.Available || !display.HasInput)
+        if (pumping || !display.Available || !display.HasInput)
         {
             return;
         }
 
-        _pumping = true;
+        pumping = true;
         try
         {
             while (display.TryGetInput(out var e))
@@ -47,7 +47,7 @@ public static partial class User32
         }
         finally
         {
-            _pumping = false;
+            pumping = false;
         }
     }
 
@@ -211,10 +211,10 @@ public static partial class User32
             case InputKind.MouseMove or InputKind.MouseDown or InputKind.MouseUp or InputKind.Wheel:
                 {
                     int sx, sy;
-                    if (!_relativeMouse)
+                    if (!relativeMouse)
                     {
-                        sx = _frameX + e.X;
-                        sy = _frameY + e.Y;
+                        sx = frameX + e.X;
+                        sy = frameY + e.Y;
                     }
                     else
                     {
@@ -272,9 +272,9 @@ public static partial class User32
                         }
 
                         long now = Environment.TickCount64;
-                        bool dbl = (w.Class.Style & CS_DBLCLKS) != 0 && _lastClick.button == button && now - _lastClick.time < 500 &&
-                                   Math.Abs(_lastClick.x - sx) <= 4 && Math.Abs(_lastClick.y - sy) <= 4;
-                        _lastClick = dbl ? (-1, 0, 0, 0) : (button, now, sx, sy);
+                        bool dbl = (w.Class.Style & CS_DBLCLKS) != 0 && lastClick.button == button && now - lastClick.time < 500 &&
+                                   Math.Abs(lastClick.x - sx) <= 4 && Math.Abs(lastClick.y - sy) <= 4;
+                        lastClick = dbl ? (-1, 0, 0, 0) : (button, now, sx, sy);
                         uint msg = button switch { 0 => dbl ? WM_LBUTTONDBLCLK : WM_LBUTTONDOWN, 1 => dbl ? WM_RBUTTONDBLCLK : WM_RBUTTONDOWN, _ => dbl ? WM_MBUTTONDBLCLK : WM_MBUTTONDOWN };
                         PostInput(w, msg, MouseKeys(), lp);
                     }

@@ -8,8 +8,8 @@ namespace Sharp86.Dlls;
 /// </summary>
 public static partial class User32
 {
-    static Gdi32.GdiBitmap? _canvas;
-    static uint _canvasDc;
+    static Gdi32.GdiBitmap? canvas;
+    static uint canvasDc;
 
     /// <summary>The window the frame is built around: the first visible top-level window without owner.</summary>
     public static Window? MainWindow() =>
@@ -31,32 +31,32 @@ public static partial class User32
         RaiseBeforeScreenshot(); // e.g. DirectDraw copies its primary surface into the window
         var (mx, my) = WindowOrigin(main);
         int W = Math.Max(1, main.Width), H = Math.Max(1, main.Height);
-        if (_canvas == null || _canvas.Width != W || _canvas.Height != H)
+        if (canvas == null || canvas.Width != W || canvas.Height != H)
         {
-            if (_canvasDc != 0)
+            if (canvasDc != 0)
             {
-                E.Handles.Close(_canvasDc);
-                _canvasDc = 0;
+                E.Handles.Close(canvasDc);
+                canvasDc = 0;
             }
-            if (_canvas != null)
+            if (canvas != null)
             {
-                E.Handles.Close(_canvas.Handle);
+                E.Handles.Close(canvas.Handle);
             }
 
-            _canvas = new Gdi32.GdiBitmap { Width = W, Height = H, BitsPerPixel = 32, IsStock = true };
-            _canvas.Handle = E.Handles.Add(_canvas);
+            canvas = new Gdi32.GdiBitmap { Width = W, Height = H, BitsPerPixel = 32, IsStock = true };
+            canvas.Handle = E.Handles.Add(canvas);
             var dc = new Gdi32.GdiDc();
-            Gdi32.State.InitDcDefaults(dc, _canvas);
-            dc.Handle = _canvasDc = E.Handles.Add(dc);
+            Gdi32.State.InitDcDefaults(dc, canvas);
+            dc.Handle = canvasDc = E.Handles.Add(dc);
         }
         // a DirectDraw fullscreen window covers the whole frame; otherwise start with a black screen
         if (!main.ExclusiveFullscreen || main.Insets.l != 0 || main.Insets.t != 0)
         {
-            Array.Fill(_canvas.EnsurePixels(), 0xFF000000u);
+            Array.Fill(canvas.EnsurePixels(), 0xFF000000u);
         }
         else
         {
-            _canvas.EnsurePixels();
+            canvas.EnsurePixels();
         }
 
         foreach (var t in Enumerable.Reverse(Ui.TopLevel).ToArray())
@@ -74,22 +74,22 @@ public static partial class User32
 
             DrawWindowFrame(t, tx - mx, ty - my);
         }
-        return (_canvas, mx, my, main.Text);
+        return (canvas, mx, my, main.Text);
     }
 
     /// <summary>Draws a top-level window (non-client area and contents) into the canvas at (x, y).</summary>
     static void DrawWindowFrame(Window w, int x, int y)
     {
-        var dc = Gdi32.GetDc(_canvasDc)!;
+        var dc = Gdi32.GetDc(canvasDc)!;
         var ins = w.Insets;
         bool caption = (w.Style & WS_CAPTION) == WS_CAPTION;
         if (ins.l > 0 || ins.t > 0)
         {
-            FillColor(_canvasDc, new(x, y, x + w.Width, y + w.Height), COLOR_ACTIVEBORDER);
+            FillColor(canvasDc, new(x, y, x + w.Width, y + w.Height), COLOR_ACTIVEBORDER);
             if (caption)
             {
                 bool active = Ui.Active == w.Handle;
-                FillColor(_canvasDc, new(x, y, x + w.Width, y + ins.l + 23), active ? COLOR_ACTIVECAPTION : 3);
+                FillColor(canvasDc, new(x, y, x + w.Width, y + ins.l + 23), active ? COLOR_ACTIVECAPTION : 3);
                 dc.S.BkMode = Gdi32.TRANSPARENT;
                 dc.S.TextColor = SysColors[COLOR_CAPTIONTEXT];
                 Gdi32.DrawExtTextOut(dc, x + ins.l + 6, y + ins.l + 3, 0, 0, w.Text, 0);
@@ -97,7 +97,7 @@ public static partial class User32
             if (w.Menu != 0 && !w.IsChildWindow && E.Handles.Get(w.Menu) is MenuObject menu)
             {
                 int top = y + ins.t - 20;
-                FillColor(_canvasDc, new(x + ins.l, top, x + w.Width - ins.r, y + ins.t), COLOR_MENU);
+                FillColor(canvasDc, new(x + ins.l, top, x + w.Width - ins.r, y + ins.t), COLOR_MENU);
                 dc.S.BkMode = Gdi32.TRANSPARENT;
                 dc.S.TextColor = 0;
                 int mx = x + ins.l + 8;
@@ -115,7 +115,7 @@ public static partial class User32
     /// <summary>Copies a window's client surface (and, unless DirectDraw covers them, its children) row by row.</summary>
     static void CopySurface(Window w, int ox, int oy)
     {
-        var canvas = _canvas!;
+        var canvas = User32.canvas!;
         var dst = canvas.Pixels!;
         var src = w.Surface;
         var px = src.EnsurePixels();
@@ -143,7 +143,7 @@ public static partial class User32
             var ci = c.Insets;
             if (ci.l > 0 || ci.t > 0)
             {
-                FillRectCore(_canvasDc, new(ox + c.X, oy + c.Y, ox + c.X + c.Width, oy + c.Y + c.Height), SysColorBrush(COLOR_BTNSHADOW));
+                FillRectCore(canvasDc, new(ox + c.X, oy + c.Y, ox + c.X + c.Width, oy + c.Y + c.Height), SysColorBrush(COLOR_BTNSHADOW));
             }
 
             CopySurface(c, ox + c.X + ci.l, oy + c.Y + ci.t);
@@ -152,9 +152,9 @@ public static partial class User32
 
     // ------------------------------------------------------------------ presenting
 
-    static long _lastPresent;
-    static int _frameX;
-    static int _frameY;
+    static long lastPresent;
+    static int frameX;
+    static int frameY;
 
     /// <summary>Presents the screen to the host window (at most every 16 ms unless forced).</summary>
     public static void PumpDisplay(bool force = false)
@@ -166,12 +166,12 @@ public static partial class User32
         }
 
         long now = Environment.TickCount64;
-        if (!force && now - _lastPresent < 16)
+        if (!force && now - lastPresent < 16)
         {
             return;
         }
 
-        _lastPresent = now;
+        lastPresent = now;
         var frame = ComposeScreen();
         if (frame == null)
         {
@@ -179,19 +179,19 @@ public static partial class User32
         }
 
         var (bmp, x, y, title) = frame.Value;
-        _frameX = x;
-        _frameY = y;
+        frameX = x;
+        frameY = y;
         display.Present(bmp.Pixels, bmp.Width, bmp.Height, title);
         bool fullscreen = MainWindow()?.ExclusiveFullscreen == true;
-        if (fullscreen != _fullscreen)
+        if (fullscreen != User32.fullscreen)
         {
-            _fullscreen = fullscreen;
+            User32.fullscreen = fullscreen;
             display.SetFullscreen(fullscreen);
         }
     }
 
-    static bool _fullscreen;
-    static bool _relativeMouse;
+    static bool fullscreen;
+    static bool relativeMouse;
 
     /// <summary>
     /// Relative mouse mode: a program that hides the cursor and moves it with SetCursorPos (to steer by mouse
@@ -206,12 +206,12 @@ public static partial class User32
         }
 
         bool relative = ui.CursorShow < 0 && ui.CursorWarped;
-        if (relative == _relativeMouse)
+        if (relative == relativeMouse)
         {
             return;
         }
 
-        _relativeMouse = relative;
+        relativeMouse = relative;
         Trace($"relative mouse mode {(relative ? "on" : "off")}");
         E.Host.Display.SetRelativeMouse(relative);
     }

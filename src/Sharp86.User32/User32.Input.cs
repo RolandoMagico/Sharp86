@@ -8,7 +8,7 @@ public static partial class User32
 {
     /// <summary>Key states as in GetKeyboardState: bit 0x80 = down, bit 0x01 = toggled.</summary>
     public static readonly byte[] KeyStates = new byte[256];
-    static readonly bool[] _pressedSinceQuery = new bool[256];
+    static readonly bool[] PressedSinceQuery = new bool[256];
 
     public const int VK_LBUTTON = 1;
     public const int VK_RBUTTON = 2;
@@ -32,8 +32,8 @@ public static partial class User32
     {
         PumpInput();
         vk &= 0xFF;
-        int r = (IsDown(vk) ? 0x8000 : 0) | (_pressedSinceQuery[vk] ? 1 : 0);
-        _pressedSinceQuery[vk] = false;
+        int r = (IsDown(vk) ? 0x8000 : 0) | (PressedSinceQuery[vk] ? 1 : 0);
+        PressedSinceQuery[vk] = false;
         return (short)r;
     }
 
@@ -44,7 +44,7 @@ public static partial class User32
         vk &= 0xFF;
         if (down && !IsDown(vk))
         {
-            _pressedSinceQuery[vk] = true;
+            PressedSinceQuery[vk] = true;
             if (vk is VK_CAPITAL or VK_NUMLOCK or VK_SCROLL)
             {
                 KeyStates[vk] ^= 1;

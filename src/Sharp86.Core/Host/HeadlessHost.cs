@@ -17,9 +17,9 @@ public sealed class HeadlessHost(bool sound = true) : IHost
 /// <summary>Audio without a device: silent real-time streams; PlaySound via macOS "afplay" (if enabled).</summary>
 public sealed class HeadlessAudio(bool useAfplay) : IHostAudio
 {
-    Process? _current;
-    CancellationTokenSource? _loop;
-    readonly object _lock = new();
+    Process? current;
+    CancellationTokenSource? loop;
+    readonly object @lock = new();
 
     public bool HasOutputDevice => true;
 
@@ -72,9 +72,9 @@ public sealed class HeadlessAudio(bool useAfplay) : IHostAudio
     {
         this.StopSound();
         var cts = new CancellationTokenSource();
-        lock (this._lock)
+        lock (this.@lock)
         {
-            this._loop = cts;
+            this.loop = cts;
         }
 
         void Cleanup()
@@ -95,9 +95,9 @@ public sealed class HeadlessAudio(bool useAfplay) : IHostAudio
                 var psi = new ProcessStartInfo("afplay") { UseShellExecute = false, RedirectStandardError = true };
                 psi.ArgumentList.Add(file);
                 var p = Process.Start(psi);
-                lock (this._lock)
+                lock (this.@lock)
                 {
-                    this._current = p;
+                    this.current = p;
                 }
 
                 return p;
@@ -141,18 +141,18 @@ public sealed class HeadlessAudio(bool useAfplay) : IHostAudio
 
     public void StopSound()
     {
-        lock (this._lock)
+        lock (this.@lock)
         {
-            this._loop?.Cancel();
+            this.loop?.Cancel();
             try
             {
-                if (this._current is { HasExited: false })
+                if (this.current is { HasExited: false })
                 {
-                    this._current.Kill();
+                    this.current.Kill();
                 }
             }
             catch { }
-            this._current = null;
+            this.current = null;
         }
     }
 }
@@ -160,68 +160,68 @@ public sealed class HeadlessAudio(bool useAfplay) : IHostAudio
 /// <summary>Silent stream that consumes its data in real time.</summary>
 public sealed class TimedNullStream(AudioFormat format) : IAudioStream
 {
-    readonly Stopwatch _clock = new();
-    long _submitted;
-    long _playedBase;
-    bool _paused;
+    readonly Stopwatch clock = new();
+    long submitted;
+    long playedBase;
+    bool paused;
 
     public AudioFormat Format { get; } = format;
     public (float Left, float Right) Volume { get; set; } = (1, 1);
-    public long SubmittedBytes => this._submitted;
+    public long SubmittedBytes => this.submitted;
 
     public long PlayedBytes
     {
         get
         {
-            if (!this._clock.IsRunning)
+            if (!this.clock.IsRunning)
             {
-                return this._playedBase;
+                return this.playedBase;
             }
 
-            long played = this._playedBase + (long)(this._clock.Elapsed.TotalSeconds * this.Format.BytesPerSecond);
-            if (played < this._submitted)
+            long played = this.playedBase + (long)(this.clock.Elapsed.TotalSeconds * this.Format.BytesPerSecond);
+            if (played < this.submitted)
             {
                 return played;
             }
             // Underrun: everything has been played, the clock stops until new data arrives
-            this._clock.Reset();
-            this._playedBase = this._submitted;
-            return this._submitted;
+            this.clock.Reset();
+            this.playedBase = this.submitted;
+            return this.submitted;
         }
     }
 
     public void Submit(ReadOnlySpan<byte> pcm)
     {
         long now = this.PlayedBytes;
-        this._submitted += pcm.Length;
-        if (!this._clock.IsRunning && !this._paused)
+        this.submitted += pcm.Length;
+        if (!this.clock.IsRunning && !this.paused)
         {
-            this._playedBase = now;
-            this._clock.Restart();
+            this.playedBase = now;
+            this.clock.Restart();
         }
     }
 
     public void Pause()
     {
-        this._playedBase = this.PlayedBytes;
-        this._clock.Reset();
-        this._paused = true;
+        this.playedBase = this.PlayedBytes;
+        this.clock.Reset();
+        this.paused = true;
     }
 
     public void Resume()
     {
-        this._paused = false;
-        if (this._submitted > this._playedBase)
+        this.paused = false;
+        if (this.submitted > this.playedBase)
         {
-            this._clock.Restart();
+            this.clock.Restart();
         }
     }
 
     public void Reset()
     {
-        this._clock.Reset();
-        this._playedBase = this._submitted;
+        this.clock.Reset();
+        this.playedBase = this.submitted;
     }
 
-    public void Dispose() => this._clock.Stop();
+    public void Dispose() => this.clock.Stop();
 }

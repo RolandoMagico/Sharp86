@@ -8,60 +8,60 @@ namespace Sharp86.Cpu;
 /// </summary>
 public sealed partial class X86Cpu
 {
-    readonly double[] _st = new double[8];
-    readonly bool[] _stEmpty = [true, true, true, true, true, true, true, true];
-    int _top;
+    readonly double[] st = new double[8];
+    readonly bool[] stEmpty = [true, true, true, true, true, true, true, true];
+    int top;
     public ushort FpuControl = 0x037F;
-    ushort _fswFlags; // C0..C3 + exception bits (without TOP)
+    ushort fswFlags; // C0..C3 + exception bits (without TOP)
 
     const ushort C0 = 0x100;
     const ushort C1 = 0x200;
     const ushort C2 = 0x400;
     const ushort C3 = 0x4000;
 
-    public ushort FpuStatus => (ushort)((this._fswFlags & ~0x3800) | (this._top << 11));
+    public ushort FpuStatus => (ushort)((this.fswFlags & ~0x3800) | (this.top << 11));
 
-    ref double ST(int i) => ref this._st[(this._top + i) & 7];
+    ref double ST(int i) => ref this.st[(this.top + i) & 7];
 
     public void FpuPush(double v)
     {
-        this._top = (this._top - 1) & 7;
-        this._st[this._top] = v;
-        this._stEmpty[this._top] = false;
+        this.top = (this.top - 1) & 7;
+        this.st[this.top] = v;
+        this.stEmpty[this.top] = false;
     }
 
     public double FpuPop()
     {
-        double v = this._st[this._top];
-        this._stEmpty[this._top] = true;
-        this._top = (this._top + 1) & 7;
+        double v = this.st[this.top];
+        this.stEmpty[this.top] = true;
+        this.top = (this.top + 1) & 7;
         return v;
     }
 
     public double FpuTop => this.ST(0);
-    public int FpuDepth => this._stEmpty.Count(e => !e);
+    public int FpuDepth => this.stEmpty.Count(e => !e);
 
     void SetCC(bool c0, bool c1, bool c2, bool c3)
     {
-        this._fswFlags = (ushort)(this._fswFlags & ~(C0 | C1 | C2 | C3));
+        this.fswFlags = (ushort)(this.fswFlags & ~(C0 | C1 | C2 | C3));
         if (c0)
         {
-            this._fswFlags |= C0;
+            this.fswFlags |= C0;
         }
 
         if (c1)
         {
-            this._fswFlags |= C1;
+            this.fswFlags |= C1;
         }
 
         if (c2)
         {
-            this._fswFlags |= C2;
+            this.fswFlags |= C2;
         }
 
         if (c3)
         {
-            this._fswFlags |= C3;
+            this.fswFlags |= C3;
         }
     }
 
@@ -210,15 +210,15 @@ public sealed partial class X86Cpu
         for (int i = 0; i < 8; i++)
         {
             int tag;
-            if (this._stEmpty[i])
+            if (this.stEmpty[i])
             {
                 tag = 3;
             }
-            else if (this._st[i] == 0)
+            else if (this.st[i] == 0)
             {
                 tag = 1;
             }
-            else if (double.IsNaN(this._st[i]) || double.IsInfinity(this._st[i]))
+            else if (double.IsNaN(this.st[i]) || double.IsInfinity(this.st[i]))
             {
                 tag = 2;
             }
@@ -236,19 +236,19 @@ public sealed partial class X86Cpu
     {
         for (int i = 0; i < 8; i++)
         {
-            this._stEmpty[i] = ((tw >> (i * 2)) & 3) == 3;
+            this.stEmpty[i] = ((tw >> (i * 2)) & 3) == 3;
         }
     }
 
     void FInit()
     {
         this.FpuControl = 0x037F;
-        this._fswFlags = 0;
-        this._top = 0;
+        this.fswFlags = 0;
+        this.top = 0;
         for (int i = 0; i < 8; i++)
         {
-            this._stEmpty[i] = true;
-            this._st[i] = 0;
+            this.stEmpty[i] = true;
+            this.st[i] = 0;
         }
     }
 
@@ -267,8 +267,8 @@ public sealed partial class X86Cpu
     {
         this.FpuControl = this.Mem.Read16(a);
         ushort sw = this.Mem.Read16(a + 4);
-        this._top = (sw >> 11) & 7;
-        this._fswFlags = (ushort)(sw & ~0x3800);
+        this.top = (sw >> 11) & 7;
+        this.fswFlags = (ushort)(sw & ~0x3800);
         this.SetTagWord(this.Mem.Read16(a + 8));
     }
 
@@ -280,7 +280,7 @@ public sealed partial class X86Cpu
         byte ftw = 0;
         for (int i = 0; i < 8; i++)
         {
-            if (!this._stEmpty[i])
+            if (!this.stEmpty[i])
             {
                 ftw |= (byte)(1 << i);
             }
@@ -304,8 +304,8 @@ public sealed partial class X86Cpu
     {
         this.FpuControl = this.Mem.Read16(a);
         ushort sw = this.Mem.Read16(a + 2);
-        this._top = (sw >> 11) & 7;
-        this._fswFlags = (ushort)(sw & ~0x3800);
+        this.top = (sw >> 11) & 7;
+        this.fswFlags = (ushort)(sw & ~0x3800);
         byte ftw = this.Mem.Read8(a + 4);
         this.Mxcsr = this.Mem.Read32(a + 24);
         for (int i = 0; i < 8; i++)
@@ -315,7 +315,7 @@ public sealed partial class X86Cpu
 
         for (int i = 0; i < 8; i++)
         {
-            this._stEmpty[i] = (ftw & (1 << i)) == 0;
+            this.stEmpty[i] = (ftw & (1 << i)) == 0;
         }
 
         for (int i = 0; i < 8; i++)
@@ -328,10 +328,10 @@ public sealed partial class X86Cpu
     void ExecuteFpu(byte op)
     {
         this.DecodeModRM();
-        int reg = this._reg;
-        if (!this._eIsReg)
+        int reg = this.reg;
+        if (!this.eIsReg)
         {
-            uint a = this._ea;
+            uint a = this.ea;
             switch (op)
             {
                 case 0xD8: this.FMemArith(reg, this.ReadF32(a)); return;
@@ -407,7 +407,7 @@ public sealed partial class X86Cpu
             throw this.Illegal("x87");
         }
 
-        int i = this._rm;
+        int i = this.rm;
         switch (op)
         {
             case 0xD8:
@@ -523,8 +523,8 @@ public sealed partial class X86Cpu
                             this.SetCC((qi & 4) != 0, (qi & 1) != 0, false, (qi & 2) != 0);
                             return;
                         }
-                    case 0xF6: this._top = (this._top - 1) & 7; return;
-                    case 0xF7: this._top = (this._top + 1) & 7; return;
+                    case 0xF6: this.top = (this.top - 1) & 7; return;
+                    case 0xF7: this.top = (this.top + 1) & 7; return;
                     case 0xF9:
                         {
                             double x = this.FpuPop();
@@ -614,7 +614,7 @@ public sealed partial class X86Cpu
                     case 4:
                         if (i == 2)
                         {
-                            this._fswFlags &= 0x7F00;
+                            this.fswFlags &= 0x7F00;
                             return;
                         } // FNCLEX
                         if (i == 3)
@@ -629,7 +629,7 @@ public sealed partial class X86Cpu
             case 0xDD:
                 switch (reg)
                 {
-                    case 0: this._stEmpty[(this._top + i) & 7] = true; return; // FFREE
+                    case 0: this.stEmpty[(this.top + i) & 7] = true; return; // FFREE
                     case 2: this.ST(i) = this.ST(0); return;
                     case 3: this.ST(i) = this.ST(0); this.FpuPop(); return;
                     case 4: this.FCompare(this.ST(0), this.ST(i)); return;
@@ -647,7 +647,7 @@ public sealed partial class X86Cpu
                         }
                         break;
                     case 5: case 6: this.FCompareEflags(this.ST(0), this.ST(i)); this.FpuPop(); return; // FUCOMIP / FCOMIP
-                    case 0: this._stEmpty[(this._top + i) & 7] = true; this.FpuPop(); return; // FFREEP
+                    case 0: this.stEmpty[(this.top + i) & 7] = true; this.FpuPop(); return; // FFREEP
                 }
                 break;
         }
@@ -674,7 +674,7 @@ public sealed partial class X86Cpu
     {
         double v = this.ST(0);
         bool neg = double.IsNegative(v);
-        if (this._stEmpty[this._top])
+        if (this.stEmpty[this.top])
         {
             this.SetCC(true, neg, false, true);
         }

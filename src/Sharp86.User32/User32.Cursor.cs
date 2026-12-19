@@ -14,16 +14,16 @@ public static partial class User32
         public string Name = "";
     }
 
-    static readonly Dictionary<(bool, uint), uint> _stockIcons = new();
+    static readonly Dictionary<(bool, uint), uint> StockIcons = new();
 
     /// <summary>LoadIcon/LoadCursor: predefined IDI_*/IDC_* (hInst 0) or a group resource of the module.</summary>
     public static uint LoadIconCore(uint hInst, uint name, bool wide, bool cursor)
     {
         if (hInst == 0 && (name >> 16) == 0)
         {
-            if (!_stockIcons.TryGetValue((cursor, name), out uint h) || E.Handles.Get(h) is not IconObject)
+            if (!StockIcons.TryGetValue((cursor, name), out uint h) || E.Handles.Get(h) is not IconObject)
             {
-                _stockIcons[(cursor, name)] = h = E.Handles.Add(new IconObject { Cursor = cursor, Name = "#" + name });
+                StockIcons[(cursor, name)] = h = E.Handles.Add(new IconObject { Cursor = cursor, Name = "#" + name });
             }
 
             return h;

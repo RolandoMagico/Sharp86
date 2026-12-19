@@ -6,7 +6,7 @@ namespace Sharp86.Dlls;
 /// <summary>msvcrt.dll: wide strings.</summary>
 public static partial class Msvcrt
 {
-    public static uint _wcstokState;
+    public static uint WcstokState;
 
     // ------------------------------------------------------------------ exported functions
 
@@ -212,7 +212,7 @@ public static partial class Msvcrt
     public static uint wcstok(uint s, uint delim, uint ctx)
     {
         // UCRT signature with context (3rd parameter); msvcrt ignores it
-        uint state = ctx != 0 && M.IsMapped(ctx) ? M.Read32(ctx) : _wcstokState;
+        uint state = ctx != 0 && M.IsMapped(ctx) ? M.Read32(ctx) : WcstokState;
         if (s == 0)
         {
             s = state;
@@ -258,7 +258,7 @@ public static partial class Msvcrt
         }
         else
         {
-            _wcstokState = state;
+            WcstokState = state;
         }
 
         return M.Read16(s) == 0 ? 0 : s;

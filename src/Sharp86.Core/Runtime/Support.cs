@@ -5,21 +5,21 @@ namespace Sharp86.Runtime;
 /// <summary>Windows handles (files, console, events, threads …) as .NET objects.</summary>
 public sealed class HandleTable
 {
-    readonly Dictionary<uint, object> _map = new();
-    uint _next = 0x100;
+    readonly Dictionary<uint, object> map = new();
+    uint next = 0x100;
 
     public uint Add(object o)
     {
-        uint h = this._next;
-        this._next += 4;
-        this._map[h] = o;
+        uint h = this.next;
+        this.next += 4;
+        this.map[h] = o;
         return h;
     }
-    public object? Get(uint h) => this._map.TryGetValue(h, out var o) ? o : null;
+    public object? Get(uint h) => this.map.TryGetValue(h, out var o) ? o : null;
     public T? Get<T>(uint h) where T : class => this.Get(h) as T;
     public bool Close(uint h)
     {
-        if (!this._map.Remove(h, out var o))
+        if (!this.map.Remove(h, out var o))
         {
             return false;
         }
@@ -85,22 +85,22 @@ public sealed class FindObject
 /// </summary>
 public sealed class ConsoleIO
 {
-    readonly Stream _out = Console.OpenStandardOutput();
-    readonly Stream _err = Console.OpenStandardError();
-    readonly Stream _in = Console.OpenStandardInput();
-    readonly MemoryStream _outBuf = new();
-    uint _outputCp = 1252;
-    uint _inputCp = 1252;
-    Decoder _decOut;
-    Decoder _decErr;
-    readonly Queue<byte> _pendingInput = new();
+    readonly Stream @out = Console.OpenStandardOutput();
+    readonly Stream err = Console.OpenStandardError();
+    readonly Stream @in = Console.OpenStandardInput();
+    readonly MemoryStream outBuf = new();
+    uint outputCp = 1252;
+    uint inputCp = 1252;
+    Decoder decOut;
+    Decoder decErr;
+    readonly Queue<byte> pendingInput = new();
     public bool InputEof { get; private set; }
     public ushort Attributes = 0x07;
 
     public ConsoleIO()
     {
-        this._decOut = Enc(this._outputCp).GetDecoder();
-        this._decErr = Enc(this._outputCp).GetDecoder();
+        this.decOut = Enc(this.outputCp).GetDecoder();
+        this.decErr = Enc(this.outputCp).GetDecoder();
     }
 
     public static Encoding Enc(uint cp)
@@ -119,22 +119,22 @@ public sealed class ConsoleIO
     {
         get
         {
-            return this._outputCp;
+            return this.outputCp;
         }
 
         set
         {
-            this._outputCp = value;
-            this._decOut = Enc(value).GetDecoder();
-            this._decErr = Enc(value).GetDecoder();
+            this.outputCp = value;
+            this.decOut = Enc(value).GetDecoder();
+            this.decErr = Enc(value).GetDecoder();
         }
     }
 
-    public uint InputCodePage { get => this._inputCp; set => this._inputCp = value; }
+    public uint InputCodePage { get => this.inputCp; set => this.inputCp = value; }
 
     public void Write(bool err, ReadOnlySpan<byte> data)
     {
-        var dec = err ? this._decErr : this._decOut;
+        var dec = err ? this.decErr : this.decOut;
         var chars = new char[dec.GetCharCount(data, false)];
         dec.GetChars(data, chars, false);
         this.WriteText(err, new string(chars));
@@ -147,12 +147,12 @@ public sealed class ConsoleIO
         if (err)
         {
             this.Flush();
-            this._err.Write(bytes);
-            this._err.Flush();
+            this.err.Write(bytes);
+            this.err.Flush();
             return;
         }
-        this._outBuf.Write(bytes);
-        if (s.Contains('\n') || this._outBuf.Length > 8192)
+        this.outBuf.Write(bytes);
+        if (s.Contains('\n') || this.outBuf.Length > 8192)
         {
             this.Flush();
         }
@@ -160,25 +160,25 @@ public sealed class ConsoleIO
 
     public void Flush()
     {
-        if (this._outBuf.Length == 0)
+        if (this.outBuf.Length == 0)
         {
             return;
         }
 
-        this._out.Write(this._outBuf.GetBuffer(), 0, (int)this._outBuf.Length);
-        this._out.Flush();
-        this._outBuf.SetLength(0);
+        this.@out.Write(this.outBuf.GetBuffer(), 0, (int)this.outBuf.Length);
+        this.@out.Flush();
+        this.outBuf.SetLength(0);
     }
 
     /// <summary>Reads up to count bytes (line by line, in the input code page, line end as \r\n as on Windows).</summary>
     public int Read(Span<byte> buffer, bool crlf = true)
     {
         this.Flush();
-        if (this._pendingInput.Count == 0 && !this.InputEof)
+        if (this.pendingInput.Count == 0 && !this.InputEof)
         {
             var line = new List<byte>();
             int b;
-            while ((b = this._in.ReadByte()) >= 0)
+            while ((b = this.@in.ReadByte()) >= 0)
             {
                 line.Add((byte)b);
                 if (b == '\n')
@@ -198,16 +198,16 @@ public sealed class ConsoleIO
                     text = text[..^1] + "\r\n";
                 }
 
-                foreach (var x in Enc(this._inputCp).GetBytes(text))
+                foreach (var x in Enc(this.inputCp).GetBytes(text))
                 {
-                    this._pendingInput.Enqueue(x);
+                    this.pendingInput.Enqueue(x);
                 }
             }
         }
         int n = 0;
-        while (n < buffer.Length && this._pendingInput.Count > 0)
+        while (n < buffer.Length && this.pendingInput.Count > 0)
         {
-            buffer[n++] = this._pendingInput.Dequeue();
+            buffer[n++] = this.pendingInput.Dequeue();
         }
 
         return n;

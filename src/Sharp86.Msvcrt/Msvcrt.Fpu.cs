@@ -6,7 +6,7 @@ namespace Sharp86.Dlls;
 /// <summary>msvcrt.dll: floating-point control word and environment.</summary>
 public static partial class Msvcrt
 {
-    public static uint _fpcw = 0x9001F;
+    public static uint Fpcw = 0x9001F;
 
     // ------------------------------------------------------------------ exported functions
 
@@ -47,8 +47,8 @@ public static partial class Msvcrt
     [Export]
     public static uint _controlfp(uint value, uint mask)
     {
-        _fpcw = (_fpcw & ~mask) | (value & mask);
-        return _fpcw;
+        Fpcw = (Fpcw & ~mask) | (value & mask);
+        return Fpcw;
     }
 
     [Export]
@@ -91,12 +91,12 @@ public static partial class Msvcrt
         _controlfp(value, mask);
         if (px87 != 0)
         {
-            M.Write32(px87, _fpcw);
+            M.Write32(px87, Fpcw);
         }
 
         if (psse != 0)
         {
-            M.Write32(psse, _fpcw);
+            M.Write32(psse, Fpcw);
         }
 
         return 1;

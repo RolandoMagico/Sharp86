@@ -10,10 +10,10 @@ public static partial class Msvcrt
     {
         var lines = E.Environment.Select(kv => kv.Key + "=" + kv.Value).ToList();
         uint a = StringArray(lines, false), w = StringArray(lines, true);
-        M.Write32(_data + O_environ, a);
-        M.Write32(_data + O_initenv, a);
-        M.Write32(_data + O_wenviron, w);
-        M.Write32(_data + O_winitenv, w);
+        M.Write32(Data + O_environ, a);
+        M.Write32(Data + O_initenv, a);
+        M.Write32(Data + O_wenviron, w);
+        M.Write32(Data + O_winitenv, w);
     }
 
     // ------------------------------------------------------------------ Environment

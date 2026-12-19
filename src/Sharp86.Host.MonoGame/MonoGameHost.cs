@@ -6,23 +6,23 @@ namespace Sharp86.Host.MonoGame;
 /// </summary>
 public sealed class MonoGameHost : IHost
 {
-    readonly MonoGameDisplay _display;
-    readonly ManualResetEventSlim _finished = new();
+    readonly MonoGameDisplay display;
+    readonly ManualResetEventSlim finished = new();
 
-    readonly bool _windowed;
+    readonly bool windowed;
 
     /// <param name="sound">play sound</param>
     /// <param name="windowed">stay in a window even when the program asks for fullscreen (Alt+Enter still toggles)</param>
     public MonoGameHost(bool sound, bool windowed = false)
     {
         this.Audio = sound ? new MonoGameAudio() : new HeadlessAudio(false);
-        this._windowed = windowed;
-        this._display = new MonoGameDisplay { DesktopSize = SdlDisplay.DesktopSize() };
+        this.windowed = windowed;
+        this.display = new MonoGameDisplay { DesktopSize = SdlDisplay.DesktopSize() };
     }
 
     public string Name => "MonoGame (DesktopGL)";
     public IHostAudio Audio { get; }
-    public IHostDisplay Display => this._display;
+    public IHostDisplay Display => this.display;
 
     /// <summary>
     /// Runs <paramref name="emulator"/> on a worker thread and the window loop on the calling (main) thread.
@@ -45,19 +45,19 @@ public sealed class MonoGameHost : IHost
             }
             finally
             {
-                this._finished.Set();
+                this.finished.Set();
             }
         }, 256 * 1024 * 1024)
         { Name = "Sharp86 emulator", IsBackground = true };
         thread.Start();
 
         // wait until the program shows something or ends
-        WaitHandle.WaitAny([this._display.FrameArrived.WaitHandle, this._finished.WaitHandle]);
-        if (!this._finished.IsSet)
+        WaitHandle.WaitAny([this.display.FrameArrived.WaitHandle, this.finished.WaitHandle]);
+        if (!this.finished.IsSet)
         {
             try
             {
-                using var game = new Sharp86Game(this._display, this._finished, this._windowed);
+                using var game = new Sharp86Game(this.display, this.finished, this.windowed);
                 MonoGameAudio.GameLoopRunning = true;
                 try
                 {
@@ -71,20 +71,20 @@ public sealed class MonoGameHost : IHost
             catch (Exception ex)
             {
                 Console.Error.WriteLine($"sharp86: the window could not be opened ({ex.Message}) – continuing without display.");
-                this._display.Available = false;
+                this.display.Available = false;
             }
-            if (!this._finished.IsSet)
+            if (!this.finished.IsSet)
             {
                 // window closed by the user: the program got WM_CLOSE; give it a moment to end
-                this._display.Enqueue(new InputEvent(InputKind.Close));
-                if (!this._finished.Wait(this._display.Available ? 6000 : Timeout.Infinite))
+                this.display.Enqueue(new InputEvent(InputKind.Close));
+                if (!this.finished.Wait(this.display.Available ? 6000 : Timeout.Infinite))
                 {
                     Console.Error.WriteLine("sharp86: the program did not end after its window was closed – terminating it.");
                     return 0;
                 }
             }
         }
-        this._finished.Wait();
+        this.finished.Wait();
         if (failure != null)
         {
             System.Runtime.ExceptionServices.ExceptionDispatchInfo.Capture(failure).Throw();

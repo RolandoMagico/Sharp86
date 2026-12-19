@@ -35,7 +35,7 @@ public static partial class User32
         return rgb.Select(c => ((c & 0xFF) << 16) | (c & 0xFF00) | ((c >> 16) & 0xFF)).ToArray();
     }
 
-    static uint[]? _sysBrushes;
+    static uint[]? sysBrushes;
 
     /// <summary>The stock brush of a system colour (GetSysColorBrush).</summary>
     public static uint SysColorBrush(int index)
@@ -45,14 +45,14 @@ public static partial class User32
             return 0;
         }
 
-        _sysBrushes ??= new uint[SysColors.Length];
-        if (_sysBrushes[index] == 0 || E.Handles.Get(_sysBrushes[index]) is not Gdi32.GdiBrush)
+        sysBrushes ??= new uint[SysColors.Length];
+        if (sysBrushes[index] == 0 || E.Handles.Get(sysBrushes[index]) is not Gdi32.GdiBrush)
         {
             var b = new Gdi32.GdiBrush { Style = Gdi32.BS_SOLID, Color = SysColors[index], IsStock = true };
             b.Handle = E.Handles.Add(b);
-            _sysBrushes[index] = b.Handle;
+            sysBrushes[index] = b.Handle;
         }
-        return _sysBrushes[index];
+        return sysBrushes[index];
     }
 
     /// <summary>Accepts a brush handle or a system colour index + 1 (as in WNDCLASS.hbrBackground).</summary>

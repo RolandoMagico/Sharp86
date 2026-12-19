@@ -15,19 +15,19 @@ public static partial class Msvcrt
     public const int FileSize = 32;
 
     public static readonly Dictionary<uint, (int fd, int unget)> Files = new();
-    public static uint _iobBase;
+    public static uint IobBase;
     public static uint Iob
     {
         get
         {
             EnsureInit();
-            return _iobBase;
+            return IobBase;
         }
     }
 
     public static void InitStdio()
     {
-        _iobBase = E.ProcessHeap.Alloc(FileSize * 20, true);
+        IobBase = E.ProcessHeap.Alloc(FileSize * 20, true);
         Fds[0] = new CrtFd
         {
             Console = ConsoleKind.In
@@ -42,7 +42,7 @@ public static partial class Msvcrt
         };
         for (int i = 0; i < 3; i++)
         {
-            uint f = _iobBase + (uint)(i * FileSize);
+            uint f = IobBase + (uint)(i * FileSize);
             M.Write32(f + 12, i == 0 ? IOREAD : IOWRT);
             M.Write32(f + 16, (uint)i);
             Files[f] = (i, -1);

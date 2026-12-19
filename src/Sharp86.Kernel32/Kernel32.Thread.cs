@@ -16,13 +16,13 @@ public static partial class Kernel32
         public uint Code { get; } = code;
     }
 
-    public static int _threadDepth;
-    public static uint _nextThreadId = 0x3000;
+    public static int ThreadDepth;
+    public static uint NextThreadId = 0x3000;
     public static uint StartThread(uint start, uint param, uint flags, uint pId, bool stdcall)
     {
         var t = new ThreadObject
         {
-            Id = _nextThreadId += 4
+            Id = NextThreadId += 4
         };
         uint h = E.Handles.Add(t);
         if (pId != 0)
@@ -59,7 +59,7 @@ public static partial class Kernel32
         uint stack = E.Space.Allocate(0, 0x40000, true, 0x04, AddressSpace.MEM_PRIVATE, "thread-stack");
         var saved = (uint[])CPU.R.Clone();
         uint savedEip = CPU.Eip;
-        _threadDepth++;
+        ThreadDepth++;
         try
         {
             t.ExitCode = E.CallGuestOnStack(start, stack + 0x40000 - 16, param);
@@ -70,7 +70,7 @@ public static partial class Kernel32
         }
         finally
         {
-            _threadDepth--;
+            ThreadDepth--;
             Array.Copy(saved, CPU.R, 8);
             CPU.Eip = savedEip;
             t.Finished = true;
@@ -88,7 +88,7 @@ public static partial class Kernel32
     [Export]
     public static void ExitThread(uint code)
     {
-        if (_threadDepth > 0)
+        if (ThreadDepth > 0)
         {
             throw new ThreadExit(code);
         }

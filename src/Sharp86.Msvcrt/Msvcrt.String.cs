@@ -16,7 +16,7 @@ public static partial class Msvcrt
         return (uint)p;
     }
 
-    public static uint _strtokState;
+    public static uint StrtokState;
     public static uint StrTok(uint s, uint delim, ref uint state)
     {
         if (s == 0)
@@ -336,7 +336,7 @@ public static partial class Msvcrt
     }
 
     [Export]
-    public static uint strtok(uint s, uint delim) => StrTok(s, delim, ref _strtokState);
+    public static uint strtok(uint s, uint delim) => StrTok(s, delim, ref StrtokState);
 
     [Export]
     public static uint strtok_s(uint s, uint delim, uint ctx)

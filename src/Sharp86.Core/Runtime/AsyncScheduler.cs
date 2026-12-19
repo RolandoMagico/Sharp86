@@ -23,30 +23,30 @@ public interface IAsyncSource
 /// </summary>
 public sealed class AsyncScheduler(Emulator emu)
 {
-    readonly List<IAsyncSource> _sources = [];
-    bool _inService;
+    readonly List<IAsyncSource> sources = [];
+    bool inService;
 
     /// <summary>True if at least one source is registered.</summary>
-    public bool Active => this._sources.Count > 0;
+    public bool Active => this.sources.Count > 0;
 
     public void Register(IAsyncSource source)
     {
-        if (!this._sources.Contains(source))
+        if (!this.sources.Contains(source))
         {
-            this._sources.Add(source);
+            this.sources.Add(source);
         }
     }
-    public void Unregister(IAsyncSource source) => this._sources.Remove(source);
+    public void Unregister(IAsyncSource source) => this.sources.Remove(source);
 
     public void Service()
     {
-        if (this._inService || this._sources.Count == 0)
+        if (this.inService || this.sources.Count == 0)
         {
             return;
         }
 
         IAsyncSource? due = null;
-        foreach (var s in this._sources)
+        foreach (var s in this.sources)
         {
             if (s.HasDueWork)
             {
@@ -63,10 +63,10 @@ public sealed class AsyncScheduler(Emulator emu)
         var cpu = emu.Cpu;
         var regs = (uint[])cpu.R.Clone();
         uint eip = cpu.Eip, flags = cpu.Eflags, lastError = emu.LastError;
-        this._inService = true;
+        this.inService = true;
         try
         {
-            foreach (var s in this._sources.ToArray())
+            foreach (var s in this.sources.ToArray())
             {
                 if (s.HasDueWork)
                 {
@@ -76,7 +76,7 @@ public sealed class AsyncScheduler(Emulator emu)
         }
         finally
         {
-            this._inService = false;
+            this.inService = false;
             Array.Copy(regs, cpu.R, 8);
             cpu.Eip = eip;
             cpu.Eflags = flags;

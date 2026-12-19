@@ -80,64 +80,64 @@ public static partial class Ws2_32
         return p;
     }
 
-    static uint _hostent;
-    static uint _protoent;
-    static uint _servent;
+    static uint hostent;
+    static uint protoent;
+    static uint servent;
 
     /// <summary>Fills the static hostent (h_name, h_aliases, h_addrtype, h_length, h_addr_list) with one IPv4 address.</summary>
     public static uint HostEnt(string name, IPAddress ip)
     {
-        if (_hostent == 0)
+        if (hostent == 0)
         {
-            _hostent = E.ProcessHeap.Alloc(16 + 4 + 8 + 4 + 256, true);
+            hostent = E.ProcessHeap.Alloc(16 + 4 + 8 + 4 + 256, true);
         }
 
-        uint aliases = _hostent + 16, list = aliases + 4, addr = list + 8, nameBuf = addr + 4;
+        uint aliases = hostent + 16, list = aliases + 4, addr = list + 8, nameBuf = addr + 4;
         M.Write32(aliases, 0);
         M.Write(addr, ip.GetAddressBytes());
         M.Write32(list, addr);
         M.Write32(list + 4, 0);
         E.WriteAnsiString(nameBuf, name.Length > 255 ? name[..255] : name);
-        M.Write32(_hostent, nameBuf);
-        M.Write32(_hostent + 4, aliases);
-        M.Write16(_hostent + 8, AF_INET);
-        M.Write16(_hostent + 10, 4);
-        M.Write32(_hostent + 12, list);
-        return _hostent;
+        M.Write32(hostent, nameBuf);
+        M.Write32(hostent + 4, aliases);
+        M.Write16(hostent + 8, AF_INET);
+        M.Write16(hostent + 10, 4);
+        M.Write32(hostent + 12, list);
+        return hostent;
     }
 
     /// <summary>Fills the static protoent (p_name, p_aliases, p_proto).</summary>
     public static uint ProtoEnt(string name, int number)
     {
-        if (_protoent == 0)
+        if (protoent == 0)
         {
-            _protoent = E.ProcessHeap.Alloc(12 + 4 + 32, true);
+            protoent = E.ProcessHeap.Alloc(12 + 4 + 32, true);
         }
 
-        M.Write32(_protoent + 12, 0);
-        E.WriteAnsiString(_protoent + 16, name);
-        M.Write32(_protoent, _protoent + 16);
-        M.Write32(_protoent + 4, _protoent + 12);
-        M.Write16(_protoent + 8, (ushort)number);
-        return _protoent;
+        M.Write32(protoent + 12, 0);
+        E.WriteAnsiString(protoent + 16, name);
+        M.Write32(protoent, protoent + 16);
+        M.Write32(protoent + 4, protoent + 12);
+        M.Write16(protoent + 8, (ushort)number);
+        return protoent;
     }
 
     /// <summary>Fills the static servent (s_name, s_aliases, s_port in network order, s_proto).</summary>
     public static uint ServEnt(string name, int port, string proto)
     {
-        if (_servent == 0)
+        if (servent == 0)
         {
-            _servent = E.ProcessHeap.Alloc(16 + 4 + 32 + 8, true);
+            servent = E.ProcessHeap.Alloc(16 + 4 + 32 + 8, true);
         }
 
-        M.Write32(_servent + 16, 0);
-        E.WriteAnsiString(_servent + 20, name);
-        E.WriteAnsiString(_servent + 52, proto);
-        M.Write32(_servent, _servent + 20);
-        M.Write32(_servent + 4, _servent + 16);
-        M.Write16(_servent + 8, (ushort)IPAddress.HostToNetworkOrder((short)port));
-        M.Write32(_servent + 12, _servent + 52);
-        return _servent;
+        M.Write32(servent + 16, 0);
+        E.WriteAnsiString(servent + 20, name);
+        E.WriteAnsiString(servent + 52, proto);
+        M.Write32(servent, servent + 20);
+        M.Write32(servent + 4, servent + 16);
+        M.Write16(servent + 8, (ushort)IPAddress.HostToNetworkOrder((short)port));
+        M.Write32(servent + 12, servent + 52);
+        return servent;
     }
 
     // ------------------------------------------------------------------ addrinfo lists

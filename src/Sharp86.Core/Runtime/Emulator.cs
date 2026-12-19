@@ -89,7 +89,7 @@ public sealed class Emulator
     public SortedDictionary<string, string> Environment { get; } = new(StringComparer.OrdinalIgnoreCase);
     public List<uint> AtExit { get; } = [];
 
-    readonly List<(uint low, uint high)> _frames = [];
+    readonly List<(uint low, uint high)> frames = [];
 
     public Emulator(EmulatorOptions options)
     {
@@ -611,8 +611,8 @@ public sealed class Emulator
         cpu.Push32(this.Api.ReturnGate);
         uint gateSlot = cpu.R[X86Cpu.ESP];
         cpu.Eip = addr;
-        this._frames.Add((gateSlot + 4, high));
-        int myFrame = this._frames.Count - 1;
+        this.frames.Add((gateSlot + 4, high));
+        int myFrame = this.frames.Count - 1;
         try
         {
             this.RunLoop(myFrame);
@@ -620,9 +620,9 @@ public sealed class Emulator
         catch (GateUnwind gu) when (gu.Frame == myFrame) { }
         finally
         {
-            if (this._frames.Count > myFrame)
+            if (this.frames.Count > myFrame)
             {
-                this._frames.RemoveRange(myFrame, this._frames.Count - myFrame);
+                this.frames.RemoveRange(myFrame, this.frames.Count - myFrame);
             }
         }
         uint result = cpu.R[X86Cpu.EAX];
@@ -650,9 +650,9 @@ public sealed class Emulator
                 if (eip == this.Api.ReturnGate)
                 {
                     uint esp = cpu.R[X86Cpu.ESP];
-                    for (int f = this._frames.Count - 1; f >= 0; f--)
+                    for (int f = this.frames.Count - 1; f >= 0; f--)
                     {
-                        var (low, high) = this._frames[f];
+                        var (low, high) = this.frames[f];
                         if (esp >= low && esp <= high)
                         {
                             if (f == myFrame)
@@ -663,7 +663,7 @@ public sealed class Emulator
                             throw new GateUnwind(f);
                         }
                     }
-                    if (esp > this._frames[myFrame].high)
+                    if (esp > this.frames[myFrame].high)
                     {
                         throw new GateUnwind(0);
                     }
@@ -726,7 +726,7 @@ public sealed class Emulator
         this.Cpu.R[X86Cpu.ESP] = this.Mem.Read32(ctx + 0xC4);
     }
 
-    int _exceptionDepth;
+    int exceptionDepth;
 
     /// <summary>
     /// Like KiUserExceptionDispatcher: builds EXCEPTION_RECORD + CONTEXT on the guest stack and calls the
@@ -740,7 +740,7 @@ public sealed class Emulator
             this.Log($"[seh] exception 0x{code:X8} at 0x{address:X8}: {message}");
         }
 
-        if (++this._exceptionDepth > 32)
+        if (++this.exceptionDepth > 32)
         {
             throw new UnhandledGuestException("Recursive exceptions – aborting. " + message, code);
         }
@@ -810,7 +810,7 @@ public sealed class Emulator
         }
         finally
         {
-            this._exceptionDepth--;
+            this.exceptionDepth--;
         }
     }
 

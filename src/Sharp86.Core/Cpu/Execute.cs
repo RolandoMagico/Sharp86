@@ -17,7 +17,7 @@ public sealed partial class X86Cpu
                     case 0:
                         this.DecodeModRM();
                         a = this.ReadE(1);
-                        b = this.GetReg(this._reg, 1);
+                        b = this.GetReg(this.reg, 1);
                         res = this.Alu(aluOp, a, b, 1);
                         if (aluOp != 7)
                         {
@@ -27,7 +27,7 @@ public sealed partial class X86Cpu
                     case 1:
                         this.DecodeModRM();
                         a = this.ReadE(this.OS);
-                        b = this.GetReg(this._reg, this.OS);
+                        b = this.GetReg(this.reg, this.OS);
                         res = this.Alu(aluOp, a, b, this.OS);
                         if (aluOp != 7)
                         {
@@ -36,22 +36,22 @@ public sealed partial class X86Cpu
                         return;
                     case 2:
                         this.DecodeModRM();
-                        a = this.GetReg(this._reg, 1);
+                        a = this.GetReg(this.reg, 1);
                         b = this.ReadE(1);
                         res = this.Alu(aluOp, a, b, 1);
                         if (aluOp != 7)
                         {
-                            this.SetReg(this._reg, 1, res);
+                            this.SetReg(this.reg, 1, res);
                         }
                         return;
                     case 3:
                         this.DecodeModRM();
-                        a = this.GetReg(this._reg, this.OS);
+                        a = this.GetReg(this.reg, this.OS);
                         b = this.ReadE(this.OS);
                         res = this.Alu(aluOp, a, b, this.OS);
                         if (aluOp != 7)
                         {
-                            this.SetReg(this._reg, this.OS, res);
+                            this.SetReg(this.reg, this.OS, res);
                         }
                         return;
                     case 4:
@@ -132,7 +132,7 @@ public sealed partial class X86Cpu
                     int s = this.OS;
                     int src = SignExtend(this.ReadE(s), s);
                     int imm = op == 0x6B ? (sbyte)this.Fetch8() : SignExtend(this.FetchImm(s), s);
-                    this.SetReg(this._reg, s, this.IMul2(src, imm, s));
+                    this.SetReg(this.reg, s, this.IMul2(src, imm, s));
                     return;
                 }
             case 0x70:
@@ -169,38 +169,38 @@ public sealed partial class X86Cpu
                     int s = op == 0x80 || op == 0x82 ? 1 : this.OS;
                     uint a = this.ReadE(s);
                     uint b = op == 0x83 ? (uint)(sbyte)this.Fetch8() : this.FetchImm(s);
-                    uint r = this.Alu(this._reg, a, b, s);
-                    if (this._reg != 7)
+                    uint r = this.Alu(this.reg, a, b, s);
+                    if (this.reg != 7)
                     {
                         this.WriteE(s, r);
                     }
 
                     return;
                 }
-            case 0x84: this.DecodeModRM(); this.Logic(this.ReadE(1) & this.GetReg(this._reg, 1), 1); return;
-            case 0x85: this.DecodeModRM(); this.Logic(this.ReadE(this.OS) & this.GetReg(this._reg, this.OS), this.OS); return;
+            case 0x84: this.DecodeModRM(); this.Logic(this.ReadE(1) & this.GetReg(this.reg, 1), 1); return;
+            case 0x85: this.DecodeModRM(); this.Logic(this.ReadE(this.OS) & this.GetReg(this.reg, this.OS), this.OS); return;
             case 0x86:
                 {
                     this.DecodeModRM();
                     uint a = this.ReadE(1);
-                    this.WriteE(1, this.GetReg(this._reg, 1));
-                    this.SetReg(this._reg, 1, a);
+                    this.WriteE(1, this.GetReg(this.reg, 1));
+                    this.SetReg(this.reg, 1, a);
                     return;
                 }
             case 0x87:
                 {
                     this.DecodeModRM();
                     uint a = this.ReadE(this.OS);
-                    this.WriteE(this.OS, this.GetReg(this._reg, this.OS));
-                    this.SetReg(this._reg, this.OS, a);
+                    this.WriteE(this.OS, this.GetReg(this.reg, this.OS));
+                    this.SetReg(this.reg, this.OS, a);
                     return;
                 }
-            case 0x88: this.DecodeModRM(); this.WriteE(1, this.GetReg(this._reg, 1)); return;
-            case 0x89: this.DecodeModRM(); this.WriteE(this.OS, this.GetReg(this._reg, this.OS)); return;
-            case 0x8A: this.DecodeModRM(); this.SetReg(this._reg, 1, this.ReadE(1)); return;
-            case 0x8B: this.DecodeModRM(); this.SetReg(this._reg, this.OS, this.ReadE(this.OS)); return;
-            case 0x8C: this.DecodeModRM(); this.WriteE(this._eIsReg ? this.OS : 2, this._reg switch { 1 => 0x23u, 4 => 0x53u, _ => 0x2Bu }); return;
-            case 0x8D: this.DecodeModRM(); this.RequireMem(); this.SetReg(this._reg, this.OS, this._ea - this._seg); return;
+            case 0x88: this.DecodeModRM(); this.WriteE(1, this.GetReg(this.reg, 1)); return;
+            case 0x89: this.DecodeModRM(); this.WriteE(this.OS, this.GetReg(this.reg, this.OS)); return;
+            case 0x8A: this.DecodeModRM(); this.SetReg(this.reg, 1, this.ReadE(1)); return;
+            case 0x8B: this.DecodeModRM(); this.SetReg(this.reg, this.OS, this.ReadE(this.OS)); return;
+            case 0x8C: this.DecodeModRM(); this.WriteE(this.eIsReg ? this.OS : 2, this.reg switch { 1 => 0x23u, 4 => 0x53u, _ => 0x2Bu }); return;
+            case 0x8D: this.DecodeModRM(); this.RequireMem(); this.SetReg(this.reg, this.OS, this.ea - this.seg); return;
             case 0x8E: this.DecodeModRM(); this.ReadE(2); return; // load segment register: ignored (flat model)
             case 0x8F:
                 {
@@ -225,7 +225,7 @@ public sealed partial class X86Cpu
                     return;
                 }
             case 0x98:
-                if (this._opSize)
+                if (this.opSize)
                 {
                     this.SetReg(EAX, 2, (uint)(sbyte)this.R[EAX]);
                 }
@@ -235,7 +235,7 @@ public sealed partial class X86Cpu
                 }
                 return;
             case 0x99:
-                if (this._opSize)
+                if (this.opSize)
                 {
                     this.SetReg(EDX, 2, (this.R[EAX] & 0x8000) != 0 ? 0xFFFFu : 0);
                 }
@@ -250,7 +250,7 @@ public sealed partial class X86Cpu
             case 0x9D:
                 {
                     uint v = this.PopOS();
-                    this.Eflags = this._opSize ? (this.Eflags & 0xFFFF0000) | v : v;
+                    this.Eflags = this.opSize ? (this.Eflags & 0xFFFF0000) | v : v;
                     return;
                 }
             case 0x9E:
@@ -260,10 +260,10 @@ public sealed partial class X86Cpu
                     return;
                 }
             case 0x9F: this.SetReg(4, 1, this.Eflags & 0xD7); return; // AH = flags
-            case 0xA0: this.SetReg(EAX, 1, this.Mem.Read8(this.Fetch32() + this._seg)); return;
-            case 0xA1: this.SetReg(EAX, this.OS, this.ReadMem(this.Fetch32() + this._seg, this.OS)); return;
-            case 0xA2: this.Mem.Write8(this.Fetch32() + this._seg, (byte)this.R[EAX]); return;
-            case 0xA3: this.WriteMem(this.Fetch32() + this._seg, this.OS, this.R[EAX]); return;
+            case 0xA0: this.SetReg(EAX, 1, this.Mem.Read8(this.Fetch32() + this.seg)); return;
+            case 0xA1: this.SetReg(EAX, this.OS, this.ReadMem(this.Fetch32() + this.seg, this.OS)); return;
+            case 0xA2: this.Mem.Write8(this.Fetch32() + this.seg, (byte)this.R[EAX]); return;
+            case 0xA3: this.WriteMem(this.Fetch32() + this.seg, this.OS, this.R[EAX]); return;
             case 0xA4: this.StringOp(0, 1); return;
             case 0xA5: this.StringOp(0, this.OS); return;
             case 0xA6: this.StringOp(1, 1); return;
@@ -289,7 +289,7 @@ public sealed partial class X86Cpu
                     int s = (op & 1) == 0 ? 1 : this.OS;
                     uint v = this.ReadE(s);
                     int count = op <= 0xC1 ? this.Fetch8() : op <= 0xD1 ? 1 : (int)(this.R[ECX] & 0xFF);
-                    this.WriteE(s, this.Shift(this._reg, v, count, s));
+                    this.WriteE(s, this.Shift(this.reg, v, count, s));
                     return;
                 }
             case 0xC2:
@@ -347,7 +347,7 @@ public sealed partial class X86Cpu
                     throw new GuestException(GuestException.IntOverflow, "INTO");
                 }
                 return;
-            case 0xD7: this.SetReg(EAX, 1, this.Mem.Read8(this.R[EBX] + (this.R[EAX] & 0xFF) + this._seg)); return;
+            case 0xD7: this.SetReg(EAX, 1, this.Mem.Read8(this.R[EBX] + (this.R[EAX] & 0xFF) + this.seg)); return;
             case 0xD8: case 0xD9: case 0xDA: case 0xDB: case 0xDC: case 0xDD: case 0xDE: case 0xDF: this.ExecuteFpu(op); return;
             case 0xE0:
             case 0xE1:
@@ -413,11 +413,11 @@ public sealed partial class X86Cpu
             case 0xFD: this.DF = true; return;
             case 0xFE:
                 this.DecodeModRM();
-                if (this._reg == 0)
+                if (this.reg == 0)
                 {
                     this.WriteE(1, this.Inc(this.ReadE(1), 1));
                 }
-                else if (this._reg == 1)
+                else if (this.reg == 1)
                 {
                     this.WriteE(1, this.Dec(this.ReadE(1), 1));
                 }
@@ -430,7 +430,7 @@ public sealed partial class X86Cpu
             case 0xFF:
                 {
                     this.DecodeModRM();
-                    switch (this._reg)
+                    switch (this.reg)
                     {
                         case 0: this.WriteE(this.OS, this.Inc(this.ReadE(this.OS), this.OS)); return;
                         case 1: this.WriteE(this.OS, this.Dec(this.ReadE(this.OS), this.OS)); return;
@@ -465,7 +465,7 @@ public sealed partial class X86Cpu
     {
         this.DecodeModRM();
         uint v = this.ReadE(s);
-        switch (this._reg)
+        switch (this.reg)
         {
             case 0: case 1: this.Logic(v & this.FetchImm(s), s); return;
             case 2: this.WriteE(s, ~v & Mask(s)); return;
@@ -637,7 +637,7 @@ public sealed partial class X86Cpu
     void StringOp(int kind, int s)
     {
         int step = this.DF ? -s : s;
-        bool rep = this._rep != 0;
+        bool rep = this.rep != 0;
         if (rep && this.R[ECX] == 0)
         {
             return;
@@ -664,7 +664,7 @@ public sealed partial class X86Cpu
             }
             else
             {
-                uint src = this.R[ESI] + this._seg, dst = this.R[EDI];
+                uint src = this.R[ESI] + this.seg, dst = this.R[EDI];
                 if (dst > src && dst < src + bytes) // overlapping: element by element like the CPU
                 {
                     for (uint i = 0; i < count; i++)
@@ -688,10 +688,10 @@ public sealed partial class X86Cpu
         {
             switch (kind)
             {
-                case 0: this.WriteMem(this.R[EDI], s, this.ReadMem(this.R[ESI] + this._seg, s)); this.R[ESI] += (uint)step; this.R[EDI] += (uint)step; break;
-                case 1: this.Sub(this.ReadMem(this.R[ESI] + this._seg, s), this.ReadMem(this.R[EDI], s), 0, s); this.R[ESI] += (uint)step; this.R[EDI] += (uint)step; break;
+                case 0: this.WriteMem(this.R[EDI], s, this.ReadMem(this.R[ESI] + this.seg, s)); this.R[ESI] += (uint)step; this.R[EDI] += (uint)step; break;
+                case 1: this.Sub(this.ReadMem(this.R[ESI] + this.seg, s), this.ReadMem(this.R[EDI], s), 0, s); this.R[ESI] += (uint)step; this.R[EDI] += (uint)step; break;
                 case 2: this.WriteMem(this.R[EDI], s, this.R[EAX]); this.R[EDI] += (uint)step; break;
-                case 3: this.SetReg(EAX, s, this.ReadMem(this.R[ESI] + this._seg, s)); this.R[ESI] += (uint)step; break;
+                case 3: this.SetReg(EAX, s, this.ReadMem(this.R[ESI] + this.seg, s)); this.R[ESI] += (uint)step; break;
                 default: this.Sub(this.GetReg(EAX, s), this.ReadMem(this.R[EDI], s), 0, s); this.R[EDI] += (uint)step; break;
             }
             if (!rep)
@@ -707,12 +707,12 @@ public sealed partial class X86Cpu
 
             if (kind == 1 || kind == 4)
             {
-                if (this._rep == 0xF3 && !this.ZF)
+                if (this.rep == 0xF3 && !this.ZF)
                 {
                     return;
                 }
 
-                if (this._rep == 0xF2 && this.ZF)
+                if (this.rep == 0xF2 && this.ZF)
                 {
                     return;
                 }

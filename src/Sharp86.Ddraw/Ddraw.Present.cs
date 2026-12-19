@@ -5,20 +5,20 @@ namespace Sharp86.Dlls;
 /// <summary>ddraw.dll: vertical blank, flipping, presenting the primary surface and GDI access.</summary>
 public static partial class Ddraw
 {
-    static long _nextVBlank;
+    static long nextVBlank;
 
     /// <summary>Waits for the next vertical blank of a 60 Hz display (keeps frame-paced programs at their speed).</summary>
     public static void WaitVBlank()
     {
         long now = Environment.TickCount64;
-        if (_nextVBlank <= now)
+        if (nextVBlank <= now)
         {
-            _nextVBlank = now + 16;
+            nextVBlank = now + 16;
         }
         else
         {
-            E.Async.Sleep((uint)(_nextVBlank - now));
-            _nextVBlank += 17;
+            E.Async.Sleep((uint)(nextVBlank - now));
+            nextVBlank += 17;
         }
     }
 
@@ -62,15 +62,15 @@ public static partial class Ddraw
 
     // ------------------------------------------------------------------ presenting the primary surface
 
-    static bool _dirty;
-    static bool _hooked;
+    static bool dirty;
+    static bool hooked;
 
     public static void MarkDirty()
     {
-        _dirty = true;
-        if (!_hooked)
+        dirty = true;
+        if (!hooked)
         {
-            _hooked = true;
+            hooked = true;
             User32.BeforeScreenshot += Present;
         }
         User32.PumpDisplay(); // show the frame in the host window (at most 60 times per second)
@@ -81,7 +81,7 @@ public static partial class Ddraw
     {
         var dd = Current;
         var p = dd?.Primary;
-        if (dd == null || p == null || !_dirty)
+        if (dd == null || p == null || !dirty)
         {
             return;
         }
@@ -92,7 +92,7 @@ public static partial class Ddraw
             return;
         }
 
-        _dirty = false;
+        dirty = false;
         var target = w.Surface;
         var px = target.EnsurePixels();
         int ox = 0, oy = 0;

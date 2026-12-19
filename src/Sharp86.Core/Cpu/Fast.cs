@@ -7,18 +7,18 @@ namespace Sharp86.Cpu;
 public sealed partial class X86Cpu
 {
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    uint E32() => this._eIsReg ? this.Reg(this._rm) : this.Mem.Read32(this._ea);
+    uint E32() => this.eIsReg ? this.Reg(this.rm) : this.Mem.Read32(this.ea);
 
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     void SetE32(uint v)
     {
-        if (this._eIsReg)
+        if (this.eIsReg)
         {
-            this.Reg(this._rm) = v;
+            this.Reg(this.rm) = v;
         }
         else
         {
-            this.Mem.Write32(this._ea, v);
+            this.Mem.Write32(this.ea, v);
         }
     }
 
@@ -28,34 +28,34 @@ public sealed partial class X86Cpu
         uint res;
         switch (op)
         {
-            case 0: res = a + b; this._lop = LAdd; this._lc = 0; break;
-            case 1: res = a | b; this._lop = LLogic; break;
+            case 0: res = a + b; this.lop = LAdd; this.lc = 0; break;
+            case 1: res = a | b; this.lop = LLogic; break;
             case 2:
                 {
                     uint c = this.CF ? 1u : 0u;
                     res = a + b + c;
-                    this._lop = LAdd;
-                    this._lc = c;
+                    this.lop = LAdd;
+                    this.lc = c;
                     break;
                 }
             case 3:
                 {
                     uint c = this.CF ? 1u : 0u;
                     res = a - b - c;
-                    this._lop = LSub;
-                    this._lc = c;
+                    this.lop = LSub;
+                    this.lc = c;
                     break;
                 }
-            case 4: res = a & b; this._lop = LLogic; break;
-            case 6: res = a ^ b; this._lop = LLogic; break;
-            default: res = a - b; this._lop = LSub; this._lc = 0; break; // SUB, CMP
+            case 4: res = a & b; this.lop = LLogic; break;
+            case 6: res = a ^ b; this.lop = LLogic; break;
+            default: res = a - b; this.lop = LSub; this.lc = 0; break; // SUB, CMP
         }
-        this._la = a;
-        this._lb = b;
-        this._lr = res;
-        this._lmask = 0xFFFFFFFF;
-        this._lsign = 0x80000000;
-        this._lazy = AllArith;
+        this.la = a;
+        this.lb = b;
+        this.lr = res;
+        this.lmask = 0xFFFFFFFF;
+        this.lsign = 0x80000000;
+        this.lazy = AllArith;
         return res;
     }
 
@@ -63,9 +63,9 @@ public sealed partial class X86Cpu
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     bool CondFast(int cc)
     {
-        if (this._lazy == AllArith && this._lop == LSub && this._lc == 0 && this._lsign == 0x80000000)
+        if (this.lazy == AllArith && this.lop == LSub && this.lc == 0 && this.lsign == 0x80000000)
         {
-            uint a = this._la, b = this._lb;
+            uint a = this.la, b = this.lb;
             bool r = (cc >> 1) switch
             {
                 1 => a < b,                     // B
@@ -98,7 +98,7 @@ public sealed partial class X86Cpu
                 {
                     this.DecodeModRMInline();
                     int aluOp = op >> 3;
-                    uint r = this.Alu32(aluOp, this.E32(), this.Reg(this._reg));
+                    uint r = this.Alu32(aluOp, this.E32(), this.Reg(this.reg));
                     if (aluOp != 7)
                     {
                         this.SetE32(r);
@@ -117,10 +117,10 @@ public sealed partial class X86Cpu
                 {
                     this.DecodeModRMInline();
                     int aluOp = op >> 3;
-                    uint r = this.Alu32(aluOp, this.Reg(this._reg), this.E32());
+                    uint r = this.Alu32(aluOp, this.Reg(this.reg), this.E32());
                     if (aluOp != 7)
                     {
-                        this.Reg(this._reg) = r;
+                        this.Reg(this.reg) = r;
                     }
 
                     return true;
@@ -129,8 +129,8 @@ public sealed partial class X86Cpu
                 {
                     this.DecodeModRMInline();
                     uint a = this.E32();
-                    uint r = this.Alu32(this._reg, a, (uint)(sbyte)this.Fetch8());
-                    if (this._reg != 7)
+                    uint r = this.Alu32(this.reg, a, (uint)(sbyte)this.Fetch8());
+                    if (this.reg != 7)
                     {
                         this.SetE32(r);
                     }
@@ -141,15 +141,15 @@ public sealed partial class X86Cpu
                 {
                     this.DecodeModRMInline();
                     uint a = this.E32();
-                    uint r = this.Alu32(this._reg, a, this.Fetch32());
-                    if (this._reg != 7)
+                    uint r = this.Alu32(this.reg, a, this.Fetch32());
+                    if (this.reg != 7)
                     {
                         this.SetE32(r);
                     }
 
                     return true;
                 }
-            case 0x85: this.DecodeModRMInline(); this.Alu32(4, this.E32(), this.Reg(this._reg)); return true;
+            case 0x85: this.DecodeModRMInline(); this.Alu32(4, this.E32(), this.Reg(this.reg)); return true;
             case 0x05:
             case 0x0D:
             case 0x25:
@@ -168,15 +168,15 @@ public sealed partial class X86Cpu
                 }
             case 0x3C: this.Alu(7, this.Reg(EAX) & 0xFF, this.Fetch8(), 1); return true;
             case 0xA8: this.Logic(this.Reg(EAX) & 0xFF & this.Fetch8(), 1); return true;
-            case 0x38: this.DecodeModRMInline(); this.Alu(7, this.ReadE(1), this.GetReg(this._reg, 1), 1); return true;
-            case 0x3A: this.DecodeModRMInline(); this.Alu(7, this.GetReg(this._reg, 1), this.ReadE(1), 1); return true;
-            case 0x84: this.DecodeModRMInline(); this.Logic(this.ReadE(1) & this.GetReg(this._reg, 1), 1); return true;
+            case 0x38: this.DecodeModRMInline(); this.Alu(7, this.ReadE(1), this.GetReg(this.reg, 1), 1); return true;
+            case 0x3A: this.DecodeModRMInline(); this.Alu(7, this.GetReg(this.reg, 1), this.ReadE(1), 1); return true;
+            case 0x84: this.DecodeModRMInline(); this.Logic(this.ReadE(1) & this.GetReg(this.reg, 1), 1); return true;
             case 0x80:
                 {
                     this.DecodeModRMInline();
                     uint a = this.ReadE(1);
-                    uint r = this.Alu(this._reg, a, this.Fetch8(), 1);
-                    if (this._reg != 7)
+                    uint r = this.Alu(this.reg, a, this.Fetch8(), 1);
+                    if (this.reg != 7)
                     {
                         this.WriteE(1, r);
                     }
@@ -190,7 +190,7 @@ public sealed partial class X86Cpu
                     this.DecodeModRMInline();
                     uint v = this.E32();
                     int count = op == 0xC1 ? this.Fetch8() : op == 0xD1 ? 1 : (int)(this.Reg(ECX) & 0xFF);
-                    this.SetE32(this.Shift(this._reg, v, count, 4));
+                    this.SetE32(this.Shift(this.reg, v, count, 4));
                     return true;
                 }
             case 0xC6: this.DecodeModRMInline(); this.WriteE(1, this.Fetch8()); return true;
@@ -198,7 +198,7 @@ public sealed partial class X86Cpu
             case 0xFF:
                 {
                     this.DecodeModRMInline();
-                    switch (this._reg)
+                    switch (this.reg)
                     {
                         case 0: this.SetE32(this.Inc(this.E32(), 4)); return true;
                         case 1: this.SetE32(this.Dec(this.E32(), 4)); return true;
@@ -214,17 +214,17 @@ public sealed partial class X86Cpu
                         default: throw this.Illegal("Far call/jmp");
                     }
                 }
-            case 0x88: this.DecodeModRMInline(); this.WriteE(1, this.GetReg(this._reg, 1)); return true;
-            case 0x89: this.DecodeModRMInline(); this.SetE32(this.Reg(this._reg)); return true;
-            case 0x8A: this.DecodeModRMInline(); this.SetReg(this._reg, 1, this.ReadE(1)); return true;
-            case 0x8B: this.DecodeModRMInline(); this.Reg(this._reg) = this.E32(); return true;
+            case 0x88: this.DecodeModRMInline(); this.WriteE(1, this.GetReg(this.reg, 1)); return true;
+            case 0x89: this.DecodeModRMInline(); this.SetE32(this.Reg(this.reg)); return true;
+            case 0x8A: this.DecodeModRMInline(); this.SetReg(this.reg, 1, this.ReadE(1)); return true;
+            case 0x8B: this.DecodeModRMInline(); this.Reg(this.reg) = this.E32(); return true;
             case 0x8D:
                 this.DecodeModRMInline();
-                if (this._eIsReg)
+                if (this.eIsReg)
                 {
                     throw this.Illegal();
                 }
-                this.Reg(this._reg) = this._ea - this._seg;
+                this.Reg(this.reg) = this.ea - this.seg;
                 return true;
             case 0x40:
             case 0x41:
@@ -350,10 +350,10 @@ public sealed partial class X86Cpu
 
                                 return true;
                             }
-                        case 0xB6: this.DecodeModRMInline(); this.Reg(this._reg) = this.ReadE(1); return true;
-                        case 0xB7: this.DecodeModRMInline(); this.Reg(this._reg) = this.ReadE(2); return true;
-                        case 0xBE: this.DecodeModRMInline(); this.Reg(this._reg) = (uint)(sbyte)this.ReadE(1); return true;
-                        case 0xBF: this.DecodeModRMInline(); this.Reg(this._reg) = (uint)(short)this.ReadE(2); return true;
+                        case 0xB6: this.DecodeModRMInline(); this.Reg(this.reg) = this.ReadE(1); return true;
+                        case 0xB7: this.DecodeModRMInline(); this.Reg(this.reg) = this.ReadE(2); return true;
+                        case 0xBE: this.DecodeModRMInline(); this.Reg(this.reg) = (uint)(sbyte)this.ReadE(1); return true;
+                        case 0xBF: this.DecodeModRMInline(); this.Reg(this.reg) = (uint)(short)this.ReadE(2); return true;
                         default: this.Eip--; return false;
                     }
                 }

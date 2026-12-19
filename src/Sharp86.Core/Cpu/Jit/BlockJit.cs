@@ -23,18 +23,18 @@ public sealed class BlockJit
         public bool Interpret;
     } // Interpret: known not to compile
 
-    readonly X86Cpu _cpu;
-    readonly Memory _mem;
-    readonly BlockCompiler _compiler;
-    readonly Entry[] _cache = new Entry[1 << CacheBits];
-    readonly uint[] _hitEip = new uint[1 << CacheBits];
-    readonly int[] _hits = new int[1 << CacheBits];
-    readonly Dictionary<uint, BlockFn> _blocks = [];
-    readonly HashSet<uint> _failed = [];
-    readonly Dictionary<uint, List<uint>> _pageBlocks = [];
-    readonly Dictionary<uint, int> _pageRewrites = [];
-    readonly HashSet<uint> _interpretOnly = [];
-    readonly Stopwatch _compileTime = new();
+    readonly X86Cpu cpu;
+    readonly Memory mem;
+    readonly BlockCompiler compiler;
+    readonly Entry[] cache = new Entry[1 << CacheBits];
+    readonly uint[] hitEip = new uint[1 << CacheBits];
+    readonly int[] hits = new int[1 << CacheBits];
+    readonly Dictionary<uint, BlockFn> blocks = [];
+    readonly HashSet<uint> failed = [];
+    readonly Dictionary<uint, List<uint>> pageBlocks = [];
+    readonly Dictionary<uint, int> pageRewrites = [];
+    readonly HashSet<uint> interpretOnly = [];
+    readonly Stopwatch compileTime = new();
 
     public int BlocksCompiled { get; private set; }
     /// <summary>x86 instructions executed inside compiled blocks (the rest ran in the interpreter).</summary>
@@ -42,19 +42,19 @@ public sealed class BlockJit
     /// <summary>Times the dispatcher started a compiled block.</summary>
     public ulong BlockRuns { get; private set; }
     public int BlocksDropped { get; private set; }
-    public TimeSpan CompileTime => this._compileTime.Elapsed;
+    public TimeSpan CompileTime => this.compileTime.Elapsed;
 
     public BlockJit(X86Cpu cpu)
     {
-        this._cpu = cpu;
-        this._mem = cpu.Mem;
-        this._compiler = new BlockCompiler(this._mem);
-        this._mem.CodeWritten += page =>
+        this.cpu = cpu;
+        this.mem = cpu.Mem;
+        this.compiler = new BlockCompiler(this.mem);
+        this.mem.CodeWritten += page =>
         {
             this.DropPage(page, rewrite: true);
-            this._cpu.SmcHit = true;
+            this.cpu.SmcHit = true;
         };
-        this._mem.Unmapped += this.DropRange;
+        this.mem.Unmapped += this.DropRange;
     }
 
     static int Slot(uint eip) => (int)((eip ^ (eip >> CacheBits)) & ((1 << CacheBits) - 1));
@@ -62,7 +62,7 @@ public sealed class BlockJit
     /// <summary>Runs at most about <paramref name="count"/> instructions while EIP stays below <paramref name="limit"/>.</summary>
     public void Run(uint limit, int count)
     {
-        var cpu = this._cpu;
+        var cpu = this.cpu;
         int n = 0;
         try
         {
@@ -100,13 +100,13 @@ public sealed class BlockJit
 
     BlockFn? Lookup(uint eip)
     {
-        ref var e = ref this._cache[Slot(eip)];
+        ref var e = ref this.cache[Slot(eip)];
         if (e.Eip == eip && (e.Fn != null || e.Interpret))
         {
             return e.Fn;
         }
 
-        if (this._blocks.TryGetValue(eip, out var fn))
+        if (this.blocks.TryGetValue(eip, out var fn))
         {
             e.Eip = eip;
             e.Fn = fn;
@@ -114,20 +114,20 @@ public sealed class BlockJit
             return fn;
         }
         int h = Slot(eip);
-        if (this._hitEip[h] != eip)
+        if (this.hitEip[h] != eip)
         {
-            this._hitEip[h] = eip;
-            this._hits[h] = 0;
+            this.hitEip[h] = eip;
+            this.hits[h] = 0;
         }
-        if (++this._hits[h] < Threshold)
+        if (++this.hits[h] < Threshold)
         {
             return null;
         }
 
-        fn = this._failed.Contains(eip) || this._interpretOnly.Contains(eip >> 12) ? null : this.Compile(eip);
+        fn = this.failed.Contains(eip) || this.interpretOnly.Contains(eip >> 12) ? null : this.Compile(eip);
         if (fn == null)
         {
-            this._failed.Add(eip);
+            this.failed.Add(eip);
         }
 
         e.Eip = eip;
@@ -138,28 +138,28 @@ public sealed class BlockJit
 
     BlockFn? Compile(uint eip)
     {
-        this._compileTime.Start();
+        this.compileTime.Start();
         try
         {
-            var fn = this._compiler.Compile(eip, a => this._mem.IsMapped(a) && !this._interpretOnly.Contains(a >> 12));
+            var fn = this.compiler.Compile(eip, a => this.mem.IsMapped(a) && !this.interpretOnly.Contains(a >> 12));
             if (fn == null)
             {
                 return null;
             }
 
-            var insns = this._compiler.Insns;
+            var insns = this.compiler.Insns;
             uint first = eip >> 12, last = (insns[^1].Next - 1) >> 12;
             for (uint p = first; p <= last; p++)
             {
-                if (!this._pageBlocks.TryGetValue(p, out var list))
+                if (!this.pageBlocks.TryGetValue(p, out var list))
                 {
-                    this._pageBlocks[p] = list = [];
+                    this.pageBlocks[p] = list = [];
                 }
 
                 list.Add(eip);
-                this._mem.MarkCode(p);
+                this.mem.MarkCode(p);
             }
-            this._blocks[eip] = fn;
+            this.blocks[eip] = fn;
             this.BlocksCompiled++;
             return fn;
         }
@@ -174,26 +174,26 @@ public sealed class BlockJit
         }
         finally
         {
-            this._compileTime.Stop();
+            this.compileTime.Stop();
         }
     }
 
     void DropRange(uint first, uint last)
     {
         // The pages are gone: new code may be loaded there later
-        foreach (uint p in this._pageBlocks.Keys.Where(p => p >= first && p <= last).ToList())
+        foreach (uint p in this.pageBlocks.Keys.Where(p => p >= first && p <= last).ToList())
         {
             this.DropPage(p, rewrite: false);
         }
 
-        this._pageRewrites.Keys.Where(p => p >= first && p <= last).ToList().ForEach(p => this._pageRewrites.Remove(p));
-        this._interpretOnly.RemoveWhere(p => p >= first && p <= last);
-        this._failed.RemoveWhere(a => a >> 12 >= first && a >> 12 <= last);
-        for (int i = 0; i < this._cache.Length; i++)
+        this.pageRewrites.Keys.Where(p => p >= first && p <= last).ToList().ForEach(p => this.pageRewrites.Remove(p));
+        this.interpretOnly.RemoveWhere(p => p >= first && p <= last);
+        this.failed.RemoveWhere(a => a >> 12 >= first && a >> 12 <= last);
+        for (int i = 0; i < this.cache.Length; i++)
         {
-            if (this._cache[i].Interpret && this._cache[i].Eip >> 12 >= first && this._cache[i].Eip >> 12 <= last)
+            if (this.cache[i].Interpret && this.cache[i].Eip >> 12 >= first && this.cache[i].Eip >> 12 <= last)
             {
-                this._cache[i] = default;
+                this.cache[i] = default;
             }
         }
     }
@@ -201,17 +201,17 @@ public sealed class BlockJit
     /// <summary>Forgets all blocks that use code on a page.</summary>
     void DropPage(uint page, bool rewrite)
     {
-        if (this._pageBlocks.Remove(page, out var list))
+        if (this.pageBlocks.Remove(page, out var list))
         {
             foreach (uint eip in list)
             {
-                if (!this._blocks.Remove(eip))
+                if (!this.blocks.Remove(eip))
                 {
                     continue;
                 }
 
                 this.BlocksDropped++;
-                ref var e = ref this._cache[Slot(eip)];
+                ref var e = ref this.cache[Slot(eip)];
                 if (e.Eip == eip)
                 {
                     e.Fn = null;
@@ -219,16 +219,16 @@ public sealed class BlockJit
                 }
             }
         }
-        this._mem.UnmarkCode(page);
+        this.mem.UnmarkCode(page);
         if (rewrite)
         {
-            this._pageRewrites.TryGetValue(page, out int k);
+            this.pageRewrites.TryGetValue(page, out int k);
             if (++k > MaxPageRewrites)
             {
-                this._interpretOnly.Add(page);
+                this.interpretOnly.Add(page);
             }
 
-            this._pageRewrites[page] = k;
+            this.pageRewrites[page] = k;
         }
     }
 }

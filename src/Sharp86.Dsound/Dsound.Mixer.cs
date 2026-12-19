@@ -22,59 +22,59 @@ public static partial class Dsound
         const double TargetLatency = 0.06;   // seconds queued at the host
         const int ChunkFrames = 441;          // 10 ms per mixing step
 
-        IAudioStream? _out;
-        readonly List<SoundBuffer> _buffers = [];
+        IAudioStream? @out;
+        readonly List<SoundBuffer> buffers = [];
         public int MasterVolume;              // volume of the primary buffer
         public int MasterPan;
 
         public bool Open()
         {
-            if (this._out != null)
+            if (this.@out != null)
             {
                 return true;
             }
 
-            this._out = E.Host.Audio.OpenStream(MixFormat);
-            return this._out != null;
+            this.@out = E.Host.Audio.OpenStream(MixFormat);
+            return this.@out != null;
         }
 
         public void Add(SoundBuffer b)
         {
-            if (!this._buffers.Contains(b))
+            if (!this.buffers.Contains(b))
             {
-                this._buffers.Add(b);
+                this.buffers.Add(b);
             }
 
             E.Async.Register(this);
         }
-        public void Remove(SoundBuffer b) => this._buffers.Remove(b);
+        public void Remove(SoundBuffer b) => this.buffers.Remove(b);
         public void StopAll()
         {
-            foreach (var b in this._buffers)
+            foreach (var b in this.buffers)
             {
                 b.Playing = false;
             }
 
-            this._buffers.Clear();
+            this.buffers.Clear();
         }
 
-        public double QueuedSeconds => this._out == null ? 0 : (this._out.SubmittedBytes - this._out.PlayedBytes) / (double)MixFormat.BytesPerSecond;
+        public double QueuedSeconds => this.@out == null ? 0 : (this.@out.SubmittedBytes - this.@out.PlayedBytes) / (double)MixFormat.BytesPerSecond;
 
         // Events that must happen when audio becomes audible (notifications, end of a one-shot buffer)
-        readonly List<(long due, Action action)> _scheduled = [];
+        readonly List<(long due, Action action)> scheduled = [];
         static long NowMs => Environment.TickCount64;
 
         public void Schedule(double delaySeconds, Action action) =>
-            this._scheduled.Add((NowMs + (long)Math.Round(delaySeconds * 1000), action));
+            this.scheduled.Add((NowMs + (long)Math.Round(delaySeconds * 1000), action));
 
-        bool Mixing => this._buffers.Any(b => b.Playing && !b.Draining);
+        bool Mixing => this.buffers.Any(b => b.Playing && !b.Draining);
 
         public bool HasDueWork =>
-            this._out != null && ((this.Mixing && this.QueuedSeconds < TargetLatency) || this._scheduled.Any(s => s.due <= NowMs));
+            this.@out != null && ((this.Mixing && this.QueuedSeconds < TargetLatency) || this.scheduled.Any(s => s.due <= NowMs));
 
         public void Poll()
         {
-            if (this._out == null)
+            if (this.@out == null)
             {
                 return;
             }
@@ -86,8 +86,8 @@ public static partial class Dsound
             }
 
             long now = NowMs;
-            var due = this._scheduled.Where(s => s.due <= now).OrderBy(s => s.due).ToList();
-            this._scheduled.RemoveAll(s => s.due <= now);
+            var due = this.scheduled.Where(s => s.due <= now).OrderBy(s => s.due).ToList();
+            this.scheduled.RemoveAll(s => s.due <= now);
             foreach (var (_, action) in due) action();
         }
 
@@ -97,7 +97,7 @@ public static partial class Dsound
             var right = new float[ChunkFrames];
             float masterGain = DbToGain(this.MasterVolume);
             double queued = this.QueuedSeconds;
-            foreach (var b in this._buffers.ToArray())
+            foreach (var b in this.buffers.ToArray())
             {
                 if (!b.Playing || b.Draining || b.IsPrimary || b.Frames == 0)
                 {
@@ -161,7 +161,7 @@ public static partial class Dsound
                 BitConverter.TryWriteBytes(pcm.AsSpan(i * 4), (short)Math.Clamp(left[i] * 32767f, -32768f, 32767f));
                 BitConverter.TryWriteBytes(pcm.AsSpan(i * 4 + 2), (short)Math.Clamp(right[i] * 32767f, -32768f, 32767f));
             }
-            this._out!.Submit(pcm);
+            this.@out!.Submit(pcm);
         }
     }
 }
