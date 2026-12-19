@@ -4,51 +4,6 @@ using Sharp86.Core;
 
 namespace Sharp86.Loader;
 
-/// <summary>One imported function of a PE file.</summary>
-public sealed class PeImport
-{
-    /// <summary>Name of the DLL as written in the import table.</summary>
-    public required string Dll;
-
-    /// <summary>Name of the function; null = import by <see cref="Ordinal"/>.</summary>
-    public string? Name;
-
-    /// <summary>Ordinal of the function, if it is imported by number.</summary>
-    public ushort Ordinal;
-
-    /// <summary>Absolute address of the IAT entry that receives the function's address.</summary>
-    public uint IatAddress;
-
-    /// <summary>True for delay-load imports: resolved at the first call by the program's own helper (LoadLibrary + GetProcAddress).</summary>
-    public bool Delay;
-
-    /// <summary>Formats the import as "dll!name" or "dll!#ordinal".</summary>
-    /// <returns>The text.</returns>
-    public override string ToString() => this.Name != null ? $"{this.Dll}!{this.Name}" : $"{this.Dll}!#{this.Ordinal}";
-}
-
-/// <summary>One entry of the section table of a PE file.</summary>
-public sealed class PeSection
-{
-    /// <summary>Name of the section, e.g. ".text".</summary>
-    public required string Name;
-
-    /// <summary>Address of the section relative to the image base.</summary>
-    public uint VirtualAddress;
-
-    /// <summary>Size of the section in memory.</summary>
-    public uint VirtualSize;
-
-    /// <summary>Position of the section's data in the file.</summary>
-    public uint RawOffset;
-
-    /// <summary>Size of the section's data in the file.</summary>
-    public uint RawSize;
-
-    /// <summary>Section flags (IMAGE_SCN_*).</summary>
-    public uint Characteristics;
-}
-
 /// <summary>Reads a PE32 file (Windows x86) and maps it into the emulated address space.</summary>
 public sealed class PeImage
 {
