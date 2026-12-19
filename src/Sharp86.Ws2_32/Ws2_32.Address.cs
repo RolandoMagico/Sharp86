@@ -1,5 +1,5 @@
-using System.Net.Sockets;
 using System.Net;
+using System.Net.Sockets;
 using Sharp86.Runtime;
 using static Sharp86.Api.W;
 
