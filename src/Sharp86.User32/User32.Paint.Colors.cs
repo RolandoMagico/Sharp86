@@ -101,9 +101,20 @@ public static partial class User32
         var r = Gdi32.ReadRect(rect);
         var a = dc.LpToDp(r.Left, r.Top);
         var b = dc.LpToDp(r.Right - 1, r.Bottom - 1);
-        void Xor(int x, int y) { if ((x + y) % 2 == 0) dc.Surface.SetPixelBgra(x, y, dc.Surface.GetPixelBgra(x, y) ^ 0x00FFFFFFu); }
-        for (int x = a.X; x <= b.X; x++) { Xor(x, a.Y); if (b.Y != a.Y) Xor(x, b.Y); }
-        for (int y = a.Y + 1; y < b.Y; y++) { Xor(a.X, y); if (b.X != a.X) Xor(b.X, y); }
+        void Xor(int x, int y)
+        {
+            if ((x + y) % 2 == 0) dc.Surface.SetPixelBgra(x, y, dc.Surface.GetPixelBgra(x, y) ^ 0x00FFFFFFu);
+        }
+        for (int x = a.X; x <= b.X; x++)
+        {
+            Xor(x, a.Y);
+            if (b.Y != a.Y) Xor(x, b.Y);
+        }
+        for (int y = a.Y + 1; y < b.Y; y++)
+        {
+            Xor(a.X, y);
+            if (b.X != a.X) Xor(b.X, y);
+        }
         return true;
     }
 

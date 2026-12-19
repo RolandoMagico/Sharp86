@@ -30,7 +30,11 @@ public static partial class User32
         {
             ushort flags = M.Read16(p); p += 2;
             uint id = 0;
-            if ((flags & MF_POPUP) == 0) { id = M.Read16(p); p += 2; }
+            if ((flags & MF_POPUP) == 0)
+            {
+                id = M.Read16(p);
+                p += 2;
+            }
             string text = M.ReadUtf16(p);
             p += (uint)(text.Length + 1) * 2;
             var item = new MenuItem { Flags = (uint)flags & ~MF_END, Id = id, Text = text };

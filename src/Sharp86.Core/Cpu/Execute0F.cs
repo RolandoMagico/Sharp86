@@ -75,7 +75,11 @@ public sealed partial class X86Cpu
                 uint acc = GetReg(EAX, s);
                 Sub(acc, dst, 0, s);
                 if (ZF) WriteE(s, GetReg(_reg, s));
-                else { if (!_eIsReg) WriteE(s, dst); SetReg(EAX, s, dst); }
+                else
+                {
+                    if (!_eIsReg) WriteE(s, dst);
+                    SetReg(EAX, s, dst);
+                }
                 return;
             }
             case 0xB6: DecodeModRM(); SetReg(_reg, OS, ReadE(1)); return;
@@ -96,7 +100,11 @@ public sealed partial class X86Cpu
                     SetReg(_reg, s, r);
                     return;
                 }
-                if (v == 0) { ZF = true; return; }
+                if (v == 0)
+                {
+                    ZF = true;
+                    return;
+                }
                 ZF = false;
                 SetReg(_reg, s, op == 0xBC ? (uint)BitOperations.TrailingZeroCount(v) : (uint)(31 - BitOperations.LeadingZeroCount(v)));
                 return;
@@ -119,8 +127,17 @@ public sealed partial class X86Cpu
                 RequireMem();
                 ulong cur = Mem.Read64(_ea);
                 ulong cmp = ((ulong)R[EDX] << 32) | R[EAX];
-                if (cur == cmp) { Mem.Write64(_ea, ((ulong)R[ECX] << 32) | R[EBX]); ZF = true; }
-                else { R[EAX] = (uint)cur; R[EDX] = (uint)(cur >> 32); ZF = false; }
+                if (cur == cmp)
+                {
+                    Mem.Write64(_ea, ((ulong)R[ECX] << 32) | R[EBX]);
+                    ZF = true;
+                }
+                else
+                {
+                    R[EAX] = (uint)cur;
+                    R[EDX] = (uint)(cur >> 32);
+                    ZF = false;
+                }
                 return;
             }
             case 0xC8: case 0xC9: case 0xCA: case 0xCB: case 0xCC: case 0xCD: case 0xCE: case 0xCF: R[op - 0xC8] = BinaryReverse(R[op - 0xC8]); return;
@@ -139,7 +156,11 @@ public sealed partial class X86Cpu
         int s = OS;
         int bits = s * 8;
         uint v; uint addr = 0; int bit;
-        if (_eIsReg) { v = GetReg(_rm, s); bit = (int)(bitOffset & (uint)(bits - 1)); }
+        if (_eIsReg)
+        {
+            v = GetReg(_rm, s);
+            bit = (int)(bitOffset & (uint)(bits - 1));
+        }
         else
         {
             if (fromRegister)
@@ -148,7 +169,11 @@ public sealed partial class X86Cpu
                 addr = (uint)(_ea + (off >> (s == 4 ? 5 : 4)) * s);
                 bit = off & (bits - 1);
             }
-            else { addr = _ea; bit = (int)(bitOffset & (uint)(bits - 1)); }
+            else
+            {
+                addr = _ea;
+                bit = (int)(bitOffset & (uint)(bits - 1));
+            }
             v = ReadMem(addr, s);
         }
         CF = ((v >> bit) & 1) != 0;
@@ -166,14 +191,31 @@ public sealed partial class X86Cpu
         uint res;
         if (s == 4)
         {
-            if (left) { res = (dst << count) | (src >> (32 - count)); CF = ((dst >> (32 - count)) & 1) != 0; }
-            else { res = (dst >> count) | (src << (32 - count)); CF = ((dst >> (count - 1)) & 1) != 0; }
+            if (left)
+            {
+                res = (dst << count) | (src >> (32 - count));
+                CF = ((dst >> (32 - count)) & 1) != 0;
+            }
+            else
+            {
+                res = (dst >> count) | (src << (32 - count));
+                CF = ((dst >> (count - 1)) & 1) != 0;
+            }
         }
         else
         {
             uint combined = left ? (dst << 16) | src : (src << 16) | dst;
-            if (left) { ulong t = (ulong)combined << count; res = (uint)(t >> 16) & 0xFFFF; CF = ((combined >> (32 - count)) & 1) != 0; }
-            else { res = (combined >> count) & 0xFFFF; CF = ((combined >> (count - 1)) & 1) != 0; }
+            if (left)
+            {
+                ulong t = (ulong)combined << count;
+                res = (uint)(t >> 16) & 0xFFFF;
+                CF = ((combined >> (32 - count)) & 1) != 0;
+            }
+            else
+            {
+                res = (combined >> count) & 0xFFFF;
+                CF = ((combined >> (count - 1)) & 1) != 0;
+            }
         }
         OF = ((res ^ dst) & Sign(s)) != 0;
         SetSZP(res, s);
@@ -207,7 +249,11 @@ public sealed partial class X86Cpu
     void Group15()
     {
         byte peek = Mem.Read8(Eip);
-        if (peek >= 0xE8) { Eip++; return; } // LFENCE / MFENCE / SFENCE
+        if (peek >= 0xE8)
+        {
+            Eip++;
+            return;
+        } // LFENCE / MFENCE / SFENCE
         DecodeModRM();
         switch (_reg)
         {

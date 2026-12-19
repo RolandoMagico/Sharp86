@@ -88,9 +88,19 @@ public sealed class BlockJit
     {
         ref var e = ref _cache[Slot(eip)];
         if (e.Eip == eip && (e.Fn != null || e.Interpret)) return e.Fn;
-        if (_blocks.TryGetValue(eip, out var fn)) { e.Eip = eip; e.Fn = fn; e.Interpret = false; return fn; }
+        if (_blocks.TryGetValue(eip, out var fn))
+        {
+            e.Eip = eip;
+            e.Fn = fn;
+            e.Interpret = false;
+            return fn;
+        }
         int h = Slot(eip);
-        if (_hitEip[h] != eip) { _hitEip[h] = eip; _hits[h] = 0; }
+        if (_hitEip[h] != eip)
+        {
+            _hitEip[h] = eip;
+            _hits[h] = 0;
+        }
         if (++_hits[h] < Threshold) return null;
         fn = _failed.Contains(eip) || _interpretOnly.Contains(eip >> 12) ? null : Compile(eip);
         if (fn == null) _failed.Add(eip);
@@ -150,7 +160,11 @@ public sealed class BlockJit
                 if (!_blocks.Remove(eip)) continue;
                 BlocksDropped++;
                 ref var e = ref _cache[Slot(eip)];
-                if (e.Eip == eip) { e.Fn = null; e.Interpret = false; }
+                if (e.Eip == eip)
+                {
+                    e.Fn = null;
+                    e.Interpret = false;
+                }
             }
         }
         _mem.UnmarkCode(page);

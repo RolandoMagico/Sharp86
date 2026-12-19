@@ -36,7 +36,11 @@ public sealed class AsyncScheduler(Emulator emu)
     {
         if (_inService || _sources.Count == 0) return;
         IAsyncSource? due = null;
-        foreach (var s in _sources) if (s.HasDueWork) { due = s; break; }
+        foreach (var s in _sources) if (s.HasDueWork)
+{
+    due = s;
+    break;
+}
         if (due == null) return;
 
         var cpu = emu.Cpu;

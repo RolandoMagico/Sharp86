@@ -18,7 +18,10 @@ public static partial class Winmm
 
     public static uint MmioOpenCore(string? name, uint info, uint flags, uint nameBuf, bool wide)
     {
-        void SetError(uint e) { if (info != 0) M.Write16(info + 12, (ushort)e); }
+        void SetError(uint e)
+        {
+            if (info != 0) M.Write16(info + 12, (ushort)e);
+        }
         string? host = name == null ? null : E.Paths.ToHost(name);
         if ((flags & MMIO_PARSE) != 0)
         {
@@ -29,8 +32,21 @@ public static partial class Winmm
         if ((flags & MMIO_EXIST) != 0) return host != null && File.Exists(host) ? 1u : 0u;
         if ((flags & MMIO_DELETE) != 0)
         {
-            if (host == null || !File.Exists(host)) { SetError(MMIOERR_FILENOTFOUND); return 0; }
-            try { File.Delete(host); return 1; } catch { SetError(MMIOERR_CANNOTOPEN); return 0; }
+            if (host == null || !File.Exists(host))
+            {
+                SetError(MMIOERR_FILENOTFOUND);
+                return 0;
+            }
+            try
+            {
+                File.Delete(host);
+                return 1;
+            }
+            catch
+            {
+                SetError(MMIOERR_CANNOTOPEN);
+                return 0;
+            }
         }
         uint mode = flags & MMIO_RWMODE;
         bool write = mode is MMIO_WRITE or MMIO_READWRITE;
@@ -43,7 +59,11 @@ public static partial class Winmm
             ms.Position = 0;
             return E.Handles.Add(new MmioFile { Stream = ms, MemoryBuffer = buf, Writable = write });
         }
-        if (host == null) { SetError(MMIOERR_CANNOTOPEN); return 0; }
+        if (host == null)
+        {
+            SetError(MMIOERR_CANNOTOPEN);
+            return 0;
+        }
         try
         {
             var fm = (flags & MMIO_CREATE) != 0 ? FileMode.Create : FileMode.Open;
@@ -51,8 +71,16 @@ public static partial class Winmm
             var fs = new FileStream(host, fm, fa, FileShare.ReadWrite);
             return E.Handles.Add(new MmioFile { Stream = fs, Writable = write || (flags & MMIO_CREATE) != 0 });
         }
-        catch (FileNotFoundException) { SetError(MMIOERR_FILENOTFOUND); return 0; }
-        catch (Exception) { SetError(MMIOERR_CANNOTOPEN); return 0; }
+        catch (FileNotFoundException)
+        {
+            SetError(MMIOERR_FILENOTFOUND);
+            return 0;
+        }
+        catch (Exception)
+        {
+            SetError(MMIOERR_CANNOTOPEN);
+            return 0;
+        }
     }
 
     public static uint ReadU32(Stream s)
@@ -224,18 +252,38 @@ public static partial class Winmm
     [Export]
     public static uint mmioRenameA(uint oldName, uint newName, uint info, uint flags)
     {
-        try { File.Move(E.Paths.ToHost(A(oldName)), E.Paths.ToHost(A(newName))); return MMSYSERR_NOERROR; }
-        catch (FileNotFoundException) { return MMIOERR_FILENOTFOUND; }
-        catch (Exception) { return MMIOERR_CANNOTWRITE; }
+        try
+        {
+            File.Move(E.Paths.ToHost(A(oldName)), E.Paths.ToHost(A(newName)));
+            return MMSYSERR_NOERROR;
+        }
+        catch (FileNotFoundException)
+        {
+            return MMIOERR_FILENOTFOUND;
+        }
+        catch (Exception)
+        {
+            return MMIOERR_CANNOTWRITE;
+        }
     }
 
     /// <summary>Renames a file.</summary>
     [Export]
     public static uint mmioRenameW(uint oldName, uint newName, uint info, uint flags)
     {
-        try { File.Move(E.Paths.ToHost(U(oldName)), E.Paths.ToHost(U(newName))); return MMSYSERR_NOERROR; }
-        catch (FileNotFoundException) { return MMIOERR_FILENOTFOUND; }
-        catch (Exception) { return MMIOERR_CANNOTWRITE; }
+        try
+        {
+            File.Move(E.Paths.ToHost(U(oldName)), E.Paths.ToHost(U(newName)));
+            return MMSYSERR_NOERROR;
+        }
+        catch (FileNotFoundException)
+        {
+            return MMIOERR_FILENOTFOUND;
+        }
+        catch (Exception)
+        {
+            return MMIOERR_CANNOTWRITE;
+        }
     }
 
     /// <summary>Moves the file position; returns the new position or -1.</summary>
@@ -244,7 +292,14 @@ public static partial class Winmm
     {
         var f = Mmio(h);
         if (f == null || origin is < 0 or > 2) return -1;
-        try { return (int)f.Stream.Seek(offset, (SeekOrigin)origin); } catch (IOException) { return -1; }
+        try
+        {
+            return (int)f.Stream.Seek(offset, (SeekOrigin)origin);
+        }
+        catch (IOException)
+        {
+            return -1;
+        }
     }
 
     /// <summary>Sends a message to the I/O procedure. Custom I/O procedures are not supported.</summary>

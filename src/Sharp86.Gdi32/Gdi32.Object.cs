@@ -126,9 +126,24 @@ public static partial class Gdi32
         if (dc == null || obj == null) return 0;
         switch (obj)
         {
-            case GdiPen pen: { uint old = dc.S.Pen.Handle; dc.S.Pen = pen; return old; }
-            case GdiBrush brush: { uint old = dc.S.Brush.Handle; dc.S.Brush = brush; return old; }
-            case GdiFont font: { uint old = dc.S.Font.Handle; dc.S.Font = font; return old; }
+            case GdiPen pen:
+        {
+            uint old = dc.S.Pen.Handle;
+            dc.S.Pen = pen;
+            return old;
+        }
+            case GdiBrush brush:
+        {
+            uint old = dc.S.Brush.Handle;
+            dc.S.Brush = brush;
+            return old;
+        }
+            case GdiFont font:
+        {
+            uint old = dc.S.Font.Handle;
+            dc.S.Font = font;
+            return old;
+        }
             case GdiBitmap bmp:
                 if (!dc.IsMemory) return 0;
                 uint oldBmp = dc.S.Bitmap.Handle;

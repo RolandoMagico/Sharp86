@@ -82,8 +82,16 @@ public static partial class Dsound
                     uint frame = (uint)b.Position;
                     if (frame >= b.Frames)
                     {
-                        if (b.Looping) { b.Position -= b.Frames; frame = (uint)b.Position; }
-                        else { ended = true; break; }
+                        if (b.Looping)
+                        {
+                            b.Position -= b.Frames;
+                            frame = (uint)b.Position;
+                        }
+                        else
+                        {
+                            ended = true;
+                            break;
+                        }
                     }
                     var (l, r) = b.ReadFrame(frame);
                     left[i] += l * gl;

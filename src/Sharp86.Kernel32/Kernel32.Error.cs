@@ -62,7 +62,10 @@ public static partial class Kernel32
             string fn = M.Read32(dli + 16) != 0 ? E.ReadAnsiString(M.Read32(dli + 20)) : "#" + M.Read32(dli + 20);
             return $"delay-loaded function {dll}!{fn} not found – it still has to be implemented in .NET (see src/Sharp86.<Dll>/)";
         }
-        catch (Exception) { return $"RaiseException(0x{code:X8}) (failed delay load)"; }
+        catch (Exception)
+        {
+            return $"RaiseException(0x{code:X8}) (failed delay load)";
+        }
     }
 
     // ------------------------------------------------------------------ exported functions

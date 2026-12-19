@@ -125,7 +125,11 @@ public static partial class Gdi32
             var lp = ReadPoint(pPts + (uint)i * 8);
             pts[i] = dc.LpToDp(lp.X, lp.Y);
         }
-        if (dc.PathOpen) { RecordPathPolyline(dc, pts, closed: true, moveFirst: true); return true; }
+        if (dc.PathOpen)
+        {
+            RecordPathPolyline(dc, pts, closed: true, moveFirst: true);
+            return true;
+        }
         FillPolygonDevice(dc, [pts], dc.S.PolyFillMode);
         DrawPolygonOutlineDevice(dc, pts);
         return true;

@@ -38,7 +38,12 @@ public sealed partial class X86Cpu
             case 0x40: case 0x41: case 0x42: case 0x43: case 0x44: case 0x45: case 0x46: case 0x47: SetReg(op - 0x40, OS, Inc(GetReg(op - 0x40, OS), OS)); return;
             case 0x48: case 0x49: case 0x4A: case 0x4B: case 0x4C: case 0x4D: case 0x4E: case 0x4F: SetReg(op - 0x48, OS, Dec(GetReg(op - 0x48, OS), OS)); return;
             case 0x50: case 0x51: case 0x52: case 0x53: case 0x54: case 0x55: case 0x56: case 0x57: PushOS(GetReg(op - 0x50, OS)); return;
-            case 0x58: case 0x59: case 0x5A: case 0x5B: case 0x5C: case 0x5D: case 0x5E: case 0x5F: { uint v = PopOS(); SetReg(op - 0x58, OS, v); return; }
+            case 0x58: case 0x59: case 0x5A: case 0x5B: case 0x5C: case 0x5D: case 0x5E: case 0x5F:
+        {
+            uint v = PopOS();
+            SetReg(op - 0x58, OS, v);
+            return;
+        }
             case 0x60: // PUSHAD
             {
                 uint t = R[ESP];
@@ -47,7 +52,11 @@ public sealed partial class X86Cpu
             }
             case 0x61: // POPAD
             {
-                for (int i = 7; i >= 0; i--) { uint v = Pop32(); if (i != ESP) R[i] = v; }
+                for (int i = 7; i >= 0; i--)
+                {
+                    uint v = Pop32();
+                    if (i != ESP) R[i] = v;
+                }
                 return;
             }
             case 0x68: PushOS(FetchImm(OS)); return;
@@ -61,7 +70,12 @@ public sealed partial class X86Cpu
                 SetReg(_reg, s, IMul2(src, imm, s));
                 return;
             }
-            case 0x70: case 0x71: case 0x72: case 0x73: case 0x74: case 0x75: case 0x76: case 0x77: case 0x78: case 0x79: case 0x7A: case 0x7B: case 0x7C: case 0x7D: case 0x7E: case 0x7F: { int d = (sbyte)Fetch8(); if (Cond(op - 0x70)) Eip = (uint)(Eip + d); return; }
+            case 0x70: case 0x71: case 0x72: case 0x73: case 0x74: case 0x75: case 0x76: case 0x77: case 0x78: case 0x79: case 0x7A: case 0x7B: case 0x7C: case 0x7D: case 0x7E: case 0x7F:
+        {
+            int d = (sbyte)Fetch8();
+            if (Cond(op - 0x70)) Eip = (uint)(Eip + d);
+            return;
+        }
             case 0x80: case 0x82: case 0x81: case 0x83:
             {
                 DecodeModRM();
@@ -74,8 +88,22 @@ public sealed partial class X86Cpu
             }
             case 0x84: DecodeModRM(); Logic(ReadE(1) & GetReg(_reg, 1), 1); return;
             case 0x85: DecodeModRM(); Logic(ReadE(OS) & GetReg(_reg, OS), OS); return;
-            case 0x86: { DecodeModRM(); uint a = ReadE(1); WriteE(1, GetReg(_reg, 1)); SetReg(_reg, 1, a); return; }
-            case 0x87: { DecodeModRM(); uint a = ReadE(OS); WriteE(OS, GetReg(_reg, OS)); SetReg(_reg, OS, a); return; }
+            case 0x86:
+        {
+            DecodeModRM();
+            uint a = ReadE(1);
+            WriteE(1, GetReg(_reg, 1));
+            SetReg(_reg, 1, a);
+            return;
+        }
+            case 0x87:
+        {
+            DecodeModRM();
+            uint a = ReadE(OS);
+            WriteE(OS, GetReg(_reg, OS));
+            SetReg(_reg, OS, a);
+            return;
+        }
             case 0x88: DecodeModRM(); WriteE(1, GetReg(_reg, 1)); return;
             case 0x89: DecodeModRM(); WriteE(OS, GetReg(_reg, OS)); return;
             case 0x8A: DecodeModRM(); SetReg(_reg, 1, ReadE(1)); return;
@@ -83,9 +111,22 @@ public sealed partial class X86Cpu
             case 0x8C: DecodeModRM(); WriteE(_eIsReg ? OS : 2, _reg switch { 1 => 0x23u, 4 => 0x53u, _ => 0x2Bu }); return;
             case 0x8D: DecodeModRM(); RequireMem(); SetReg(_reg, OS, _ea - _seg); return;
             case 0x8E: DecodeModRM(); ReadE(2); return; // load segment register: ignored (flat model)
-            case 0x8F: { uint v = PopOS(); DecodeModRM(); WriteE(OS, v); return; }
+            case 0x8F:
+        {
+            uint v = PopOS();
+            DecodeModRM();
+            WriteE(OS, v);
+            return;
+        }
             case 0x90: return; // NOP / PAUSE
-            case 0x91: case 0x92: case 0x93: case 0x94: case 0x95: case 0x96: case 0x97: { int r = op - 0x90; uint t = GetReg(r, OS); SetReg(r, OS, GetReg(EAX, OS)); SetReg(EAX, OS, t); return; }
+            case 0x91: case 0x92: case 0x93: case 0x94: case 0x95: case 0x96: case 0x97:
+        {
+            int r = op - 0x90;
+            uint t = GetReg(r, OS);
+            SetReg(r, OS, GetReg(EAX, OS));
+            SetReg(EAX, OS, t);
+            return;
+        }
             case 0x98: if (_opSize) SetReg(EAX, 2, (uint)(sbyte)R[EAX]); else R[EAX] = (uint)(short)R[EAX]; return;
             case 0x99:
                 if (_opSize) SetReg(EDX, 2, (R[EAX] & 0x8000) != 0 ? 0xFFFFu : 0);
@@ -99,7 +140,12 @@ public sealed partial class X86Cpu
                 Eflags = _opSize ? (Eflags & 0xFFFF0000) | v : v;
                 return;
             }
-            case 0x9E: { uint ah = (R[EAX] >> 8) & 0xFF; Eflags = (Eflags & 0xFFFFFF00) | (ah & 0xD5) | 2; return; }
+            case 0x9E:
+        {
+            uint ah = (R[EAX] >> 8) & 0xFF;
+            Eflags = (Eflags & 0xFFFFFF00) | (ah & 0xD5) | 2;
+            return;
+        }
             case 0x9F: SetReg(4, 1, Eflags & 0xD7); return; // AH = flags
             case 0xA0: SetReg(EAX, 1, Mem.Read8(Fetch32() + _seg)); return;
             case 0xA1: SetReg(EAX, OS, ReadMem(Fetch32() + _seg, OS)); return;
@@ -128,7 +174,13 @@ public sealed partial class X86Cpu
                 WriteE(s, Shift(_reg, v, count, s));
                 return;
             }
-            case 0xC2: { ushort n = Fetch16(); Eip = Pop32(); R[ESP] += n; return; }
+            case 0xC2:
+        {
+            ushort n = Fetch16();
+            Eip = Pop32();
+            R[ESP] += n;
+            return;
+        }
             case 0xC3: Eip = Pop32(); return;
             case 0xC6: DecodeModRM(); WriteE(1, Fetch8()); return;
             case 0xC7: DecodeModRM(); WriteE(OS, FetchImm(OS)); return;
@@ -137,7 +189,11 @@ public sealed partial class X86Cpu
                 ushort size = Fetch16(); int level = Fetch8() & 31;
                 Push32(R[EBP]);
                 uint frame = R[ESP];
-                for (int i = 1; i < level; i++) { R[EBP] -= 4; Push32(Mem.Read32(R[EBP])); }
+                for (int i = 1; i < level; i++)
+                {
+                    R[EBP] -= 4;
+                    Push32(Mem.Read32(R[EBP]));
+                }
                 if (level > 0) Push32(frame);
                 R[EBP] = frame; R[ESP] -= size;
                 return;
@@ -152,7 +208,12 @@ public sealed partial class X86Cpu
                 if (n == 3) throw new GuestException(GuestException.Breakpoint, $"INT3 at 0x{InstrStart:X8}");
                 throw new GuestException(GuestException.AccessViolation, $"INT {n:X2}h (direct system call) at 0x{InstrStart:X8} is not supported");
             }
-            case 0xCE: if (OF) { Eip = InstrStart; throw new GuestException(GuestException.IntOverflow, "INTO"); } return;
+            case 0xCE: if (OF)
+{
+    Eip = InstrStart;
+    throw new GuestException(GuestException.IntOverflow, "INTO");
+}
+            return;
             case 0xD7: SetReg(EAX, 1, Mem.Read8(R[EBX] + (R[EAX] & 0xFF) + _seg)); return;
             case 0xD8: case 0xD9: case 0xDA: case 0xDB: case 0xDC: case 0xDD: case 0xDE: case 0xDF: ExecuteFpu(op); return;
             case 0xE0: case 0xE1: case 0xE2:
@@ -163,10 +224,31 @@ public sealed partial class X86Cpu
                 if (take) Eip = (uint)(Eip + d);
                 return;
             }
-            case 0xE3: { int d = (sbyte)Fetch8(); if (R[ECX] == 0) Eip = (uint)(Eip + d); return; }
-            case 0xE8: { int d = (int)Fetch32(); Push32(Eip); Eip = (uint)(Eip + d); return; }
-            case 0xE9: { int d = (int)Fetch32(); Eip = (uint)(Eip + d); return; }
-            case 0xEB: { int d = (sbyte)Fetch8(); Eip = (uint)(Eip + d); return; }
+            case 0xE3:
+        {
+            int d = (sbyte)Fetch8();
+            if (R[ECX] == 0) Eip = (uint)(Eip + d);
+            return;
+        }
+            case 0xE8:
+        {
+            int d = (int)Fetch32();
+            Push32(Eip);
+            Eip = (uint)(Eip + d);
+            return;
+        }
+            case 0xE9:
+        {
+            int d = (int)Fetch32();
+            Eip = (uint)(Eip + d);
+            return;
+        }
+            case 0xEB:
+        {
+            int d = (sbyte)Fetch8();
+            Eip = (uint)(Eip + d);
+            return;
+        }
             case 0xF4: case 0xFA: case 0xFB: case 0xE4: case 0xE5: case 0xE6: case 0xE7:
             case 0xEC: case 0xED: case 0xEE: case 0xEF:
                 Eip = InstrStart;
@@ -190,7 +272,13 @@ public sealed partial class X86Cpu
                 {
                     case 0: WriteE(OS, Inc(ReadE(OS), OS)); return;
                     case 1: WriteE(OS, Dec(ReadE(OS), OS)); return;
-                    case 2: { uint t = ReadE(4); Push32(Eip); Eip = t; return; }
+                    case 2:
+                {
+                    uint t = ReadE(4);
+                    Push32(Eip);
+                    Eip = t;
+                    return;
+                }
                     case 4: Eip = ReadE(4); return;
                     case 6: PushOS(ReadE(OS)); return;
                     default: throw Illegal("Far call/jmp");
@@ -219,20 +307,70 @@ public sealed partial class X86Cpu
         {
             case 0: case 1: Logic(v & FetchImm(s), s); return;
             case 2: WriteE(s, ~v & Mask(s)); return;
-            case 3: { uint r = Sub(0, v, 0, s); CF = (v & Mask(s)) != 0; WriteE(s, r); return; }
+            case 3:
+        {
+            uint r = Sub(0, v, 0, s);
+            CF = (v & Mask(s)) != 0;
+            WriteE(s, r);
+            return;
+        }
             case 4: // MUL
-                if (s == 1) { uint r = (R[EAX] & 0xFF) * v; SetReg(EAX, 2, r); CF = OF = (r & 0xFF00) != 0; SetSZP(r, 1); }
-                else if (s == 2) { uint r = (R[EAX] & 0xFFFF) * v; SetReg(EAX, 2, r); SetReg(EDX, 2, r >> 16); CF = OF = (r >> 16) != 0; SetSZP(r, 2); }
-                else { ulong r = (ulong)R[EAX] * v; R[EAX] = (uint)r; R[EDX] = (uint)(r >> 32); CF = OF = R[EDX] != 0; SetSZP((uint)r, 4); }
+                if (s == 1)
+                {
+                    uint r = (R[EAX] & 0xFF) * v;
+                    SetReg(EAX, 2, r);
+                    CF = OF = (r & 0xFF00) != 0;
+                    SetSZP(r, 1);
+                }
+                else if (s == 2)
+                {
+                    uint r = (R[EAX] & 0xFFFF) * v;
+                    SetReg(EAX, 2, r);
+                    SetReg(EDX, 2, r >> 16);
+                    CF = OF = (r >> 16) != 0;
+                    SetSZP(r, 2);
+                }
+                else
+                {
+                    ulong r = (ulong)R[EAX] * v;
+                    R[EAX] = (uint)r;
+                    R[EDX] = (uint)(r >> 32);
+                    CF = OF = R[EDX] != 0;
+                    SetSZP((uint)r, 4);
+                }
                 return;
             case 5: // IMUL
-                if (s == 1) { int r = (sbyte)R[EAX] * (sbyte)v; SetReg(EAX, 2, (uint)r); CF = OF = r != (sbyte)r; SetSZP((uint)r, 1); }
-                else if (s == 2) { int r = (short)R[EAX] * (short)v; SetReg(EAX, 2, (uint)r); SetReg(EDX, 2, (uint)r >> 16); CF = OF = r != (short)r; SetSZP((uint)r, 2); }
-                else { long r = (long)(int)R[EAX] * (int)v; R[EAX] = (uint)r; R[EDX] = (uint)(r >> 32); CF = OF = r != (int)r; SetSZP((uint)r, 4); }
+                if (s == 1)
+                {
+                    int r = (sbyte)R[EAX] * (sbyte)v;
+                    SetReg(EAX, 2, (uint)r);
+                    CF = OF = r != (sbyte)r;
+                    SetSZP((uint)r, 1);
+                }
+                else if (s == 2)
+                {
+                    int r = (short)R[EAX] * (short)v;
+                    SetReg(EAX, 2, (uint)r);
+                    SetReg(EDX, 2, (uint)r >> 16);
+                    CF = OF = r != (short)r;
+                    SetSZP((uint)r, 2);
+                }
+                else
+                {
+                    long r = (long)(int)R[EAX] * (int)v;
+                    R[EAX] = (uint)r;
+                    R[EDX] = (uint)(r >> 32);
+                    CF = OF = r != (int)r;
+                    SetSZP((uint)r, 4);
+                }
                 return;
             case 6: // DIV
             {
-                if ((v & Mask(s)) == 0) { Eip = InstrStart; throw new GuestException(GuestException.IntDivideByZero, $"Division by zero at 0x{InstrStart:X8}"); }
+                if ((v & Mask(s)) == 0)
+                {
+                    Eip = InstrStart;
+                    throw new GuestException(GuestException.IntDivideByZero, $"Division by zero at 0x{InstrStart:X8}");
+                }
                 if (s == 1)
                 {
                     uint n = R[EAX] & 0xFFFF; uint q = n / v;
@@ -255,7 +393,11 @@ public sealed partial class X86Cpu
             }
             default: // IDIV
             {
-                if ((v & Mask(s)) == 0) { Eip = InstrStart; throw new GuestException(GuestException.IntDivideByZero, $"Division by zero at 0x{InstrStart:X8}"); }
+                if ((v & Mask(s)) == 0)
+                {
+                    Eip = InstrStart;
+                    throw new GuestException(GuestException.IntDivideByZero, $"Division by zero at 0x{InstrStart:X8}");
+                }
                 if (s == 1)
                 {
                     int n = (short)R[EAX]; int d = (sbyte)v; int q = n / d;
@@ -337,16 +479,36 @@ public sealed partial class X86Cpu
     void Daa()
     {
         uint al = R[EAX] & 0xFF; bool cf = CF;
-        if ((al & 0xF) > 9 || AF) { al += 6; AF = true; } else AF = false;
-        if ((R[EAX] & 0xFF) > 0x99 || cf) { al += 0x60; CF = true; } else CF = false;
+        if ((al & 0xF) > 9 || AF)
+        {
+            al += 6;
+            AF = true;
+        }
+        else AF = false;
+        if ((R[EAX] & 0xFF) > 0x99 || cf)
+        {
+            al += 0x60;
+            CF = true;
+        }
+        else CF = false;
         SetReg(EAX, 1, al); SetSZP(al, 1);
     }
 
     void Das()
     {
         uint old = R[EAX] & 0xFF, al = old; bool cf = CF;
-        if ((al & 0xF) > 9 || AF) { al -= 6; AF = true; } else AF = false;
-        if (old > 0x99 || cf) { al -= 0x60; CF = true; } else CF = false;
+        if ((al & 0xF) > 9 || AF)
+        {
+            al -= 6;
+            AF = true;
+        }
+        else AF = false;
+        if (old > 0x99 || cf)
+        {
+            al -= 0x60;
+            CF = true;
+        }
+        else CF = false;
         SetReg(EAX, 1, al); SetSZP(al, 1);
     }
 }

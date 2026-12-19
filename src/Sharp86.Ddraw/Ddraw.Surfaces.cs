@@ -70,8 +70,18 @@ public static partial class Ddraw
         s.Caps = caps | (primary ? DDSCAPS_VISIBLE | DDSCAPS_FRONTBUFFER : 0) | ((caps & DDSCAPS_SYSTEMMEMORY) == 0 ? DDSCAPS_VIDEOMEMORY | DDSCAPS_LOCALVIDMEM : 0);
         if (!primary && (caps & (DDSCAPS_TEXTURE | DDSCAPS_ZBUFFER | DDSCAPS_3DDEVICE | DDSCAPS_OFFSCREENPLAIN)) == 0) s.Caps |= DDSCAPS_OFFSCREENPLAIN;
         if (!Allocate(s)) return DDERR_OUTOFMEMORY;
-        if ((flags & DDSD_CKSRCBLT) != 0) { s.HasSrcKey = true; s.SrcKeyLow = M.Read32(desc + 64); s.SrcKeyHigh = M.Read32(desc + 68); }
-        if ((flags & DDSD_CKDESTBLT) != 0) { s.HasDestKey = true; s.DestKeyLow = M.Read32(desc + 48); s.DestKeyHigh = M.Read32(desc + 52); }
+        if ((flags & DDSD_CKSRCBLT) != 0)
+        {
+            s.HasSrcKey = true;
+            s.SrcKeyLow = M.Read32(desc + 64);
+            s.SrcKeyHigh = M.Read32(desc + 68);
+        }
+        if ((flags & DDSD_CKDESTBLT) != 0)
+        {
+            s.HasDestKey = true;
+            s.DestKeyLow = M.Read32(desc + 48);
+            s.DestKeyHigh = M.Read32(desc + 52);
+        }
 
         if (primary)
         {
@@ -119,11 +129,25 @@ public static partial class Ddraw
         M.Write32(desc, v2 ? 124u : 108u);
         uint flags = DDSD_CAPS | DDSD_HEIGHT | DDSD_WIDTH | DDSD_PITCH | DDSD_PIXELFORMAT;
         if (surfacePointer != 0) flags |= DDSD_LPSURFACE;
-        if (s.HasSrcKey) { flags |= DDSD_CKSRCBLT; M.Write32(desc + 64, s.SrcKeyLow); M.Write32(desc + 68, s.SrcKeyHigh); }
-        if (s.HasDestKey) { flags |= DDSD_CKDESTBLT; M.Write32(desc + 48, s.DestKeyLow); M.Write32(desc + 52, s.DestKeyHigh); }
+        if (s.HasSrcKey)
+        {
+            flags |= DDSD_CKSRCBLT;
+            M.Write32(desc + 64, s.SrcKeyLow);
+            M.Write32(desc + 68, s.SrcKeyHigh);
+        }
+        if (s.HasDestKey)
+        {
+            flags |= DDSD_CKDESTBLT;
+            M.Write32(desc + 48, s.DestKeyLow);
+            M.Write32(desc + 52, s.DestKeyHigh);
+        }
         int backs = 0;
         if (s.IsPrimary) for (var b = s.Next; b != null && b != s; b = b.Next) backs++;
-        if (backs > 0) { flags |= DDSD_BACKBUFFERCOUNT; M.Write32(desc + 20, (uint)backs); }
+        if (backs > 0)
+        {
+            flags |= DDSD_BACKBUFFERCOUNT;
+            M.Write32(desc + 20, (uint)backs);
+        }
         M.Write32(desc + 4, flags);
         M.Write32(desc + 8, (uint)s.Height);
         M.Write32(desc + 12, (uint)s.Width);

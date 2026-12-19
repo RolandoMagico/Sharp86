@@ -9,7 +9,11 @@ public static partial class Winmm
     /// <summary>Common implementation of PlaySound and sndPlaySound.</summary>
     public static bool PlaySoundCore(uint psz, uint flags, bool wide)
     {
-        if (psz == 0 || (flags & SND_PURGE) != 0) { Audio.StopSound(); return true; }
+        if (psz == 0 || (flags & SND_PURGE) != 0)
+        {
+            Audio.StopSound();
+            return true;
+        }
         bool wait = (flags & SND_ASYNC) == 0, loop = (flags & SND_LOOP) != 0 && !wait;
         bool played = false;
 

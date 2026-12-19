@@ -39,8 +39,16 @@ public static partial class User32
         if (c != null)
         {
             string t = c.Text.Trim();
-            if (signed && int.TryParse(t, out int i)) { v = (uint)i; ok = true; }
-            else if (!signed && uint.TryParse(t, out uint u)) { v = u; ok = true; }
+            if (signed && int.TryParse(t, out int i))
+            {
+                v = (uint)i;
+                ok = true;
+            }
+            else if (!signed && uint.TryParse(t, out uint u))
+            {
+                v = u;
+                ok = true;
+            }
         }
         if (pTranslated != 0) M.Write32(pTranslated, ok ? 1u : 0u);
         return v;

@@ -28,7 +28,11 @@ public static partial class User32
     public static MenuItem MakeItem(uint flags, uint idOrPopup, uint newItem, bool wide)
     {
         var it = new MenuItem { Flags = flags };
-        if ((flags & MF_POPUP) != 0) { it.Sub = Menu(idOrPopup); it.Id = idOrPopup; }
+        if ((flags & MF_POPUP) != 0)
+        {
+            it.Sub = Menu(idOrPopup);
+            it.Id = idOrPopup;
+        }
         else it.Id = idOrPopup;
         if ((flags & (MF_SEPARATOR | MF_BITMAP | MF_OWNERDRAW)) == 0) it.Text = ReadText(newItem, wide);
         return it;
@@ -182,7 +186,11 @@ public static partial class User32
         var m = Menu(menu);
         if (m == null) return FailB(1401);
         var it = MakeItem(flags & ~MF_BYPOSITION, id, item, false);
-        if (position == 0xFFFFFFFF) { m.Items.Add(it); return true; }
+        if (position == 0xFFFFFFFF)
+        {
+            m.Items.Add(it);
+            return true;
+        }
         var at = FindItem(m, position, flags);
         if (at == null) m.Items.Add(it); else at.Value.menu.Items.Insert(at.Value.index, it);
         return true;
@@ -235,7 +243,11 @@ public static partial class User32
         var m = Menu(menu);
         if (m == null) return FailB(1401);
         var it = MakeItem(flags & ~MF_BYPOSITION, id, item, true);
-        if (position == 0xFFFFFFFF) { m.Items.Add(it); return true; }
+        if (position == 0xFFFFFFFF)
+        {
+            m.Items.Add(it);
+            return true;
+        }
         var at = FindItem(m, position, flags);
         if (at == null) m.Items.Add(it); else at.Value.menu.Items.Insert(at.Value.index, it);
         return true;
@@ -289,7 +301,11 @@ public static partial class User32
         if ((mask & 0x110) != 0) it.Flags = (it.Flags & ~(MF_SEPARATOR | 0x4 | 0x100)) | (M.Read32(mii + 8) & (MF_SEPARATOR | 0x4 | 0x100));
         if ((mask & 0x1) != 0) it.Flags = (it.Flags & ~(MF_GRAYED | MF_DISABLED | MF_CHECKED)) | (M.Read32(mii + 12) & (MF_GRAYED | MF_DISABLED | MF_CHECKED));
         if ((mask & 0x2) != 0) it.Id = M.Read32(mii + 16);
-        if ((mask & 0x4) != 0) { it.Sub = Menu(M.Read32(mii + 20)); if (it.Sub != null) it.Flags |= MF_POPUP; }
+        if ((mask & 0x4) != 0)
+        {
+            it.Sub = Menu(M.Read32(mii + 20));
+            if (it.Sub != null) it.Flags |= MF_POPUP;
+        }
         if ((mask & 0x50) != 0 && (it.Flags & MF_SEPARATOR) == 0) it.Text = ReadText(M.Read32(mii + 36), false);
         return true;
     }
@@ -305,7 +321,11 @@ public static partial class User32
         if ((mask & 0x110) != 0) it.Flags = (it.Flags & ~(MF_SEPARATOR | 0x4 | 0x100)) | (M.Read32(mii + 8) & (MF_SEPARATOR | 0x4 | 0x100));
         if ((mask & 0x1) != 0) it.Flags = (it.Flags & ~(MF_GRAYED | MF_DISABLED | MF_CHECKED)) | (M.Read32(mii + 12) & (MF_GRAYED | MF_DISABLED | MF_CHECKED));
         if ((mask & 0x2) != 0) it.Id = M.Read32(mii + 16);
-        if ((mask & 0x4) != 0) { it.Sub = Menu(M.Read32(mii + 20)); if (it.Sub != null) it.Flags |= MF_POPUP; }
+        if ((mask & 0x4) != 0)
+        {
+            it.Sub = Menu(M.Read32(mii + 20));
+            if (it.Sub != null) it.Flags |= MF_POPUP;
+        }
         if ((mask & 0x50) != 0 && (it.Flags & MF_SEPARATOR) == 0) it.Text = ReadText(M.Read32(mii + 36), true);
         return true;
     }

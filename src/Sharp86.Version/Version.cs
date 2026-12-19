@@ -19,7 +19,14 @@ public static partial class Version
             host = m.HostPath;
         }
         byte[] f;
-        try { f = File.ReadAllBytes(host); } catch (IOException) { return null; }
+        try
+        {
+            f = File.ReadAllBytes(host);
+        }
+        catch (IOException)
+        {
+            return null;
+        }
         if (f.Length < 0x40 || f[0] != 'M' || f[1] != 'Z') return null;
         int nt = BitConverter.ToInt32(f, 0x3C);
         if (nt + 24 > f.Length || BitConverter.ToUInt32(f, nt) != 0x4550) return null;
@@ -50,7 +57,11 @@ public static partial class Version
             {
                 int e = dir + 16 + i * 8;
                 uint id = BitConverter.ToUInt32(f, e);
-                if (level > 0 || id == 16) { pick = e; break; }
+                if (level > 0 || id == 16)
+                {
+                    pick = e;
+                    break;
+                }
             }
             if (pick < 0) return null;
             uint target = BitConverter.ToUInt32(f, pick + 4);
@@ -92,7 +103,11 @@ public static partial class Version
             {
                 ushort len = M.Read16(child);
                 if (len == 0) break;
-                if (string.Equals(M.ReadUtf16(child + 6), part, StringComparison.OrdinalIgnoreCase)) { found = child; break; }
+                if (string.Equals(M.ReadUtf16(child + 6), part, StringComparison.OrdinalIgnoreCase))
+                {
+                    found = child;
+                    break;
+                }
                 child = Align4(child + len);
             }
             if (found == 0) return null;

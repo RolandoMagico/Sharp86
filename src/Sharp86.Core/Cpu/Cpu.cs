@@ -171,14 +171,22 @@ public sealed partial class X86Cpu
     [MethodImpl(MethodImplOptions.AggressiveInlining)] unsafe ushort Fetch16()
     {
         uint eip = Eip;
-        if ((eip & 0xFFF) <= 0xFFE && (eip & ~0xFFFu) == _codePageBase) { Eip = eip + 2; return *(ushort*)(_mem + eip); }
+        if ((eip & 0xFFF) <= 0xFFE && (eip & ~0xFFFu) == _codePageBase)
+        {
+            Eip = eip + 2;
+            return *(ushort*)(_mem + eip);
+        }
         var v = Mem.Read16(eip); Eip = eip + 2; return v;
     }
 
     [MethodImpl(MethodImplOptions.AggressiveInlining)] unsafe uint Fetch32()
     {
         uint eip = Eip;
-        if ((eip & 0xFFF) <= 0xFFC && (eip & ~0xFFFu) == _codePageBase) { Eip = eip + 4; return *(uint*)(_mem + eip); }
+        if ((eip & 0xFFF) <= 0xFFC && (eip & ~0xFFFu) == _codePageBase)
+        {
+            Eip = eip + 4;
+            return *(uint*)(_mem + eip);
+        }
         var v = Mem.Read32(eip); Eip = eip + 4; return v;
     }
     [MethodImpl(MethodImplOptions.AggressiveInlining)] uint FetchImm(int size) => size == 1 ? Fetch8() : size == 2 ? Fetch16() : Fetch32();
@@ -230,7 +238,11 @@ public sealed partial class X86Cpu
         int b = Fetch8();
         int mod = b >> 6, rm = b & 7;
         _reg = (b >> 3) & 7; _rm = rm;
-        if (mod == 3) { _eIsReg = true; return; }
+        if (mod == 3)
+        {
+            _eIsReg = true;
+            return;
+        }
         _eIsReg = false;
         uint a;
         if (rm == 4)
@@ -240,7 +252,11 @@ public sealed partial class X86Cpu
             a = idx == 4 ? 0 : Reg(idx) << (sib >> 6);
             if (bas == 5 && mod == 0) a += Fetch32(); else a += Reg(bas);
         }
-        else if (rm == 5 && mod == 0) { _ea = Fetch32() + _seg; return; }
+        else if (rm == 5 && mod == 0)
+        {
+            _ea = Fetch32() + _seg;
+            return;
+        }
         else a = Reg(rm);
         if (mod == 1) a += (uint)(sbyte)Fetch8();
         else if (mod == 2) a += Fetch32();
@@ -255,7 +271,11 @@ public sealed partial class X86Cpu
     {
         Eip = InstrStart;
         var bytes = new List<string>();
-        try { for (int i = 0; i < 8; i++) bytes.Add(Mem.Read8(InstrStart + (uint)i).ToString("X2")); } catch (MemoryFault) { }
+        try
+        {
+            for (int i = 0; i < 8; i++) bytes.Add(Mem.Read8(InstrStart + (uint)i).ToString("X2"));
+        }
+        catch (MemoryFault) { }
         return new GuestException(GuestException.IllegalInstruction,
             $"Unsupported/invalid instruction at 0x{InstrStart:X8}: {string.Join(' ', bytes)}{(what != null ? " (" + what + ")" : "")}");
     }
@@ -351,7 +371,12 @@ public sealed partial class X86Cpu
             case 2: // RCL
             {
                 int c = count % (bits + 1); r = v; bool cf = CF;
-                for (int i = 0; i < c; i++) { bool n = (r & sb) != 0; r = ((r << 1) | (cf ? 1u : 0u)) & m; cf = n; }
+                for (int i = 0; i < c; i++)
+                {
+                    bool n = (r & sb) != 0;
+                    r = ((r << 1) | (cf ? 1u : 0u)) & m;
+                    cf = n;
+                }
                 CF = cf; OF = ((r & sb) != 0) ^ CF;
                 return r;
             }
@@ -359,7 +384,12 @@ public sealed partial class X86Cpu
             {
                 int c = count % (bits + 1); r = v; bool cf = CF;
                 OF = ((r & sb) != 0) ^ cf;
-                for (int i = 0; i < c; i++) { bool n = (r & 1) != 0; r = (r >> 1) | (cf ? sb : 0); cf = n; }
+                for (int i = 0; i < c; i++)
+                {
+                    bool n = (r & 1) != 0;
+                    r = (r >> 1) | (cf ? sb : 0);
+                    cf = n;
+                }
                 CF = cf;
                 return r;
             }
@@ -424,10 +454,24 @@ public sealed partial class X86Cpu
     [MethodImpl(MethodImplOptions.NoInlining)] // keeps the hot loop out of the caller's (OSR) code
     public void Run(uint limit, int count)
     {
-        if (Jit != null) { Jit.Run(limit, count); return; }
+        if (Jit != null)
+        {
+            Jit.Run(limit, count);
+            return;
+        }
         int n = 0;
-        try { while (n < count && Eip < limit) { Step(); n++; } }
-        finally { InstructionCount += (ulong)n; }
+        try
+        {
+            while (n < count && Eip < limit)
+{
+    Step();
+    n++;
+}
+        }
+        finally
+        {
+            InstructionCount += (ulong)n;
+        }
     }
 
     // ---- Helpers called by compiled blocks (Jit/BlockCompiler.cs) on their slow paths ----

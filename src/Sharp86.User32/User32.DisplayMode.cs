@@ -83,7 +83,11 @@ public static partial class User32
     [Export]
     public static int ChangeDisplaySettingsA(uint devMode, uint flags)
     {
-        if (devMode == 0) { SetScreenMode(1920, 1080, 32); return 0; }
+        if (devMode == 0)
+        {
+            SetScreenMode(1920, 1080, 32);
+            return 0;
+        }
         uint nameSize = 32u;
         uint fields = M.Read32(devMode + nameSize + 8);
         int width = (fields & 0x80000) != 0 ? (int)M.Read32(devMode + nameSize + 76) : ScreenWidth;
@@ -98,7 +102,11 @@ public static partial class User32
     [Export]
     public static int ChangeDisplaySettingsExA(uint device, uint devMode, uint hwnd, uint flags, uint param)
     {
-        if (devMode == 0) { SetScreenMode(1920, 1080, 32); return 0; }
+        if (devMode == 0)
+        {
+            SetScreenMode(1920, 1080, 32);
+            return 0;
+        }
         uint nameSize = 32u;
         uint fields = M.Read32(devMode + nameSize + 8);
         int width = (fields & 0x80000) != 0 ? (int)M.Read32(devMode + nameSize + 76) : ScreenWidth;
@@ -113,7 +121,11 @@ public static partial class User32
     [Export]
     public static int ChangeDisplaySettingsExW(uint device, uint devMode, uint hwnd, uint flags, uint param)
     {
-        if (devMode == 0) { SetScreenMode(1920, 1080, 32); return 0; }
+        if (devMode == 0)
+        {
+            SetScreenMode(1920, 1080, 32);
+            return 0;
+        }
         uint nameSize = 64u;
         uint fields = M.Read32(devMode + nameSize + 8);
         int width = (fields & 0x80000) != 0 ? (int)M.Read32(devMode + nameSize + 76) : ScreenWidth;
@@ -128,7 +140,11 @@ public static partial class User32
     [Export]
     public static int ChangeDisplaySettingsW(uint devMode, uint flags)
     {
-        if (devMode == 0) { SetScreenMode(1920, 1080, 32); return 0; }
+        if (devMode == 0)
+        {
+            SetScreenMode(1920, 1080, 32);
+            return 0;
+        }
         uint nameSize = 64u;
         uint fields = M.Read32(devMode + nameSize + 8);
         int width = (fields & 0x80000) != 0 ? (int)M.Read32(devMode + nameSize + 76) : ScreenWidth;
@@ -180,7 +196,11 @@ public static partial class User32
     [Export]
     public static bool EnumDisplaySettingsA(uint device, uint mode, uint devMode)
     {
-        if (mode is 0xFFFFFFFF or 0xFFFFFFFE) { WriteDevMode(devMode, false); return true; }
+        if (mode is 0xFFFFFFFF or 0xFFFFFFFE)
+        {
+            WriteDevMode(devMode, false);
+            return true;
+        }
         var modes = DisplayModes().ToList();
         if (mode >= modes.Count) return false;
         var (width, height, bpp) = modes[(int)mode];
@@ -200,7 +220,11 @@ public static partial class User32
     [Export]
     public static bool EnumDisplaySettingsW(uint device, uint mode, uint devMode)
     {
-        if (mode is 0xFFFFFFFF or 0xFFFFFFFE) { WriteDevMode(devMode, true); return true; }
+        if (mode is 0xFFFFFFFF or 0xFFFFFFFE)
+        {
+            WriteDevMode(devMode, true);
+            return true;
+        }
         var modes = DisplayModes().ToList();
         if (mode >= modes.Count) return false;
         var (width, height, bpp) = modes[(int)mode];

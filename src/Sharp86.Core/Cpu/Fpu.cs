@@ -54,10 +54,24 @@ public sealed partial class X86Cpu
     void FCompareEflags(double a, double b)
     {
         OF = SF = AF = false;
-        if (double.IsNaN(a) || double.IsNaN(b)) { ZF = PF = CF = true; }
-        else if (a > b) { ZF = PF = CF = false; }
-        else if (a < b) { ZF = PF = false; CF = true; }
-        else { ZF = true; PF = CF = false; }
+        if (double.IsNaN(a) || double.IsNaN(b))
+        {
+            ZF = PF = CF = true;
+        }
+        else if (a > b)
+        {
+            ZF = PF = CF = false;
+        }
+        else if (a < b)
+        {
+            ZF = PF = false;
+            CF = true;
+        }
+        else
+        {
+            ZF = true;
+            PF = CF = false;
+        }
     }
 
     double RoundByControl(double v) => ((FpuControl >> 10) & 3) switch
@@ -145,7 +159,11 @@ public sealed partial class X86Cpu
     void FInit()
     {
         FpuControl = 0x037F; _fswFlags = 0; _top = 0;
-        for (int i = 0; i < 8; i++) { _stEmpty[i] = true; _st[i] = 0; }
+        for (int i = 0; i < 8; i++)
+        {
+            _stEmpty[i] = true;
+            _st[i] = 0;
+        }
     }
 
     void FStoreEnv(uint a)
@@ -263,8 +281,17 @@ public sealed partial class X86Cpu
         switch (op)
         {
             case 0xD8:
-                if (reg == 2) { FCompare(ST(0), ST(i)); return; }
-                if (reg == 3) { FCompare(ST(0), ST(i)); FpuPop(); return; }
+                if (reg == 2)
+                {
+                    FCompare(ST(0), ST(i));
+                    return;
+                }
+                if (reg == 3)
+                {
+                    FCompare(ST(0), ST(i));
+                    FpuPop();
+                    return;
+                }
                 ST(0) = Arith(reg, ST(0), ST(i));
                 return;
             case 0xDC:
@@ -272,7 +299,13 @@ public sealed partial class X86Cpu
             {
                 if (reg == 2 || reg == 3)
                 {
-                    if (op == 0xDE && reg == 3 && i == 1) { FCompare(ST(0), ST(1)); FpuPop(); FpuPop(); return; } // FCOMPP
+                    if (op == 0xDE && reg == 3 && i == 1)
+                    {
+                        FCompare(ST(0), ST(1));
+                        FpuPop();
+                        FpuPop();
+                        return;
+                    } // FCOMPP
                     FCompare(ST(0), ST(i)); if (reg == 3) FpuPop(); return;
                 }
                 int r2 = reg switch { 4 => 5, 5 => 4, 6 => 7, 7 => 6, _ => reg };
@@ -283,10 +316,21 @@ public sealed partial class X86Cpu
             case 0xD9:
                 switch (reg)
                 {
-                    case 0: { double v = ST(i); FpuPush(v); return; }
+                    case 0:
+                {
+                    double v = ST(i);
+                    FpuPush(v);
+                    return;
+                }
                     case 1: (ST(0), ST(i)) = (ST(i), ST(0)); return;
                     case 2: return; // FNOP
-                    case 3: { double v = ST(0); ST(i) = v; FpuPop(); return; }
+                    case 3:
+                {
+                    double v = ST(0);
+                    ST(i) = v;
+                    FpuPop();
+                    return;
+                }
                 }
                 switch (0xC0 | (reg << 3) | i)
                 {
@@ -302,13 +346,28 @@ public sealed partial class X86Cpu
                     case 0xED: FpuPush(Math.Log(2)); return;
                     case 0xEE: FpuPush(0.0); return;
                     case 0xF0: ST(0) = Math.Pow(2, ST(0)) - 1; return;
-                    case 0xF1: { double x = FpuPop(); ST(0) = ST(0) * Math.Log2(x); return; }
+                    case 0xF1:
+                {
+                    double x = FpuPop();
+                    ST(0) = ST(0) * Math.Log2(x);
+                    return;
+                }
                     case 0xF2: ST(0) = Math.Tan(ST(0)); FpuPush(1.0); SetCC(false, false, false, false); return;
-                    case 0xF3: { double x = FpuPop(); ST(0) = Math.Atan2(ST(0), x); return; }
+                    case 0xF3:
+                {
+                    double x = FpuPop();
+                    ST(0) = Math.Atan2(ST(0), x);
+                    return;
+                }
                     case 0xF4:
                     {
                         double v = ST(0);
-                        if (v == 0) { ST(0) = double.NegativeInfinity; FpuPush(v); return; }
+                        if (v == 0)
+                        {
+                            ST(0) = double.NegativeInfinity;
+                            FpuPush(v);
+                            return;
+                        }
                         int e = Math.ILogB(v);
                         ST(0) = e; FpuPush(Math.ScaleB(v, -e));
                         return;
@@ -324,9 +383,21 @@ public sealed partial class X86Cpu
                     }
                     case 0xF6: _top = (_top - 1) & 7; return;
                     case 0xF7: _top = (_top + 1) & 7; return;
-                    case 0xF9: { double x = FpuPop(); ST(0) = ST(0) * Math.Log2(x + 1); return; }
+                    case 0xF9:
+                {
+                    double x = FpuPop();
+                    ST(0) = ST(0) * Math.Log2(x + 1);
+                    return;
+                }
                     case 0xFA: ST(0) = Math.Sqrt(ST(0)); return;
-                    case 0xFB: { double v = ST(0); ST(0) = Math.Sin(v); FpuPush(Math.Cos(v)); SetCC(false, false, false, false); return; }
+                    case 0xFB:
+                {
+                    double v = ST(0);
+                    ST(0) = Math.Sin(v);
+                    FpuPush(Math.Cos(v));
+                    SetCC(false, false, false, false);
+                    return;
+                }
                     case 0xFC: ST(0) = RoundByControl(ST(0)); return;
                     case 0xFD: ST(0) = Math.ScaleB(ST(0), (int)Math.Truncate(ST(1))); return;
                     case 0xFE: ST(0) = Math.Sin(ST(0)); SetCC(false, false, false, false); return;
@@ -340,7 +411,14 @@ public sealed partial class X86Cpu
                     case 1: if (ZF) ST(0) = ST(i); return;
                     case 2: if (CF || ZF) ST(0) = ST(i); return;
                     case 3: if (PF) ST(0) = ST(i); return;
-                    case 5: if (i == 1) { FCompare(ST(0), ST(1)); FpuPop(); FpuPop(); return; } break;
+                    case 5: if (i == 1)
+{
+    FCompare(ST(0), ST(1));
+    FpuPop();
+    FpuPop();
+    return;
+}
+                    break;
                 }
                 break;
             case 0xDB:
@@ -351,8 +429,16 @@ public sealed partial class X86Cpu
                     case 2: if (!CF && !ZF) ST(0) = ST(i); return;
                     case 3: if (!PF) ST(0) = ST(i); return;
                     case 4:
-                        if (i == 2) { _fswFlags &= 0x7F00; return; } // FNCLEX
-                        if (i == 3) { FInit(); return; }
+                        if (i == 2)
+                        {
+                            _fswFlags &= 0x7F00;
+                            return;
+                        } // FNCLEX
+                        if (i == 3)
+                        {
+                            FInit();
+                            return;
+                        }
                         return; // FENI/FDISI/FSETPM: NOP
                     case 5: case 6: FCompareEflags(ST(0), ST(i)); return; // FUCOMI / FCOMI
                 }
@@ -370,7 +456,12 @@ public sealed partial class X86Cpu
             case 0xDF:
                 switch (reg)
                 {
-                    case 4: if (i == 0) { SetReg(EAX, 2, FpuStatus); return; } break;
+                    case 4: if (i == 0)
+{
+    SetReg(EAX, 2, FpuStatus);
+    return;
+}
+                    break;
                     case 5: case 6: FCompareEflags(ST(0), ST(i)); FpuPop(); return; // FUCOMIP / FCOMIP
                     case 0: _stEmpty[(_top + i) & 7] = true; FpuPop(); return; // FFREEP
                 }
@@ -381,8 +472,17 @@ public sealed partial class X86Cpu
 
     void FMemArith(int reg, double m)
     {
-        if (reg == 2) { FCompare(ST(0), m); return; }
-        if (reg == 3) { FCompare(ST(0), m); FpuPop(); return; }
+        if (reg == 2)
+        {
+            FCompare(ST(0), m);
+            return;
+        }
+        if (reg == 3)
+        {
+            FCompare(ST(0), m);
+            FpuPop();
+            return;
+        }
         ST(0) = Arith(reg, ST(0), m);
     }
 

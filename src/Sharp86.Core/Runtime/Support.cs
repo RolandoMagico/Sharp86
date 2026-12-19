@@ -61,8 +61,14 @@ public sealed class ConsoleIO
 
     public static Encoding Enc(uint cp)
     {
-        try { return cp == 65001 ? new UTF8Encoding(false) : Encoding.GetEncoding((int)cp); }
-        catch { return Encoding.Latin1; }
+        try
+        {
+            return cp == 65001 ? new UTF8Encoding(false) : Encoding.GetEncoding((int)cp);
+        }
+        catch
+        {
+            return Encoding.Latin1;
+        }
     }
 
     public uint OutputCodePage
@@ -85,7 +91,13 @@ public sealed class ConsoleIO
     {
         s = s.Replace("\r\n", "\n");
         var bytes = Encoding.UTF8.GetBytes(s);
-        if (err) { Flush(); _err.Write(bytes); _err.Flush(); return; }
+        if (err)
+        {
+            Flush();
+            _err.Write(bytes);
+            _err.Flush();
+            return;
+        }
         _outBuf.Write(bytes);
         if (s.Contains('\n') || _outBuf.Length > 8192) Flush();
     }
@@ -106,7 +118,11 @@ public sealed class ConsoleIO
         {
             var line = new List<byte>();
             int b;
-            while ((b = _in.ReadByte()) >= 0) { line.Add((byte)b); if (b == '\n') break; }
+            while ((b = _in.ReadByte()) >= 0)
+            {
+                line.Add((byte)b);
+                if (b == '\n') break;
+            }
             if (b < 0 && line.Count == 0) InputEof = true;
             else
             {

@@ -117,7 +117,11 @@ public static partial class Dsound
             uint p = Memory + frame * (uint)Format.BlockAlign;
             float Sample(uint a) => Format.IsFloat ? BitConverter.UInt32BitsToSingle(M.Read32(a))
                 : Format.BitsPerSample == 8 ? (M.Read8(a) - 128) / 128f : (short)M.Read16(a) / 32768f;
-            if (Format.Channels == 1) { float v = Sample(p); return (v, v); }
+            if (Format.Channels == 1)
+            {
+                float v = Sample(p);
+                return (v, v);
+            }
             int bytes = Format.BitsPerSample / 8;
             return (Sample(p), Sample(p + (uint)bytes));
         }

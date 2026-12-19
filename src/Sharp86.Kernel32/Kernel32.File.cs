@@ -223,7 +223,11 @@ public static partial class Kernel32
             M.Write16(ofs + 2, (ushort)E.LastError);
             return 0xFFFFFFFF; // HFILE_ERROR
         }
-        if ((style & OF_EXIST) != 0) { E.Handles.Close(h); return 1; }
+        if ((style & OF_EXIST) != 0)
+        {
+            E.Handles.Close(h);
+            return 1;
+        }
         return h;
     }
 

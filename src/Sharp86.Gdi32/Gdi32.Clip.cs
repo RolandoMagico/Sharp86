@@ -34,7 +34,11 @@ public static partial class Gdi32
         if (dc == null) return RGN_ERROR;
         if (hrgn == 0)
         {
-            if (mode == RGN_COPY) { dc.S.ClipRegion = null; return SIMPLEREGION; }
+            if (mode == RGN_COPY)
+            {
+                dc.S.ClipRegion = null;
+                return SIMPLEREGION;
+            }
             return RGN_ERROR;
         }
         var rgn = E.Handles.Get<GdiRegion>(hrgn);

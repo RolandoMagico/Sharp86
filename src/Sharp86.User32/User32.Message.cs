@@ -55,8 +55,14 @@ public static partial class User32
             {
                 string s = cw ? U(lp) : A(lp);
                 uint tmp = AllocText(s, w.Wide);
-                try { return CallProc(proc, w, w.Handle, msg, wp, tmp, w.Wide); }
-                finally { E.ProcessHeap.Free(tmp); }
+                try
+                {
+                    return CallProc(proc, w, w.Handle, msg, wp, tmp, w.Wide);
+                }
+                finally
+                {
+                    E.ProcessHeap.Free(tmp);
+                }
             }
             case WM_GETTEXT when lp != 0 && wp > 0:
             {
@@ -67,7 +73,10 @@ public static partial class User32
                     string s = w.Wide ? M.ReadUtf16(tmp, (int)n) : A(tmp);
                     return (uint)WriteText(lp, s, wp, cw);
                 }
-                finally { E.ProcessHeap.Free(tmp); }
+                finally
+                {
+                    E.ProcessHeap.Free(tmp);
+                }
             }
             default:
                 return CallProc(proc, w, w.Handle, msg, wp, lp, w.Wide);

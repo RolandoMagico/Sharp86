@@ -24,8 +24,14 @@ public static partial class User32
         var display = E.Host.Display;
         if (_pumping || !display.Available || !display.HasInput) return;
         _pumping = true;
-        try { while (display.TryGetInput(out var e)) HandleInput(e); }
-        finally { _pumping = false; }
+        try
+        {
+            while (display.TryGetInput(out var e)) HandleInput(e);
+        }
+        finally
+        {
+            _pumping = false;
+        }
     }
 
     static uint MouseKeys() =>
@@ -77,7 +83,11 @@ public static partial class User32
         var ui = Ui;
         if (msg == WM_MOUSEMOVE)
             for (var n = ui.Posted.First; n != null; n = n.Next)
-                if (n.Value.Message == WM_MOUSEMOVE && n.Value.Hwnd == w.Handle) { ui.Posted.Remove(n); break; }
+                if (n.Value.Message == WM_MOUSEMOVE && n.Value.Hwnd == w.Handle)
+                {
+                    ui.Posted.Remove(n);
+                    break;
+                }
         ui.Posted.AddLast(new Msg(w.Handle, msg, wp, lp, E.TickCount, ui.CursorX, ui.CursorY));
         if (InputLog) E.Log($"sharp86: input 0x{msg:X4} -> hwnd 0x{w.Handle:X} \"{w.Class.Name}\" wp=0x{wp:X} lp=0x{lp:X}");
     }
@@ -129,7 +139,11 @@ public static partial class User32
             case InputKind.MouseMove or InputKind.MouseDown or InputKind.MouseUp or InputKind.Wheel:
             {
                 int sx, sy;
-                if (!_relativeMouse) { sx = _frameX + e.X; sy = _frameY + e.Y; }
+                if (!_relativeMouse)
+                {
+                    sx = _frameX + e.X;
+                    sy = _frameY + e.Y;
+                }
                 else
                 {
                     sx = Math.Clamp(ui.CursorX + e.DX, 0, ScreenWidth - 1);
@@ -150,7 +164,11 @@ public static partial class User32
                 var w = HitTest(sx, sy);
                 if (w == null) return;
                 uint lp = ClientParam(w, sx, sy);
-                if (e.Kind == InputKind.MouseMove) { PostInput(w, WM_MOUSEMOVE, MouseKeys(), lp); return; }
+                if (e.Kind == InputKind.MouseMove)
+                {
+                    PostInput(w, WM_MOUSEMOVE, MouseKeys(), lp);
+                    return;
+                }
                 if (e.Kind == InputKind.MouseDown)
                 {
                     var top = TopLevelOf(w);
@@ -171,7 +189,11 @@ public static partial class User32
             case InputKind.Close:
             {
                 var main = MainWindow();
-                if (main == null) { E.Log("sharp86: window closed."); throw new ProcessExitException(0); }
+                if (main == null)
+                {
+                    E.Log("sharp86: window closed.");
+                    throw new ProcessExitException(0);
+                }
                 Trace("host window closed -> WM_CLOSE");
                 Post(main.Handle, WM_SYSCOMMAND, SC_CLOSE, 0);
                 ui.CloseAfterDone = true;

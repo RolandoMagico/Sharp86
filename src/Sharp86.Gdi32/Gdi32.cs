@@ -130,7 +130,12 @@ public static partial class Gdi32
 
         public GdiState()
         {
-            uint Reg(GdiObject o) { o.IsStock = true; o.Handle = E.Handles.Add(o); return o.Handle; }
+            uint Reg(GdiObject o)
+            {
+                o.IsStock = true;
+                o.Handle = E.Handles.Add(o);
+                return o.Handle;
+            }
 
             Stock[WHITE_BRUSH] = Reg(new GdiBrush { Style = BS_SOLID, Color = 0xFFFFFF });
             Stock[LTGRAY_BRUSH] = Reg(new GdiBrush { Style = BS_SOLID, Color = 0xC0C0C0 });

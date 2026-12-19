@@ -20,8 +20,14 @@ public static partial class Advapi32
             string file = RegistryFile;
             if (File.Exists(file))
             {
-                try { Import(File.ReadAllBytes(file), store); }
-                catch (Exception ex) { E.Log($"sharp86: registry file {file} could not be read: {ex.Message}"); }
+                try
+                {
+                    Import(File.ReadAllBytes(file), store);
+                }
+                catch (Exception ex)
+                {
+                    E.Log($"sharp86: registry file {file} could not be read: {ex.Message}");
+                }
             }
             string loaded = Export(store);
             E.Exiting += () =>
@@ -90,23 +96,40 @@ public static partial class Advapi32
             if (current == null) continue;
             string name;
             int eq;
-            if (line.StartsWith('@')) { name = ""; eq = line.IndexOf('='); }
+            if (line.StartsWith('@'))
+            {
+                name = "";
+                eq = line.IndexOf('=');
+            }
             else if (line.StartsWith('"'))
             {
                 int end = 1;
                 var sb = new System.Text.StringBuilder();
-                while (end < line.Length && line[end] != '"') { if (line[end] == '\\' && end + 1 < line.Length) end++; sb.Append(line[end]); end++; }
+                while (end < line.Length && line[end] != '"')
+                {
+                    if (line[end] == '\\' && end + 1 < line.Length) end++;
+                    sb.Append(line[end]);
+                    end++;
+                }
                 name = sb.ToString();
                 eq = line.IndexOf('=', end);
             }
             else continue;
             if (eq < 0) continue;
             string v = line[(eq + 1)..].Trim();
-            if (v == "-") { current.Remove(name); continue; }
+            if (v == "-")
+            {
+                current.Remove(name);
+                continue;
+            }
             if (v.StartsWith('"'))
             {
                 var sb = new System.Text.StringBuilder();
-                for (int i = 1; i < v.Length && v[i] != '"'; i++) { if (v[i] == '\\' && i + 1 < v.Length) i++; sb.Append(v[i]); }
+                for (int i = 1; i < v.Length && v[i] != '"'; i++)
+                {
+                    if (v[i] == '\\' && i + 1 < v.Length) i++;
+                    sb.Append(v[i]);
+                }
                 current[name] = (1, System.Text.Encoding.Unicode.GetBytes(sb + "\0"));
             }
             else if (v.StartsWith("dword:", StringComparison.OrdinalIgnoreCase))

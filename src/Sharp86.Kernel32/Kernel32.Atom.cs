@@ -15,7 +15,11 @@ public static partial class Kernel32
         {
             if (name.StartsWith('#') && ushort.TryParse(name.AsSpan(1), out ushort id) && id is > 0 and < 0xC000) return id;
             foreach (var (a, e) in Atoms)
-                if (string.Equals(e.name, name, StringComparison.OrdinalIgnoreCase)) { Atoms[a] = (e.name, e.refs + 1); return a; }
+                if (string.Equals(e.name, name, StringComparison.OrdinalIgnoreCase))
+                {
+                    Atoms[a] = (e.name, e.refs + 1);
+                    return a;
+                }
             ushort atom = Next++;
             Atoms[atom] = (name, 1);
             return atom;
@@ -52,7 +56,11 @@ public static partial class Kernel32
     public static ushort AddAtomCore(uint p, bool wide, bool global)
     {
         string name = AtomArg(p, wide);
-        if (name.Length == 0 || name.Length > 255) { E.LastError = ERROR_INVALID_PARAMETER; return 0; }
+        if (name.Length == 0 || name.Length > 255)
+        {
+            E.LastError = ERROR_INVALID_PARAMETER;
+            return 0;
+        }
         return Atoms(global).Add(name);
     }
 

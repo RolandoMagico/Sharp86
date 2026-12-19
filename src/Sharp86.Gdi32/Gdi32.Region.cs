@@ -16,8 +16,16 @@ public static partial class Gdi32
         if (mode == RGN_DIFF && r1.Count == 0) return new GdiRegion();
 
         var ys = new SortedSet<int>();
-        foreach (var r in r1) { ys.Add(r.Top); ys.Add(r.Bottom); }
-        foreach (var r in r2) { ys.Add(r.Top); ys.Add(r.Bottom); }
+        foreach (var r in r1)
+        {
+            ys.Add(r.Top);
+            ys.Add(r.Bottom);
+        }
+        foreach (var r in r2)
+        {
+            ys.Add(r.Top);
+            ys.Add(r.Bottom);
+        }
         int[] yArr = [.. ys];
         var outRects = new List<GdiRect>();
 
@@ -26,8 +34,16 @@ public static partial class Gdi32
             int y0 = yArr[yi], y1 = yArr[yi + 1];
             if (y0 >= y1) continue;
             var xs = new SortedSet<int>();
-            foreach (var r in r1) if (r.Top <= y0 && r.Bottom >= y1) { xs.Add(r.Left); xs.Add(r.Right); }
-            foreach (var r in r2) if (r.Top <= y0 && r.Bottom >= y1) { xs.Add(r.Left); xs.Add(r.Right); }
+            foreach (var r in r1) if (r.Top <= y0 && r.Bottom >= y1)
+{
+    xs.Add(r.Left);
+    xs.Add(r.Right);
+}
+            foreach (var r in r2) if (r.Top <= y0 && r.Bottom >= y1)
+{
+    xs.Add(r.Left);
+    xs.Add(r.Right);
+}
             int[] xArr = [.. xs];
             for (int xi = 0; xi + 1 < xArr.Length; xi++)
             {
@@ -35,9 +51,17 @@ public static partial class Gdi32
                 if (x0 >= x1) continue;
                 bool in1 = false, in2 = false;
                 for (int k = 0; k < r1.Count; k++)
-                    if (r1[k].Top <= y0 && r1[k].Bottom >= y1 && r1[k].Left <= x0 && r1[k].Right >= x1) { in1 = true; break; }
+                    if (r1[k].Top <= y0 && r1[k].Bottom >= y1 && r1[k].Left <= x0 && r1[k].Right >= x1)
+                    {
+                        in1 = true;
+                        break;
+                    }
                 for (int k = 0; k < r2.Count; k++)
-                    if (r2[k].Top <= y0 && r2[k].Bottom >= y1 && r2[k].Left <= x0 && r2[k].Right >= x1) { in2 = true; break; }
+                    if (r2[k].Top <= y0 && r2[k].Bottom >= y1 && r2[k].Left <= x0 && r2[k].Right >= x1)
+                    {
+                        in2 = true;
+                        break;
+                    }
                 bool take = mode switch
                 {
                     RGN_AND => in1 && in2,
@@ -66,7 +90,10 @@ public static partial class Gdi32
             for (int i = result.Count - 1; i >= 0; i--)
             {
                 if (result[i].Bottom == r.Top && result[i].Left == r.Left && result[i].Right == r.Right)
-                { match = i; break; }
+                {
+                    match = i;
+                    break;
+                }
                 if (result[i].Bottom < r.Top) break;
             }
             if (match >= 0) result[match] = result[match] with { Bottom = r.Bottom };
@@ -88,8 +115,17 @@ public static partial class Gdi32
     {
         int minY = int.MaxValue, maxY = int.MinValue;
         foreach (var c in contours)
-            foreach (var p in c) { if (p.Y < minY) minY = p.Y; if (p.Y > maxY) maxY = p.Y; }
-        if (minY >= maxY) { var empty = new GdiRegion(); empty.Handle = E.Handles.Add(empty); return empty.Handle; }
+            foreach (var p in c)
+            {
+                if (p.Y < minY) minY = p.Y;
+                if (p.Y > maxY) maxY = p.Y;
+            }
+        if (minY >= maxY)
+        {
+            var empty = new GdiRegion();
+            empty.Handle = E.Handles.Add(empty);
+            return empty.Handle;
+        }
 
         var rgn = RasterizeScanlineRegion(minY, maxY, y =>
         {

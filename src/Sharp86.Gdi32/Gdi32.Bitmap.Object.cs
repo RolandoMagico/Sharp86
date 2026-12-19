@@ -182,7 +182,12 @@ public static partial class Gdi32
                 uint c = DibPalette[i];
                 int dr = r - (int)((c >> 16) & 0xFF), dg = g - (int)((c >> 8) & 0xFF), db = b - (int)(c & 0xFF);
                 int d = dr * dr + dg * dg + db * db;
-                if (d < bestDist) { bestDist = d; best = i; if (d == 0) break; }
+                if (d < bestDist)
+                {
+                    bestDist = d;
+                    best = i;
+                    if (d == 0) break;
+                }
             }
             return best;
         }

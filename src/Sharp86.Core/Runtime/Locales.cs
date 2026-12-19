@@ -162,6 +162,9 @@ public static class Locales
             string output = p.StandardOutput.ReadToEnd().Trim();
             return p.WaitForExit(2000) && p.ExitCode == 0 ? output : null;
         }
-        catch { return null; }
+        catch
+        {
+            return null;
+        }
     }
 }

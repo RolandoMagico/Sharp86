@@ -57,7 +57,14 @@ public sealed class HeadlessAudio(bool useAfplay) : IHostAudio
         StopSound();
         var cts = new CancellationTokenSource();
         lock (_lock) _loop = cts;
-        void Cleanup() { if (deleteAfterwards) try { File.Delete(file); } catch { } }
+        void Cleanup()
+        {
+            if (deleteAfterwards) try
+{
+    File.Delete(file);
+}
+catch { }
+        }
         Process? Start()
         {
             try
@@ -68,7 +75,10 @@ public sealed class HeadlessAudio(bool useAfplay) : IHostAudio
                 lock (_lock) _current = p;
                 return p;
             }
-            catch { return null; }
+            catch
+            {
+                return null;
+            }
         }
         if (wait && !loop)
         {
@@ -78,7 +88,11 @@ public sealed class HeadlessAudio(bool useAfplay) : IHostAudio
             return p != null;
         }
         var first = Start();
-        if (first == null) { Cleanup(); return false; }
+        if (first == null)
+        {
+            Cleanup();
+            return false;
+        }
         Task.Run(() =>
         {
             var p = first;
@@ -99,7 +113,11 @@ public sealed class HeadlessAudio(bool useAfplay) : IHostAudio
         lock (_lock)
         {
             _loop?.Cancel();
-            try { if (_current is { HasExited: false }) _current.Kill(); } catch { }
+            try
+            {
+                if (_current is { HasExited: false }) _current.Kill();
+            }
+            catch { }
             _current = null;
         }
     }
@@ -134,7 +152,11 @@ public sealed class TimedNullStream(AudioFormat format) : IAudioStream
     {
         long now = PlayedBytes;
         _submitted += pcm.Length;
-        if (!_clock.IsRunning && !_paused) { _playedBase = now; _clock.Restart(); }
+        if (!_clock.IsRunning && !_paused)
+        {
+            _playedBase = now;
+            _clock.Restart();
+        }
     }
 
     public void Pause()

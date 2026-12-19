@@ -68,7 +68,11 @@ public sealed class PeImage
         StackReserve = U32(opt + 72);
         StackCommit = U32(opt + 76);
         uint nDirs = Math.Min(U32(opt + 92), 16);
-        for (int i = 0; i < nDirs; i++) { _dirRva[i] = U32(opt + 96 + i * 8); _dirSize[i] = U32(opt + 100 + i * 8); }
+        for (int i = 0; i < nDirs; i++)
+        {
+            _dirRva[i] = U32(opt + 96 + i * 8);
+            _dirSize[i] = U32(opt + 100 + i * 8);
+        }
         ExportDirRva = _dirRva[0];
         TlsDirRva = _dirRva[9];
 
@@ -158,7 +162,12 @@ public sealed class PeImage
                     if (entry == 0) break;
                     var imp = new PeImport { Dll = dll, IatAddress = Va(iatRef) + i * 4, Delay = true };
                     if ((entry & 0x80000000) != 0) imp.Ordinal = (ushort)entry;
-                    else { uint hint = Va(entry); imp.Ordinal = mem.Read16(hint); imp.Name = mem.ReadAnsi(hint + 2); }
+                    else
+                    {
+                        uint hint = Va(entry);
+                        imp.Ordinal = mem.Read16(hint);
+                        imp.Name = mem.ReadAnsi(hint + 2);
+                    }
                     DelayImports.Add(imp);
                 }
             }
@@ -181,7 +190,11 @@ public sealed class PeImage
                 if (entry == 0) break;
                 var imp = new PeImport { Dll = dll, IatAddress = ImageBase + iat + i * 4 };
                 if ((entry & 0x80000000) != 0) imp.Ordinal = (ushort)entry;
-                else { imp.Ordinal = mem.Read16(ImageBase + entry); imp.Name = mem.ReadAnsi(ImageBase + entry + 2); }
+                else
+                {
+                    imp.Ordinal = mem.Read16(ImageBase + entry);
+                    imp.Name = mem.ReadAnsi(ImageBase + entry + 2);
+                }
                 Imports.Add(imp);
             }
         }

@@ -63,15 +63,31 @@ public static partial class Ddraw
         uint skLow = 0, skHigh = 0, dkLow = 0, dkHigh = 0;
         if (srcKey)
         {
-            if (!fast && (flags & DDBLT_KEYSRCOVERRIDE) != 0 && fx != 0) { skLow = M.Read32(fx + 92); skHigh = M.Read32(fx + 96); }
-            else if (src!.HasSrcKey) { skLow = src.SrcKeyLow; skHigh = src.SrcKeyHigh; }
+            if (!fast && (flags & DDBLT_KEYSRCOVERRIDE) != 0 && fx != 0)
+            {
+                skLow = M.Read32(fx + 92);
+                skHigh = M.Read32(fx + 96);
+            }
+            else if (src!.HasSrcKey)
+            {
+                skLow = src.SrcKeyLow;
+                skHigh = src.SrcKeyHigh;
+            }
             else srcKey = false;
             if (skHigh < skLow) skHigh = skLow;
         }
         if (dstKey)
         {
-            if (!fast && (flags & DDBLT_KEYDESTOVERRIDE) != 0 && fx != 0) { dkLow = M.Read32(fx + 84); dkHigh = M.Read32(fx + 88); }
-            else if (dst.HasDestKey) { dkLow = dst.DestKeyLow; dkHigh = dst.DestKeyHigh; }
+            if (!fast && (flags & DDBLT_KEYDESTOVERRIDE) != 0 && fx != 0)
+            {
+                dkLow = M.Read32(fx + 84);
+                dkHigh = M.Read32(fx + 88);
+            }
+            else if (dst.HasDestKey)
+            {
+                dkLow = dst.DestKeyLow;
+                dkHigh = dst.DestKeyHigh;
+            }
             else dstKey = false;
             if (dkHigh < dkLow) dkHigh = dkLow;
         }

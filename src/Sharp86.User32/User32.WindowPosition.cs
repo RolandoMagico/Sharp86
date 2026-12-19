@@ -59,8 +59,16 @@ public static partial class User32
     /// <summary>SetWindowPos: moves/resizes and sends WM_WINDOWPOSCHANGING/CHANGED (DefWindowProc turns it into WM_MOVE/WM_SIZE).</summary>
     public static bool SetWindowPosCore(Window w, uint after, int x, int y, int cx, int cy, uint flags)
     {
-        if ((flags & SWP_NOMOVE) != 0) { x = w.X; y = w.Y; }
-        if ((flags & SWP_NOSIZE) != 0) { cx = w.Width; cy = w.Height; }
+        if ((flags & SWP_NOMOVE) != 0)
+        {
+            x = w.X;
+            y = w.Y;
+        }
+        if ((flags & SWP_NOSIZE) != 0)
+        {
+            cx = w.Width;
+            cy = w.Height;
+        }
         // WINDOWPOS: hwnd, hwndInsertAfter, x, y, cx, cy, flags
         uint wp = E.ProcessHeap.Alloc(28, true);
         uint[] f = [w.Handle, after, (uint)x, (uint)y, (uint)cx, (uint)cy, flags];
@@ -90,7 +98,10 @@ public static partial class User32
             if (sized && (flags & SWP_NOREDRAW) == 0) Invalidate(w, null, true);
             return true;
         }
-        finally { E.ProcessHeap.Free(wp); }
+        finally
+        {
+            E.ProcessHeap.Free(wp);
+        }
     }
 
     // ------------------------------------------------------------------ exported functions
@@ -106,7 +117,11 @@ public static partial class User32
         var w = Win(hwnd);
         if (w == null) return FailB(ERROR_INVALID_WINDOW_HANDLE);
         if (!w.IsChildWindow) Activate(w);
-        else { w.Parent!.Children.Remove(w); w.Parent.Children.Insert(0, w); }
+        else
+        {
+            w.Parent!.Children.Remove(w);
+            w.Parent.Children.Insert(0, w);
+        }
         return true;
     }
 
@@ -130,7 +145,11 @@ public static partial class User32
     [Export]
     public static bool GetClientRect(uint hwnd, uint rect)
     {
-        if (hwnd == DesktopHandle) { Gdi32.WriteRect(rect, new(0, 0, 1920, 1080)); return true; }
+        if (hwnd == DesktopHandle)
+        {
+            Gdi32.WriteRect(rect, new(0, 0, 1920, 1080));
+            return true;
+        }
         var w = Win(hwnd);
         if (w == null) return FailB(ERROR_INVALID_WINDOW_HANDLE);
         Gdi32.WriteRect(rect, ClientRect(w));
@@ -155,7 +174,11 @@ public static partial class User32
     [Export]
     public static bool GetWindowRect(uint hwnd, uint rect)
     {
-        if (hwnd == DesktopHandle || hwnd == 0) { Gdi32.WriteRect(rect, new(0, 0, 1920, 1080)); return true; }
+        if (hwnd == DesktopHandle || hwnd == 0)
+        {
+            Gdi32.WriteRect(rect, new(0, 0, 1920, 1080));
+            return true;
+        }
         var w = Win(hwnd);
         if (w == null) return FailB(ERROR_INVALID_WINDOW_HANDLE);
         var (x, y) = WindowOrigin(w);

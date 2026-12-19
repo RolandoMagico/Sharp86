@@ -73,8 +73,16 @@ public static partial class Kernel32
         M.Write32(me + 20, baseAddr);
         M.Write32(me + 24, size);
         M.Write32(me + 28, baseAddr);
-        if (wide) { M.WriteUtf16(me + 32, name); M.WriteUtf16(me + 32 + 256 * cs, path); }
-        else { E.WriteAnsiString(me + 32, name); E.WriteAnsiString(me + 32 + 256, path); }
+        if (wide)
+        {
+            M.WriteUtf16(me + 32, name);
+            M.WriteUtf16(me + 32 + 256 * cs, path);
+        }
+        else
+        {
+            E.WriteAnsiString(me + 32, name);
+            E.WriteAnsiString(me + 32 + 256, path);
+        }
         return true;
     }
 

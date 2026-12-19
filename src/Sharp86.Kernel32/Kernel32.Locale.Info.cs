@@ -239,7 +239,11 @@ public static partial class Kernel32
     public static bool SetThreadLocale(uint lcid)
     {
         var l = Locales.ByLcid(lcid);
-        if (l == null) { E.LastError = 87; return false; } // ERROR_INVALID_PARAMETER
+        if (l == null)
+        {
+            E.LastError = 87;
+            return false;
+        } // ERROR_INVALID_PARAMETER
         ThreadLocale = l.Lcid;
         return true;
     }

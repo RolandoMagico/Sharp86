@@ -23,8 +23,22 @@ public sealed partial class X86Cpu
         {
             case 0: res = a + b; _lop = LAdd; _lc = 0; break;
             case 1: res = a | b; _lop = LLogic; break;
-            case 2: { uint c = CF ? 1u : 0u; res = a + b + c; _lop = LAdd; _lc = c; break; }
-            case 3: { uint c = CF ? 1u : 0u; res = a - b - c; _lop = LSub; _lc = c; break; }
+            case 2:
+        {
+            uint c = CF ? 1u : 0u;
+            res = a + b + c;
+            _lop = LAdd;
+            _lc = c;
+            break;
+        }
+            case 3:
+        {
+            uint c = CF ? 1u : 0u;
+            res = a - b - c;
+            _lop = LSub;
+            _lc = c;
+            break;
+        }
             case 4: res = a & b; _lop = LLogic; break;
             case 6: res = a ^ b; _lop = LLogic; break;
             default: res = a - b; _lop = LSub; _lc = 0; break; // SUB, CMP
@@ -131,7 +145,13 @@ public sealed partial class X86Cpu
                 {
                     case 0: SetE32(Inc(E32(), 4)); return true;
                     case 1: SetE32(Dec(E32(), 4)); return true;
-                    case 2: { uint t = E32(); Push32(Eip); Eip = t; return true; }
+                    case 2:
+                {
+                    uint t = E32();
+                    Push32(Eip);
+                    Eip = t;
+                    return true;
+                }
                     case 4: Eip = E32(); return true;
                     case 6: Push32(E32()); return true;
                     default: throw Illegal("Far call/jmp");
@@ -162,9 +182,25 @@ public sealed partial class X86Cpu
             case 0xB8: case 0xB9: case 0xBA: case 0xBB: case 0xBC: case 0xBD: case 0xBE: case 0xBF:
                 Reg(op - 0xB8) = Fetch32(); return true;
             case 0xC3: Eip = Pop32(); return true;
-            case 0xE8: { int d = (int)Fetch32(); Push32(Eip); Eip = (uint)(Eip + d); return true; }
-            case 0xE9: { int d = (int)Fetch32(); Eip = (uint)(Eip + d); return true; }
-            case 0xEB: { int d = (sbyte)Fetch8(); Eip = (uint)(Eip + d); return true; }
+            case 0xE8:
+        {
+            int d = (int)Fetch32();
+            Push32(Eip);
+            Eip = (uint)(Eip + d);
+            return true;
+        }
+            case 0xE9:
+        {
+            int d = (int)Fetch32();
+            Eip = (uint)(Eip + d);
+            return true;
+        }
+            case 0xEB:
+        {
+            int d = (sbyte)Fetch8();
+            Eip = (uint)(Eip + d);
+            return true;
+        }
             case 0x0F:
             {
                 byte op2 = Fetch8();

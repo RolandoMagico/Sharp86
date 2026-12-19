@@ -42,12 +42,28 @@ public static partial class Ws2_32
     {
         if (count == 0 || count > 64 || events == 0) return Fail(WSAEINVAL) | WSA_WAIT_FAILED;
         var hs = Enumerable.Range(0, (int)count).Select(i => M.Read32(events + (uint)i * 4)).ToArray();
-        if (hs.Any(h => E.Handles.Get(h) is not EventObject)) { E.LastError = WSA_INVALID_HANDLE; return WSA_WAIT_FAILED; }
+        if (hs.Any(h => E.Handles.Get(h) is not EventObject))
+        {
+            E.LastError = WSA_INVALID_HANDLE;
+            return WSA_WAIT_FAILED;
+        }
         int hit = -1;
         bool Check()
         {
-            if (waitAll) { if (hs.All(IsSignaled)) { hit = 0; return true; } return false; }
-            for (int i = 0; i < hs.Length; i++) if (IsSignaled(hs[i])) { hit = i; return true; }
+            if (waitAll)
+            {
+                if (hs.All(IsSignaled))
+{
+    hit = 0;
+    return true;
+}
+                return false;
+            }
+            for (int i = 0; i < hs.Length; i++) if (IsSignaled(hs[i]))
+{
+    hit = i;
+    return true;
+}
             return false;
         }
         if (Check()) return WSA_WAIT_EVENT_0 + (uint)hit;

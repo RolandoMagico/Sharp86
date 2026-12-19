@@ -266,7 +266,10 @@ public sealed class ApiRegistry
         }
 
         object? result;
-        try { result = e.Method.Invoke(null, args); }
+        try
+        {
+            result = e.Method.Invoke(null, args);
+        }
         catch (TargetInvocationException tie) when (tie.InnerException != null)
         {
             ExceptionDispatchInfo.Capture(tie.InnerException).Throw();

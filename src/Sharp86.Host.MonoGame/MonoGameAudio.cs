@@ -36,8 +36,14 @@ public sealed class MonoGameAudio : IHostAudio
     public IAudioStream? OpenStream(AudioFormat format)
     {
         if (!_available || format.SampleRate is < 8000 or > 48000 || format.Channels < 1) return new TimedNullStream(format);
-        try { return new MonoGameStream(format); }
-        catch (Exception) { return new TimedNullStream(format); }
+        try
+        {
+            return new MonoGameStream(format);
+        }
+        catch (Exception)
+        {
+            return new TimedNullStream(format);
+        }
     }
 
     public bool PlayWave(byte[] wav, bool loop, bool wait)
@@ -53,7 +59,10 @@ public sealed class MonoGameAudio : IHostAudio
             if (wait && !loop) Thread.Sleep(effect.Duration);
             return true;
         }
-        catch (Exception) { return _fallback.PlayWave(wav, loop, wait); }
+        catch (Exception)
+        {
+            return _fallback.PlayWave(wav, loop, wait);
+        }
     }
 
     public bool PlaySystemSound(string alias, bool wait) => _fallback.PlaySystemSound(alias, wait);
@@ -72,7 +81,11 @@ public sealed class MonoGameAudio : IHostAudio
         if (GameLoopRunning) return;
         lock (DispatchLock)
         {
-            try { FrameworkDispatcher.Update(); } catch (Exception) { }
+            try
+            {
+                FrameworkDispatcher.Update();
+            }
+            catch (Exception) { }
         }
     }
 }

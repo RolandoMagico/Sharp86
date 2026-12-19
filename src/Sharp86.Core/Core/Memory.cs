@@ -54,7 +54,11 @@ public sealed unsafe class Memory : IDisposable
         {
             byte st = _present[p];
             if (st == 0) throw Fault(Math.Max(a, (uint)(p << 12)), true);
-            if (st == PageCode) { CodeWritten?.Invoke((uint)p); _present[p] = PageMapped; }
+            if (st == PageCode)
+            {
+                CodeWritten?.Invoke((uint)p);
+                _present[p] = PageMapped;
+            }
         }
     }
 
@@ -174,7 +178,11 @@ public sealed unsafe class Memory : IDisposable
     void Check(uint a, ulong count, bool write)
     {
         if (count == 0) return;
-        if (write) { PrepareWrite(a, (uint)count); return; }
+        if (write)
+        {
+            PrepareWrite(a, (uint)count);
+            return;
+        }
         ulong last = (a + count - 1) >> 12;
         if (last > 0xFFFFF) throw Fault(0, write);
         for (ulong p = a >> 12; p <= last; p++)
@@ -232,7 +240,12 @@ public sealed unsafe class Memory : IDisposable
     {
         if (a == 0) return "";
         var sb = new StringBuilder();
-        for (int i = 0; i < max; i++) { byte b = Read8(a + (uint)i); if (b == 0) break; sb.Append((char)b); }
+        for (int i = 0; i < max; i++)
+        {
+            byte b = Read8(a + (uint)i);
+            if (b == 0) break;
+            sb.Append((char)b);
+        }
         return sb.ToString();
     }
 
@@ -240,7 +253,12 @@ public sealed unsafe class Memory : IDisposable
     {
         if (a == 0) return "";
         var sb = new StringBuilder();
-        for (int i = 0; i < max; i++) { ushort c = Read16(a + (uint)(i * 2)); if (c == 0) break; sb.Append((char)c); }
+        for (int i = 0; i < max; i++)
+        {
+            ushort c = Read16(a + (uint)(i * 2));
+            if (c == 0) break;
+            sb.Append((char)c);
+        }
         return sb.ToString();
     }
 
@@ -299,7 +317,11 @@ public sealed class AddressSpace(Memory mem)
         {
             MemRegion? hit = null;
             foreach (var r in _regions)
-                if (cand < (ulong)r.Base + r.Size && (ulong)cand + size > r.Base) { hit = r; break; }
+                if (cand < (ulong)r.Base + r.Size && (ulong)cand + size > r.Base)
+                {
+                    hit = r;
+                    break;
+                }
             if (hit == null) return cand;
             cand = AlignUp(hit.End, Granularity);
         }
@@ -348,7 +370,12 @@ public sealed class Heap(AddressSpace space, string name)
     {
         uint need = Math.Max(16u, AddressSpace.AlignUp(size, 16));
         uint found = 0, foundSize = 0;
-        foreach (var kv in _free) if (kv.Value >= need) { found = kv.Key; foundSize = kv.Value; break; }
+        foreach (var kv in _free) if (kv.Value >= need)
+{
+    found = kv.Key;
+    foundSize = kv.Value;
+    break;
+}
         if (found == 0)
         {
             uint segSize = AddressSpace.AlignUp(Math.Max(need + 64, 1u << 20), AddressSpace.Granularity);
@@ -370,10 +397,18 @@ public sealed class Heap(AddressSpace space, string name)
     {
         // merge with neighbours
         uint end = addr + size;
-        if (_free.TryGetValue(end, out uint nextSize)) { _free.Remove(end); size += nextSize; }
+        if (_free.TryGetValue(end, out uint nextSize))
+        {
+            _free.Remove(end);
+            size += nextSize;
+        }
         foreach (var kv in _free)
         {
-            if (kv.Key + kv.Value == addr) { _free[kv.Key] = kv.Value + size; return; }
+            if (kv.Key + kv.Value == addr)
+            {
+                _free[kv.Key] = kv.Value + size;
+                return;
+            }
             if (kv.Key > addr) break;
         }
         _free[addr] = size;
@@ -397,7 +432,12 @@ public sealed class Heap(AddressSpace space, string name)
         if (addr == 0) return Alloc(size, zero);
         if (!_used.TryGetValue(addr, out uint cap)) return 0;
         uint old = _requested[addr];
-        if (size <= cap) { _requested[addr] = size; if (zero && size > old) space.Mem.Fill(addr + old, 0, size - old); return addr; }
+        if (size <= cap)
+        {
+            _requested[addr] = size;
+            if (zero && size > old) space.Mem.Fill(addr + old, 0, size - old);
+            return addr;
+        }
         uint n = Alloc(size, zero);
         if (n == 0) return 0;
         space.Mem.Copy(n, addr, Math.Min(old, size));

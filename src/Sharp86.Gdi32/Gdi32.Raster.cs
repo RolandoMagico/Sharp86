@@ -64,8 +64,16 @@ public static partial class Gdi32
             }
             if (x0 == x1 && y0 == y1) break;
             int e2 = 2 * err;
-            if (e2 >= dy) { err += dy; x0 += sx; }
-            if (e2 <= dx) { err += dx; y0 += sy; }
+            if (e2 >= dy)
+            {
+                err += dy;
+                x0 += sx;
+            }
+            if (e2 <= dx)
+            {
+                err += dx;
+                y0 += sy;
+            }
             step++;
         }
     }
@@ -87,7 +95,11 @@ public static partial class Gdi32
         if (dc.S.Brush.IsNull || contours.Length == 0) return;
         int minY = int.MaxValue, maxY = int.MinValue;
         foreach (var c in contours)
-            foreach (var p in c) { if (p.Y < minY) minY = p.Y; if (p.Y > maxY) maxY = p.Y; }
+            foreach (var p in c)
+            {
+                if (p.Y < minY) minY = p.Y;
+                if (p.Y > maxY) maxY = p.Y;
+            }
         minY = Math.Max(0, minY);
         maxY = Math.Min(dc.Surface.Height - 1, maxY);
         if (minY > maxY) return;

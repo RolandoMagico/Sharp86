@@ -28,7 +28,15 @@ public static partial class Ddraw
         uint first = chain[0].Memory;
         for (int i = 0; i < chain.Count - 1; i++) chain[i].Memory = chain[i + 1].Memory;
         chain[^1].Memory = first;
-        foreach (var s in chain) { if (s.Dc != 0) { E.Handles.Close(s.Dc); s.Dc = 0; } s.Uniqueness++; }
+        foreach (var s in chain)
+        {
+            if (s.Dc != 0)
+{
+    E.Handles.Close(s.Dc);
+    s.Dc = 0;
+}
+            s.Uniqueness++;
+        }
         MarkDirty();
         if ((flags & DDFLIP_NOVSYNC) == 0) WaitVBlank();
         return DD_OK;
@@ -41,7 +49,11 @@ public static partial class Ddraw
     public static void MarkDirty()
     {
         _dirty = true;
-        if (!_hooked) { _hooked = true; User32.BeforeScreenshot += Present; }
+        if (!_hooked)
+        {
+            _hooked = true;
+            User32.BeforeScreenshot += Present;
+        }
         User32.PumpDisplay(); // show the frame in the host window (at most 60 times per second)
     }
 
@@ -62,7 +74,11 @@ public static partial class Ddraw
         if (p.Bpp == 8)
         {
             if (p.Palette != null)
-                for (int i = 0; i < 256; i++) { uint e = p.Palette.Entries[i]; palette[i] = 0xFF000000u | ((e & 0xFF) << 16) | (e & 0xFF00) | ((e >> 16) & 0xFF); }
+                for (int i = 0; i < 256; i++)
+                {
+                    uint e = p.Palette.Entries[i];
+                    palette[i] = 0xFF000000u | ((e & 0xFF) << 16) | (e & 0xFF00) | ((e >> 16) & 0xFF);
+                }
             else for (int i = 0; i < 256; i++) palette[i] = 0xFF000000u | (uint)(i * 0x010101);
         }
         int bpp = p.Bpp / 8;

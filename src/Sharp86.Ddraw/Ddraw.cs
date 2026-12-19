@@ -142,8 +142,15 @@ public static partial class Ddraw
         if (callback == 0) return DDERR_INVALIDPARAMS;
         uint desc = User32.AllocText("Primary Display Driver", false);
         uint name = User32.AllocText("display", false);
-        try { E.CallGuest(callback, 0, desc, name, context); }
-        finally { E.ProcessHeap.Free(desc); E.ProcessHeap.Free(name); }
+        try
+        {
+            E.CallGuest(callback, 0, desc, name, context);
+        }
+        finally
+        {
+            E.ProcessHeap.Free(desc);
+            E.ProcessHeap.Free(name);
+        }
         return DD_OK;
     }
 
@@ -154,8 +161,15 @@ public static partial class Ddraw
         if (callback == 0) return DDERR_INVALIDPARAMS;
         uint desc = User32.AllocText("Primary Display Driver", false);
         uint name = User32.AllocText("display", false);
-        try { E.CallGuest(callback, 0, desc, name, context, 0); }
-        finally { E.ProcessHeap.Free(desc); E.ProcessHeap.Free(name); }
+        try
+        {
+            E.CallGuest(callback, 0, desc, name, context, 0);
+        }
+        finally
+        {
+            E.ProcessHeap.Free(desc);
+            E.ProcessHeap.Free(name);
+        }
         return DD_OK;
     }
 
@@ -166,8 +180,15 @@ public static partial class Ddraw
         if (callback == 0) return DDERR_INVALIDPARAMS;
         uint desc = E.AllocUtf16("Primary Display Driver");
         uint name = E.AllocUtf16("display");
-        try { E.CallGuest(callback, 0, desc, name, context, 0); }
-        finally { E.ProcessHeap.Free(desc); E.ProcessHeap.Free(name); }
+        try
+        {
+            E.CallGuest(callback, 0, desc, name, context, 0);
+        }
+        finally
+        {
+            E.ProcessHeap.Free(desc);
+            E.ProcessHeap.Free(name);
+        }
         return DD_OK;
     }
 
@@ -178,8 +199,15 @@ public static partial class Ddraw
         if (callback == 0) return DDERR_INVALIDPARAMS;
         uint desc = E.AllocUtf16("Primary Display Driver");
         uint name = E.AllocUtf16("display");
-        try { E.CallGuest(callback, 0, desc, name, context); }
-        finally { E.ProcessHeap.Free(desc); E.ProcessHeap.Free(name); }
+        try
+        {
+            E.CallGuest(callback, 0, desc, name, context);
+        }
+        finally
+        {
+            E.ProcessHeap.Free(desc);
+            E.ProcessHeap.Free(name);
+        }
         return DD_OK;
     }
 

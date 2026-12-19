@@ -56,7 +56,12 @@ public static partial class Ws2_32
     {
         // No sockets can ever become ready: clear the sets and wait for the timeout.
         foreach (var set in new[] { readFds, writeFds, exceptFds }) if (set != 0) M.Write32(set, 0);
-        if (timeout != 0) { long ms = M.Read32(timeout) * 1000L + M.Read32(timeout + 4) / 1000; E.Console.Flush(); Thread.Sleep((int)Math.Min(ms, int.MaxValue)); }
+        if (timeout != 0)
+        {
+            long ms = M.Read32(timeout) * 1000L + M.Read32(timeout + 4) / 1000;
+            E.Console.Flush();
+            Thread.Sleep((int)Math.Min(ms, int.MaxValue));
+        }
         return 0;
     }
 

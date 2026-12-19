@@ -21,9 +21,18 @@ public static class CFormat
         while (i < fmt.Length)
         {
             char ch = fmt[i++];
-            if (ch != '%') { sb.Append(ch); continue; }
+            if (ch != '%')
+            {
+                sb.Append(ch);
+                continue;
+            }
             if (i >= fmt.Length) break;
-            if (fmt[i] == '%') { sb.Append('%'); i++; continue; }
+            if (fmt[i] == '%')
+            {
+                sb.Append('%');
+                i++;
+                continue;
+            }
 
             bool left = false, plus = false, space = false, alt = false, zero = false;
             for (; i < fmt.Length; i++)
@@ -33,32 +42,90 @@ public static class CFormat
                 else if (f == '#') alt = true; else if (f == '0') zero = true; else break;
             }
             int width = -1;
-            if (i < fmt.Length && fmt[i] == '*') { width = (int)va.U32(); if (width < 0) { left = true; width = -width; } i++; }
-            else while (i < fmt.Length && char.IsAsciiDigit(fmt[i])) { width = Math.Max(width, 0) * 10 + (fmt[i] - '0'); i++; }
+            if (i < fmt.Length && fmt[i] == '*')
+            {
+                width = (int)va.U32();
+                if (width < 0)
+{
+    left = true;
+    width = -width;
+}
+                i++;
+            }
+            else while (i < fmt.Length && char.IsAsciiDigit(fmt[i]))
+{
+    width = Math.Max(width, 0) * 10 + (fmt[i] - '0');
+    i++;
+}
             int prec = -1;
             if (i < fmt.Length && fmt[i] == '.')
             {
                 i++; prec = 0;
-                if (i < fmt.Length && fmt[i] == '*') { prec = (int)va.U32(); if (prec < 0) prec = -1; i++; }
-                else while (i < fmt.Length && char.IsAsciiDigit(fmt[i])) { prec = prec * 10 + (fmt[i] - '0'); i++; }
+                if (i < fmt.Length && fmt[i] == '*')
+                {
+                    prec = (int)va.U32();
+                    if (prec < 0) prec = -1;
+                    i++;
+                }
+                else while (i < fmt.Length && char.IsAsciiDigit(fmt[i]))
+{
+    prec = prec * 10 + (fmt[i] - '0');
+    i++;
+}
             }
             // length modifier: 1=h 2=hh 3=l 4=ll/I64 5=L 6=w
             int len = 0;
             while (i < fmt.Length)
             {
                 char l = fmt[i];
-                if (l == 'h') { len = len == 1 ? 2 : 1; i++; }
-                else if (l == 'l') { len = len == 3 ? 4 : 3; i++; }
-                else if (l == 'L' || l == 'q') { len = 5; i++; }
-                else if (l == 'w') { len = 6; i++; }
+                if (l == 'h')
+                {
+                    len = len == 1 ? 2 : 1;
+                    i++;
+                }
+                else if (l == 'l')
+                {
+                    len = len == 3 ? 4 : 3;
+                    i++;
+                }
+                else if (l == 'L' || l == 'q')
+                {
+                    len = 5;
+                    i++;
+                }
+                else if (l == 'w')
+                {
+                    len = 6;
+                    i++;
+                }
                 else if (l == 'I')
                 {
-                    if (i + 2 < fmt.Length && fmt[i + 1] == '6' && fmt[i + 2] == '4') { len = 4; i += 3; }
-                    else if (i + 2 < fmt.Length && fmt[i + 1] == '3' && fmt[i + 2] == '2') { len = 0; i += 3; }
-                    else { len = 0; i++; }
+                    if (i + 2 < fmt.Length && fmt[i + 1] == '6' && fmt[i + 2] == '4')
+                    {
+                        len = 4;
+                        i += 3;
+                    }
+                    else if (i + 2 < fmt.Length && fmt[i + 1] == '3' && fmt[i + 2] == '2')
+                    {
+                        len = 0;
+                        i += 3;
+                    }
+                    else
+                    {
+                        len = 0;
+                        i++;
+                    }
                 }
-                else if (l == 'z' || l == 't') { len = 0; i++; }
-                else if (l == 'j') { len = 4; i++; }
+                else if (l == 'z' || l == 't')
+                {
+                    len = 0;
+                    i++;
+                }
+                else if (l == 'j')
+                {
+                    len = 4;
+                    i++;
+                }
                 else break;
             }
             if (i >= fmt.Length) break;
@@ -103,7 +170,10 @@ public static class CFormat
                     bool wideStr = len == 3 || len == 6 || (len != 1 && (conv == 'S' ? !wideOut : wideOut));
                     if (conv == 'Z') // ANSI_STRING / UNICODE_STRING
                     {
-                        if (p == 0) { body = "(null)"; }
+                        if (p == 0)
+                        {
+                            body = "(null)";
+                        }
                         else
                         {
                             int blen = mem.Read16(p); uint buf = mem.Read32(p + 4);
@@ -254,7 +324,12 @@ public static class CFormat
     {
         public int Consumed;
         public int Get() { int c = get(); if (c >= 0) Consumed++; return c; }
-        public void Unget(int c) { if (c >= 0) { unget(c); Consumed--; } }
+        public void Unget(int c) { if (c >= 0)
+{
+    unget(c);
+    Consumed--;
+}
+        }
         public int Peek() { int c = get(); if (c >= 0) unget(c); return c; }
     }
 
@@ -275,13 +350,27 @@ public static class CFormat
             char f = fmt[i];
             if (char.IsWhiteSpace(f))
             {
-                while (true) { int c = input.Get(); if (c < 0) break; if (!char.IsWhiteSpace((char)c)) { input.Unget(c); break; } }
+                while (true)
+                {
+                    int c = input.Get();
+                    if (c < 0) break;
+                    if (!char.IsWhiteSpace((char)c))
+{
+    input.Unget(c);
+    break;
+}
+                }
                 i++; continue;
             }
             if (f != '%')
             {
                 int c = input.Get();
-                if (c != f) { if (c < 0 && !anyInput) return -1; input.Unget(c); return assigned; }
+                if (c != f)
+                {
+                    if (c < 0 && !anyInput) return -1;
+                    input.Unget(c);
+                    return assigned;
+                }
                 anyInput = true; i++; continue;
             }
             i++;
@@ -289,23 +378,59 @@ public static class CFormat
             {
                 SkipWs(input);
                 int c = input.Get();
-                if (c != '%') { input.Unget(c); return assigned; }
+                if (c != '%')
+                {
+                    input.Unget(c);
+                    return assigned;
+                }
                 i++; continue;
             }
             bool suppress = false;
-            if (i < fmt.Length && fmt[i] == '*') { suppress = true; i++; }
+            if (i < fmt.Length && fmt[i] == '*')
+            {
+                suppress = true;
+                i++;
+            }
             int width = 0;
-            while (i < fmt.Length && char.IsAsciiDigit(fmt[i])) { width = width * 10 + (fmt[i] - '0'); i++; }
+            while (i < fmt.Length && char.IsAsciiDigit(fmt[i]))
+            {
+                width = width * 10 + (fmt[i] - '0');
+                i++;
+            }
             int len = 0; // 1=h 2=hh 3=l 4=ll 5=L 6=w
             while (i < fmt.Length)
             {
                 char l = fmt[i];
-                if (l == 'h') { len = len == 1 ? 2 : 1; i++; }
-                else if (l == 'l') { len = len == 3 ? 4 : 3; i++; }
-                else if (l == 'L') { len = 5; i++; }
-                else if (l == 'w') { len = 6; i++; }
-                else if (l == 'I' && i + 2 < fmt.Length && fmt[i + 1] == '6' && fmt[i + 2] == '4') { len = 4; i += 3; }
-                else if (l == 'z' || l == 't' || l == 'j') { if (l == 'j') len = 4; i++; }
+                if (l == 'h')
+                {
+                    len = len == 1 ? 2 : 1;
+                    i++;
+                }
+                else if (l == 'l')
+                {
+                    len = len == 3 ? 4 : 3;
+                    i++;
+                }
+                else if (l == 'L')
+                {
+                    len = 5;
+                    i++;
+                }
+                else if (l == 'w')
+                {
+                    len = 6;
+                    i++;
+                }
+                else if (l == 'I' && i + 2 < fmt.Length && fmt[i + 1] == '6' && fmt[i + 2] == '4')
+                {
+                    len = 4;
+                    i += 3;
+                }
+                else if (l == 'z' || l == 't' || l == 'j')
+                {
+                    if (l == 'j') len = 4;
+                    i++;
+                }
                 else break;
             }
             if (i >= fmt.Length) break;
@@ -320,16 +445,34 @@ public static class CFormat
                     var tok = new StringBuilder();
                     int c = input.Get();
                     if (c < 0) return anyInput || assigned > 0 ? assigned : -1;
-                    if ((c == '-' || c == '+') && tok.Length < width) { tok.Append((char)c); c = input.Get(); }
+                    if ((c == '-' || c == '+') && tok.Length < width)
+                    {
+                        tok.Append((char)c);
+                        c = input.Get();
+                    }
                     int radix = conv switch { 'o' => 8, 'x' or 'X' => 16, 'i' => 0, _ => 10 };
                     if ((radix == 16 || radix == 0) && c == '0' && tok.Length < width)
                     {
                         int c2 = input.Get();
-                        if ((c2 == 'x' || c2 == 'X') && tok.Length + 1 < width) { radix = 16; c = input.Get(); }
-                        else { input.Unget(c2); if (radix == 0) radix = 8; tok.Append('0'); c = input.Get(); }
+                        if ((c2 == 'x' || c2 == 'X') && tok.Length + 1 < width)
+                        {
+                            radix = 16;
+                            c = input.Get();
+                        }
+                        else
+                        {
+                            input.Unget(c2);
+                            if (radix == 0) radix = 8;
+                            tok.Append('0');
+                            c = input.Get();
+                        }
                     }
                     if (radix == 0) radix = 10;
-                    while (c >= 0 && tok.Length < width && IsDigit((char)c, radix)) { tok.Append((char)c); c = input.Get(); }
+                    while (c >= 0 && tok.Length < width && IsDigit((char)c, radix))
+                    {
+                        tok.Append((char)c);
+                        c = input.Get();
+                    }
                     input.Unget(c);
                     string t = tok.ToString();
                     if (t.Length == 0 || t == "-" || t == "+") return assigned;
@@ -356,19 +499,46 @@ public static class CFormat
                     var tok = new StringBuilder();
                     int c = input.Get();
                     if (c < 0) return anyInput || assigned > 0 ? assigned : -1;
-                    if (c == '-' || c == '+') { tok.Append((char)c); c = input.Get(); }
+                    if (c == '-' || c == '+')
+                    {
+                        tok.Append((char)c);
+                        c = input.Get();
+                    }
                     bool seenExp = false, seenDot = false;
                     while (c >= 0 && tok.Length < width)
                     {
                         char ch = (char)c;
                         if (char.IsAsciiDigit(ch)) tok.Append(ch);
-                        else if (ch == '.' && !seenDot && !seenExp) { seenDot = true; tok.Append(ch); }
-                        else if ((ch == 'e' || ch == 'E') && !seenExp && tok.Length > 0) { seenExp = true; tok.Append(ch); c = input.Get(); if (c == '-' || c == '+') { tok.Append((char)c); } else continue; }
+                        else if (ch == '.' && !seenDot && !seenExp)
+                        {
+                            seenDot = true;
+                            tok.Append(ch);
+                        }
+                        else if ((ch == 'e' || ch == 'E') && !seenExp && tok.Length > 0)
+                        {
+                            seenExp = true;
+                            tok.Append(ch);
+                            c = input.Get();
+                            if (c == '-' || c == '+')
+{
+    tok.Append((char)c);
+}
+                            else continue;
+                        }
                         else if (tok.Length <= 1 && "iInN".Contains(ch))
                         {
                             // inf / nan
                             tok.Append(ch);
-                            for (int k = 0; k < 7; k++) { int c3 = input.Get(); if (c3 < 0 || !char.IsLetter((char)c3)) { input.Unget(c3); break; } tok.Append((char)c3); }
+                            for (int k = 0; k < 7; k++)
+                            {
+                                int c3 = input.Get();
+                                if (c3 < 0 || !char.IsLetter((char)c3))
+{
+    input.Unget(c3);
+    break;
+}
+                                tok.Append((char)c3);
+                            }
                             c = -2; break;
                         }
                         else break;
@@ -393,24 +563,48 @@ public static class CFormat
                     if (conv == '[')
                     {
                         bool neg = false; var set = new HashSet<char>();
-                        if (i < fmt.Length && fmt[i] == '^') { neg = true; i++; }
-                        if (i < fmt.Length && fmt[i] == ']') { set.Add(']'); i++; }
+                        if (i < fmt.Length && fmt[i] == '^')
+                        {
+                            neg = true;
+                            i++;
+                        }
+                        if (i < fmt.Length && fmt[i] == ']')
+                        {
+                            set.Add(']');
+                            i++;
+                        }
                         while (i < fmt.Length && fmt[i] != ']')
                         {
-                            if (i + 2 < fmt.Length && fmt[i + 1] == '-' && fmt[i + 2] != ']') { for (char x = fmt[i]; x <= fmt[i + 2]; x++) set.Add(x); i += 3; }
+                            if (i + 2 < fmt.Length && fmt[i + 1] == '-' && fmt[i + 2] != ']')
+                            {
+                                for (char x = fmt[i]; x <= fmt[i + 2]; x++) set.Add(x);
+                                i += 3;
+                            }
                             else set.Add(fmt[i++]);
                         }
                         i++;
                         accept = c => set.Contains((char)c) != neg;
                     }
-                    else if (conv == 's' || conv == 'S') { SkipWs(input); accept = c => !char.IsWhiteSpace((char)c); }
-                    else { if (width == int.MaxValue) width = 1; accept = _ => true; }
+                    else if (conv == 's' || conv == 'S')
+                    {
+                        SkipWs(input);
+                        accept = c => !char.IsWhiteSpace((char)c);
+                    }
+                    else
+                    {
+                        if (width == int.MaxValue) width = 1;
+                        accept = _ => true;
+                    }
 
                     var chars = new StringBuilder();
                     int ch;
                     while (chars.Length < width && (ch = input.Get()) >= 0)
                     {
-                        if (!accept(ch)) { input.Unget(ch); break; }
+                        if (!accept(ch))
+                        {
+                            input.Unget(ch);
+                            break;
+                        }
                         chars.Append((char)ch);
                     }
                     if (chars.Length == 0) return anyInput || assigned > 0 ? assigned : (input.Peek() < 0 ? -1 : assigned);
@@ -446,7 +640,11 @@ public static class CFormat
                     while ((c = input.Get()) >= 0 && IsDigit((char)c, 16)) tok.Append((char)c);
                     input.Unget(c);
                     if (tok.Length == 0) return assigned;
-                    if (!suppress) { mem.Write32(va.U32(), Convert.ToUInt32(tok.ToString(), 16)); assigned++; }
+                    if (!suppress)
+                    {
+                        mem.Write32(va.U32(), Convert.ToUInt32(tok.ToString(), 16));
+                        assigned++;
+                    }
                     break;
                 }
                 default:
@@ -458,7 +656,16 @@ public static class CFormat
 
     static void SkipWs(ScanInput input)
     {
-        while (true) { int c = input.Get(); if (c < 0) return; if (!char.IsWhiteSpace((char)c)) { input.Unget(c); return; } }
+        while (true)
+        {
+            int c = input.Get();
+            if (c < 0) return;
+            if (!char.IsWhiteSpace((char)c))
+{
+    input.Unget(c);
+    return;
+}
+        }
     }
 
     static bool IsDigit(char c, int radix) => radix switch
@@ -475,8 +682,16 @@ public static class CFormat
         string t = s.Trim().ToLowerInvariant();
         bool neg = t.StartsWith('-');
         string m = t.TrimStart('-', '+');
-        if (m.StartsWith("inf")) { v = neg ? double.NegativeInfinity : double.PositiveInfinity; return true; }
-        if (m.StartsWith("nan")) { v = double.NaN; return true; }
+        if (m.StartsWith("inf"))
+        {
+            v = neg ? double.NegativeInfinity : double.PositiveInfinity;
+            return true;
+        }
+        if (m.StartsWith("nan"))
+        {
+            v = double.NaN;
+            return true;
+        }
         return double.TryParse(t, NumberStyles.Float, Inv, out v);
     }
 
@@ -488,33 +703,90 @@ public static class CFormat
         int start = i;
         if (i < s.Length && (s[i] == '+' || s[i] == '-')) i++;
         string rest = s[i..].ToLowerInvariant();
-        if (rest.StartsWith("infinity")) { i += 8; return (s[start] == '-' ? double.NegativeInfinity : double.PositiveInfinity, i); }
-        if (rest.StartsWith("inf")) { i += 3; return (s[start] == '-' ? double.NegativeInfinity : double.PositiveInfinity, i); }
-        if (rest.StartsWith("nan")) { i += 3; return (double.NaN, i); }
+        if (rest.StartsWith("infinity"))
+        {
+            i += 8;
+            return (s[start] == '-' ? double.NegativeInfinity : double.PositiveInfinity, i);
+        }
+        if (rest.StartsWith("inf"))
+        {
+            i += 3;
+            return (s[start] == '-' ? double.NegativeInfinity : double.PositiveInfinity, i);
+        }
+        if (rest.StartsWith("nan"))
+        {
+            i += 3;
+            return (double.NaN, i);
+        }
         if (rest.StartsWith("0x"))
         {
             int j = i + 2; double val = 0; bool any = false;
-            while (j < s.Length && char.IsAsciiHexDigit(s[j])) { val = val * 16 + HexVal(s[j]); j++; any = true; }
-            if (j < s.Length && s[j] == '.') { j++; double sc = 1.0 / 16; while (j < s.Length && char.IsAsciiHexDigit(s[j])) { val += HexVal(s[j]) * sc; sc /= 16; j++; any = true; } }
+            while (j < s.Length && char.IsAsciiHexDigit(s[j]))
+            {
+                val = val * 16 + HexVal(s[j]);
+                j++;
+                any = true;
+            }
+            if (j < s.Length && s[j] == '.')
+            {
+                j++;
+                double sc = 1.0 / 16;
+                while (j < s.Length && char.IsAsciiHexDigit(s[j]))
+{
+    val += HexVal(s[j]) * sc;
+    sc /= 16;
+    j++;
+    any = true;
+}
+            }
             if (any && j < s.Length && (s[j] == 'p' || s[j] == 'P'))
             {
                 int k = j + 1; bool eneg = false;
-                if (k < s.Length && (s[k] == '+' || s[k] == '-')) { eneg = s[k] == '-'; k++; }
+                if (k < s.Length && (s[k] == '+' || s[k] == '-'))
+                {
+                    eneg = s[k] == '-';
+                    k++;
+                }
                 int e = 0; bool ed = false;
-                while (k < s.Length && char.IsAsciiDigit(s[k])) { e = e * 10 + (s[k] - '0'); k++; ed = true; }
-                if (ed) { val = Math.ScaleB(val, eneg ? -e : e); j = k; }
+                while (k < s.Length && char.IsAsciiDigit(s[k]))
+                {
+                    e = e * 10 + (s[k] - '0');
+                    k++;
+                    ed = true;
+                }
+                if (ed)
+                {
+                    val = Math.ScaleB(val, eneg ? -e : e);
+                    j = k;
+                }
             }
             if (any) return (s[start] == '-' ? -val : val, j);
         }
         int digits = 0;
-        while (i < s.Length && char.IsAsciiDigit(s[i])) { i++; digits++; }
-        if (i < s.Length && s[i] == '.') { i++; while (i < s.Length && char.IsAsciiDigit(s[i])) { i++; digits++; } }
+        while (i < s.Length && char.IsAsciiDigit(s[i]))
+        {
+            i++;
+            digits++;
+        }
+        if (i < s.Length && s[i] == '.')
+        {
+            i++;
+            while (i < s.Length && char.IsAsciiDigit(s[i]))
+{
+    i++;
+    digits++;
+}
+        }
         if (digits == 0) return (0, 0);
         if (i < s.Length && (s[i] == 'e' || s[i] == 'E'))
         {
             int k = i + 1;
             if (k < s.Length && (s[k] == '+' || s[k] == '-')) k++;
-            if (k < s.Length && char.IsAsciiDigit(s[k])) { while (k < s.Length && char.IsAsciiDigit(s[k])) k++; i = k; }
+            if (k < s.Length && char.IsAsciiDigit(s[k]))
+            {
+                while (k < s.Length && char.IsAsciiDigit(s[k])) k++;
+                i = k;
+            }
         }
         double.TryParse(s[start..i], NumberStyles.Float, Inv, out double r);
         return (r, i);

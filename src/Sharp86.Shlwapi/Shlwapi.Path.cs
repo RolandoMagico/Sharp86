@@ -282,7 +282,11 @@ public static partial class Shlwapi
         }
         else if (p.Length >= 2 && p[1] == ':') root = p.Length >= 3 && p[2] == '\\' ? p[..3] : p[..2];
         else if (p.StartsWith('\\')) root = "\\";
-        else { E.WriteAnsiString(path, ""); return false; }
+        else
+        {
+            E.WriteAnsiString(path, "");
+            return false;
+        }
         E.WriteAnsiString(path, root);
         return true;
     }
@@ -301,7 +305,11 @@ public static partial class Shlwapi
         }
         else if (p.Length >= 2 && p[1] == ':') root = p.Length >= 3 && p[2] == '\\' ? p[..3] : p[..2];
         else if (p.StartsWith('\\')) root = "\\";
-        else { M.WriteUtf16(path, ""); return false; }
+        else
+        {
+            M.WriteUtf16(path, "");
+            return false;
+        }
         M.WriteUtf16(path, root);
         return true;
     }

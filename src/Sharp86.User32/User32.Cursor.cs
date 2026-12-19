@@ -158,7 +158,11 @@ public static partial class User32
         PumpInput(); // movements that happened before belong to the old position
         Ui.CursorX = Math.Clamp(x, 0, ScreenWidth - 1);
         Ui.CursorY = Math.Clamp(y, 0, ScreenHeight - 1);
-        if (Ui.CursorShow < 0 && !Ui.CursorWarped) { Ui.CursorWarped = true; UpdateMouseMode(); }
+        if (Ui.CursorShow < 0 && !Ui.CursorWarped)
+        {
+            Ui.CursorWarped = true;
+            UpdateMouseMode();
+        }
         return true;
     }
 

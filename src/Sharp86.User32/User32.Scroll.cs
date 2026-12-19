@@ -22,7 +22,11 @@ public static partial class User32
         if (w == null || bar < 0 || bar > 2) return false;
         var s = w.Scroll[bar];
         uint mask = M.Read32(info + 4);
-        if ((mask & 0x1) != 0) { M.Write32(info + 8, (uint)s.Min); M.Write32(info + 12, (uint)s.Max); }
+        if ((mask & 0x1) != 0)
+        {
+            M.Write32(info + 8, (uint)s.Min);
+            M.Write32(info + 12, (uint)s.Max);
+        }
         if ((mask & 0x2) != 0) M.Write32(info + 16, (uint)s.Page);
         if ((mask & 0x4) != 0) M.Write32(info + 20, (uint)s.Pos);
         if ((mask & 0x10) != 0) M.Write32(info + 24, (uint)s.Pos);
@@ -53,7 +57,11 @@ public static partial class User32
         var s = w.Scroll[bar];
         // SCROLLINFO: cbSize, fMask, nMin, nMax, nPage, nPos, nTrackPos
         uint mask = M.Read32(info + 4);
-        if ((mask & 0x1) != 0) { s.Min = (int)M.Read32(info + 8); s.Max = (int)M.Read32(info + 12); }
+        if ((mask & 0x1) != 0)
+        {
+            s.Min = (int)M.Read32(info + 8);
+            s.Max = (int)M.Read32(info + 12);
+        }
         if ((mask & 0x2) != 0) s.Page = (int)M.Read32(info + 16);
         if ((mask & 0x4) != 0) s.Pos = (int)M.Read32(info + 20);
         int maxPos = s.Max - Math.Max(s.Page - 1, 0);

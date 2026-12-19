@@ -32,7 +32,11 @@ public static partial class Gdi32
                 if (ret == 0) break;
             }
         }
-        finally { E.ProcessHeap.Free(lfBuf); E.ProcessHeap.Free(tmBuf); }
+        finally
+        {
+            E.ProcessHeap.Free(lfBuf);
+            E.ProcessHeap.Free(tmBuf);
+        }
         return ret;
     }
 

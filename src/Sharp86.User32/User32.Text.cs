@@ -26,12 +26,20 @@ public static partial class User32
         else
             foreach (var raw in text.Replace("\r\n", "\n").Split('\n'))
             {
-                if ((format & DT_WORDBREAK) == 0 || r.Width <= 0) { lines.Add(raw); continue; }
+                if ((format & DT_WORDBREAK) == 0 || r.Width <= 0)
+                {
+                    lines.Add(raw);
+                    continue;
+                }
                 string line = "";
                 foreach (var word in raw.Split(' '))
                 {
                     string candidate = line.Length == 0 ? word : line + " " + word;
-                    if (line.Length > 0 && CharsWidth(candidate) > r.Width) { lines.Add(line); line = word; }
+                    if (line.Length > 0 && CharsWidth(candidate) > r.Width)
+                    {
+                        lines.Add(line);
+                        line = word;
+                    }
                     else line = candidate;
                 }
                 lines.Add(line);

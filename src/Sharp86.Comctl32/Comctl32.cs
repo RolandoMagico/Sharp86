@@ -31,7 +31,11 @@ public static partial class Comctl32
             int w = p?.ClientWidth ?? 640, h = p?.ClientHeight ?? 480;
             return User32.CreateWindowCore(0, cls, t, style | 0x40000000, 0, h - 22, w, 22, parent, id, 0, 0, wide);
         }
-        finally { E.ProcessHeap.Free(cls); E.ProcessHeap.Free(t); }
+        finally
+        {
+            E.ProcessHeap.Free(cls);
+            E.ProcessHeap.Free(t);
+        }
     }
 
     // ------------------------------------------------------------------ exported functions
@@ -58,8 +62,14 @@ public static partial class Comctl32
     {
         Initialize();
         uint cls = User32.AllocText("ToolbarWindow32", false);
-        try { return User32.CreateWindowCore(0, cls, 0, style | 0x40000000, 0, 0, User32.Win(parent)?.ClientWidth ?? 640, 28, parent, id, hInst, 0, false); }
-        finally { E.ProcessHeap.Free(cls); }
+        try
+        {
+            return User32.CreateWindowCore(0, cls, 0, style | 0x40000000, 0, 0, User32.Win(parent)?.ClientWidth ?? 640, 28, parent, id, hInst, 0, false);
+        }
+        finally
+        {
+            E.ProcessHeap.Free(cls);
+        }
     }
 
     /// <summary>Destroys a property sheet page.</summary>

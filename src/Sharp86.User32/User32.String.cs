@@ -157,7 +157,11 @@ public static partial class User32
     {
         string? s = LoadStringCore(hInstance, id);
         if (buf == 0 || max <= 0) return 0;
-        if (s == null) { M.Write8(buf, 0); return 0; }
+        if (s == null)
+        {
+            M.Write8(buf, 0);
+            return 0;
+        }
         return WriteText(buf, s, (uint)max, false);
     }
 
@@ -174,7 +178,11 @@ public static partial class User32
         }
         string? s = LoadStringCore(hInstance, id);
         if (buf == 0 || max < 0) return 0;
-        if (s == null) { M.Write16(buf, 0); return 0; }
+        if (s == null)
+        {
+            M.Write16(buf, 0);
+            return 0;
+        }
         return WriteText(buf, s, (uint)max, true);
     }
 

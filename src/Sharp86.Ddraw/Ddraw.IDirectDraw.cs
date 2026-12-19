@@ -104,7 +104,10 @@ public static partial class Ddraw
                 if (E.CallGuest(callback, d, context) == 0) break; // DDENUMRET_CANCEL
             }
         }
-        finally { E.ProcessHeap.Free(d); }
+        finally
+        {
+            E.ProcessHeap.Free(d);
+        }
         return DD_OK;
     }
 
@@ -153,7 +156,11 @@ public static partial class Ddraw
             M.Write32(caps + 4, 0x40 | 0x200 | 0x400000 | 0x4000000 | 0x8000000); // BLT, BLTSTRETCH, COLORKEY, BLTCOLORFILL, PALETTE
             M.Write32(caps + 12, 0x200 | 0x2);                                     // CKEY_SRCBLT, CKEY_DESTBLT
             M.Write32(caps + 24, DDPCAPS_8BIT | DDPCAPS_PRIMARYSURFACE);
-            if (size >= 68) { M.Write32(caps + 60, 256u << 20); M.Write32(caps + 64, 200u << 20); }
+            if (size >= 68)
+            {
+                M.Write32(caps + 60, 256u << 20);
+                M.Write32(caps + 64, 200u << 20);
+            }
         }
         return DD_OK;
     }
@@ -203,7 +210,11 @@ public static partial class Ddraw
     {
         var dd = Draw(self);
         if (ppSurface == 0) return DDERR_INVALIDPARAMS;
-        if (dd?.Primary == null) { M.Write32(ppSurface, 0); return DDERR_NOTFOUND; }
+        if (dd?.Primary == null)
+        {
+            M.Write32(ppSurface, 0);
+            return DDERR_NOTFOUND;
+        }
         M.Write32(ppSurface, Expose(dd.Primary, VersionOf(self) >= 4 ? VersionOf(self) : 1));
         return DD_OK;
     }
@@ -268,7 +279,11 @@ public static partial class Ddraw
     public static uint IDirectDraw_RestoreDisplayMode(uint self)
     {
         var dd = Draw(self);
-        if (dd != null && dd.ModeChanged) { User32.SetScreenMode(1920, 1080, 32); dd.ModeChanged = false; }
+        if (dd != null && dd.ModeChanged)
+        {
+            User32.SetScreenMode(1920, 1080, 32);
+            dd.ModeChanged = false;
+        }
         return DD_OK;
     }
 

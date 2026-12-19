@@ -149,7 +149,11 @@ public static partial class User32
     public static bool InvalidateRect(uint hwnd, uint rect, bool erase)
     {
         Gdi32.GdiRect? r = rect != 0 ? Gdi32.ReadRect(rect) : null;
-        if (hwnd == 0) { foreach (var w in AllWindows()) Invalidate(w, null, erase); return true; }
+        if (hwnd == 0)
+        {
+            foreach (var w in AllWindows()) Invalidate(w, null, erase);
+            return true;
+        }
         var win = Win(hwnd);
         if (win == null) return FailB(ERROR_INVALID_WINDOW_HANDLE);
         Invalidate(win, r, erase);

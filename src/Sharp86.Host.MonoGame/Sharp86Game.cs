@@ -50,7 +50,11 @@ sealed class Sharp86Game : Game
 
     protected override void Update(GameTime gameTime)
     {
-        if (_finished.IsSet) { Exit(); return; }
+        if (_finished.IsSet)
+        {
+            Exit();
+            return;
+        }
         TakeFrame();
         UpdateFullscreen();
         if (IsActive) PollKeyboard();
@@ -103,7 +107,11 @@ sealed class Sharp86Game : Game
             _frameH = h;
             _texture?.Dispose();
             _texture = new Texture2D(GraphicsDevice, w, h, false, SurfaceFormat.Color);
-            if (!_fullscreen) { SetWindowSize(); _graphics.ApplyChanges(); }
+            if (!_fullscreen)
+            {
+                SetWindowSize();
+                _graphics.ApplyChanges();
+            }
         }
         _texture.SetData(_pixels);
         string caption = string.IsNullOrEmpty(title) ? "Sharp86" : title + " – Sharp86";
@@ -117,7 +125,11 @@ sealed class Sharp86Game : Game
         foreach (var k in now.GetPressedKeys())
             if (!_keys.IsKeyDown(k))
             {
-                if (alt && k == Keys.Enter) { _userFullscreen = !_fullscreen; continue; } // Alt+Enter: window <-> fullscreen
+                if (alt && k == Keys.Enter)
+                {
+                    _userFullscreen = !_fullscreen;
+                    continue;
+                } // Alt+Enter: window <-> fullscreen
                 _display.Enqueue(new InputEvent(InputKind.KeyDown, (int)k));
                 char c = k switch { Keys.Back => '\b', Keys.Enter => '\r', Keys.Tab => '\t', Keys.Escape => '\x1B', _ => '\0' };
                 if (c != '\0') _display.Enqueue(new InputEvent(InputKind.Char, Char: c));
@@ -130,8 +142,16 @@ sealed class Sharp86Game : Game
     void PollMouse()
     {
         var m = Mouse.GetState();
-        if (!_mouseInitialized) { _mouse = m; _mouseInitialized = true; }
-        if (_dest.Width <= 0 || _frameW == 0) { _mouse = m; return; }
+        if (!_mouseInitialized)
+        {
+            _mouse = m;
+            _mouseInitialized = true;
+        }
+        if (_dest.Width <= 0 || _frameW == 0)
+        {
+            _mouse = m;
+            return;
+        }
         bool relative = _display.WantRelativeMouse && IsActive;
         if (relative != _relative)
         {

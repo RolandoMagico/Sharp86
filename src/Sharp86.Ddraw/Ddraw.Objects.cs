@@ -54,7 +54,11 @@ public static partial class Ddraw
 
         public void FreeMemory()
         {
-            if (Dc != 0) { E.Handles.Close(Dc); Dc = 0; }
+            if (Dc != 0)
+            {
+                E.Handles.Close(Dc);
+                Dc = 0;
+            }
             if (OwnsMemory && Memory != 0) E.Space.Release(Memory);
             Memory = 0;
         }

@@ -54,7 +54,11 @@ public static class W
         var b = Emulator.Ansi.GetBytes(s);
         int n = Math.Min(b.Length, (int)size - 1);
         M.Write(buf, b.AsSpan(0, n)); M.Write8(buf + (uint)n, 0);
-        if (n < b.Length) { E.LastError = ERROR_INSUFFICIENT_BUFFER; return size; }
+        if (n < b.Length)
+        {
+            E.LastError = ERROR_INSUFFICIENT_BUFFER;
+            return size;
+        }
         return (uint)n;
     }
 
@@ -63,7 +67,11 @@ public static class W
         if (size == 0) return 0;
         int n = Math.Min(s.Length, (int)size - 1);
         M.WriteUtf16(buf, s[..n]);
-        if (n < s.Length) { E.LastError = ERROR_INSUFFICIENT_BUFFER; return size; }
+        if (n < s.Length)
+        {
+            E.LastError = ERROR_INSUFFICIENT_BUFFER;
+            return size;
+        }
         return (uint)n;
     }
 

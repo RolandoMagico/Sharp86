@@ -69,9 +69,17 @@ public static partial class Gdi32
                     x++;
                 }
             }
-            else if (val == 0) { x = 0; y++; }
+            else if (val == 0)
+            {
+                x = 0;
+                y++;
+            }
             else if (val == 1) break;
-            else if (val == 2) { x += M.Read8(p++); y += M.Read8(p++); }
+            else if (val == 2)
+            {
+                x += M.Read8(p++);
+                y += M.Read8(p++);
+            }
             else
             {
                 int abs = val;

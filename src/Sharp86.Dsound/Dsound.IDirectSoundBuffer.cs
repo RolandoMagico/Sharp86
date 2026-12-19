@@ -52,7 +52,12 @@ public static partial class Dsound
     {
         var b = Buffer(self);
         if (b == null) return DSERR_INVALIDPARAM;
-        if (pwfx == 0) { if (pWritten == 0) return DSERR_INVALIDPARAM; M.Write32(pWritten, 18); return DS_OK; }
+        if (pwfx == 0)
+        {
+            if (pWritten == 0) return DSERR_INVALIDPARAM;
+            M.Write32(pWritten, 18);
+            return DS_OK;
+        }
         if (size < 16) return DSERR_INVALIDPARAM;
         WriteFormat(pwfx, b.Format);
         if (pWritten != 0) M.Write32(pWritten, Math.Min(size, 18u));
@@ -115,7 +120,11 @@ public static partial class Dsound
         var b = Buffer(self);
         if (b == null || ppPtr1 == 0 || pLen1 == 0) return DSERR_INVALIDPARAM;
         if ((flags & DSBLOCK_FROMWRITECURSOR) != 0) offset = b.WriteCursor;
-        if ((flags & DSBLOCK_ENTIREBUFFER) != 0) { offset = 0; bytes = b.Size; }
+        if ((flags & DSBLOCK_ENTIREBUFFER) != 0)
+        {
+            offset = 0;
+            bytes = b.Size;
+        }
         if (offset >= b.Size || bytes == 0 || bytes > b.Size) return DSERR_INVALIDPARAM;
         // The data lives in guest memory, so the program gets pointers straight into the buffer (wrapping at the end)
         uint len1 = Math.Min(bytes, b.Size - offset);

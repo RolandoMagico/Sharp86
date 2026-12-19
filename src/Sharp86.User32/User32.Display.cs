@@ -29,7 +29,11 @@ public static partial class User32
         int W = Math.Max(1, main.Width), H = Math.Max(1, main.Height);
         if (_canvas == null || _canvas.Width != W || _canvas.Height != H)
         {
-            if (_canvasDc != 0) { E.Handles.Close(_canvasDc); _canvasDc = 0; }
+            if (_canvasDc != 0)
+            {
+                E.Handles.Close(_canvasDc);
+                _canvasDc = 0;
+            }
             if (_canvas != null) E.Handles.Close(_canvas.Handle);
             _canvas = new Gdi32.GdiBitmap { Width = W, Height = H, BitsPerPixel = 32, IsStock = true };
             _canvas.Handle = E.Handles.Add(_canvas);
@@ -127,7 +131,11 @@ public static partial class User32
         _frameY = y;
         display.Present(bmp.Pixels, bmp.Width, bmp.Height, title);
         bool fullscreen = MainWindow()?.ExclusiveFullscreen == true;
-        if (fullscreen != _fullscreen) { _fullscreen = fullscreen; display.SetFullscreen(fullscreen); }
+        if (fullscreen != _fullscreen)
+        {
+            _fullscreen = fullscreen;
+            display.SetFullscreen(fullscreen);
+        }
     }
 
     static bool _fullscreen, _relativeMouse;
@@ -169,7 +177,10 @@ public static partial class User32
             WriteBmp(path, frame.Value.frame);
             E.Log($"sharp86: screenshot of \"{main.Text}\" saved to {path}");
         }
-        catch (Exception ex) { E.Log($"sharp86: screenshot failed: {ex.Message}"); }
+        catch (Exception ex)
+        {
+            E.Log($"sharp86: screenshot failed: {ex.Message}");
+        }
     }
 
     static void WriteBmp(string path, Gdi32.GdiBitmap bmp)

@@ -49,7 +49,10 @@ public static partial class User32
                 M.Write(M.Read32(ppv), M.ReadBytes(pBits, stride * height));
                 return h;
             }
-            finally { E.ProcessHeap.Free(ppv); }
+            finally
+            {
+                E.ProcessHeap.Free(ppv);
+            }
         }
         return Gdi32.CreateDIBitmap(Gdi32.ScreenDcHandle, pbmi, Gdi32.CBM_INIT, pBits, pbmi, Gdi32.DIB_RGB_COLORS);
     }
@@ -75,7 +78,10 @@ public static partial class User32
             uint offBits = BitConverter.ToUInt32(file, 10) - 14;
             return BitmapFromBits(p, p + offBits, dibSection);
         }
-        finally { E.ProcessHeap.Free(p); }
+        finally
+        {
+            E.ProcessHeap.Free(p);
+        }
     }
 
     // ------------------------------------------------------------------ exported functions

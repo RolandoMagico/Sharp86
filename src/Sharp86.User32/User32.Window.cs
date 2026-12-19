@@ -40,7 +40,11 @@ public static partial class User32
     {
         var list = ChildrenOf(parent).ToList();
         int start = 0;
-        if (after != 0) { int i = list.FindIndex(w => w.Handle == after); start = i < 0 ? list.Count : i + 1; }
+        if (after != 0)
+        {
+            int i = list.FindIndex(w => w.Handle == after);
+            start = i < 0 ? list.Count : i + 1;
+        }
         var c = cls != 0 ? FindClass(cls, wide) : null;
         if (cls != 0 && c == null) return null;
         string? t = title != 0 ? ReadText(title, wide) : null;
@@ -214,8 +218,16 @@ public static partial class User32
         if (w.IsChildWindow) w.Parent!.Children.Remove(w); else Ui.TopLevel.Remove(w);
         w.Parent = np;
         // as on Windows, the window goes to the top of the new parent's z-order
-        if (np != null) { np.Children.Insert(0, w); w.Style |= WS_CHILD; }
-        else { Ui.TopLevel.Insert(0, w); w.Style &= ~WS_CHILD; }
+        if (np != null)
+        {
+            np.Children.Insert(0, w);
+            w.Style |= WS_CHILD;
+        }
+        else
+        {
+            Ui.TopLevel.Insert(0, w);
+            w.Style &= ~WS_CHILD;
+        }
         Invalidate(w, null, true);
         return old;
     }

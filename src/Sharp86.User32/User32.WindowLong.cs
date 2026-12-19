@@ -44,7 +44,10 @@ public static partial class User32
             case GWL_STYLE:
                 bool vis = w.Visible;
                 w.Style = value;
-                if (vis != w.Visible) { if (w.Visible) Invalidate(w, null, true); }
+                if (vis != w.Visible)
+                {
+                    if (w.Visible) Invalidate(w, null, true);
+                }
                 EnsureSurface(w);
                 break;
             case GWL_EXSTYLE: w.ExStyle = value; EnsureSurface(w); break;

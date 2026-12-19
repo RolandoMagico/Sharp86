@@ -63,7 +63,11 @@ public static partial class User32
                 uint size = M.Read32(pv);
                 M.Fill(pv + 4, 0, Math.Max(size, 4) - 4);
                 uint p = pv + 4;
-                foreach (var v in new uint[] { 1, 17, 17, 22, 22 }) { M.Write32(p, v); p += 4; }
+                foreach (var v in new uint[] { 1, 17, 17, 22, 22 })
+                {
+                    M.Write32(p, v);
+                    p += 4;
+                }
                 Gdi32.WriteLogFont(font, p, wide); p += lf;                         // lfCaptionFont
                 M.Write32(p, 22); M.Write32(p + 4, 22); p += 8;
                 Gdi32.WriteLogFont(font, p, wide); p += lf;                         // lfSmCaptionFont

@@ -36,7 +36,11 @@ public static partial class Ddraw
         if (p == null || entries == 0 || start + count > 256) return DDERR_INVALIDPARAMS;
         for (uint i = 0; i < count; i++) p.Entries[start + i] = M.Read32(entries + i * 4);
         if (Current?.Primary?.Palette == p) MarkDirty();
-        foreach (var s in new[] { Current?.Primary }) if (s?.Dc != 0 && s?.Palette == p) { E.Handles.Close(s!.Dc); s.Dc = 0; }
+        foreach (var s in new[] { Current?.Primary }) if (s?.Dc != 0 && s?.Palette == p)
+{
+    E.Handles.Close(s!.Dc);
+    s.Dc = 0;
+}
         return DD_OK;
     }
 }

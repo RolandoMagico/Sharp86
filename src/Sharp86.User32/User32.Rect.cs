@@ -33,7 +33,11 @@ public static partial class User32
     public static bool IntersectRect(uint dst, uint a, uint b)
     {
         var r = Gdi32.ReadRect(a).Intersect(Gdi32.ReadRect(b));
-        if (r.IsEmpty) { Gdi32.WriteRect(dst, default); return false; }
+        if (r.IsEmpty)
+        {
+            Gdi32.WriteRect(dst, default);
+            return false;
+        }
         Gdi32.WriteRect(dst, r);
         return true;
     }
@@ -82,8 +86,14 @@ public static partial class User32
         var i = ra.Intersect(rb);
         if (!i.IsEmpty)
         {
-            if (i.Top == ra.Top && i.Bottom == ra.Bottom) { if (i.Left == ra.Left) ra = ra with { Left = i.Right }; else if (i.Right == ra.Right) ra = ra with { Right = i.Left }; }
-            else if (i.Left == ra.Left && i.Right == ra.Right) { if (i.Top == ra.Top) ra = ra with { Top = i.Bottom }; else if (i.Bottom == ra.Bottom) ra = ra with { Bottom = i.Top }; }
+            if (i.Top == ra.Top && i.Bottom == ra.Bottom)
+            {
+                if (i.Left == ra.Left) ra = ra with { Left = i.Right }; else if (i.Right == ra.Right) ra = ra with { Right = i.Left };
+            }
+            else if (i.Left == ra.Left && i.Right == ra.Right)
+            {
+                if (i.Top == ra.Top) ra = ra with { Top = i.Bottom }; else if (i.Bottom == ra.Bottom) ra = ra with { Bottom = i.Top };
+            }
         }
         Gdi32.WriteRect(dst, ra.IsEmpty ? default : ra);
         return !ra.IsEmpty;

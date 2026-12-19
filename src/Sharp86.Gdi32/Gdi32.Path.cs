@@ -8,9 +8,17 @@ public static partial class Gdi32
 {
     public static void FlattenBezier(GdiPoint p0, GdiPoint p1, GdiPoint p2, GdiPoint p3, List<GdiPoint> outPts, int depth = 0)
     {
-        if (depth >= 5) { outPts.Add(p3); return; }
+        if (depth >= 5)
+        {
+            outPts.Add(p3);
+            return;
+        }
         int d1 = Math.Abs(p1.X - p0.X) + Math.Abs(p1.Y - p0.Y) + Math.Abs(p2.X - p1.X) + Math.Abs(p2.Y - p1.Y) + Math.Abs(p3.X - p2.X) + Math.Abs(p3.Y - p2.Y);
-        if (d1 <= 8) { outPts.Add(p3); return; }
+        if (d1 <= 8)
+        {
+            outPts.Add(p3);
+            return;
+        }
         double x01 = (p0.X + p1.X) * 0.5, y01 = (p0.Y + p1.Y) * 0.5;
         double x12 = (p1.X + p2.X) * 0.5, y12 = (p1.Y + p2.Y) * 0.5;
         double x23 = (p2.X + p3.X) * 0.5, y23 = (p2.Y + p3.Y) * 0.5;

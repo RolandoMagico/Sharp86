@@ -19,7 +19,11 @@ public static partial class Gdi32
     public static bool SampleBrush(GdiDc dc, int x, int y, out uint bgra)
     {
         var b = dc.S.Brush;
-        if (b.IsNull) { bgra = 0; return false; }
+        if (b.IsNull)
+        {
+            bgra = 0;
+            return false;
+        }
         if (b.Style == BS_PATTERN && b.Pattern != null && b.Pattern.Width > 0 && b.Pattern.Height > 0)
         {
             int px = ((x - dc.S.BrushOrgX) % b.Pattern.Width + b.Pattern.Width) % b.Pattern.Width;
@@ -36,7 +40,11 @@ public static partial class Gdi32
             bool bit = (HatchPatterns[b.Hatch, hy] & (0x80 >> hx)) != 0;
             if (!bit)
             {
-                if (dc.S.BkMode == TRANSPARENT) { bgra = 0; return false; }
+                if (dc.S.BkMode == TRANSPARENT)
+                {
+                    bgra = 0;
+                    return false;
+                }
                 bgra = ColorRefToBgra(dc.S.BkColor);
                 return true;
             }

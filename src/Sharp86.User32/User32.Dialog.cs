@@ -72,7 +72,11 @@ public static partial class User32
                 hDlg, it.Id, hInst, it.CreationData, true);
             E.ProcessHeap.Free(c);
             E.ProcessHeap.Free(tx);
-            if (h == 0) { Trace($"  control class \"{it.Class}\" could not be created"); continue; }
+            if (h == 0)
+            {
+                Trace($"  control class \"{it.Class}\" could not be created");
+                continue;
+            }
             if (Win(h) is { } cw2) Send(cw2, WM_SETFONT, font, 0);
             if (dlg.Destroyed) return 0;
         }
@@ -117,7 +121,12 @@ public static partial class User32
         while (!state.Ended && !dlg.Destroyed)
         {
             var m = WaitMessageCore(0, 0, 0, true, Idle);
-            if (m.Message == WM_QUIT) { ui.QuitPosted = true; ui.QuitCode = m.WParam; break; }
+            if (m.Message == WM_QUIT)
+            {
+                ui.QuitPosted = true;
+                ui.QuitCode = m.WParam;
+                break;
+            }
             if (HasHooks(WH_GETMESSAGE) || HasHooks(WH_MSGFILTER) || HasHooks(WH_SYSMSGFILTER))
             {
                 uint pMsg = E.ProcessHeap.Alloc(28);

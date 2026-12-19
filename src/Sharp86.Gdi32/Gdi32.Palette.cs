@@ -74,7 +74,12 @@ public static partial class Gdi32
             uint c = pal.Entries[i];
             int dr = r - (int)(c & 0xFF), dg = g - (int)((c >> 8) & 0xFF), db = b - (int)((c >> 16) & 0xFF);
             int d = dr * dr + dg * dg + db * db;
-            if (d < bestDist) { bestDist = d; best = (uint)i; if (d == 0) break; }
+            if (d < bestDist)
+            {
+                bestDist = d;
+                best = (uint)i;
+                if (d == 0) break;
+            }
         }
         return best;
     }

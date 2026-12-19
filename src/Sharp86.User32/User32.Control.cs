@@ -59,8 +59,15 @@ public static partial class User32
         {
             uint ps = E.ProcessHeap.Alloc(64, true);
             uint hdc = BeginPaintCore(w, ps);
-            try { PaintControl(w, cls, hdc, d); }
-            finally { ReleaseDcCore(hdc); E.ProcessHeap.Free(ps); }
+            try
+            {
+                PaintControl(w, cls, hdc, d);
+            }
+            finally
+            {
+                ReleaseDcCore(hdc);
+                E.ProcessHeap.Free(ps);
+            }
             return 0;
         }
         if (msg == WM_ERASEBKGND) return 1;
@@ -128,7 +135,11 @@ public static partial class User32
                             if (s0 == s1 && s0 > 0) s0--;
                             w.Text = w.Text[..s0] + w.Text[s1..];
                         }
-                        else if (c == '\r' && (w.Style & 0x4) != 0) { w.Text = w.Text[..s0] + "\r\n" + w.Text[s1..]; s0 += 2; }
+                        else if (c == '\r' && (w.Style & 0x4) != 0)
+                        {
+                            w.Text = w.Text[..s0] + "\r\n" + w.Text[s1..];
+                            s0 += 2;
+                        }
                         else if (c >= ' ' && w.Text.Length < d.Limit)
                         {
                             if ((w.Style & 0x2000) != 0 && !char.IsAsciiDigit(c)) return 0; // ES_NUMBER
@@ -152,7 +163,11 @@ public static partial class User32
                     {
                         int len = w.Text.Length;
                         int s = (int)wp, e = (int)lp;
-                        if (s < 0) { d.SelStart = d.SelEnd = (uint)len; return 0; }
+                        if (s < 0)
+                        {
+                            d.SelStart = d.SelEnd = (uint)len;
+                            return 0;
+                        }
                         if (e < 0 || e > len) e = len;
                         d.SelStart = (uint)Math.Min(s, len);
                         d.SelEnd = (uint)e;
@@ -325,8 +340,16 @@ public static partial class User32
             {
                 FillRectCore(hdc, r, brush);
                 uint ss = w.Style & 0x1F;
-                if (ss is 4 or 5 or 6) { FillColor(hdc, r, ss == 4 ? COLOR_WINDOWTEXT : ss == 5 ? COLOR_BTNSHADOW : COLOR_WINDOW); break; } // SS_BLACKRECT…
-                if (ss is 7 or 8 or 9) { Frame3D(hdc, r, ss == 7 ? COLOR_WINDOWTEXT : COLOR_BTNSHADOW, ss == 7 ? COLOR_WINDOWTEXT : COLOR_BTNSHADOW); break; }
+                if (ss is 4 or 5 or 6)
+                {
+                    FillColor(hdc, r, ss == 4 ? COLOR_WINDOWTEXT : ss == 5 ? COLOR_BTNSHADOW : COLOR_WINDOW);
+                    break;
+                } // SS_BLACKRECT…
+                if (ss is 7 or 8 or 9)
+                {
+                    Frame3D(hdc, r, ss == 7 ? COLOR_WINDOWTEXT : COLOR_BTNSHADOW, ss == 7 ? COLOR_WINDOWTEXT : COLOR_BTNSHADOW);
+                    break;
+                }
                 uint fmt = (ss == 1 ? DT_CENTER : ss == 2 ? DT_RIGHT : 0) | DT_WORDBREAK | ((w.Style & 0x80) != 0 ? DT_NOPREFIX : 0);
                 DrawTextIn(hdc, text, r, fmt);
                 break;

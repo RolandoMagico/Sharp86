@@ -81,7 +81,12 @@ public static partial class Kernel32
                 long pos = s.Position;
                 s.Position = 0;
                 int read = 0;
-                while (read < buf.Length) { int n = s.Read(buf, read, buf.Length - read); if (n <= 0) break; read += n; }
+                while (read < buf.Length)
+                {
+                    int n = s.Read(buf, read, buf.Length - read);
+                    if (n <= 0) break;
+                    read += n;
+                }
                 s.Position = pos;
                 M.Write(m.View, buf);
             }

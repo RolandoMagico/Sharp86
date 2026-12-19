@@ -51,8 +51,16 @@ public static partial class User32
             if ((style & WS_POPUP) == 0) style |= WS_CAPTION;
         }
 
-        if (x == CW_USEDEFAULT) { x = child ? 0 : 100 + 26 * (ui.TopLevel.Count % 8); y = child ? 0 : 100 + 26 * (ui.TopLevel.Count % 8); }
-        if (width == CW_USEDEFAULT) { width = child ? 0 : 1024; height = child ? 0 : 768; }
+        if (x == CW_USEDEFAULT)
+        {
+            x = child ? 0 : 100 + 26 * (ui.TopLevel.Count % 8);
+            y = child ? 0 : 100 + 26 * (ui.TopLevel.Count % 8);
+        }
+        if (width == CW_USEDEFAULT)
+        {
+            width = child ? 0 : 1024;
+            height = child ? 0 : 768;
+        }
 
         var w = new Window
         {
@@ -127,7 +135,12 @@ public static partial class User32
     static uint MoveParam(Window w)
     {
         var (cx, cy) = ClientOrigin(w);
-        if (w.IsChildWindow) { var (px, py) = ClientOrigin(w.Parent!); cx -= px; cy -= py; }
+        if (w.IsChildWindow)
+        {
+            var (px, py) = ClientOrigin(w.Parent!);
+            cx -= px;
+            cy -= py;
+        }
         return (uint)(cx & 0xFFFF) | ((uint)(cy & 0xFFFF) << 16);
     }
 
@@ -147,7 +160,12 @@ public static partial class User32
         if (sendMessages) Send(w, WM_NCDESTROY, 0, 0);
 
         ui.Timers.RemoveAll(t => t.Hwnd == w.Handle);
-        for (var n = ui.Posted.First; n != null;) { var next = n.Next; if (n.Value.Hwnd == w.Handle) ui.Posted.Remove(n); n = next; }
+        for (var n = ui.Posted.First; n != null;)
+        {
+            var next = n.Next;
+            if (n.Value.Hwnd == w.Handle) ui.Posted.Remove(n);
+            n = next;
+        }
         if (ui.Focus == w.Handle) ui.Focus = 0;
         if (ui.Capture == w.Handle) ui.Capture = 0;
         if (w.IsChildWindow) w.Parent!.Children.Remove(w); else ui.TopLevel.Remove(w);

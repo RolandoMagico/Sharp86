@@ -106,7 +106,13 @@ public static partial class Ws2_32
         if (ppResult == 0) return WSAEINVAL;
         M.Write32(ppResult, 0);
         uint flags = 0; int family = AF_UNSPEC, socktype = 0, protocol = 0;
-        if (hints != 0) { flags = M.Read32(hints); family = (int)M.Read32(hints + 4); socktype = (int)M.Read32(hints + 8); protocol = (int)M.Read32(hints + 12); }
+        if (hints != 0)
+        {
+            flags = M.Read32(hints);
+            family = (int)M.Read32(hints + 4);
+            socktype = (int)M.Read32(hints + 8);
+            protocol = (int)M.Read32(hints + 12);
+        }
         if (family is not (AF_UNSPEC or AF_INET or AF_INET6)) return Err(WSAEAFNOSUPPORT);
         if (node == null && service == null) return Err(WSAHOST_NOT_FOUND);
         int? port = ServicePort(service, socktype);

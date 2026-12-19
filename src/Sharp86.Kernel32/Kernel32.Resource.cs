@@ -59,7 +59,10 @@ public static partial class Kernel32
             foreach (var n in names)
                 if (E.CallGuest(proc, hModule, type, ResArg(n, false, temps), lParam) == 0) break;
         }
-        finally { foreach (var t in temps) E.ProcessHeap.Free(t); }
+        finally
+        {
+            foreach (var t in temps) E.ProcessHeap.Free(t);
+        }
         return true;
     }
 
@@ -77,7 +80,10 @@ public static partial class Kernel32
             foreach (var n in names)
                 if (E.CallGuest(proc, hModule, type, ResArg(n, true, temps), lParam) == 0) break;
         }
-        finally { foreach (var t in temps) E.ProcessHeap.Free(t); }
+        finally
+        {
+            foreach (var t in temps) E.ProcessHeap.Free(t);
+        }
         return true;
     }
 
@@ -93,7 +99,10 @@ public static partial class Kernel32
             foreach (var t in PeResources.Types(M, b))
                 if (E.CallGuest(proc, hModule, ResArg(t, false, temps), lParam) == 0) break;
         }
-        finally { foreach (var t in temps) E.ProcessHeap.Free(t); }
+        finally
+        {
+            foreach (var t in temps) E.ProcessHeap.Free(t);
+        }
         return true;
     }
 
@@ -109,7 +118,10 @@ public static partial class Kernel32
             foreach (var t in PeResources.Types(M, b))
                 if (E.CallGuest(proc, hModule, ResArg(t, true, temps), lParam) == 0) break;
         }
-        finally { foreach (var t in temps) E.ProcessHeap.Free(t); }
+        finally
+        {
+            foreach (var t in temps) E.ProcessHeap.Free(t);
+        }
         return true;
     }
 

@@ -183,7 +183,10 @@ public static partial class Advapi32
             if (data != 0) M.Write8(data, 0);
             return 0;
         }
-        finally { if (key != hKey) E.Handles.Close(key); }
+        finally
+        {
+            if (key != hKey) E.Handles.Close(key);
+        }
     }
 
     [Export]
@@ -221,7 +224,10 @@ public static partial class Advapi32
             if (data != 0) M.Write16(data, 0);
             return 0;
         }
-        finally { if (key != hKey) E.Handles.Close(key); }
+        finally
+        {
+            if (key != hKey) E.Handles.Close(key);
+        }
     }
 
     /// <summary>Sets the default (unnamed) string value of a key or subkey (Windows 3.1 API).</summary>

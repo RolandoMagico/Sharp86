@@ -81,8 +81,18 @@ static class Decoder
             if (op == 0x0F)
             {
                 d.Op2 = Next();
-                if (d.Op2 == 0x38) { Next(); modrm = true; imm = 0; }
-                else if (d.Op2 == 0x3A) { Next(); modrm = true; imm = 1; }
+                if (d.Op2 == 0x38)
+                {
+                    Next();
+                    modrm = true;
+                    imm = 0;
+                }
+                else if (d.Op2 == 0x3A)
+                {
+                    Next();
+                    modrm = true;
+                    imm = 1;
+                }
                 else if (!TwoByte(d.Op2, out modrm, out imm, out d.ControlFlow)) return null;
             }
             else if (!OneByte(op, d.OpSize, out modrm, out imm, out d.ControlFlow)) return null;

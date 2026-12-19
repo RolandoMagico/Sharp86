@@ -34,9 +34,19 @@ public sealed class MonoGameHost : IHost
         Exception? failure = null;
         var thread = new Thread(() =>
         {
-            try { code = emulator(); }
-            catch (Exception ex) { failure = ex; code = 1; }
-            finally { _finished.Set(); }
+            try
+            {
+                code = emulator();
+            }
+            catch (Exception ex)
+            {
+                failure = ex;
+                code = 1;
+            }
+            finally
+            {
+                _finished.Set();
+            }
         }, 256 * 1024 * 1024) { Name = "Sharp86 emulator", IsBackground = true };
         thread.Start();
 
@@ -48,8 +58,14 @@ public sealed class MonoGameHost : IHost
             {
                 using var game = new Sharp86Game(_display, _finished, _windowed);
                 MonoGameAudio.GameLoopRunning = true;
-                try { game.Run(); }
-                finally { MonoGameAudio.GameLoopRunning = false; }
+                try
+                {
+                    game.Run();
+                }
+                finally
+                {
+                    MonoGameAudio.GameLoopRunning = false;
+                }
             }
             catch (Exception ex)
             {

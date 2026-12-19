@@ -70,7 +70,11 @@ public sealed class ComRegistry(Emulator emu)
     /// <summary>Releases all guest objects of a COM object (after its last Release).</summary>
     public void Destroy(ComObject obj)
     {
-        foreach (var p in obj.Pointers.Values) { _objects.Remove(p); emu.ProcessHeap.Free(p); }
+        foreach (var p in obj.Pointers.Values)
+        {
+            _objects.Remove(p);
+            emu.ProcessHeap.Free(p);
+        }
         obj.Pointers.Clear();
     }
 

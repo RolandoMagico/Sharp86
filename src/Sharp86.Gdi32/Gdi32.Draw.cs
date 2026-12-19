@@ -94,7 +94,11 @@ public static partial class Gdi32
         var ps = dc.LpToDp(x3, y3);
         var pe = dc.LpToDp(x4, y4);
         var pts = BuildArcPoints(p0.X, p0.Y, p1.X, p1.Y, ps.X, ps.Y, pe.X, pe.Y, dc.S.ArcDirection == AD_COUNTERCLOCKWISE);
-        if (dc.PathOpen) { RecordPathPolyline(dc, pts, closed: true, moveFirst: true); return true; }
+        if (dc.PathOpen)
+        {
+            RecordPathPolyline(dc, pts, closed: true, moveFirst: true);
+            return true;
+        }
         FillPolygonDevice(dc, [pts], WINDING);
         DrawPolygonOutlineDevice(dc, pts);
         return true;
@@ -108,7 +112,11 @@ public static partial class Gdi32
         var p0 = dc.LpToDp(left, top);
         var p1 = dc.LpToDp(right, bottom);
         var pts = BuildEllipsePoints(p0.X, p0.Y, p1.X, p1.Y);
-        if (dc.PathOpen) { RecordPathPolyline(dc, pts, closed: true, moveFirst: true); return true; }
+        if (dc.PathOpen)
+        {
+            RecordPathPolyline(dc, pts, closed: true, moveFirst: true);
+            return true;
+        }
         FillPolygonDevice(dc, [pts], WINDING);
         DrawPolygonOutlineDevice(dc, pts);
         return true;
@@ -146,7 +154,11 @@ public static partial class Gdi32
                 if (visited[idx] || !IsPointVisible(dc, nx, ny)) continue;
                 uint px = dc.Surface.GetPixelBgra(nx, ny) & 0x00FFFFFFu;
                 bool match = type == FLOODFILLBORDER ? px != target : px == target;
-                if (match) { visited[idx] = true; q.Enqueue((nx, ny)); }
+                if (match)
+                {
+                    visited[idx] = true;
+                    q.Enqueue((nx, ny));
+                }
             }
         }
         return true;
@@ -226,7 +238,11 @@ public static partial class Gdi32
         var arc = BuildArcPoints(p0.X, p0.Y, p1.X, p1.Y, ps.X, ps.Y, pe.X, pe.Y, dc.S.ArcDirection == AD_COUNTERCLOCKWISE);
         var center = new GdiPoint((p0.X + p1.X) / 2, (p0.Y + p1.Y) / 2);
         GdiPoint[] pts = [center, .. arc];
-        if (dc.PathOpen) { RecordPathPolyline(dc, pts, closed: true, moveFirst: true); return true; }
+        if (dc.PathOpen)
+        {
+            RecordPathPolyline(dc, pts, closed: true, moveFirst: true);
+            return true;
+        }
         FillPolygonDevice(dc, [pts], WINDING);
         DrawPolygonOutlineDevice(dc, pts);
         return true;
@@ -242,7 +258,11 @@ public static partial class Gdi32
         var r = new GdiRect(p0.X, p0.Y, p1.X, p1.Y).Normalized();
         if (r.IsEmpty) return true;
         GdiPoint[] pts = [new(r.Left, r.Top), new(r.Right - 1, r.Top), new(r.Right - 1, r.Bottom - 1), new(r.Left, r.Bottom - 1)];
-        if (dc.PathOpen) { RecordPathPolyline(dc, pts, closed: true, moveFirst: true); return true; }
+        if (dc.PathOpen)
+        {
+            RecordPathPolyline(dc, pts, closed: true, moveFirst: true);
+            return true;
+        }
         FillRectDevice(dc, r);
         DrawPolygonOutlineDevice(dc, pts);
         return true;
@@ -257,7 +277,11 @@ public static partial class Gdi32
         var p1 = dc.LpToDp(right, bottom);
         var pts = BuildRoundRectPoints(p0.X, p0.Y, p1.X, p1.Y, width, height);
         if (pts.Length < 3) return true;
-        if (dc.PathOpen) { RecordPathPolyline(dc, pts, closed: true, moveFirst: true); return true; }
+        if (dc.PathOpen)
+        {
+            RecordPathPolyline(dc, pts, closed: true, moveFirst: true);
+            return true;
+        }
         FillPolygonDevice(dc, [pts], WINDING);
         DrawPolygonOutlineDevice(dc, pts);
         return true;

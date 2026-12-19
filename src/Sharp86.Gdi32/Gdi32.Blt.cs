@@ -69,10 +69,28 @@ public static partial class Gdi32
     {
         if (dw == 0 || dh == 0) return;
         bool flipX = dw < 0, flipY = dh < 0;
-        if (dw < 0) { dx += dw; dw = -dw; }
-        if (dh < 0) { dy += dh; dh = -dh; }
-        if (sw < 0) { sx += sw; sw = -sw; flipX = !flipX; }
-        if (sh < 0) { sy += sh; sh = -sh; flipY = !flipY; }
+        if (dw < 0)
+        {
+            dx += dw;
+            dw = -dw;
+        }
+        if (dh < 0)
+        {
+            dy += dh;
+            dh = -dh;
+        }
+        if (sw < 0)
+        {
+            sx += sw;
+            sw = -sw;
+            flipX = !flipX;
+        }
+        if (sh < 0)
+        {
+            sy += sh;
+            sh = -sh;
+            flipY = !flipY;
+        }
 
         bool monoToColor = src != null && src.Surface.BitsPerPixel == 1 && dst.Surface.BitsPerPixel > 1;
         bool colorToMono = src != null && src.Surface.BitsPerPixel > 1 && dst.Surface.BitsPerPixel == 1;

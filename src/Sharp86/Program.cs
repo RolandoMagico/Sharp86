@@ -98,7 +98,11 @@ public static class Program
                         "10" or "11" => (10, 0, 19045), "8.1" => (6, 3, 9600), "8" => (6, 2, 9200), "7" => (6, 1, 7601),
                         "vista" => (6, 0, 6002), "xp" => (5, 1, 2600), _ => null,
                     };
-                    if (v == null) { Console.Error.WriteLine($"sharp86: unknown --winver {args[i]} (10, 8.1, 8, 7, vista, xp)"); return 2; }
+                    if (v == null)
+                    {
+                        Console.Error.WriteLine($"sharp86: unknown --winver {args[i]} (10, 8.1, 8, 7, vista, xp)");
+                        return 2;
+                    }
                     winver = v.Value;
                     break;
                 }
@@ -106,7 +110,10 @@ public static class Program
                 {
                     var wh = args[++i].Split('x', 'X');
                     if (wh.Length != 2 || !int.TryParse(wh[0], out int scrW) || !int.TryParse(wh[1], out int scrH) || scrW < 320 || scrH < 200)
-                    { Console.Error.WriteLine($"sharp86: invalid --screen {args[i]} (expected e.g. 1280x720)"); return 2; }
+                    {
+                        Console.Error.WriteLine($"sharp86: invalid --screen {args[i]} (expected e.g. 1280x720)");
+                        return 2;
+                    }
                     screen = (scrW, scrH);
                     break;
                 }
@@ -118,10 +125,18 @@ public static class Program
                 default: Console.Error.WriteLine($"Unknown option {args[i]}\n\n{Usage}"); return 2;
             }
         }
-        if (i >= args.Length) { Console.Error.WriteLine(Usage); return 2; }
+        if (i >= args.Length)
+        {
+            Console.Error.WriteLine(Usage);
+            return 2;
+        }
 
         string exe = args[i];
-        if (!File.Exists(exe)) { Console.Error.WriteLine($"sharp86: file not found: {exe}"); return 2; }
+        if (!File.Exists(exe))
+        {
+            Console.Error.WriteLine($"sharp86: file not found: {exe}");
+            return 2;
+        }
 
         // With a display, the window runs on the main thread (required by macOS) and the emulator on a worker thread;
         // the window opens only when the program shows one.
@@ -138,12 +153,19 @@ public static class Program
 
         foreach (var reg in regFiles)
         {
-            if (!File.Exists(reg)) { Console.Error.WriteLine($"sharp86: file not found: {reg}"); return 2; }
+            if (!File.Exists(reg))
+            {
+                Console.Error.WriteLine($"sharp86: file not found: {reg}");
+                return 2;
+            }
             int n = Advapi32.ImportFile(reg);
             Console.Error.WriteLine($"sharp86: imported {n} registry value(s) from {Path.GetFileName(reg)}");
         }
 
-        try { emu.Load(); }
+        try
+        {
+            emu.Load();
+        }
         catch (Exception ex) when (ex is BadImageFormatException or DllNotFoundException or EntryPointNotFoundException or IOException)
         {
             Console.Error.WriteLine($"sharp86: {ex.Message}");

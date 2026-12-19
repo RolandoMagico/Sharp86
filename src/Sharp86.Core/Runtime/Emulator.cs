@@ -187,7 +187,11 @@ public sealed class Emulator
         Mem.Write32(PebAddr + 0x08, image.ImageBase);
         uint ldr = PebAddr + 0x800;
         Mem.Write32(ldr, 0x30); Mem.Write8(ldr + 4, 1);
-        for (uint o = 0x0C; o <= 0x1C; o += 8) { Mem.Write32(ldr + o, ldr + o); Mem.Write32(ldr + o + 4, ldr + o); }
+        for (uint o = 0x0C; o <= 0x1C; o += 8)
+        {
+            Mem.Write32(ldr + o, ldr + o);
+            Mem.Write32(ldr + o + 4, ldr + o);
+        }
         Mem.Write32(PebAddr + 0x0C, ldr);
         // RTL_USER_PROCESS_PARAMETERS with ImagePathName and CommandLine
         uint pp = ProcessHeap.Alloc(0x300, true);
@@ -396,7 +400,10 @@ public sealed class Emulator
             ExitCode = (int)r;
             RunAtExit();
         }
-        catch (ProcessExitException e) { ExitCode = e.Code; }
+        catch (ProcessExitException e)
+        {
+            ExitCode = e.Code;
+        }
         catch (UnimplementedApiException e)
         {
             Console.Flush();
@@ -416,8 +423,22 @@ public sealed class Emulator
         finally
         {
             Console.Flush();
-            if (State.TryGetValue("crt.flushall", out var f) && f is Action a) { try { a(); } catch { } }
-            try { Exiting?.Invoke(); } catch (Exception ex) { Log("sharp86: " + ex.Message); }
+            if (State.TryGetValue("crt.flushall", out var f) && f is Action a)
+            {
+                try
+{
+    a();
+}
+                catch { }
+            }
+            try
+            {
+                Exiting?.Invoke();
+            }
+            catch (Exception ex)
+            {
+                Log("sharp86: " + ex.Message);
+            }
         }
         return ExitCode;
     }
@@ -582,11 +603,18 @@ public sealed class Emulator
             if (TopLevelFilter != 0)
             {
                 uint r = CallGuest(TopLevelFilter, ptrs);
-                if (r == 0xFFFFFFFF) { LoadContext(ctx); return; }
+                if (r == 0xFFFFFFFF)
+                {
+                    LoadContext(ctx);
+                    return;
+                }
             }
             throw new UnhandledGuestException($"Unhandled exception 0x{code:X8}: {message}", code);
         }
-        finally { _exceptionDepth--; }
+        finally
+        {
+            _exceptionDepth--;
+        }
     }
 
     /// <summary>RtlUnwind: calls the handlers up to the target frame with EXCEPTION_UNWINDING and removes them.</summary>
