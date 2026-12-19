@@ -108,194 +108,6 @@ internal sealed unsafe class BlockCompiler
     /// <summary>The instructions of the last compiled block.</summary>
     public IReadOnlyList<Insn> Insns => this.insns;
 
-    private static FieldInfo F(string n) => T.GetField(n, All) ?? throw new MissingFieldException(n);
-
-    private static MethodInfo M(string n) => T.GetMethod(n, All) ?? throw new MissingMethodException(n);
-
-    private static int C(string n) => Convert.ToInt32(F(n).GetRawConstantValue());
-
-    // ------------------------------------------------------------------ Planning
-
-    /// <summary>Decodes the block at <paramref name="start"/>; null if nothing worth compiling.</summary>
-    private List<Insn>? Plan(uint start, Func<uint, bool> allowed)
-    {
-        var list = new List<Insn>();
-        uint p = start;
-        while (list.Count < MaxInsns && allowed(p))
-        {
-            var d = Decoder.Decode(this.mem, p);
-            if (d == null)
-            {
-                break;
-            }
-
-            (d.Kind, d.Flags) = Classify(d);
-            list.Add(d);
-            p = d.Next;
-            if (d.Kind is InsnKind.NativeEnd or InsnKind.FallbackEnd)
-            {
-                break;
-            }
-        }
-
-        // Code that is mostly interpreted anyway (x87, SSE) runs faster in the plain interpreter
-        int native = list.Count(d => d.Kind is InsnKind.Native or InsnKind.NativeEnd);
-        return native == 0 || native * 3 < list.Count * 2 ? null : list;
-    }
-
-    private static (InsnKind Kind, FlagUse Flags) Classify(Insn d)
-    {
-        var fb = (d.ControlFlow ? InsnKind.FallbackEnd : InsnKind.Fallback, FlagUse.ReadWrite);
-        if (IsXmmMove(d))
-        {
-            return (InsnKind.Native, FlagUse.None);
-        }
-
-        if (d.OpSize || d.Rep != 0)
-        {
-            return fb;
-        }
-
-        var nat = (InsnKind.Native, FlagUse.None);
-        byte op = d.Op;
-        if (op < 0x40 && op != 0x0F)
-        {
-            if ((op & 7) > 5)
-            {
-                return fb;
-            }
-
-            int alu = op >> 3;
-            return (InsnKind.Native, alu is 2 or 3 ? FlagUse.ReadWrite : FlagUse.Write);
-        }
-
-        switch (op)
-        {
-            case >= 0x40 and <= 0x4F: return (InsnKind.Native, FlagUse.ReadWrite);
-            case >= 0x50 and <= 0x5F: case 0x68: case 0x6A: return nat;
-            case 0x69: case 0x6B: return (InsnKind.Native, FlagUse.Write);
-            case >= 0x70 and <= 0x7F: return (InsnKind.Native, FlagUse.Read);
-            case 0x80: case 0x81: case 0x83: return (InsnKind.Native, d.Reg is 2 or 3 ? FlagUse.ReadWrite : FlagUse.Write);
-            case 0x84: case 0x85: case 0xA8: case 0xA9: return (InsnKind.Native, FlagUse.Write);
-            case 0x87: return d.IsRegOperand ? nat : fb;
-            case >= 0x88 and <= 0x8B: return nat;
-            case 0x8D: return d.IsRegOperand ? fb : nat;
-            case 0x8F: return d.Reg == 0 ? nat : fb;
-            case >= 0x90 and <= 0x99: return nat;
-            case >= 0xA0 and <= 0xA3: return nat;
-            case >= 0xB0 and <= 0xBF: return nat;
-            case 0xC0:
-            case 0xC1:
-            case 0xD0:
-            case 0xD1:
-            case 0xD2:
-            case 0xD3:
-                return (InsnKind.Native, ShiftCount(d) > 0 ? FlagUse.Write : FlagUse.ReadWrite);
-            case 0xC2: case 0xC3: case 0xE8: case 0xE9: case 0xEB: return (InsnKind.NativeEnd, FlagUse.None);
-            case 0xC6: case 0xC7: return d.Reg == 0 ? nat : fb;
-            case 0xC9: return nat;
-            case 0xF6:
-            case 0xF7:
-                return d.Reg switch
-                {
-                    0 or 1 or 3 => (InsnKind.Native, FlagUse.Write),
-                    2 => nat,
-                    _ => fb,
-                };
-            case 0xFE: return d.Reg <= 1 ? (InsnKind.Native, FlagUse.ReadWrite) : fb;
-            case 0xFF:
-                return d.Reg switch
-                {
-                    0 or 1 => (InsnKind.Native, FlagUse.ReadWrite),
-                    2 or 4 => (InsnKind.NativeEnd, FlagUse.None),
-                    6 => nat,
-                    _ => fb,
-                };
-            case 0x0F:
-                return d.Op2 switch
-                {
-                    >= 0x80 and <= 0x8F => (InsnKind.Native, FlagUse.Read),
-                    >= 0x90 and <= 0x9F => (InsnKind.Native, FlagUse.Read),
-                    >= 0x40 and <= 0x4F => (InsnKind.Native, FlagUse.Read),
-                    0xB6 or 0xB7 or 0xBE or 0xBF => nat,
-                    0xAF => (InsnKind.Native, FlagUse.Write),
-                    _ => fb,
-                };
-            default: return fb;
-        }
-    }
-
-    /// <summary>
-    /// 16-byte moves between XMM registers and memory: MOVDQA/MOVDQU (66/F3 0F 6F/7F), MOVAPS/MOVAPD (0F 28/29),
-    /// MOVUPS/MOVUPD (0F 10/11). Used by memcpy/memset of the C runtimes.
-    /// </summary>
-    private static bool IsXmmMove(Insn d)
-    {
-        if (d.Op != 0x0F)
-        {
-            return false;
-        }
-
-        return d.Op2 switch
-        {
-            0x6F or 0x7F => (d.OpSize && d.Rep == 0) || (!d.OpSize && d.Rep == 0xF3),
-            0x28 or 0x29 or 0x10 or 0x11 => d.Rep == 0,
-            _ => false,
-        };
-    }
-
-    /// <summary>
-    /// Constant count of SHL/SHR/SAR that is translated inline (1 .. operand bits - 1); 0 for rotates, counts in CL
-    /// and other counts (those go to the CPU's helper).
-    /// </summary>
-    private static int ShiftCount(Insn d)
-    {
-        if (d.Reg < 4 || d.Op is 0xD2 or 0xD3)
-        {
-            return 0;
-        }
-
-        int bits = (d.Op & 1) == 0 ? 8 : 32;
-        int c = d.Op is 0xD0 or 0xD1 ? 1 : (int)(d.Imm & 0x1F);
-        return c < bits ? c : 0;
-    }
-
-    /// <summary>INC/DEC, ADC/SBB: instructions that read CF from the previous producer.</summary>
-    private static bool ReadsCarry(Insn d)
-    {
-        byte op = d.Op;
-        if (op is >= 0x40 and <= 0x4F)
-        {
-            return true;
-        }
-
-        if (op is 0xFE or 0xFF)
-        {
-            return d.Reg <= 1;
-        }
-
-        if (op < 0x40 && op != 0x0F)
-        {
-            return (op >> 3) is 2 or 3;
-        }
-
-        if (op is 0x80 or 0x81 or 0x83)
-        {
-            return d.Reg is 2 or 3;
-        }
-
-        return false;
-    }
-
-    /// <summary>Can CF be computed from the locals of a producer of kind pk?</summary>
-    private static bool CarryKnown(int pk) => pk == LAdd || pk == LSub || pk == LLogic || pk is KInc or KDec or KSzp;
-
-    private static uint BranchTarget(Insn d) => d.Op switch
-    {
-        (>= 0x70 and <= 0x7F) or 0xEB => (uint)(d.Next + (sbyte)d.Imm),
-        _ => d.Next + d.Imm, // E8, E9, 0F 8x
-    };
-
     // ------------------------------------------------------------------ Compilation
 
     /// <summary>Compiles the block at <paramref name="start"/>.</summary>
@@ -486,6 +298,196 @@ internal sealed unsafe class BlockCompiler
 
         return (BlockFn)dm.CreateDelegate(typeof(BlockFn));
     }
+
+    // ------------------------------------------------------------------ private helpers
+
+    private static FieldInfo F(string n) => T.GetField(n, All) ?? throw new MissingFieldException(n);
+
+    private static MethodInfo M(string n) => T.GetMethod(n, All) ?? throw new MissingMethodException(n);
+
+    private static int C(string n) => Convert.ToInt32(F(n).GetRawConstantValue());
+
+    // ------------------------------------------------------------------ Planning
+
+    /// <summary>Decodes the block at <paramref name="start"/>; null if nothing worth compiling.</summary>
+    private List<Insn>? Plan(uint start, Func<uint, bool> allowed)
+    {
+        var list = new List<Insn>();
+        uint p = start;
+        while (list.Count < MaxInsns && allowed(p))
+        {
+            var d = Decoder.Decode(this.mem, p);
+            if (d == null)
+            {
+                break;
+            }
+
+            (d.Kind, d.Flags) = Classify(d);
+            list.Add(d);
+            p = d.Next;
+            if (d.Kind is InsnKind.NativeEnd or InsnKind.FallbackEnd)
+            {
+                break;
+            }
+        }
+
+        // Code that is mostly interpreted anyway (x87, SSE) runs faster in the plain interpreter
+        int native = list.Count(d => d.Kind is InsnKind.Native or InsnKind.NativeEnd);
+        return native == 0 || native * 3 < list.Count * 2 ? null : list;
+    }
+
+    private static (InsnKind Kind, FlagUse Flags) Classify(Insn d)
+    {
+        var fb = (d.ControlFlow ? InsnKind.FallbackEnd : InsnKind.Fallback, FlagUse.ReadWrite);
+        if (IsXmmMove(d))
+        {
+            return (InsnKind.Native, FlagUse.None);
+        }
+
+        if (d.OpSize || d.Rep != 0)
+        {
+            return fb;
+        }
+
+        var nat = (InsnKind.Native, FlagUse.None);
+        byte op = d.Op;
+        if (op < 0x40 && op != 0x0F)
+        {
+            if ((op & 7) > 5)
+            {
+                return fb;
+            }
+
+            int alu = op >> 3;
+            return (InsnKind.Native, alu is 2 or 3 ? FlagUse.ReadWrite : FlagUse.Write);
+        }
+
+        switch (op)
+        {
+            case >= 0x40 and <= 0x4F: return (InsnKind.Native, FlagUse.ReadWrite);
+            case >= 0x50 and <= 0x5F: case 0x68: case 0x6A: return nat;
+            case 0x69: case 0x6B: return (InsnKind.Native, FlagUse.Write);
+            case >= 0x70 and <= 0x7F: return (InsnKind.Native, FlagUse.Read);
+            case 0x80: case 0x81: case 0x83: return (InsnKind.Native, d.Reg is 2 or 3 ? FlagUse.ReadWrite : FlagUse.Write);
+            case 0x84: case 0x85: case 0xA8: case 0xA9: return (InsnKind.Native, FlagUse.Write);
+            case 0x87: return d.IsRegOperand ? nat : fb;
+            case >= 0x88 and <= 0x8B: return nat;
+            case 0x8D: return d.IsRegOperand ? fb : nat;
+            case 0x8F: return d.Reg == 0 ? nat : fb;
+            case >= 0x90 and <= 0x99: return nat;
+            case >= 0xA0 and <= 0xA3: return nat;
+            case >= 0xB0 and <= 0xBF: return nat;
+            case 0xC0:
+            case 0xC1:
+            case 0xD0:
+            case 0xD1:
+            case 0xD2:
+            case 0xD3:
+                return (InsnKind.Native, ShiftCount(d) > 0 ? FlagUse.Write : FlagUse.ReadWrite);
+            case 0xC2: case 0xC3: case 0xE8: case 0xE9: case 0xEB: return (InsnKind.NativeEnd, FlagUse.None);
+            case 0xC6: case 0xC7: return d.Reg == 0 ? nat : fb;
+            case 0xC9: return nat;
+            case 0xF6:
+            case 0xF7:
+                return d.Reg switch
+                {
+                    0 or 1 or 3 => (InsnKind.Native, FlagUse.Write),
+                    2 => nat,
+                    _ => fb,
+                };
+            case 0xFE: return d.Reg <= 1 ? (InsnKind.Native, FlagUse.ReadWrite) : fb;
+            case 0xFF:
+                return d.Reg switch
+                {
+                    0 or 1 => (InsnKind.Native, FlagUse.ReadWrite),
+                    2 or 4 => (InsnKind.NativeEnd, FlagUse.None),
+                    6 => nat,
+                    _ => fb,
+                };
+            case 0x0F:
+                return d.Op2 switch
+                {
+                    >= 0x80 and <= 0x8F => (InsnKind.Native, FlagUse.Read),
+                    >= 0x90 and <= 0x9F => (InsnKind.Native, FlagUse.Read),
+                    >= 0x40 and <= 0x4F => (InsnKind.Native, FlagUse.Read),
+                    0xB6 or 0xB7 or 0xBE or 0xBF => nat,
+                    0xAF => (InsnKind.Native, FlagUse.Write),
+                    _ => fb,
+                };
+            default: return fb;
+        }
+    }
+
+    /// <summary>
+    /// 16-byte moves between XMM registers and memory: MOVDQA/MOVDQU (66/F3 0F 6F/7F), MOVAPS/MOVAPD (0F 28/29),
+    /// MOVUPS/MOVUPD (0F 10/11). Used by memcpy/memset of the C runtimes.
+    /// </summary>
+    private static bool IsXmmMove(Insn d)
+    {
+        if (d.Op != 0x0F)
+        {
+            return false;
+        }
+
+        return d.Op2 switch
+        {
+            0x6F or 0x7F => (d.OpSize && d.Rep == 0) || (!d.OpSize && d.Rep == 0xF3),
+            0x28 or 0x29 or 0x10 or 0x11 => d.Rep == 0,
+            _ => false,
+        };
+    }
+
+    /// <summary>
+    /// Constant count of SHL/SHR/SAR that is translated inline (1 .. operand bits - 1); 0 for rotates, counts in CL
+    /// and other counts (those go to the CPU's helper).
+    /// </summary>
+    private static int ShiftCount(Insn d)
+    {
+        if (d.Reg < 4 || d.Op is 0xD2 or 0xD3)
+        {
+            return 0;
+        }
+
+        int bits = (d.Op & 1) == 0 ? 8 : 32;
+        int c = d.Op is 0xD0 or 0xD1 ? 1 : (int)(d.Imm & 0x1F);
+        return c < bits ? c : 0;
+    }
+
+    /// <summary>INC/DEC, ADC/SBB: instructions that read CF from the previous producer.</summary>
+    private static bool ReadsCarry(Insn d)
+    {
+        byte op = d.Op;
+        if (op is >= 0x40 and <= 0x4F)
+        {
+            return true;
+        }
+
+        if (op is 0xFE or 0xFF)
+        {
+            return d.Reg <= 1;
+        }
+
+        if (op < 0x40 && op != 0x0F)
+        {
+            return (op >> 3) is 2 or 3;
+        }
+
+        if (op is 0x80 or 0x81 or 0x83)
+        {
+            return d.Reg is 2 or 3;
+        }
+
+        return false;
+    }
+
+    /// <summary>Can CF be computed from the locals of a producer of kind pk?</summary>
+    private static bool CarryKnown(int pk) => pk == LAdd || pk == LSub || pk == LLogic || pk is KInc or KDec or KSzp;
+
+    private static uint BranchTarget(Insn d) => d.Op switch
+    {
+        (>= 0x70 and <= 0x7F) or 0xEB => (uint)(d.Next + (sbyte)d.Imm),
+        _ => d.Next + d.Imm, // E8, E9, 0F 8x
+    };
 
     /// <summary>Condition code (0..15) of Jcc/SETcc/CMOVcc, -1 for other instructions.</summary>
     private static int CondCode(Insn d)

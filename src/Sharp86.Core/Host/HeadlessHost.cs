@@ -79,6 +79,24 @@ public sealed class HeadlessAudio(bool useAfplay) : IHostAudio
         return File.Exists(file) && this.PlayFile(file, false, wait, deleteAfterwards: false);
     }
 
+    /// <inheritdoc/>
+    public void StopSound()
+    {
+        lock (this.@lock)
+        {
+            this.loop?.Cancel();
+            try
+            {
+                if (this.current is { HasExited: false })
+                {
+                    this.current.Kill();
+                }
+            }
+            catch { }
+            this.current = null;
+        }
+    }
+
     private bool PlayFile(string file, bool loop, bool wait, bool deleteAfterwards)
     {
         this.StopSound();
@@ -153,24 +171,6 @@ public sealed class HeadlessAudio(bool useAfplay) : IHostAudio
             Cleanup();
         });
         return true;
-    }
-
-    /// <inheritdoc/>
-    public void StopSound()
-    {
-        lock (this.@lock)
-        {
-            this.loop?.Cancel();
-            try
-            {
-                if (this.current is { HasExited: false })
-                {
-                    this.current.Kill();
-                }
-            }
-            catch { }
-            this.current = null;
-        }
     }
 }
 

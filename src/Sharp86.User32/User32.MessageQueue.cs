@@ -172,52 +172,6 @@ public static partial class User32
         }
     }
 
-    private static long CloseAfterDeadline()
-    {
-        var ui = Ui;
-        uint ms = E.Options.CloseAfterMs;
-        if (ms == 0 || ui.CloseAfterDone || ui.FirstWindowTicks < 0)
-        {
-            return long.MaxValue;
-        }
-
-        return ui.FirstWindowTicks + ms;
-    }
-
-    private static void CheckCloseAfter()
-    {
-        var ui = Ui;
-        if (ui.CloseAfterDone)
-        {
-            // programs with their own game loop may ignore WM_CLOSE: end them after a grace period
-            if (Environment.TickCount64 - ui.CloseAfterAt > 5000)
-            {
-                E.Log("sharp86: the program did not end within 5 s after WM_CLOSE – terminating it.");
-                throw new ProcessExitException(0);
-            }
-
-            return;
-        }
-
-        if (CloseAfterDeadline() > Environment.TickCount64)
-        {
-            return;
-        }
-
-        ui.CloseAfterDone = true;
-        ui.CloseAfterAt = Environment.TickCount64;
-        TakeScreenshot();
-        var main = ui.TopLevel.FirstOrDefault(t => t.Owner == 0 && t.Visible) ?? ui.TopLevel.FirstOrDefault();
-        if (main == null)
-        {
-            return;
-        }
-
-        E.Log($"sharp86: --close-after reached – closing \"{main.Text}\" (WM_CLOSE).");
-        ui.AutoClosed.Add(main.Handle);
-        Post(main.Handle, WM_CLOSE, 0, 0);
-    }
-
     public static bool OnIdle()
     {
         var ui = Ui;
@@ -516,5 +470,53 @@ public static partial class User32
     {
         WaitMessageCore(0, 0, 0, remove: false);
         return true;
+    }
+
+    // ------------------------------------------------------------------ private helpers
+
+    private static long CloseAfterDeadline()
+    {
+        var ui = Ui;
+        uint ms = E.Options.CloseAfterMs;
+        if (ms == 0 || ui.CloseAfterDone || ui.FirstWindowTicks < 0)
+        {
+            return long.MaxValue;
+        }
+
+        return ui.FirstWindowTicks + ms;
+    }
+
+    private static void CheckCloseAfter()
+    {
+        var ui = Ui;
+        if (ui.CloseAfterDone)
+        {
+            // programs with their own game loop may ignore WM_CLOSE: end them after a grace period
+            if (Environment.TickCount64 - ui.CloseAfterAt > 5000)
+            {
+                E.Log("sharp86: the program did not end within 5 s after WM_CLOSE – terminating it.");
+                throw new ProcessExitException(0);
+            }
+
+            return;
+        }
+
+        if (CloseAfterDeadline() > Environment.TickCount64)
+        {
+            return;
+        }
+
+        ui.CloseAfterDone = true;
+        ui.CloseAfterAt = Environment.TickCount64;
+        TakeScreenshot();
+        var main = ui.TopLevel.FirstOrDefault(t => t.Owner == 0 && t.Visible) ?? ui.TopLevel.FirstOrDefault();
+        if (main == null)
+        {
+            return;
+        }
+
+        E.Log($"sharp86: --close-after reached – closing \"{main.Text}\" (WM_CLOSE).");
+        ui.AutoClosed.Add(main.Handle);
+        Post(main.Handle, WM_CLOSE, 0, 0);
     }
 }

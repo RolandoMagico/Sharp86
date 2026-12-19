@@ -51,89 +51,6 @@ public static partial class Gdi32
         return pixels;
     }
 
-    private static uint PaletteLookup(uint[]? pal, int idx)
-    {
-        if (pal != null && (uint)idx < (uint)pal.Length)
-        {
-            return pal[idx];
-        }
-
-        return idx == 0 ? 0xFF000000u : 0xFFFFFFFFu;
-    }
-
-    private static void DecodeRle(uint pBits, int w, int h, bool topDown, bool is4, uint[]? pal, uint[] pixels)
-    {
-        uint p = pBits;
-        int x = 0, y = 0;
-        while (y < h)
-        {
-            byte count = M.Read8(p++), val = M.Read8(p++);
-            if (count > 0)
-            {
-                for (int i = 0; i < count && x < w; i++)
-                {
-                    int idx = is4 ? ((i & 1) == 0 ? (val >> 4) & 0xF : val & 0xF) : val;
-                    int dstY = topDown ? y : (h - 1 - y);
-                    if ((uint)dstY < (uint)h)
-                    {
-                        pixels[(dstY * w) + x] = PaletteLookup(pal, idx);
-                    }
-
-                    x++;
-                }
-            }
-            else if (val == 0)
-            {
-                x = 0;
-                y++;
-            }
-            else if (val == 1)
-            {
-                break;
-            }
-            else if (val == 2)
-            {
-                x += M.Read8(p++);
-                y += M.Read8(p++);
-            }
-            else
-            {
-                int abs = val;
-                for (int i = 0; i < abs; i++)
-                {
-                    int idx;
-                    if (is4)
-                    {
-                        byte b = (i & 1) == 0 ? M.Read8(p) : M.Read8(p++);
-                        idx = (i & 1) == 0 ? (b >> 4) & 0xF : b & 0xF;
-                        if (i == abs - 1 && (i & 1) == 0)
-                        {
-                            p++;
-                        }
-                    }
-                    else
-                    {
-                        idx = M.Read8(p++);
-                    }
-
-                    int dstY = topDown ? y : (h - 1 - y);
-                    if (x < w && (uint)dstY < (uint)h)
-                    {
-                        pixels[(dstY * w) + x] = PaletteLookup(pal, idx);
-                    }
-
-                    x++;
-                }
-
-                int bytesRead = is4 ? (abs + 1) / 2 : abs;
-                if ((bytesRead & 1) != 0)
-                {
-                    p++;
-                }
-            }
-        }
-    }
-
     // ------------------------------------------------------------------ DIB / Bitfield helpers
 
     public static uint UnpackBitfields(uint raw, uint maskR, uint maskG, uint maskB)
@@ -270,6 +187,91 @@ public static partial class Gdi32
     }
 
     public static int DibStrideBytes(int width, int bpp) => (((width * bpp) + 31) / 32) * 4;
+
+    // ------------------------------------------------------------------ private helpers
+
+    private static uint PaletteLookup(uint[]? pal, int idx)
+    {
+        if (pal != null && (uint)idx < (uint)pal.Length)
+        {
+            return pal[idx];
+        }
+
+        return idx == 0 ? 0xFF000000u : 0xFFFFFFFFu;
+    }
+
+    private static void DecodeRle(uint pBits, int w, int h, bool topDown, bool is4, uint[]? pal, uint[] pixels)
+    {
+        uint p = pBits;
+        int x = 0, y = 0;
+        while (y < h)
+        {
+            byte count = M.Read8(p++), val = M.Read8(p++);
+            if (count > 0)
+            {
+                for (int i = 0; i < count && x < w; i++)
+                {
+                    int idx = is4 ? ((i & 1) == 0 ? (val >> 4) & 0xF : val & 0xF) : val;
+                    int dstY = topDown ? y : (h - 1 - y);
+                    if ((uint)dstY < (uint)h)
+                    {
+                        pixels[(dstY * w) + x] = PaletteLookup(pal, idx);
+                    }
+
+                    x++;
+                }
+            }
+            else if (val == 0)
+            {
+                x = 0;
+                y++;
+            }
+            else if (val == 1)
+            {
+                break;
+            }
+            else if (val == 2)
+            {
+                x += M.Read8(p++);
+                y += M.Read8(p++);
+            }
+            else
+            {
+                int abs = val;
+                for (int i = 0; i < abs; i++)
+                {
+                    int idx;
+                    if (is4)
+                    {
+                        byte b = (i & 1) == 0 ? M.Read8(p) : M.Read8(p++);
+                        idx = (i & 1) == 0 ? (b >> 4) & 0xF : b & 0xF;
+                        if (i == abs - 1 && (i & 1) == 0)
+                        {
+                            p++;
+                        }
+                    }
+                    else
+                    {
+                        idx = M.Read8(p++);
+                    }
+
+                    int dstY = topDown ? y : (h - 1 - y);
+                    if (x < w && (uint)dstY < (uint)h)
+                    {
+                        pixels[(dstY * w) + x] = PaletteLookup(pal, idx);
+                    }
+
+                    x++;
+                }
+
+                int bytesRead = is4 ? (abs + 1) / 2 : abs;
+                if ((bytesRead & 1) != 0)
+                {
+                    p++;
+                }
+            }
+        }
+    }
 
     public struct DibHeaderInfo
     {

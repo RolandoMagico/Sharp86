@@ -89,6 +89,15 @@ public static partial class Gdi32
                 : bgra;
         }
 
+        public override void OnDelete()
+        {
+            if (this.OwnsGuestMemory && this.DibBitsPtr != 0)
+            {
+                E.Space.Release(this.DibBitsPtr);
+                this.DibBitsPtr = 0;
+            }
+        }
+
         private uint RowAddr(int y)
         {
             int row = this.DibTopDown ? y : (this.Height - 1 - y);
@@ -238,15 +247,6 @@ public static partial class Gdi32
             }
 
             return best;
-        }
-
-        public override void OnDelete()
-        {
-            if (this.OwnsGuestMemory && this.DibBitsPtr != 0)
-            {
-                E.Space.Release(this.DibBitsPtr);
-                this.DibBitsPtr = 0;
-            }
         }
     }
 }

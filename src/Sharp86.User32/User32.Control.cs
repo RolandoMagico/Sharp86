@@ -52,19 +52,6 @@ public static partial class User32
 
     private const uint LB_ERR = 0xFFFFFFFF;
 
-    private static ControlData Data(Window w)
-    {
-        string key = "user32.ctl." + w.Handle;
-        if (!E.State.TryGetValue(key, out var d))
-        {
-            E.State[key] = d = new ControlData();
-        }
-
-        return (ControlData)d;
-    }
-
-    private static uint Lb(int v) => (uint)v;
-
     /// <summary>Window procedure of the system control classes.</summary>
     public static uint ControlProcCore(uint hwnd, uint msg, uint wp, uint lp, bool wide)
     {
@@ -475,6 +462,19 @@ public static partial class User32
 
         return DefWindowProcCore(hwnd, msg, wp, lp, wide);
     }
+
+    private static ControlData Data(Window w)
+    {
+        string key = "user32.ctl." + w.Handle;
+        if (!E.State.TryGetValue(key, out var d))
+        {
+            E.State[key] = d = new ControlData();
+        }
+
+        return (ControlData)d;
+    }
+
+    private static uint Lb(int v) => (uint)v;
 
     /// <summary>Per-control state (list items, check state, selection).</summary>
     public sealed class ControlData

@@ -117,17 +117,17 @@ public sealed class Emulator
     /// <summary>Thread ID of the main thread.</summary>
     public readonly uint ThreadId = 0x2004;
 
+    /// <summary>Size of the Windows CONTEXT structure for x86 in bytes.</summary>
+    public const int ContextSize = 0x2CC;
+
+    /// <summary>ANSI code page (1252) &lt;-&gt; .NET string.</summary>
+    public static readonly Encoding Ansi = InitAnsi();
+
     private readonly List<(uint Low, uint High)> frames = [];
 
     private static readonly long StartTicks = System.Environment.TickCount64;
 
-    /// <summary>Size of the Windows CONTEXT structure for x86 in bytes.</summary>
-    public const int ContextSize = 0x2CC;
-
     private int exceptionDepth;
-
-    /// <summary>ANSI code page (1252) &lt;-&gt; .NET string.</summary>
-    public static readonly Encoding Ansi = InitAnsi();
 
     /// <summary>Initializes a new instance of the <see cref="Emulator"/> class; the program is loaded by <see cref="Load"/>.</summary>
     /// <param name="options">Settings of this run.</param>
@@ -306,168 +306,6 @@ public sealed class Emulator
         this.SetupTls(image);
     }
 
-    private static string QuoteArg(string a) => a.Length > 0 && !a.Any(c => c == ' ' || c == '\t' || c == '"') ? a : "\"" + a.Replace("\"", "\\\"") + "\"";
-
-    private void SetupThreadAndProcessBlocks(PeImage image)
-    {
-        uint stackSize = Math.Clamp(image.StackReserve, 0x100000u, 0x4000000u);
-        uint stack = this.Space.Allocate(0, stackSize, true, 0x04, AddressSpace.MEM_PRIVATE, "stack");
-        this.StackLimit = stack;
-        this.StackTop = stack + stackSize;
-        this.Cpu.R[X86Cpu.ESP] = this.StackTop - 16;
-        this.Cpu.R[X86Cpu.EBP] = 0;
-
-        this.TebAddr = this.Space.Allocate(0x7FFDE000, 0x1000, true, 0x04, AddressSpace.MEM_PRIVATE, "TEB");
-        if (this.TebAddr == 0)
-        {
-            this.TebAddr = this.Space.Allocate(0, 0x1000, true, 0x04, AddressSpace.MEM_PRIVATE, "TEB");
-        }
-
-        this.PebAddr = this.Space.Allocate(0x7FFDF000, 0x1000, true, 0x04, AddressSpace.MEM_PRIVATE, "PEB");
-        if (this.PebAddr == 0)
-        {
-            this.PebAddr = this.Space.Allocate(0, 0x1000, true, 0x04, AddressSpace.MEM_PRIVATE, "PEB");
-        }
-
-        this.Cpu.FsBase = this.TebAddr;
-
-        this.Mem.Write32(this.TebAddr + 0x00, 0xFFFFFFFF);    // SEH chain empty
-        this.Mem.Write32(this.TebAddr + 0x04, this.StackTop);
-        this.Mem.Write32(this.TebAddr + 0x08, this.StackLimit);
-        this.Mem.Write32(this.TebAddr + 0x18, this.TebAddr);       // Self
-        this.Mem.Write32(this.TebAddr + 0x20, this.ProcessId);
-        this.Mem.Write32(this.TebAddr + 0x24, this.ThreadId);
-        this.Mem.Write32(this.TebAddr + 0x30, this.PebAddr);
-
-        this.Mem.Write32(this.PebAddr + 0x08, image.ImageBase);
-        uint ldr = this.PebAddr + 0x800;
-        this.Mem.Write32(ldr, 0x30);
-        this.Mem.Write8(ldr + 4, 1);
-        for (uint o = 0x0C; o <= 0x1C; o += 8)
-        {
-            this.Mem.Write32(ldr + o, ldr + o);
-            this.Mem.Write32(ldr + o + 4, ldr + o);
-        }
-
-        this.Mem.Write32(this.PebAddr + 0x0C, ldr);
-
-        // RTL_USER_PROCESS_PARAMETERS with ImagePathName and CommandLine
-        uint pp = this.ProcessHeap.Alloc(0x300, true);
-        uint img = this.ProcessHeap.Alloc((uint)(this.ExeWinPath.Length + 1) * 2);
-        this.Mem.WriteUtf16(img, this.ExeWinPath);
-        uint cmd = this.ProcessHeap.Alloc((uint)(this.CommandLine.Length + 1) * 2);
-        this.Mem.WriteUtf16(cmd, this.CommandLine);
-        this.Mem.Write32(pp, 0x300);
-        this.Mem.Write32(pp + 8, 1);
-        this.Mem.Write16(pp + 0x38, (ushort)(this.ExeWinPath.Length * 2));
-        this.Mem.Write16(pp + 0x3A, (ushort)((this.ExeWinPath.Length * 2) + 2));
-        this.Mem.Write32(pp + 0x3C, img);
-        this.Mem.Write16(pp + 0x40, (ushort)(this.CommandLine.Length * 2));
-        this.Mem.Write16(pp + 0x42, (ushort)((this.CommandLine.Length * 2) + 2));
-        this.Mem.Write32(pp + 0x44, cmd);
-        this.Mem.Write32(this.PebAddr + 0x10, pp);
-        this.Mem.Write32(this.PebAddr + 0x18, this.ProcessHeapHandle);
-        this.Mem.Write32(this.PebAddr + 0x64, 1);             // NumberOfProcessors
-        var ver = this.Options.WindowsVersion;
-        this.Mem.Write32(this.PebAddr + 0xA4, (uint)ver.Major);  // OSMajorVersion (default: Windows 10)
-        this.Mem.Write32(this.PebAddr + 0xA8, (uint)ver.Minor);
-        this.Mem.Write16(this.PebAddr + 0xAC, (ushort)ver.Build);
-        this.Mem.Write32(this.PebAddr + 0xB0, 2);
-    }
-
-    private void SetupTls(PeImage image)
-    {
-        if (image.TlsDirRva == 0)
-        {
-            return;
-        }
-
-        uint dir = image.ImageBase + image.TlsDirRva;
-        uint start = this.Mem.Read32(dir), end = this.Mem.Read32(dir + 4), indexAddr = this.Mem.Read32(dir + 8);
-        uint zeroFill = this.Mem.Read32(dir + 16);
-        uint size = end - start + zeroFill;
-        uint block = this.ProcessHeap.Alloc(Math.Max(size, 4), true);
-        if (end > start)
-        {
-            this.Mem.Copy(block, start, end - start);
-        }
-
-        uint array = this.ProcessHeap.Alloc(64 * 4, true);
-        this.Mem.Write32(array, block);
-        this.Mem.Write32(this.TebAddr + 0x2C, array);
-        if (indexAddr != 0)
-        {
-            this.Mem.Write32(indexAddr, 0);
-        }
-    }
-
-    private IEnumerable<uint> TlsCallbacks(PeImage image)
-    {
-        if (image.TlsDirRva == 0)
-        {
-            yield break;
-        }
-
-        uint cb = this.Mem.Read32(image.ImageBase + image.TlsDirRva + 12);
-        if (cb == 0)
-        {
-            yield break;
-        }
-
-        for (uint p = cb; ; p += 4)
-        {
-            uint f = this.Mem.Read32(p);
-            if (f == 0)
-            {
-                yield break;
-            }
-
-            yield return f;
-        }
-    }
-
-    private void ReadExports(Module m)
-    {
-        var img = m.Image!;
-        if (img.ExportDirRva == 0)
-        {
-            return;
-        }
-
-        uint d = m.Base + img.ExportDirRva;
-        uint ordBase = this.Mem.Read32(d + 16), nFuncs = this.Mem.Read32(d + 20), nNames = this.Mem.Read32(d + 24);
-        uint funcs = m.Base + this.Mem.Read32(d + 28), names = m.Base + this.Mem.Read32(d + 32), ords = m.Base + this.Mem.Read32(d + 36);
-
-        // export directory bounds for forwarders
-        uint expStart = img.ExportDirRva;
-        uint expEnd = expStart + 0x10000;
-        for (uint i = 0; i < nFuncs; i++)
-        {
-            uint rva = this.Mem.Read32(funcs + (i * 4));
-            if (rva == 0)
-            {
-                continue;
-            }
-
-            m.OrdinalExports[(ushort)(ordBase + i)] = m.Base + rva;
-        }
-
-        for (uint i = 0; i < nNames; i++)
-        {
-            string name = this.Mem.ReadAnsi(m.Base + this.Mem.Read32(names + (i * 4)));
-            ushort idx = this.Mem.Read16(ords + (i * 2));
-            uint rva = this.Mem.Read32(funcs + (idx * 4u));
-            if (rva >= expStart && rva < expEnd && this.Mem.ReadAnsi(m.Base + rva, 128) is var fw && fw.Contains('.') && !fw.Contains(' ') && fw.Length > 2 && IsForwarderString(fw))
-            {
-                m.Forwarders[name] = fw;
-            }
-
-            m.Exports[name] = m.Base + rva;
-        }
-    }
-
-    private static bool IsForwarderString(string s) => s.All(c => c >= 0x20 && c < 0x7F) && s.IndexOf('.') > 0;
-
     /// <summary>Finds a module and loads it if necessary: a built-in .NET DLL, otherwise a real DLL from the disk.</summary>
     /// <param name="name">File name or Windows path; the extension ".dll" may be missing.</param>
     /// <returns>The module, or null if the DLL was not found.</returns>
@@ -505,60 +343,6 @@ public sealed class Emulator
         this.Modules.Add(mod);
         _ = norm;
         return mod;
-    }
-
-    private string? FindDllOnDisk(string file, string requested)
-    {
-        var dirs = new List<string> { Path.GetDirectoryName(this.MainModule.HostPath)!, Directory.GetCurrentDirectory(), Path.Combine(this.Paths.CDrive, "windows", "system32") };
-        if (requested.Contains('\\') || requested.Contains('/'))
-        {
-            string h = this.Paths.ToHost(requested);
-            if (File.Exists(h))
-            {
-                return h;
-            }
-        }
-
-        foreach (var dir in dirs)
-        {
-            if (!Directory.Exists(dir))
-            {
-                continue;
-            }
-
-            var hit = Directory.EnumerateFiles(dir).FirstOrDefault(f => string.Equals(Path.GetFileName(f), file, StringComparison.OrdinalIgnoreCase));
-            if (hit != null)
-            {
-                return hit;
-            }
-        }
-
-        return null;
-    }
-
-    private Module LoadPeDll(string file, string hostPath)
-    {
-        var img = new PeImage(File.ReadAllBytes(hostPath));
-        img.Map(this.Space, file);
-        var mod = new Module { Name = file, Base = img.ImageBase, Image = img, HostPath = hostPath };
-        this.Modules.Add(mod);
-        this.ReadExports(mod);
-        if (this.Options.Trace)
-        {
-            this.Log($"[load] {file} -> 0x{img.ImageBase:X8} ({hostPath})");
-        }
-
-        this.ResolveImports(mod);
-        this.SetupTlsForDll(img);
-        return mod;
-    }
-
-    private void SetupTlsForDll(PeImage img)
-    {
-        if (img.TlsDirRva != 0 && this.Options.Trace)
-        {
-            this.Log("[warn] DLL with static TLS – only partially supported");
-        }
     }
 
     /// <summary>Calls DllMain(DLL_PROCESS_ATTACH) of all DLLs not yet initialized.</summary>
@@ -627,34 +411,6 @@ public sealed class Emulator
     /// <param name="h">Module handle (the load address).</param>
     /// <returns>The module, or null if the handle is unknown.</returns>
     public Module? ModuleByHandle(uint h) => h == 0 ? this.MainModule : this.Modules.FirstOrDefault(m => m.Base == h);
-
-    private void ResolveImports(Module mod)
-    {
-        foreach (var imp in mod.Image!.Imports)
-        {
-            uint addr;
-            var target = this.LoadModule(imp.Dll);
-            if (target == null)
-            {
-                throw new DllNotFoundException($"Required DLL '{imp.Dll}' was neither found in the program folder nor is it implemented in the emulator.");
-            }
-
-            if (target.Image != null)
-            {
-                addr = imp.Name != null ? this.GetExport(target, imp.Name) : this.GetExportByOrdinal(target, imp.Ordinal);
-                if (addr == 0)
-                {
-                    throw new EntryPointNotFoundException($"Entry point {imp} not found in {target.HostPath}.");
-                }
-            }
-            else
-            {
-                addr = this.Api.Resolve(imp.Dll, imp.Name ?? "#" + imp.Ordinal, true);
-            }
-
-            this.Mem.Write32(imp.IatAddress, addr);
-        }
-    }
 
     // ------------------------------------------------------------------ Execution
 
@@ -779,68 +535,6 @@ public sealed class Emulator
         cpu.R[X86Cpu.ESP] = savedEsp;
         cpu.Eip = savedEip;
         return result;
-    }
-
-    private void RunLoop(int myFrame)
-    {
-        var cpu = this.Cpu;
-        while (true)
-        {
-            try
-            {
-                while (cpu.Eip < ApiRegistry.ThunkBase)
-                {
-                    cpu.Run(ApiRegistry.ThunkBase, 4096);
-                    if (this.Async.Active)
-                    {
-                        this.Async.Service();
-                    }
-                }
-
-                uint eip = cpu.Eip;
-                if (eip == this.Api.ReturnGate)
-                {
-                    uint esp = cpu.R[X86Cpu.ESP];
-                    for (int f = this.frames.Count - 1; f >= 0; f--)
-                    {
-                        var (low, high) = this.frames[f];
-                        if (esp >= low && esp <= high)
-                        {
-                            if (f == myFrame)
-                            {
-                                return;
-                            }
-
-                            throw new GateUnwind(f);
-                        }
-                    }
-
-                    if (esp > this.frames[myFrame].High)
-                    {
-                        throw new GateUnwind(0);
-                    }
-
-                    return;
-                }
-
-                this.Api.Dispatch(eip);
-            }
-            catch (MemoryFault f)
-            {
-                cpu.Eip = cpu.InstrStart;
-                this.RaiseException(
-                    GuestException.AccessViolation,
-                    0,
-                    cpu.InstrStart,
-                    [f.IsWrite ? 1u : 0u, f.Address],
-                    $"Access violation {(f.IsWrite ? "writing to" : "reading from")} 0x{f.Address:X8} at EIP=0x{cpu.InstrStart:X8}");
-            }
-            catch (GuestException g)
-            {
-                uint at = g.Code == GuestException.AccessViolation && g.Info.Length == 2 && g.Info[0] == 8 ? g.Info[1] : cpu.Eip;
-                this.RaiseException(g.Code, 0, at, g.Info, g.Message);
-            }
-        }
     }
 
     // ------------------------------------------------------------------ Structured Exception Handling
@@ -1036,12 +730,6 @@ public sealed class Emulator
         return a;
     }
 
-    private static Encoding InitAnsi()
-    {
-        Encoding.RegisterProvider(CodePagesEncodingProvider.Instance);
-        return Encoding.GetEncoding(1252);
-    }
-
     /// <summary>Reads a NUL-terminated string in the ANSI code page (1252).</summary>
     /// <param name="a">Guest address of the string.</param>
     /// <returns>The string; empty for address 0.</returns>
@@ -1059,6 +747,320 @@ public sealed class Emulator
         {
             this.Mem.Write8(a + (uint)b.Length, 0);
         }
+    }
+
+    // ------------------------------------------------------------------ private helpers
+
+    private static string QuoteArg(string a) => a.Length > 0 && !a.Any(c => c == ' ' || c == '\t' || c == '"') ? a : "\"" + a.Replace("\"", "\\\"") + "\"";
+
+    private void SetupThreadAndProcessBlocks(PeImage image)
+    {
+        uint stackSize = Math.Clamp(image.StackReserve, 0x100000u, 0x4000000u);
+        uint stack = this.Space.Allocate(0, stackSize, true, 0x04, AddressSpace.MEM_PRIVATE, "stack");
+        this.StackLimit = stack;
+        this.StackTop = stack + stackSize;
+        this.Cpu.R[X86Cpu.ESP] = this.StackTop - 16;
+        this.Cpu.R[X86Cpu.EBP] = 0;
+
+        this.TebAddr = this.Space.Allocate(0x7FFDE000, 0x1000, true, 0x04, AddressSpace.MEM_PRIVATE, "TEB");
+        if (this.TebAddr == 0)
+        {
+            this.TebAddr = this.Space.Allocate(0, 0x1000, true, 0x04, AddressSpace.MEM_PRIVATE, "TEB");
+        }
+
+        this.PebAddr = this.Space.Allocate(0x7FFDF000, 0x1000, true, 0x04, AddressSpace.MEM_PRIVATE, "PEB");
+        if (this.PebAddr == 0)
+        {
+            this.PebAddr = this.Space.Allocate(0, 0x1000, true, 0x04, AddressSpace.MEM_PRIVATE, "PEB");
+        }
+
+        this.Cpu.FsBase = this.TebAddr;
+
+        this.Mem.Write32(this.TebAddr + 0x00, 0xFFFFFFFF);    // SEH chain empty
+        this.Mem.Write32(this.TebAddr + 0x04, this.StackTop);
+        this.Mem.Write32(this.TebAddr + 0x08, this.StackLimit);
+        this.Mem.Write32(this.TebAddr + 0x18, this.TebAddr);       // Self
+        this.Mem.Write32(this.TebAddr + 0x20, this.ProcessId);
+        this.Mem.Write32(this.TebAddr + 0x24, this.ThreadId);
+        this.Mem.Write32(this.TebAddr + 0x30, this.PebAddr);
+
+        this.Mem.Write32(this.PebAddr + 0x08, image.ImageBase);
+        uint ldr = this.PebAddr + 0x800;
+        this.Mem.Write32(ldr, 0x30);
+        this.Mem.Write8(ldr + 4, 1);
+        for (uint o = 0x0C; o <= 0x1C; o += 8)
+        {
+            this.Mem.Write32(ldr + o, ldr + o);
+            this.Mem.Write32(ldr + o + 4, ldr + o);
+        }
+
+        this.Mem.Write32(this.PebAddr + 0x0C, ldr);
+
+        // RTL_USER_PROCESS_PARAMETERS with ImagePathName and CommandLine
+        uint pp = this.ProcessHeap.Alloc(0x300, true);
+        uint img = this.ProcessHeap.Alloc((uint)(this.ExeWinPath.Length + 1) * 2);
+        this.Mem.WriteUtf16(img, this.ExeWinPath);
+        uint cmd = this.ProcessHeap.Alloc((uint)(this.CommandLine.Length + 1) * 2);
+        this.Mem.WriteUtf16(cmd, this.CommandLine);
+        this.Mem.Write32(pp, 0x300);
+        this.Mem.Write32(pp + 8, 1);
+        this.Mem.Write16(pp + 0x38, (ushort)(this.ExeWinPath.Length * 2));
+        this.Mem.Write16(pp + 0x3A, (ushort)((this.ExeWinPath.Length * 2) + 2));
+        this.Mem.Write32(pp + 0x3C, img);
+        this.Mem.Write16(pp + 0x40, (ushort)(this.CommandLine.Length * 2));
+        this.Mem.Write16(pp + 0x42, (ushort)((this.CommandLine.Length * 2) + 2));
+        this.Mem.Write32(pp + 0x44, cmd);
+        this.Mem.Write32(this.PebAddr + 0x10, pp);
+        this.Mem.Write32(this.PebAddr + 0x18, this.ProcessHeapHandle);
+        this.Mem.Write32(this.PebAddr + 0x64, 1);             // NumberOfProcessors
+        var ver = this.Options.WindowsVersion;
+        this.Mem.Write32(this.PebAddr + 0xA4, (uint)ver.Major);  // OSMajorVersion (default: Windows 10)
+        this.Mem.Write32(this.PebAddr + 0xA8, (uint)ver.Minor);
+        this.Mem.Write16(this.PebAddr + 0xAC, (ushort)ver.Build);
+        this.Mem.Write32(this.PebAddr + 0xB0, 2);
+    }
+
+    private void SetupTls(PeImage image)
+    {
+        if (image.TlsDirRva == 0)
+        {
+            return;
+        }
+
+        uint dir = image.ImageBase + image.TlsDirRva;
+        uint start = this.Mem.Read32(dir), end = this.Mem.Read32(dir + 4), indexAddr = this.Mem.Read32(dir + 8);
+        uint zeroFill = this.Mem.Read32(dir + 16);
+        uint size = end - start + zeroFill;
+        uint block = this.ProcessHeap.Alloc(Math.Max(size, 4), true);
+        if (end > start)
+        {
+            this.Mem.Copy(block, start, end - start);
+        }
+
+        uint array = this.ProcessHeap.Alloc(64 * 4, true);
+        this.Mem.Write32(array, block);
+        this.Mem.Write32(this.TebAddr + 0x2C, array);
+        if (indexAddr != 0)
+        {
+            this.Mem.Write32(indexAddr, 0);
+        }
+    }
+
+    private IEnumerable<uint> TlsCallbacks(PeImage image)
+    {
+        if (image.TlsDirRva == 0)
+        {
+            yield break;
+        }
+
+        uint cb = this.Mem.Read32(image.ImageBase + image.TlsDirRva + 12);
+        if (cb == 0)
+        {
+            yield break;
+        }
+
+        for (uint p = cb; ; p += 4)
+        {
+            uint f = this.Mem.Read32(p);
+            if (f == 0)
+            {
+                yield break;
+            }
+
+            yield return f;
+        }
+    }
+
+    private void ReadExports(Module m)
+    {
+        var img = m.Image!;
+        if (img.ExportDirRva == 0)
+        {
+            return;
+        }
+
+        uint d = m.Base + img.ExportDirRva;
+        uint ordBase = this.Mem.Read32(d + 16), nFuncs = this.Mem.Read32(d + 20), nNames = this.Mem.Read32(d + 24);
+        uint funcs = m.Base + this.Mem.Read32(d + 28), names = m.Base + this.Mem.Read32(d + 32), ords = m.Base + this.Mem.Read32(d + 36);
+
+        // export directory bounds for forwarders
+        uint expStart = img.ExportDirRva;
+        uint expEnd = expStart + 0x10000;
+        for (uint i = 0; i < nFuncs; i++)
+        {
+            uint rva = this.Mem.Read32(funcs + (i * 4));
+            if (rva == 0)
+            {
+                continue;
+            }
+
+            m.OrdinalExports[(ushort)(ordBase + i)] = m.Base + rva;
+        }
+
+        for (uint i = 0; i < nNames; i++)
+        {
+            string name = this.Mem.ReadAnsi(m.Base + this.Mem.Read32(names + (i * 4)));
+            ushort idx = this.Mem.Read16(ords + (i * 2));
+            uint rva = this.Mem.Read32(funcs + (idx * 4u));
+            if (rva >= expStart && rva < expEnd && this.Mem.ReadAnsi(m.Base + rva, 128) is var fw && fw.Contains('.') && !fw.Contains(' ') && fw.Length > 2 && IsForwarderString(fw))
+            {
+                m.Forwarders[name] = fw;
+            }
+
+            m.Exports[name] = m.Base + rva;
+        }
+    }
+
+    private static bool IsForwarderString(string s) => s.All(c => c >= 0x20 && c < 0x7F) && s.IndexOf('.') > 0;
+
+    private string? FindDllOnDisk(string file, string requested)
+    {
+        var dirs = new List<string> { Path.GetDirectoryName(this.MainModule.HostPath)!, Directory.GetCurrentDirectory(), Path.Combine(this.Paths.CDrive, "windows", "system32") };
+        if (requested.Contains('\\') || requested.Contains('/'))
+        {
+            string h = this.Paths.ToHost(requested);
+            if (File.Exists(h))
+            {
+                return h;
+            }
+        }
+
+        foreach (var dir in dirs)
+        {
+            if (!Directory.Exists(dir))
+            {
+                continue;
+            }
+
+            var hit = Directory.EnumerateFiles(dir).FirstOrDefault(f => string.Equals(Path.GetFileName(f), file, StringComparison.OrdinalIgnoreCase));
+            if (hit != null)
+            {
+                return hit;
+            }
+        }
+
+        return null;
+    }
+
+    private Module LoadPeDll(string file, string hostPath)
+    {
+        var img = new PeImage(File.ReadAllBytes(hostPath));
+        img.Map(this.Space, file);
+        var mod = new Module { Name = file, Base = img.ImageBase, Image = img, HostPath = hostPath };
+        this.Modules.Add(mod);
+        this.ReadExports(mod);
+        if (this.Options.Trace)
+        {
+            this.Log($"[load] {file} -> 0x{img.ImageBase:X8} ({hostPath})");
+        }
+
+        this.ResolveImports(mod);
+        this.SetupTlsForDll(img);
+        return mod;
+    }
+
+    private void SetupTlsForDll(PeImage img)
+    {
+        if (img.TlsDirRva != 0 && this.Options.Trace)
+        {
+            this.Log("[warn] DLL with static TLS – only partially supported");
+        }
+    }
+
+    private void ResolveImports(Module mod)
+    {
+        foreach (var imp in mod.Image!.Imports)
+        {
+            uint addr;
+            var target = this.LoadModule(imp.Dll);
+            if (target == null)
+            {
+                throw new DllNotFoundException($"Required DLL '{imp.Dll}' was neither found in the program folder nor is it implemented in the emulator.");
+            }
+
+            if (target.Image != null)
+            {
+                addr = imp.Name != null ? this.GetExport(target, imp.Name) : this.GetExportByOrdinal(target, imp.Ordinal);
+                if (addr == 0)
+                {
+                    throw new EntryPointNotFoundException($"Entry point {imp} not found in {target.HostPath}.");
+                }
+            }
+            else
+            {
+                addr = this.Api.Resolve(imp.Dll, imp.Name ?? "#" + imp.Ordinal, true);
+            }
+
+            this.Mem.Write32(imp.IatAddress, addr);
+        }
+    }
+
+    private void RunLoop(int myFrame)
+    {
+        var cpu = this.Cpu;
+        while (true)
+        {
+            try
+            {
+                while (cpu.Eip < ApiRegistry.ThunkBase)
+                {
+                    cpu.Run(ApiRegistry.ThunkBase, 4096);
+                    if (this.Async.Active)
+                    {
+                        this.Async.Service();
+                    }
+                }
+
+                uint eip = cpu.Eip;
+                if (eip == this.Api.ReturnGate)
+                {
+                    uint esp = cpu.R[X86Cpu.ESP];
+                    for (int f = this.frames.Count - 1; f >= 0; f--)
+                    {
+                        var (low, high) = this.frames[f];
+                        if (esp >= low && esp <= high)
+                        {
+                            if (f == myFrame)
+                            {
+                                return;
+                            }
+
+                            throw new GateUnwind(f);
+                        }
+                    }
+
+                    if (esp > this.frames[myFrame].High)
+                    {
+                        throw new GateUnwind(0);
+                    }
+
+                    return;
+                }
+
+                this.Api.Dispatch(eip);
+            }
+            catch (MemoryFault f)
+            {
+                cpu.Eip = cpu.InstrStart;
+                this.RaiseException(
+                    GuestException.AccessViolation,
+                    0,
+                    cpu.InstrStart,
+                    [f.IsWrite ? 1u : 0u, f.Address],
+                    $"Access violation {(f.IsWrite ? "writing to" : "reading from")} 0x{f.Address:X8} at EIP=0x{cpu.InstrStart:X8}");
+            }
+            catch (GuestException g)
+            {
+                uint at = g.Code == GuestException.AccessViolation && g.Info.Length == 2 && g.Info[0] == 8 ? g.Info[1] : cpu.Eip;
+                this.RaiseException(g.Code, 0, at, g.Info, g.Message);
+            }
+        }
+    }
+
+    private static Encoding InitAnsi()
+    {
+        Encoding.RegisterProvider(CodePagesEncodingProvider.Instance);
+        return Encoding.GetEncoding(1252);
     }
 
     private sealed class GateUnwind(int frame) : Exception

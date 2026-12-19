@@ -8,7 +8,6 @@ public static partial class User32
 {
     /// <summary>Key states as in GetKeyboardState: bit 0x80 = down, bit 0x01 = toggled.</summary>
     public static readonly byte[] KeyStates = new byte[256];
-    private static readonly bool[] PressedSinceQuery = new bool[256];
 
     public const int VK_LBUTTON = 1;
     public const int VK_RBUTTON = 2;
@@ -26,6 +25,8 @@ public static partial class User32
     public const int VK_NUMLOCK = 144;
     public const int VK_SCROLL = 145;
 
+    private static readonly bool[] PressedSinceQuery = new bool[256];
+
     public static bool IsDown(int vk) => (KeyStates[vk & 0xFF] & 0x80) != 0;
 
     public static int AsyncKeyState(int vk)
@@ -38,21 +39,6 @@ public static partial class User32
     }
 
     public static int KeyStateOf(int vk) => (short)((IsDown(vk) ? 0x8000 : 0) | (KeyStates[vk & 0xFF] & 1));
-
-    private static void SetKey(int vk, bool down)
-    {
-        vk &= 0xFF;
-        if (down && !IsDown(vk))
-        {
-            PressedSinceQuery[vk] = true;
-            if (vk is VK_CAPITAL or VK_NUMLOCK or VK_SCROLL)
-            {
-                KeyStates[vk] ^= 1;
-            }
-        }
-
-        KeyStates[vk] = (byte)((KeyStates[vk] & 1) | (down ? 0x80 : 0));
-    }
 
     /// <summary>Set-1 scan codes of the common keys (US layout); bit 0x100 marks extended keys.</summary>
     public static int ScanCode(int vk) => vk switch
@@ -318,4 +304,21 @@ public static partial class User32
     /// <summary>Translates a character into a virtual-key code and shift state (US keyboard layout).</summary>
     [Export]
     public static uint VkKeyScanW(uint ch) => VkKeyScanCore((char)ch);
+
+    // ------------------------------------------------------------------ private helpers
+
+    private static void SetKey(int vk, bool down)
+    {
+        vk &= 0xFF;
+        if (down && !IsDown(vk))
+        {
+            PressedSinceQuery[vk] = true;
+            if (vk is VK_CAPITAL or VK_NUMLOCK or VK_SCROLL)
+            {
+                KeyStates[vk] ^= 1;
+            }
+        }
+
+        KeyStates[vk] = (byte)((KeyStates[vk] & 1) | (down ? 0x80 : 0));
+    }
 }

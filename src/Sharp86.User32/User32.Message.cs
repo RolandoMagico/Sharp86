@@ -77,53 +77,6 @@ public static partial class User32
         return result;
     }
 
-    private static uint SendCore(Window w, uint msg, uint wp, uint lp, bool? callerWide)
-    {
-        bool cw = callerWide ?? w.Wide;
-        var ui = Ui;
-        uint proc = w.WndProc;
-        bool builtin = proc == ui.DefProcA || proc == ui.DefProcW || proc == ui.ControlProc || proc == ui.DefDlgA || proc == ui.DefDlgW;
-        if (builtin || cw == w.Wide)
-        {
-            return CallProc(proc, w, w.Handle, msg, wp, lp, builtin ? cw : w.Wide);
-        }
-
-        switch (msg)
-        {
-            case WM_SETTEXT when lp != 0:
-                {
-                    string s = cw ? U(lp) : A(lp);
-                    uint tmp = AllocText(s, w.Wide);
-                    try
-                    {
-                        return CallProc(proc, w, w.Handle, msg, wp, tmp, w.Wide);
-                    }
-                    finally
-                    {
-                        E.ProcessHeap.Free(tmp);
-                    }
-                }
-
-            case WM_GETTEXT when lp != 0 && wp > 0:
-                {
-                    uint tmp = E.ProcessHeap.Alloc((wp * 2) + 2, true);
-                    try
-                    {
-                        uint n = CallProc(proc, w, w.Handle, msg, wp, tmp, w.Wide);
-                        string s = w.Wide ? M.ReadUtf16(tmp, (int)n) : A(tmp);
-                        return (uint)WriteText(lp, s, wp, cw);
-                    }
-                    finally
-                    {
-                        E.ProcessHeap.Free(tmp);
-                    }
-                }
-
-            default:
-                return CallProc(proc, w, w.Handle, msg, wp, lp, w.Wide);
-        }
-    }
-
     public static uint SendTo(uint hwnd, uint msg, uint wp, uint lp, bool callerWide)
     {
         if (hwnd == HWND_BROADCAST)
@@ -294,4 +247,53 @@ public static partial class User32
     /// <summary>Translates key messages into WM_CHAR (there is no keyboard input headless).</summary>
     [Export]
     public static bool TranslateMessage(uint pMsg) => false;
+
+    // ------------------------------------------------------------------ private helpers
+
+    private static uint SendCore(Window w, uint msg, uint wp, uint lp, bool? callerWide)
+    {
+        bool cw = callerWide ?? w.Wide;
+        var ui = Ui;
+        uint proc = w.WndProc;
+        bool builtin = proc == ui.DefProcA || proc == ui.DefProcW || proc == ui.ControlProc || proc == ui.DefDlgA || proc == ui.DefDlgW;
+        if (builtin || cw == w.Wide)
+        {
+            return CallProc(proc, w, w.Handle, msg, wp, lp, builtin ? cw : w.Wide);
+        }
+
+        switch (msg)
+        {
+            case WM_SETTEXT when lp != 0:
+                {
+                    string s = cw ? U(lp) : A(lp);
+                    uint tmp = AllocText(s, w.Wide);
+                    try
+                    {
+                        return CallProc(proc, w, w.Handle, msg, wp, tmp, w.Wide);
+                    }
+                    finally
+                    {
+                        E.ProcessHeap.Free(tmp);
+                    }
+                }
+
+            case WM_GETTEXT when lp != 0 && wp > 0:
+                {
+                    uint tmp = E.ProcessHeap.Alloc((wp * 2) + 2, true);
+                    try
+                    {
+                        uint n = CallProc(proc, w, w.Handle, msg, wp, tmp, w.Wide);
+                        string s = w.Wide ? M.ReadUtf16(tmp, (int)n) : A(tmp);
+                        return (uint)WriteText(lp, s, wp, cw);
+                    }
+                    finally
+                    {
+                        E.ProcessHeap.Free(tmp);
+                    }
+                }
+
+            default:
+                return CallProc(proc, w, w.Handle, msg, wp, lp, w.Wide);
+        }
+    }
 }

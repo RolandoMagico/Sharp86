@@ -147,6 +147,9 @@ public sealed class FindObject
 /// </summary>
 public sealed class ConsoleIO
 {
+    /// <summary>Current text attributes (colours) as set with SetConsoleTextAttribute.</summary>
+    public ushort Attributes = 0x07;
+
     private readonly Stream @out = Console.OpenStandardOutput();
     private readonly Stream err = Console.OpenStandardError();
     private readonly Stream @in = Console.OpenStandardInput();
@@ -156,9 +159,6 @@ public sealed class ConsoleIO
     private Decoder decOut;
     private Decoder decErr;
     private readonly Queue<byte> pendingInput = new();
-
-    /// <summary>Current text attributes (colours) as set with SetConsoleTextAttribute.</summary>
-    public ushort Attributes = 0x07;
 
     /// <summary>Initializes a new instance of the <see cref="ConsoleIO"/> class.</summary>
     public ConsoleIO()
@@ -380,6 +380,21 @@ public sealed class PathMapper
         return FixCase(s);
     }
 
+    /// <summary>Converts a host path to a Windows path on drive C:\ or Z:\.</summary>
+    /// <param name="host">Host path.</param>
+    /// <returns>The Windows path.</returns>
+    public string ToWin(string host)
+    {
+        string full = Path.GetFullPath(host);
+        if (full.StartsWith(this.CDrive, StringComparison.Ordinal))
+        {
+            string rel = full[this.CDrive.Length..].TrimStart('/');
+            return "C:\\" + rel.Replace('/', '\\');
+        }
+
+        return "Z:" + full.Replace('/', '\\');
+    }
+
     /// <summary>Windows is case-insensitive; on case-sensitive volumes the existing name is looked up.</summary>
     private static string FixCase(string path)
     {
@@ -420,20 +435,5 @@ public sealed class PathMapper
         }
 
         return relativeTop ? path : Path.Combine(dir!, name);
-    }
-
-    /// <summary>Converts a host path to a Windows path on drive C:\ or Z:\.</summary>
-    /// <param name="host">Host path.</param>
-    /// <returns>The Windows path.</returns>
-    public string ToWin(string host)
-    {
-        string full = Path.GetFullPath(host);
-        if (full.StartsWith(this.CDrive, StringComparison.Ordinal))
-        {
-            string rel = full[this.CDrive.Length..].TrimStart('/');
-            return "C:\\" + rel.Replace('/', '\\');
-        }
-
-        return "Z:" + full.Replace('/', '\\');
     }
 }

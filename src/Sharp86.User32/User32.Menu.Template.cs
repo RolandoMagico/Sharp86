@@ -35,6 +35,26 @@ public static partial class User32
         return menu.Handle;
     }
 
+    // ------------------------------------------------------------------ exported functions
+
+    /// <summary>Loads a menu from the module's resources.</summary>
+    [Export]
+    public static uint LoadMenuA(uint hInstance, uint name) => LoadMenuCore(hInstance, name, false);
+
+    /// <summary>Creates a menu from a menu template in memory.</summary>
+    [Export]
+    public static uint LoadMenuIndirectA(uint template) => LoadMenuIndirectCore(template);
+
+    /// <summary>Creates a menu from a menu template in memory.</summary>
+    [Export]
+    public static uint LoadMenuIndirectW(uint template) => LoadMenuIndirectCore(template);
+
+    /// <summary>Loads a menu from the module's resources.</summary>
+    [Export]
+    public static uint LoadMenuW(uint hInstance, uint name) => LoadMenuCore(hInstance, name, true);
+
+    // ------------------------------------------------------------------ private helpers
+
     private static uint ParseMenu(uint p, MenuObject menu)
     {
         while (true)
@@ -97,22 +117,4 @@ public static partial class User32
             }
         }
     }
-
-    // ------------------------------------------------------------------ exported functions
-
-    /// <summary>Loads a menu from the module's resources.</summary>
-    [Export]
-    public static uint LoadMenuA(uint hInstance, uint name) => LoadMenuCore(hInstance, name, false);
-
-    /// <summary>Creates a menu from a menu template in memory.</summary>
-    [Export]
-    public static uint LoadMenuIndirectA(uint template) => LoadMenuIndirectCore(template);
-
-    /// <summary>Creates a menu from a menu template in memory.</summary>
-    [Export]
-    public static uint LoadMenuIndirectW(uint template) => LoadMenuIndirectCore(template);
-
-    /// <summary>Loads a menu from the module's resources.</summary>
-    [Export]
-    public static uint LoadMenuW(uint hInstance, uint name) => LoadMenuCore(hInstance, name, true);
 }

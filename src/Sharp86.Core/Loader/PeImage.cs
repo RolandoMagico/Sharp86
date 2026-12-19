@@ -168,10 +168,6 @@ public sealed class PeImage
     /// <summary>Gets a value indicating whether the file is a DLL.</summary>
     public bool IsDll => (this.Characteristics & 0x2000) != 0;
 
-    private ushort U16(int off) => BinaryPrimitives.ReadUInt16LittleEndian(this.file.AsSpan(off));
-
-    private uint U32(int off) => BinaryPrimitives.ReadUInt32LittleEndian(this.file.AsSpan(off));
-
     /// <summary>Maps headers and sections, relocates if necessary and collects the imports.</summary>
     /// <param name="space">Address space in which to load the image.</param>
     /// <param name="name">File name, used to describe the memory range.</param>
@@ -209,6 +205,10 @@ public sealed class PeImage
         this.ReadImports(mem);
         this.ReadDelayImports(mem);
     }
+
+    private ushort U16(int off) => BinaryPrimitives.ReadUInt16LittleEndian(this.file.AsSpan(off));
+
+    private uint U32(int off) => BinaryPrimitives.ReadUInt32LittleEndian(this.file.AsSpan(off));
 
     private void ApplyRelocations(Memory mem, uint delta)
     {

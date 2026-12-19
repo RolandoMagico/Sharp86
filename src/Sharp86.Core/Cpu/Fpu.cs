@@ -8,12 +8,13 @@ namespace Sharp86.Cpu;
 /// </content>
 public sealed partial class X86Cpu
 {
+    /// <summary>FPU control word (default: all exceptions masked, 64-bit precision, round to nearest).</summary>
+    public ushort FpuControl = 0x037F;
+
     private readonly double[] st = new double[8];
     private readonly bool[] stEmpty = [true, true, true, true, true, true, true, true];
     private int top;
 
-    /// <summary>FPU control word (default: all exceptions masked, 64-bit precision, round to nearest).</summary>
-    public ushort FpuControl = 0x037F;
     private ushort fswFlags; // C0..C3 + exception bits (without TOP)
 
     private const ushort C0 = 0x100;
@@ -29,8 +30,6 @@ public sealed partial class X86Cpu
 
     /// <summary>Gets the number of used FPU registers.</summary>
     public int FpuDepth => this.stEmpty.Count(e => !e);
-
-    private ref double ST(int i) => ref this.st[(this.top + i) & 7];
 
     /// <summary>Pushes a value onto the FPU stack.</summary>
     /// <param name="v">The value.</param>
@@ -50,6 +49,67 @@ public sealed partial class X86Cpu
         this.top = (this.top + 1) & 7;
         return v;
     }
+
+    // ---- 80-bit conversion
+
+    /// <summary>Converts an 80-bit value (64-bit mantissa, sign and exponent) to double.</summary>
+    /// <param name="mant">The mantissa with explicit integer bit.</param>
+    /// <param name="sexp">Sign (bit 15) and biased exponent.</param>
+    /// <returns>The nearest double.</returns>
+    public static double FromExtended(ulong mant, ushort sexp)
+    {
+        bool neg = (sexp & 0x8000) != 0;
+        int exp = sexp & 0x7FFF;
+        double v;
+        if (exp == 0 && mant == 0)
+        {
+            v = 0;
+        }
+        else if (exp == 0x7FFF)
+        {
+            v = (mant & 0x7FFFFFFFFFFFFFFF) == 0 ? double.PositiveInfinity : double.NaN;
+        }
+        else
+        {
+            v = Math.ScaleB((double)mant, exp - 16383 - 63);
+        }
+
+        return neg ? -v : v;
+    }
+
+    /// <summary>Converts a double to an 80-bit value.</summary>
+    /// <param name="d">Number to convert.</param>
+    /// <returns>The mantissa with explicit integer bit, and the sign (bit 15) with the biased exponent.</returns>
+    public static (ulong Mant, ushort Sexp) ToExtended(double d)
+    {
+        ulong bits = BitConverter.DoubleToUInt64Bits(d);
+        ushort sign = (ushort)((bits >> 63) != 0 ? 0x8000 : 0);
+        int exp = (int)((bits >> 52) & 0x7FF);
+        ulong frac = bits & 0xFFFFFFFFFFFFF;
+        if (exp == 0 && frac == 0)
+        {
+            return (0, sign);
+        }
+
+        if (exp == 0x7FF)
+        {
+            return (0x8000000000000000 | (frac << 11), (ushort)(sign | 0x7FFF));
+        }
+
+        if (exp == 0)
+        {
+            int lz = BitOperations.LeadingZeroCount(frac);
+            ulong m = frac << lz;
+            int e = -1074 + 63 - lz + 16383;
+            return (m, (ushort)(sign | e));
+        }
+
+        return (0x8000000000000000 | (frac << 11), (ushort)(sign | (exp - 1023 + 16383)));
+    }
+
+    // ------------------------------------------------------------------ private helpers
+
+    private ref double ST(int i) => ref this.st[(this.top + i) & 7];
 
     private void SetCC(bool c0, bool c1, bool c2, bool c3)
     {
@@ -152,63 +212,6 @@ public sealed partial class X86Cpu
         7 => b / a,
         _ => a,
     };
-
-    // ---- 80-bit conversion
-
-    /// <summary>Converts an 80-bit value (64-bit mantissa, sign and exponent) to double.</summary>
-    /// <param name="mant">The mantissa with explicit integer bit.</param>
-    /// <param name="sexp">Sign (bit 15) and biased exponent.</param>
-    /// <returns>The nearest double.</returns>
-    public static double FromExtended(ulong mant, ushort sexp)
-    {
-        bool neg = (sexp & 0x8000) != 0;
-        int exp = sexp & 0x7FFF;
-        double v;
-        if (exp == 0 && mant == 0)
-        {
-            v = 0;
-        }
-        else if (exp == 0x7FFF)
-        {
-            v = (mant & 0x7FFFFFFFFFFFFFFF) == 0 ? double.PositiveInfinity : double.NaN;
-        }
-        else
-        {
-            v = Math.ScaleB((double)mant, exp - 16383 - 63);
-        }
-
-        return neg ? -v : v;
-    }
-
-    /// <summary>Converts a double to an 80-bit value.</summary>
-    /// <param name="d">Number to convert.</param>
-    /// <returns>The mantissa with explicit integer bit, and the sign (bit 15) with the biased exponent.</returns>
-    public static (ulong Mant, ushort Sexp) ToExtended(double d)
-    {
-        ulong bits = BitConverter.DoubleToUInt64Bits(d);
-        ushort sign = (ushort)((bits >> 63) != 0 ? 0x8000 : 0);
-        int exp = (int)((bits >> 52) & 0x7FF);
-        ulong frac = bits & 0xFFFFFFFFFFFFF;
-        if (exp == 0 && frac == 0)
-        {
-            return (0, sign);
-        }
-
-        if (exp == 0x7FF)
-        {
-            return (0x8000000000000000 | (frac << 11), (ushort)(sign | 0x7FFF));
-        }
-
-        if (exp == 0)
-        {
-            int lz = BitOperations.LeadingZeroCount(frac);
-            ulong m = frac << lz;
-            int e = -1074 + 63 - lz + 16383;
-            return (m, (ushort)(sign | e));
-        }
-
-        return (0x8000000000000000 | (frac << 11), (ushort)(sign | (exp - 1023 + 16383)));
-    }
 
     private double ReadExtended(uint a) => FromExtended(this.Mem.Read64(a), this.Mem.Read16(a + 8));
 

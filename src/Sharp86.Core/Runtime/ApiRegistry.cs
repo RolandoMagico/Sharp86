@@ -191,13 +191,6 @@ public sealed class ApiRegistry
     /// <summary>Distance between two thunks in bytes.</summary>
     public const uint ThunkStride = 16;
 
-    private readonly Emulator emu;
-    private readonly Dictionary<(string, string), MethodInfo> methods = new();
-    private readonly Dictionary<(string, string), bool> cdecl = new();
-    private readonly Dictionary<string, List<string>> byName = new(StringComparer.Ordinal);
-    private readonly List<ApiEntry> thunks = [];
-    private readonly Dictionary<(string, string), ApiEntry> resolved = new();
-
     /// <summary>Names of the DLLs implemented in .NET.</summary>
     public readonly HashSet<string> BuiltinDlls = new(StringComparer.OrdinalIgnoreCase);
 
@@ -206,6 +199,13 @@ public sealed class ApiRegistry
 
     /// <summary>Number of API calls so far.</summary>
     public long CallCount;
+
+    private readonly Emulator emu;
+    private readonly Dictionary<(string, string), MethodInfo> methods = new();
+    private readonly Dictionary<(string, string), bool> cdecl = new();
+    private readonly Dictionary<string, List<string>> byName = new(StringComparer.Ordinal);
+    private readonly List<ApiEntry> thunks = [];
+    private readonly Dictionary<(string, string), ApiEntry> resolved = new();
 
     /// <summary>Initializes a new instance of the <see cref="ApiRegistry"/> class with all DLL classes of the given assemblies.</summary>
     /// <param name="emu">The emulator.</param>
@@ -240,60 +240,6 @@ public sealed class ApiRegistry
 
     /// <summary>Number of implemented COM interface methods.</summary>
     public int ComMethodCount => this.methods.Where(kv => kv.Key.Item2.Contains("::")).Select(kv => kv.Value).Distinct().Count();
-
-    /// <summary>Registers a method under all its export names; methods without an export attribute are helpers.</summary>
-    private void Register(string dll, bool cdeclDefault, MethodInfo m)
-    {
-        var exports = m.GetCustomAttributes<ExportAttribute>().ToArray();
-
-        // COM methods are only reachable through vtables, under the name "Interface::Method"
-        var names = m.GetCustomAttributes<ComMethodAttribute>().Select(c => c.ExportName).ToList();
-        if (exports.Length == 0 && names.Count == 0)
-        {
-            return;
-        }
-
-        if (!m.IsPublic)
-        {
-            throw new InvalidOperationException($"Exported function {m.DeclaringType!.Name}.{m.Name} is not public");
-        }
-
-        if (names.Count == 0)
-        {
-            names.AddRange(exports.Select(e => e.Name ?? m.Name));
-        }
-
-        // Imports by ordinal arrive as "#<n>"; they are only valid for the DLL that defines them
-        if (m.GetCustomAttribute<OrdinalAttribute>() is { } ordinal)
-        {
-            names.Add("#" + ordinal.Ordinal);
-        }
-
-        bool cdecl = m.GetCustomAttribute<CdeclAttribute>() != null || (cdeclDefault && m.GetCustomAttribute<StdcallAttribute>() == null);
-        foreach (var n in names)
-        {
-            if (!this.methods.TryAdd((dll, n), m))
-            {
-                throw new InvalidOperationException($"{dll}!{n} is exported more than once");
-            }
-
-            this.cdecl[(dll, n)] = cdecl;
-            if (n.StartsWith('#'))
-            {
-                continue;
-            }
-
-            if (!this.byName.TryGetValue(n, out var l))
-            {
-                this.byName[n] = l = [];
-            }
-
-            if (!l.Contains(dll))
-            {
-                l.Add(dll);
-            }
-        }
-    }
 
     /// <summary>Folds the many names of the C runtime and the Windows API sets together.</summary>
     /// <param name="dll">Name of the DLL.</param>
@@ -337,25 +283,6 @@ public sealed class ApiRegistry
     /// <param name="name">Export name, or "#" and the ordinal.</param>
     /// <returns>True if the function is implemented.</returns>
     public bool IsImplemented(string dll, string name) => this.FindMethod(NormalizeDll(dll), name, out _, out _);
-
-    private bool FindMethod(string dll, string name, out MethodInfo m, out string actualDll)
-    {
-        actualDll = dll;
-        if (this.methods.TryGetValue((dll, name), out m!))
-        {
-            return true;
-        }
-
-        // Common forwardings (kernel32 -> ntdll etc.) and functions of the same name in other DLLs
-        if (!name.StartsWith('#') && this.byName.TryGetValue(name, out var dlls))
-        {
-            actualDll = dlls[0];
-            m = this.methods[(actualDll, name)];
-            return true;
-        }
-
-        return false;
-    }
 
     /// <summary>Determines the address for dll!name and creates the thunk if necessary.</summary>
     /// <param name="dll">Name of the DLL.</param>
@@ -418,13 +345,6 @@ public sealed class ApiRegistry
         e.ArgBytes = bytes;
         this.resolved[(nd, name)] = e;
         return e.Address;
-    }
-
-    private ApiEntry NewThunk(string dll, string name)
-    {
-        var e = new ApiEntry { Dll = dll, Name = name, Address = ThunkBase + ((uint)this.thunks.Count * ThunkStride) };
-        this.thunks.Add(e);
-        return e;
     }
 
     /// <summary>Finds the API function whose thunk contains the address.</summary>
@@ -522,6 +442,86 @@ public sealed class ApiRegistry
 
         cpu.R[X86Cpu.ESP] = argBase + (e.Cdecl ? 0u : (uint)e.ArgBytes);
         cpu.Eip = ret;
+    }
+
+    /// <summary>Registers a method under all its export names; methods without an export attribute are helpers.</summary>
+    private void Register(string dll, bool cdeclDefault, MethodInfo m)
+    {
+        var exports = m.GetCustomAttributes<ExportAttribute>().ToArray();
+
+        // COM methods are only reachable through vtables, under the name "Interface::Method"
+        var names = m.GetCustomAttributes<ComMethodAttribute>().Select(c => c.ExportName).ToList();
+        if (exports.Length == 0 && names.Count == 0)
+        {
+            return;
+        }
+
+        if (!m.IsPublic)
+        {
+            throw new InvalidOperationException($"Exported function {m.DeclaringType!.Name}.{m.Name} is not public");
+        }
+
+        if (names.Count == 0)
+        {
+            names.AddRange(exports.Select(e => e.Name ?? m.Name));
+        }
+
+        // Imports by ordinal arrive as "#<n>"; they are only valid for the DLL that defines them
+        if (m.GetCustomAttribute<OrdinalAttribute>() is { } ordinal)
+        {
+            names.Add("#" + ordinal.Ordinal);
+        }
+
+        bool cdecl = m.GetCustomAttribute<CdeclAttribute>() != null || (cdeclDefault && m.GetCustomAttribute<StdcallAttribute>() == null);
+        foreach (var n in names)
+        {
+            if (!this.methods.TryAdd((dll, n), m))
+            {
+                throw new InvalidOperationException($"{dll}!{n} is exported more than once");
+            }
+
+            this.cdecl[(dll, n)] = cdecl;
+            if (n.StartsWith('#'))
+            {
+                continue;
+            }
+
+            if (!this.byName.TryGetValue(n, out var l))
+            {
+                this.byName[n] = l = [];
+            }
+
+            if (!l.Contains(dll))
+            {
+                l.Add(dll);
+            }
+        }
+    }
+
+    private bool FindMethod(string dll, string name, out MethodInfo m, out string actualDll)
+    {
+        actualDll = dll;
+        if (this.methods.TryGetValue((dll, name), out m!))
+        {
+            return true;
+        }
+
+        // Common forwardings (kernel32 -> ntdll etc.) and functions of the same name in other DLLs
+        if (!name.StartsWith('#') && this.byName.TryGetValue(name, out var dlls))
+        {
+            actualDll = dlls[0];
+            m = this.methods[(actualDll, name)];
+            return true;
+        }
+
+        return false;
+    }
+
+    private ApiEntry NewThunk(string dll, string name)
+    {
+        var e = new ApiEntry { Dll = dll, Name = name, Address = ThunkBase + ((uint)this.thunks.Count * ThunkStride) };
+        this.thunks.Add(e);
+        return e;
     }
 
     private void TraceCall(ApiEntry e, object?[] args, object? result, uint ret)

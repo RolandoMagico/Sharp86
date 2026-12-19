@@ -26,17 +26,6 @@ public static partial class User32
 
     private static uint[]? sysBrushes;
 
-    private static uint[] InitSysColors()
-    {
-        uint[] rgb =
-        [
-            0xC8C8C8, 0x000000, 0x99B4D1, 0xBFCDDB, 0xF0F0F0, 0xFFFFFF, 0x646464, 0x000000, 0x000000, 0x000000,
-            0xB4B4B4, 0xF4F7FC, 0xABABAB, 0x0078D7, 0xFFFFFF, 0xF0F0F0, 0xA0A0A0, 0x6D6D6D, 0x000000, 0x000000,
-            0xFFFFFF, 0x696969, 0xE3E3E3, 0x000000, 0xFFFFE1, 0x000000, 0x0066CC, 0xB9D1EA, 0xD7E4F2, 0x3399FF, 0xF0F0F0,
-        ];
-        return rgb.Select(c => ((c & 0xFF) << 16) | (c & 0xFF00) | ((c >> 16) & 0xFF)).ToArray();
-    }
-
     /// <summary>The stock brush of a system colour (GetSysColorBrush).</summary>
     public static uint SysColorBrush(int index)
     {
@@ -236,5 +225,18 @@ public static partial class User32
         }
 
         return true;
+    }
+
+    // ------------------------------------------------------------------ private helpers
+
+    private static uint[] InitSysColors()
+    {
+        uint[] rgb =
+        [
+            0xC8C8C8, 0x000000, 0x99B4D1, 0xBFCDDB, 0xF0F0F0, 0xFFFFFF, 0x646464, 0x000000, 0x000000, 0x000000,
+            0xB4B4B4, 0xF4F7FC, 0xABABAB, 0x0078D7, 0xFFFFFF, 0xF0F0F0, 0xA0A0A0, 0x6D6D6D, 0x000000, 0x000000,
+            0xFFFFFF, 0x696969, 0xE3E3E3, 0x000000, 0xFFFFE1, 0x000000, 0x0066CC, 0xB9D1EA, 0xD7E4F2, 0x3399FF, 0xF0F0F0,
+        ];
+        return rgb.Select(c => ((c & 0xFF) << 16) | (c & 0xFF00) | ((c >> 16) & 0xFF)).ToArray();
     }
 }

@@ -61,22 +61,6 @@ public static partial class Oleaut32
 
     public static string BstrText(uint b) => b == 0 ? string.Empty : M.ReadUtf16(b, (int)(M.Read32(b - 4) / 2));
 
-    private static void Release(uint unk)
-    {
-        if (unk != 0)
-        {
-            E.CallGuest(M.Read32(M.Read32(unk) + 8), unk);
-        }
-    }
-
-    private static void AddRef(uint unk)
-    {
-        if (unk != 0)
-        {
-            E.CallGuest(M.Read32(M.Read32(unk) + 4), unk);
-        }
-    }
-
     public static uint Clear(uint v)
     {
         ushort vt = M.Read16(v);
@@ -323,4 +307,22 @@ public static partial class Oleaut32
     [Export]
     [Ordinal(8)]
     public static void VariantInit(uint v) => M.Write16(v, VT_EMPTY);
+
+    // ------------------------------------------------------------------ private helpers
+
+    private static void Release(uint unk)
+    {
+        if (unk != 0)
+        {
+            E.CallGuest(M.Read32(M.Read32(unk) + 8), unk);
+        }
+    }
+
+    private static void AddRef(uint unk)
+    {
+        if (unk != 0)
+        {
+            E.CallGuest(M.Read32(M.Read32(unk) + 4), unk);
+        }
+    }
 }

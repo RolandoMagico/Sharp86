@@ -27,6 +27,13 @@ public sealed unsafe class Memory : IDisposable
 {
     /// <summary>Size of a guest page in bytes (4 KB).</summary>
     public const uint PageSize = 0x1000;
+
+    /// <summary>Page state: mapped, without compiled code.</summary>
+    public const byte PageMapped = 1;
+
+    /// <summary>Page state: mapped and holds compiled code, so writes raise <see cref="CodeWritten"/>.</summary>
+    public const byte PageCode = 2;
+
     private const ulong Size = 0x1_0000_0000;
 
     private byte* @base;
@@ -34,11 +41,6 @@ public sealed unsafe class Memory : IDisposable
     // Page states: 0 = unmapped, 1 = mapped, 2 = mapped and holds compiled code (writes go through CodeWritten).
     private readonly byte* present = (byte*)NativeMemory.AllocZeroed(0x100000);
 
-    /// <summary>Page state: mapped, without compiled code.</summary>
-    public const byte PageMapped = 1;
-
-    /// <summary>Page state: mapped and holds compiled code, so writes raise <see cref="CodeWritten"/>.</summary>
-    public const byte PageCode = 2;
     private readonly uint hostPage = (uint)Math.Max(Environment.SystemPageSize, (int)PageSize);
 
     /// <summary>Initializes a new instance of the <see cref="Memory"/> class and reserves the 4 GB address space.</summary>
@@ -85,49 +87,11 @@ public sealed unsafe class Memory : IDisposable
         }
     }
 
-    /// <summary>Slow path of every write: raises the fault for unmapped pages and reports writes to code pages.</summary>
-    [MethodImpl(MethodImplOptions.NoInlining)]
-    private void PrepareWrite(uint a, uint count)
-    {
-        ulong last = ((ulong)a + count - 1) >> 12;
-        if (last > 0xFFFFF)
-        {
-            throw Fault(0, true);
-        }
-
-        for (ulong p = a >> 12; p <= last; p++)
-        {
-            byte st = this.present[p];
-            if (st == 0)
-            {
-                throw Fault(Math.Max(a, (uint)(p << 12)), true);
-            }
-
-            if (st == PageCode)
-            {
-                this.CodeWritten?.Invoke((uint)p);
-                this.present[p] = PageMapped;
-            }
-        }
-    }
-
     /// <summary>Releases the host memory of the address space.</summary>
     public void Dispose()
     {
         this.Free();
         GC.SuppressFinalize(this);
-    }
-
-    private void Free()
-    {
-        if (this.@base == null)
-        {
-            return;
-        }
-
-        HostVm.Release(this.@base, Size);
-        NativeMemory.Free(this.present);
-        this.@base = null;
     }
 
     /// <summary>Checks whether the page that contains the address is mapped.</summary>
@@ -225,9 +189,6 @@ public sealed unsafe class Memory : IDisposable
         this.Unmapped?.Invoke((uint)first, (uint)last);
     }
 
-    [MethodImpl(MethodImplOptions.NoInlining)]
-    private static Exception Fault(uint a, bool write) => new MemoryFault(a, write);
-
     /// <summary>Reads a byte.</summary>
     /// <param name="a">Guest address.</param>
     /// <returns>The byte.</returns>
@@ -269,8 +230,6 @@ public sealed unsafe class Memory : IDisposable
 
         return this.Read32Slow(a);
     }
-
-    private uint Read32Slow(uint a) => this.Read16(a) | ((uint)this.Read16(a + 2) << 16);
 
     /// <summary>Reads a 64-bit value.</summary>
     /// <param name="a">Guest address.</param>
@@ -326,35 +285,6 @@ public sealed unsafe class Memory : IDisposable
     {
         this.Write32(a, (uint)v);
         this.Write32(a + 4, (uint)(v >> 32));
-    }
-
-    /// <summary>Checks that a range is mapped and raises the fault for its first unmapped byte otherwise.</summary>
-    private void Check(uint a, ulong count, bool write)
-    {
-        if (count == 0)
-        {
-            return;
-        }
-
-        if (write)
-        {
-            this.PrepareWrite(a, (uint)count);
-            return;
-        }
-
-        ulong last = (a + count - 1) >> 12;
-        if (last > 0xFFFFF)
-        {
-            throw Fault(0, write);
-        }
-
-        for (ulong p = a >> 12; p <= last; p++)
-        {
-            if (this.present[p] == 0)
-            {
-                throw Fault(Math.Max(a, (uint)(p << 12)), write);
-            }
-        }
     }
 
     /// <summary>Copies guest memory into <paramref name="dst"/>.</summary>
@@ -545,6 +475,80 @@ public sealed unsafe class Memory : IDisposable
         if (terminate)
         {
             this.Write16(a + (uint)(s.Length * 2), 0);
+        }
+    }
+
+    // ------------------------------------------------------------------ private helpers
+
+    /// <summary>Slow path of every write: raises the fault for unmapped pages and reports writes to code pages.</summary>
+    [MethodImpl(MethodImplOptions.NoInlining)]
+    private void PrepareWrite(uint a, uint count)
+    {
+        ulong last = ((ulong)a + count - 1) >> 12;
+        if (last > 0xFFFFF)
+        {
+            throw Fault(0, true);
+        }
+
+        for (ulong p = a >> 12; p <= last; p++)
+        {
+            byte st = this.present[p];
+            if (st == 0)
+            {
+                throw Fault(Math.Max(a, (uint)(p << 12)), true);
+            }
+
+            if (st == PageCode)
+            {
+                this.CodeWritten?.Invoke((uint)p);
+                this.present[p] = PageMapped;
+            }
+        }
+    }
+
+    private void Free()
+    {
+        if (this.@base == null)
+        {
+            return;
+        }
+
+        HostVm.Release(this.@base, Size);
+        NativeMemory.Free(this.present);
+        this.@base = null;
+    }
+
+    [MethodImpl(MethodImplOptions.NoInlining)]
+    private static Exception Fault(uint a, bool write) => new MemoryFault(a, write);
+
+    private uint Read32Slow(uint a) => this.Read16(a) | ((uint)this.Read16(a + 2) << 16);
+
+    /// <summary>Checks that a range is mapped and raises the fault for its first unmapped byte otherwise.</summary>
+    private void Check(uint a, ulong count, bool write)
+    {
+        if (count == 0)
+        {
+            return;
+        }
+
+        if (write)
+        {
+            this.PrepareWrite(a, (uint)count);
+            return;
+        }
+
+        ulong last = (a + count - 1) >> 12;
+        if (last > 0xFFFFF)
+        {
+            throw Fault(0, write);
+        }
+
+        for (ulong p = a >> 12; p <= last; p++)
+        {
+            if (this.present[p] == 0)
+            {
+                throw Fault(Math.Max(a, (uint)(p << 12)), write);
+            }
         }
     }
 }
@@ -813,33 +817,6 @@ public sealed class Heap(AddressSpace space, string name)
         return found;
     }
 
-    private void AddFree(uint addr, uint size)
-    {
-        // merge with neighbours
-        uint end = addr + size;
-        if (this.free.TryGetValue(end, out uint nextSize))
-        {
-            this.free.Remove(end);
-            size += nextSize;
-        }
-
-        foreach (var kv in this.free)
-        {
-            if (kv.Key + kv.Value == addr)
-            {
-                this.free[kv.Key] = kv.Value + size;
-                return;
-            }
-
-            if (kv.Key > addr)
-            {
-                break;
-            }
-        }
-
-        this.free[addr] = size;
-    }
-
     /// <summary>Checks whether the address is the start of an allocated block.</summary>
     /// <param name="addr">Address to check.</param>
     /// <returns>True if a block starts at the address.</returns>
@@ -908,5 +885,32 @@ public sealed class Heap(AddressSpace space, string name)
         space.Mem.Copy(n, addr, Math.Min(old, size));
         this.Free(addr);
         return n;
+    }
+
+    private void AddFree(uint addr, uint size)
+    {
+        // merge with neighbours
+        uint end = addr + size;
+        if (this.free.TryGetValue(end, out uint nextSize))
+        {
+            this.free.Remove(end);
+            size += nextSize;
+        }
+
+        foreach (var kv in this.free)
+        {
+            if (kv.Key + kv.Value == addr)
+            {
+                this.free[kv.Key] = kv.Value + size;
+                return;
+            }
+
+            if (kv.Key > addr)
+            {
+                break;
+            }
+        }
+
+        this.free[addr] = size;
     }
 }

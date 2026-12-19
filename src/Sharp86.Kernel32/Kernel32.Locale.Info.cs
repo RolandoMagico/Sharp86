@@ -7,10 +7,9 @@ namespace Sharp86.Dlls;
 /// <content>kernel32.dll: locale data and the configured locale.</content>
 public static partial class Kernel32
 {
-    // ------------------------------------------------------------------ Locale (from --lang / the host, ANSI 1252)
-
     /// <summary>The default locale (system, user and UI language are the same).</summary>
     public static LocaleData DefaultLocale => E.Options.Locale;
+
     public static uint DefaultLcid => E.Options.Locale.Lcid;
 
     /// <summary>Locale and UI language of the (single) thread; SetThreadLocale/SetThreadUILanguage change them.</summary>
@@ -25,6 +24,8 @@ public static partial class Kernel32
         get => E.State.TryGetValue("kernel32.threaduilang", out var v) ? (uint)v : DefaultLcid;
         set => E.State["kernel32.threaduilang"] = value;
     }
+
+    // ------------------------------------------------------------------ Locale (from --lang / the host, ANSI 1252)
 
     /// <summary>The locale an LCID argument names (0, LOCALE_USER/SYSTEM_DEFAULT and unknown IDs: the default).</summary>
     public static LocaleData LocaleFor(uint lcid) =>
@@ -96,8 +97,6 @@ public static partial class Kernel32
         0x1074 => l.Name,
         _ => null,
     };
-
-    private static string Abbrev(string name, LocaleData l) => l.LanguageCode == "en" || name.Length <= 3 ? name[..Math.Min(3, name.Length)] : name[..3] + (l.LanguageCode == "de" ? string.Empty : ".");
 
     public static int LocaleInfo(uint type, uint buf, int size, bool wide) => LocaleInfo(DefaultLocale, type, buf, size, wide);
 
@@ -301,4 +300,8 @@ public static partial class Kernel32
 
         return ThreadUILanguage;
     }
+
+    // ------------------------------------------------------------------ private helpers
+
+    private static string Abbrev(string name, LocaleData l) => l.LanguageCode == "en" || name.Length <= 3 ? name[..Math.Min(3, name.Length)] : name[..3] + (l.LanguageCode == "de" ? string.Empty : ".");
 }

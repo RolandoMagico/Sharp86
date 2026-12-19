@@ -72,12 +72,12 @@ public sealed class ComRegistry(Emulator emu)
     /// <summary>The method is not implemented.</summary>
     public const uint E_NOTIMPL = 0x80004001;
 
+    /// <summary>Pseudo DLL under which the generic IUnknown methods are registered.</summary>
+    public const string ComDll = "sharp86-com.dll";
+
     private readonly Dictionary<string, ComInterface> interfaces = new();
     private readonly Dictionary<string, uint> vtables = new();
     private readonly Dictionary<uint, (ComObject Obj, string Iface)> objects = new();
-
-    /// <summary>Pseudo DLL under which the generic IUnknown methods are registered.</summary>
-    public const string ComDll = "sharp86-com.dll";
 
     /// <summary>Registers an interface definition; an existing one of the same name is kept.</summary>
     /// <param name="iface">The definition.</param>
@@ -138,6 +138,16 @@ public sealed class ComRegistry(Emulator emu)
         obj.Pointers.Clear();
     }
 
+    /// <summary>Reads a GUID from guest memory.</summary>
+    /// <param name="p">Guest address of the GUID.</param>
+    /// <returns>The GUID.</returns>
+    public static Guid ReadGuid(uint p) => new(M.ReadBytes(p, 16));
+
+    /// <summary>Writes a GUID to guest memory.</summary>
+    /// <param name="p">Guest address that receives the GUID.</param>
+    /// <param name="g">The GUID.</param>
+    public static void WriteGuid(uint p, Guid g) => M.Write(p, g.ToByteArray());
+
     private uint VTable(string name)
     {
         if (this.vtables.TryGetValue(name, out uint vt))
@@ -169,16 +179,6 @@ public sealed class ComRegistry(Emulator emu)
         this.vtables[name] = vt;
         return vt;
     }
-
-    /// <summary>Reads a GUID from guest memory.</summary>
-    /// <param name="p">Guest address of the GUID.</param>
-    /// <returns>The GUID.</returns>
-    public static Guid ReadGuid(uint p) => new(M.ReadBytes(p, 16));
-
-    /// <summary>Writes a GUID to guest memory.</summary>
-    /// <param name="p">Guest address that receives the GUID.</param>
-    /// <param name="g">The GUID.</param>
-    public static void WriteGuid(uint p, Guid g) => M.Write(p, g.ToByteArray());
 }
 
 /// <summary>The generic IUnknown methods, used by all COM objects that do not implement their own.</summary>

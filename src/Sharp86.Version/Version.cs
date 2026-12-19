@@ -122,8 +122,6 @@ public static partial class Version
         return null;
     }
 
-    private static uint Align4(uint v) => (v + 3) & ~3u;
-
     /// <summary>
     /// Finds a node by a path like "\\StringFileInfo\\040904b0\\ProductName". Node: wLength, wValueLength, wType,
     /// szKey (UTF-16), padding, value, padding, children.
@@ -295,4 +293,8 @@ public static partial class Version
 
         return r.Value.Length > 0 || !r.Value.Text;
     }
+
+    // ------------------------------------------------------------------ private helpers
+
+    private static uint Align4(uint v) => (v + 3) & ~3u;
 }

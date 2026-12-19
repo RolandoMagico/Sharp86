@@ -83,6 +83,56 @@ internal sealed class Sharp86Game : Game
         base.Update(gameTime);
     }
 
+    /// <summary>
+    /// Scales the frame to the window keeping the aspect ratio:
+    /// integer factor: sharp pixels (nearest neighbour);
+    /// larger non-integer factor: "sharp bilinear" – enlarge by the integer part with nearest neighbour, then filter
+    /// the small rest linearly (even pixel sizes without blurring);
+    /// shrinking (frame larger than the window, e.g. 1920x1080 in fullscreen on a smaller display): linear filtering,
+    /// so no pixel rows or columns are dropped.
+    /// </summary>
+    /// <param name="gameTime">Timing information of MonoGame (not used).</param>
+    protected override void Draw(GameTime gameTime)
+    {
+        if (this.texture != null && this.batch != null)
+        {
+            var vp = this.GraphicsDevice.Viewport;
+            float s = Math.Min((float)vp.Width / this.frameW, (float)vp.Height / this.frameH);
+            int w = (int)Math.Round(this.frameW * s), h = (int)Math.Round(this.frameH * s);
+            this.dest = new Rectangle((vp.Width - w) / 2, (vp.Height - h) / 2, w, h);
+            int k = (int)s;
+            bool integer = k >= 1 && w == this.frameW * k && h == this.frameH * k;
+            Texture2D source = this.texture;
+            if (!integer && k >= 2)
+            {
+                int pw = this.frameW * k, ph = this.frameH * k;
+                if (this.prescaled == null || this.prescaled.Width != pw || this.prescaled.Height != ph)
+                {
+                    this.prescaled?.Dispose();
+                    this.prescaled = new RenderTarget2D(this.GraphicsDevice, pw, ph);
+                }
+
+                this.GraphicsDevice.SetRenderTarget(this.prescaled);
+                this.batch.Begin(blendState: BlendState.Opaque, samplerState: SamplerState.PointClamp);
+                this.batch.Draw(this.texture, new Rectangle(0, 0, pw, ph), Color.White);
+                this.batch.End();
+                this.GraphicsDevice.SetRenderTarget(null);
+                source = this.prescaled;
+            }
+
+            this.GraphicsDevice.Clear(Color.Black);
+            this.batch.Begin(blendState: BlendState.Opaque, samplerState: integer ? SamplerState.PointClamp : SamplerState.LinearClamp);
+            this.batch.Draw(source, this.dest, Color.White);
+            this.batch.End();
+        }
+        else
+        {
+            this.GraphicsDevice.Clear(Color.Black);
+        }
+
+        base.Draw(gameTime);
+    }
+
     /// <summary>Follows the program's fullscreen request (DirectDraw exclusive mode) unless the user decided.</summary>
     private void UpdateFullscreen()
     {
@@ -267,55 +317,5 @@ internal sealed class Sharp86Game : Game
                 this.mouse = Mouse.GetState();
             }
         }
-    }
-
-    /// <summary>
-    /// Scales the frame to the window keeping the aspect ratio:
-    /// integer factor: sharp pixels (nearest neighbour);
-    /// larger non-integer factor: "sharp bilinear" – enlarge by the integer part with nearest neighbour, then filter
-    /// the small rest linearly (even pixel sizes without blurring);
-    /// shrinking (frame larger than the window, e.g. 1920x1080 in fullscreen on a smaller display): linear filtering,
-    /// so no pixel rows or columns are dropped.
-    /// </summary>
-    /// <param name="gameTime">Timing information of MonoGame (not used).</param>
-    protected override void Draw(GameTime gameTime)
-    {
-        if (this.texture != null && this.batch != null)
-        {
-            var vp = this.GraphicsDevice.Viewport;
-            float s = Math.Min((float)vp.Width / this.frameW, (float)vp.Height / this.frameH);
-            int w = (int)Math.Round(this.frameW * s), h = (int)Math.Round(this.frameH * s);
-            this.dest = new Rectangle((vp.Width - w) / 2, (vp.Height - h) / 2, w, h);
-            int k = (int)s;
-            bool integer = k >= 1 && w == this.frameW * k && h == this.frameH * k;
-            Texture2D source = this.texture;
-            if (!integer && k >= 2)
-            {
-                int pw = this.frameW * k, ph = this.frameH * k;
-                if (this.prescaled == null || this.prescaled.Width != pw || this.prescaled.Height != ph)
-                {
-                    this.prescaled?.Dispose();
-                    this.prescaled = new RenderTarget2D(this.GraphicsDevice, pw, ph);
-                }
-
-                this.GraphicsDevice.SetRenderTarget(this.prescaled);
-                this.batch.Begin(blendState: BlendState.Opaque, samplerState: SamplerState.PointClamp);
-                this.batch.Draw(this.texture, new Rectangle(0, 0, pw, ph), Color.White);
-                this.batch.End();
-                this.GraphicsDevice.SetRenderTarget(null);
-                source = this.prescaled;
-            }
-
-            this.GraphicsDevice.Clear(Color.Black);
-            this.batch.Begin(blendState: BlendState.Opaque, samplerState: integer ? SamplerState.PointClamp : SamplerState.LinearClamp);
-            this.batch.Draw(source, this.dest, Color.White);
-            this.batch.End();
-        }
-        else
-        {
-            this.GraphicsDevice.Clear(Color.Black);
-        }
-
-        base.Draw(gameTime);
     }
 }

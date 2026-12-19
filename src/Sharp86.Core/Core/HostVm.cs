@@ -17,23 +17,8 @@ internal static unsafe partial class HostVm
     private const uint PAGE_READWRITE = 0x04;
 
     private static int MapAnon => OperatingSystem.IsMacOS() || OperatingSystem.IsIOS() || OperatingSystem.IsFreeBSD() ? 0x1000 : 0x20;
+
     private static int MapNoReserve => OperatingSystem.IsLinux() ? 0x4000 : 0;
-
-    [LibraryImport("libc", SetLastError = true)]
-    private static partial void* mmap(void* addr, nuint length, int prot, int flags, int fd, nint offset);
-
-    [LibraryImport("libc", SetLastError = true)]
-    private static partial int mprotect(void* addr, nuint length, int prot);
-
-    [LibraryImport("libc", SetLastError = true)]
-    private static partial int munmap(void* addr, nuint length);
-
-    [LibraryImport("kernel32", SetLastError = true)]
-    private static partial void* VirtualAlloc(void* addr, nuint size, uint type, uint protect);
-
-    [LibraryImport("kernel32", SetLastError = true)]
-    [return: MarshalAs(UnmanagedType.Bool)]
-    private static partial bool VirtualFree(void* addr, nuint size, uint type);
 
     /// <summary>Reserves an inaccessible range.</summary>
     /// <param name="size">Size in bytes.</param>
@@ -105,4 +90,20 @@ internal static unsafe partial class HostVm
             munmap(addr, (nuint)size);
         }
     }
+
+    [LibraryImport("libc", SetLastError = true)]
+    private static partial void* mmap(void* addr, nuint length, int prot, int flags, int fd, nint offset);
+
+    [LibraryImport("libc", SetLastError = true)]
+    private static partial int mprotect(void* addr, nuint length, int prot);
+
+    [LibraryImport("libc", SetLastError = true)]
+    private static partial int munmap(void* addr, nuint length);
+
+    [LibraryImport("kernel32", SetLastError = true)]
+    private static partial void* VirtualAlloc(void* addr, nuint size, uint type, uint protect);
+
+    [LibraryImport("kernel32", SetLastError = true)]
+    [return: MarshalAs(UnmanagedType.Bool)]
+    private static partial bool VirtualFree(void* addr, nuint size, uint type);
 }

@@ -362,37 +362,6 @@ public static class CFormat
         return sb.ToString();
     }
 
-    private static string NarrowToOut(byte[] bytes, bool wideOut) =>
-        wideOut ? Emulator.Ansi.GetString(bytes) : Encoding.Latin1.GetString(bytes);
-
-    private static string WideToOut(string s, bool wideOut) =>
-        wideOut ? s : Encoding.Latin1.GetString(Emulator.Ansi.GetBytes(s));
-
-    private static string IntDigits(ulong v, int radix, bool upper, int prec)
-    {
-        string d;
-        if (prec == 0 && v == 0)
-        {
-            d = string.Empty;
-        }
-        else
-        {
-            d = radix switch
-            {
-                10 => v.ToString(Inv),
-                16 => upper ? v.ToString("X") : v.ToString("x"),
-                _ => Convert.ToString((long)v, radix),
-            };
-        }
-
-        if (prec > d.Length)
-        {
-            d = new string('0', prec - d.Length) + d;
-        }
-
-        return d;
-    }
-
     /// <summary>Formats a number like printf's %f, %e or %g (<paramref name="conv"/>); <paramref name="alt"/> is the '#' flag.</summary>
     /// <param name="v">Number to format.</param>
     /// <param name="conv">Conversion character: f, e or g; an upper-case E or G gives an upper-case exponent.</param>
@@ -482,20 +451,6 @@ public static class CFormat
                     return char.IsUpper(conv) ? s.ToUpperInvariant() : s;
                 }
         }
-    }
-
-    private static string ExpFormat(double v, int prec, bool alt, bool upper)
-    {
-        string s = v.ToString((upper ? "E" : "e") + prec, Inv); // e.g. 1.234560e+003
-        int ePos = s.IndexOfAny(['e', 'E']);
-        string mant = s[..ePos];
-        int exp = int.Parse(s[(ePos + 1)..], Inv);
-        if (alt && prec == 0)
-        {
-            mant += ".";
-        }
-
-        return mant + (upper ? "E" : "e") + (exp < 0 ? "-" : "+") + Math.Abs(exp).ToString("00");
     }
 
     // ------------------------------------------------------------------ scanf
@@ -1001,33 +956,6 @@ public static class CFormat
         return assigned;
     }
 
-    private static void SkipWs(ScanInput input)
-    {
-        while (true)
-        {
-            int c = input.Get();
-            if (c < 0)
-            {
-                return;
-            }
-
-            if (!char.IsWhiteSpace((char)c))
-            {
-                input.Unget(c);
-                return;
-            }
-        }
-    }
-
-    private static bool IsDigit(char c, int radix) => radix switch
-    {
-        8 => c >= '0' && c <= '7',
-        16 => char.IsAsciiHexDigit(c),
-        _ => char.IsAsciiDigit(c),
-    };
-
-    private static int HexVal(char c) => c <= '9' ? c - '0' : (char.ToLowerInvariant(c) - 'a' + 10);
-
     /// <summary>Parses a complete number as the C runtime does, including "inf" and "nan" with an optional sign.</summary>
     /// <param name="s">Text of the number; white space around it is ignored.</param>
     /// <param name="v">Receives the number.</param>
@@ -1189,6 +1117,80 @@ public static class CFormat
         double.TryParse(s[start..i], NumberStyles.Float, Inv, out double r);
         return (r, i);
     }
+
+    // ------------------------------------------------------------------ private helpers
+
+    private static string NarrowToOut(byte[] bytes, bool wideOut) =>
+        wideOut ? Emulator.Ansi.GetString(bytes) : Encoding.Latin1.GetString(bytes);
+
+    private static string WideToOut(string s, bool wideOut) =>
+        wideOut ? s : Encoding.Latin1.GetString(Emulator.Ansi.GetBytes(s));
+
+    private static string IntDigits(ulong v, int radix, bool upper, int prec)
+    {
+        string d;
+        if (prec == 0 && v == 0)
+        {
+            d = string.Empty;
+        }
+        else
+        {
+            d = radix switch
+            {
+                10 => v.ToString(Inv),
+                16 => upper ? v.ToString("X") : v.ToString("x"),
+                _ => Convert.ToString((long)v, radix),
+            };
+        }
+
+        if (prec > d.Length)
+        {
+            d = new string('0', prec - d.Length) + d;
+        }
+
+        return d;
+    }
+
+    private static string ExpFormat(double v, int prec, bool alt, bool upper)
+    {
+        string s = v.ToString((upper ? "E" : "e") + prec, Inv); // e.g. 1.234560e+003
+        int ePos = s.IndexOfAny(['e', 'E']);
+        string mant = s[..ePos];
+        int exp = int.Parse(s[(ePos + 1)..], Inv);
+        if (alt && prec == 0)
+        {
+            mant += ".";
+        }
+
+        return mant + (upper ? "E" : "e") + (exp < 0 ? "-" : "+") + Math.Abs(exp).ToString("00");
+    }
+
+    private static void SkipWs(ScanInput input)
+    {
+        while (true)
+        {
+            int c = input.Get();
+            if (c < 0)
+            {
+                return;
+            }
+
+            if (!char.IsWhiteSpace((char)c))
+            {
+                input.Unget(c);
+                return;
+            }
+        }
+    }
+
+    private static bool IsDigit(char c, int radix) => radix switch
+    {
+        8 => c >= '0' && c <= '7',
+        16 => char.IsAsciiHexDigit(c),
+        _ => char.IsAsciiDigit(c),
+    };
+
+    private static int HexVal(char c) => c <= '9' ? c - '0' : (char.ToLowerInvariant(c) - 'a' + 10);
 
     /// <summary>Character source for scanf that counts the consumed characters and can take characters back.</summary>
     /// <param name="get">Returns the next character, or a negative value at the end of the input.</param>

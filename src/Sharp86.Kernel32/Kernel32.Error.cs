@@ -63,29 +63,6 @@ public static partial class Kernel32
         _ => $"Error {code}",
     };
 
-    /// <summary>
-    /// Describes a failed delay load (VcppException 0xC06D007E module / 0xC06D007F procedure not found) from the
-    /// DelayLoadInfo the helper passes: cb, pidd, ppfn, szDll, dlp { fImportByName, szProcName | dwOrdinal }, hmodCur, pfnCur, dwLastError.
-    /// </summary>
-    private static string DelayLoadMessage(uint code, uint dli)
-    {
-        try
-        {
-            string dll = E.ReadAnsiString(M.Read32(dli + 12));
-            if (code == 0xC06D007E)
-            {
-                return $"delay-loaded DLL \"{dll}\" not found (place it next to the EXE or implement it as Sharp86.<Dll>)";
-            }
-
-            string fn = M.Read32(dli + 16) != 0 ? E.ReadAnsiString(M.Read32(dli + 20)) : "#" + M.Read32(dli + 20);
-            return $"delay-loaded function {dll}!{fn} not found – it still has to be implemented in .NET (see src/Sharp86.<Dll>/)";
-        }
-        catch (Exception)
-        {
-            return $"RaiseException(0x{code:X8}) (failed delay load)";
-        }
-    }
-
     // ------------------------------------------------------------------ exported functions
 
     [Export]
@@ -197,5 +174,30 @@ public static partial class Kernel32
         uint rec = M.Read32(pointers);
         E.Log($"sharp86: UnhandledExceptionFilter – exception 0x{M.Read32(rec):X8} at 0x{M.Read32(rec + 12):X8}");
         return 1; // EXCEPTION_EXECUTE_HANDLER
+    }
+
+    // ------------------------------------------------------------------ private helpers
+
+    /// <summary>
+    /// Describes a failed delay load (VcppException 0xC06D007E module / 0xC06D007F procedure not found) from the
+    /// DelayLoadInfo the helper passes: cb, pidd, ppfn, szDll, dlp { fImportByName, szProcName | dwOrdinal }, hmodCur, pfnCur, dwLastError.
+    /// </summary>
+    private static string DelayLoadMessage(uint code, uint dli)
+    {
+        try
+        {
+            string dll = E.ReadAnsiString(M.Read32(dli + 12));
+            if (code == 0xC06D007E)
+            {
+                return $"delay-loaded DLL \"{dll}\" not found (place it next to the EXE or implement it as Sharp86.<Dll>)";
+            }
+
+            string fn = M.Read32(dli + 16) != 0 ? E.ReadAnsiString(M.Read32(dli + 20)) : "#" + M.Read32(dli + 20);
+            return $"delay-loaded function {dll}!{fn} not found – it still has to be implemented in .NET (see src/Sharp86.<Dll>/)";
+        }
+        catch (Exception)
+        {
+            return $"RaiseException(0x{code:X8}) (failed delay load)";
+        }
     }
 }

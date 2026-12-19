@@ -128,44 +128,6 @@ public static partial class Gdi32
         return MergeVerticalBands(outRects);
     }
 
-    private static GdiRegion MergeVerticalBands(List<GdiRect> rects)
-    {
-        if (rects.Count <= 1)
-        {
-            return new GdiRegion(rects);
-        }
-
-        var result = new List<GdiRect>(rects.Count);
-        foreach (var r in rects)
-        {
-            int match = -1;
-            for (int i = result.Count - 1; i >= 0; i--)
-            {
-                if (result[i].Bottom == r.Top && result[i].Left == r.Left && result[i].Right == r.Right)
-                {
-                    match = i;
-                    break;
-                }
-
-                if (result[i].Bottom < r.Top)
-                {
-                    break;
-                }
-            }
-
-            if (match >= 0)
-            {
-                result[match] = result[match] with { Bottom = r.Bottom };
-            }
-            else
-            {
-                result.Add(r);
-            }
-        }
-
-        return new GdiRegion(result);
-    }
-
     // ------------------------------------------------------------------ exported functions
 
     [Export]
@@ -400,5 +362,45 @@ public static partial class Gdi32
         var rect = new GdiRect(l, t, r, b).Normalized();
         rgn.Rects = rect.IsEmpty ? [] : [rect];
         return true;
+    }
+
+    // ------------------------------------------------------------------ private helpers
+
+    private static GdiRegion MergeVerticalBands(List<GdiRect> rects)
+    {
+        if (rects.Count <= 1)
+        {
+            return new GdiRegion(rects);
+        }
+
+        var result = new List<GdiRect>(rects.Count);
+        foreach (var r in rects)
+        {
+            int match = -1;
+            for (int i = result.Count - 1; i >= 0; i--)
+            {
+                if (result[i].Bottom == r.Top && result[i].Left == r.Left && result[i].Right == r.Right)
+                {
+                    match = i;
+                    break;
+                }
+
+                if (result[i].Bottom < r.Top)
+                {
+                    break;
+                }
+            }
+
+            if (match >= 0)
+            {
+                result[match] = result[match] with { Bottom = r.Bottom };
+            }
+            else
+            {
+                result.Add(r);
+            }
+        }
+
+        return new GdiRegion(result);
     }
 }

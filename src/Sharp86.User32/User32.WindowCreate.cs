@@ -230,19 +230,6 @@ public static partial class User32
         return w.Destroyed ? 0 : w.Handle;
     }
 
-    private static uint MoveParam(Window w)
-    {
-        var (cx, cy) = ClientOrigin(w);
-        if (w.IsChildWindow)
-        {
-            var (px, py) = ClientOrigin(w.Parent!);
-            cx -= px;
-            cy -= py;
-        }
-
-        return (uint)(cx & 0xFFFF) | ((uint)(cy & 0xFFFF) << 16);
-    }
-
     public static void DestroyWindowCore(Window w, bool sendMessages = true)
     {
         if (w.Destroying || w.Destroyed)
@@ -376,5 +363,20 @@ public static partial class User32
 
         DestroyWindowCore(w);
         return true;
+    }
+
+    // ------------------------------------------------------------------ private helpers
+
+    private static uint MoveParam(Window w)
+    {
+        var (cx, cy) = ClientOrigin(w);
+        if (w.IsChildWindow)
+        {
+            var (px, py) = ClientOrigin(w.Parent!);
+            cx -= px;
+            cy -= py;
+        }
+
+        return (uint)(cx & 0xFFFF) | ((uint)(cy & 0xFFFF) << 16);
     }
 }

@@ -10,13 +10,13 @@ namespace Sharp86.Host.MonoGame;
 /// </summary>
 public sealed class MonoGameAudio : IHostAudio
 {
+    /// <summary>Set while the window runs (its game loop then updates MonoGame's audio buffers).</summary>
+    internal static volatile bool GameLoopRunning;
+
     private readonly HeadlessAudio fallback = new(OperatingSystem.IsMacOS());
     private readonly bool available;
     private SoundEffectInstance? sound;
     private static readonly object DispatchLock = new();
-
-    /// <summary>Set while the window runs (its game loop then updates MonoGame's audio buffers).</summary>
-    internal static volatile bool GameLoopRunning;
 
     /// <summary>Initializes a new instance of the <see cref="MonoGameAudio"/> class and checks whether there is an audio device.</summary>
     public MonoGameAudio()
@@ -181,39 +181,6 @@ internal sealed class MonoGameStream : IAudioStream
         }
     }
 
-    /// <summary>Converts any PCM format to 16-bit little-endian with one or two channels.</summary>
-    private byte[] Convert(ReadOnlySpan<byte> pcm)
-    {
-        var f = this.Format;
-        int frames = pcm.Length / f.BlockAlign;
-        if (f.BitsPerSample == 16 && !f.IsFloat && f.Channels == this.outChannels)
-        {
-            return pcm[..(frames * f.BlockAlign)].ToArray();
-        }
-
-        var output = new byte[frames * this.outChannels * 2];
-        int bytesPerSample = f.BitsPerSample / 8;
-        for (int i = 0; i < frames; i++)
-        {
-            for (int ch = 0; ch < this.outChannels; ch++)
-            {
-                int o = (i * f.BlockAlign) + (ch * bytesPerSample);
-                short s = f.IsFloat && bytesPerSample == 4
-                    ? (short)Math.Clamp(BitConverter.ToSingle(pcm.Slice(o, 4)) * 32767f, -32768f, 32767f)
-                    : bytesPerSample switch
-                    {
-                        1 => (short)((pcm[o] - 128) << 8),
-                        2 => BitConverter.ToInt16(pcm.Slice(o, 2)),
-                        3 => (short)(pcm[o + 1] | (pcm[o + 2] << 8)),
-                        _ => (short)(pcm[o + 2] | (pcm[o + 3] << 8)),
-                    };
-                BitConverter.TryWriteBytes(output.AsSpan(((i * this.outChannels) + ch) * 2), s);
-            }
-        }
-
-        return output;
-    }
-
     /// <inheritdoc/>
     public void Pause()
     {
@@ -246,5 +213,38 @@ internal sealed class MonoGameStream : IAudioStream
         this.instance.Stop();
         this.instance.Dispose();
         this.timing.Dispose();
+    }
+
+    /// <summary>Converts any PCM format to 16-bit little-endian with one or two channels.</summary>
+    private byte[] Convert(ReadOnlySpan<byte> pcm)
+    {
+        var f = this.Format;
+        int frames = pcm.Length / f.BlockAlign;
+        if (f.BitsPerSample == 16 && !f.IsFloat && f.Channels == this.outChannels)
+        {
+            return pcm[..(frames * f.BlockAlign)].ToArray();
+        }
+
+        var output = new byte[frames * this.outChannels * 2];
+        int bytesPerSample = f.BitsPerSample / 8;
+        for (int i = 0; i < frames; i++)
+        {
+            for (int ch = 0; ch < this.outChannels; ch++)
+            {
+                int o = (i * f.BlockAlign) + (ch * bytesPerSample);
+                short s = f.IsFloat && bytesPerSample == 4
+                    ? (short)Math.Clamp(BitConverter.ToSingle(pcm.Slice(o, 4)) * 32767f, -32768f, 32767f)
+                    : bytesPerSample switch
+                    {
+                        1 => (short)((pcm[o] - 128) << 8),
+                        2 => BitConverter.ToInt16(pcm.Slice(o, 2)),
+                        3 => (short)(pcm[o + 1] | (pcm[o + 2] << 8)),
+                        _ => (short)(pcm[o + 2] | (pcm[o + 3] << 8)),
+                    };
+                BitConverter.TryWriteBytes(output.AsSpan(((i * this.outChannels) + ch) * 2), s);
+            }
+        }
+
+        return output;
     }
 }

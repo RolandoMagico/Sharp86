@@ -59,8 +59,6 @@ public sealed class BlockJit
     /// <summary>Gets the total time spent compiling.</summary>
     public TimeSpan CompileTime => this.compileTime.Elapsed;
 
-    private static int Slot(uint eip) => (int)((eip ^ (eip >> CacheBits)) & ((1 << CacheBits) - 1));
-
     /// <summary>Runs at most about <paramref name="count"/> instructions while EIP stays below <paramref name="limit"/>.</summary>
     /// <param name="limit">Address at which to stop (the start of the API thunks).</param>
     /// <param name="count">Number of instructions after which to return; a block may exceed it.</param>
@@ -102,6 +100,8 @@ public sealed class BlockJit
             cpu.InstructionCount += (ulong)n;
         }
     }
+
+    private static int Slot(uint eip) => (int)((eip ^ (eip >> CacheBits)) & ((1 << CacheBits) - 1));
 
     private BlockFn? Lookup(uint eip)
     {

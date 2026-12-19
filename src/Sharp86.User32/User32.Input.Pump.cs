@@ -53,10 +53,6 @@ public static partial class User32
         }
     }
 
-    private static uint MouseKeys() =>
-        (IsDown(VK_LBUTTON) ? 1u : 0) | (IsDown(VK_RBUTTON) ? 2u : 0) | (IsDown(VK_SHIFT) ? 4u : 0) |
-        (IsDown(VK_CONTROL) ? 8u : 0) | (IsDown(VK_MBUTTON) ? 0x10u : 0);
-
     /// <summary>
     /// The deepest visible window at a screen position (the mouse capture wins). Like Windows, a window whose
     /// WM_NCHITTEST answers HTTRANSPARENT (group boxes, plain static controls) lets the point through to the next
@@ -87,6 +83,29 @@ public static partial class User32
 
         return null;
     }
+
+    /// <summary>
+    /// Like Windows after a capture change (and other changes under the cursor): queues a synthetic WM_MOUSEMOVE at the
+    /// current cursor position for the window that now gets the mouse.
+    /// </summary>
+    public static void QueueMouseMove()
+    {
+        if (!InteractiveDisplay)
+        {
+            return;
+        }
+
+        var ui = Ui;
+        var w = HitTest(ui.CursorX, ui.CursorY);
+        if (w != null)
+        {
+            PostInput(w, WM_MOUSEMOVE, MouseKeys(), ClientParam(w, ui.CursorX, ui.CursorY));
+        }
+    }
+
+    private static uint MouseKeys() =>
+        (IsDown(VK_LBUTTON) ? 1u : 0) | (IsDown(VK_RBUTTON) ? 2u : 0) | (IsDown(VK_SHIFT) ? 4u : 0) |
+        (IsDown(VK_CONTROL) ? 8u : 0) | (IsDown(VK_MBUTTON) ? 0x10u : 0);
 
     private static Window HitChild(Window parent, int x, int y)
     {
@@ -142,25 +161,6 @@ public static partial class User32
         if (InputLog)
         {
             E.Log($"sharp86: input 0x{msg:X4} -> hwnd 0x{w.Handle:X} \"{w.Class.Name}\" wp=0x{wp:X} lp=0x{lp:X}");
-        }
-    }
-
-    /// <summary>
-    /// Like Windows after a capture change (and other changes under the cursor): queues a synthetic WM_MOUSEMOVE at the
-    /// current cursor position for the window that now gets the mouse.
-    /// </summary>
-    public static void QueueMouseMove()
-    {
-        if (!InteractiveDisplay)
-        {
-            return;
-        }
-
-        var ui = Ui;
-        var w = HitTest(ui.CursorX, ui.CursorY);
-        if (w != null)
-        {
-            PostInput(w, WM_MOUSEMOVE, MouseKeys(), ClientParam(w, ui.CursorX, ui.CursorY));
         }
     }
 

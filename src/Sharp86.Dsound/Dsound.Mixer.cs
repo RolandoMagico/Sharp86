@@ -19,25 +19,27 @@ public static partial class Dsound
     public sealed class Mixer : IAsyncSource
     {
         public static readonly Mixer Instance = new();
+
+        public int MasterVolume;              // volume of the primary buffer
+        public int MasterPan;
+
         private const double TargetLatency = 0.06;   // seconds queued at the host
         private const int ChunkFrames = 441;          // 10 ms per mixing step
 
         private IAudioStream? @out;
         private readonly List<SoundBuffer> buffers = [];
-        public int MasterVolume;              // volume of the primary buffer
-        public int MasterPan;
 
         // Events that must happen when audio becomes audible (notifications, end of a one-shot buffer)
         private readonly List<(long Due, Action Action)> scheduled = [];
 
         public double QueuedSeconds => this.@out == null ? 0 : (this.@out.SubmittedBytes - this.@out.PlayedBytes) / (double)MixFormat.BytesPerSecond;
 
+        public bool HasDueWork =>
+            this.@out != null && ((this.Mixing && this.QueuedSeconds < TargetLatency) || this.scheduled.Any(s => s.Due <= NowMs));
+
         private static long NowMs => Environment.TickCount64;
 
         private bool Mixing => this.buffers.Any(b => b.Playing && !b.Draining);
-
-        public bool HasDueWork =>
-            this.@out != null && ((this.Mixing && this.QueuedSeconds < TargetLatency) || this.scheduled.Any(s => s.Due <= NowMs));
 
         public bool Open()
         {

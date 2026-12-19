@@ -17,6 +17,34 @@ public static partial class User32
     public const int DlgBaseX = 6;
     public const int DlgBaseY = 13;
 
+    public static uint DialogTemplate(uint hInst, uint name, bool wide)
+    {
+        var (data, _) = Res.LoadAny(hInst, ResId.FromId(PeResources.RT_DIALOG), Res.Id(name, wide));
+        if (data == 0)
+        {
+            E.LastError = ERROR_RESOURCE_NAME_NOT_FOUND;
+        }
+
+        return data;
+    }
+
+    // ------------------------------------------------------------------ exported functions
+
+    /// <summary>Returns the dialog base units of the system font.</summary>
+    [Export]
+    public static int GetDialogBaseUnits() => (16 << 16) | 8;
+
+    /// <summary>Converts dialog units into pixels.</summary>
+    [Export]
+    public static bool MapDialogRect(uint hDlg, uint rect)
+    {
+        var r = Gdi32.ReadRect(rect);
+        Gdi32.WriteRect(rect, new(r.Left * DlgBaseX / 4, r.Top * DlgBaseY / 8, r.Right * DlgBaseX / 4, r.Bottom * DlgBaseY / 8));
+        return true;
+    }
+
+    // ------------------------------------------------------------------ private helpers
+
     private static (ResId? Id, uint Next) ReadSzOrOrd(uint p)
     {
         ushort first = M.Read16(p);
@@ -135,32 +163,6 @@ public static partial class User32
     private static int DluX(int v) => v * DlgBaseX / 4;
 
     private static int DluY(int v) => v * DlgBaseY / 8;
-
-    public static uint DialogTemplate(uint hInst, uint name, bool wide)
-    {
-        var (data, _) = Res.LoadAny(hInst, ResId.FromId(PeResources.RT_DIALOG), Res.Id(name, wide));
-        if (data == 0)
-        {
-            E.LastError = ERROR_RESOURCE_NAME_NOT_FOUND;
-        }
-
-        return data;
-    }
-
-    // ------------------------------------------------------------------ exported functions
-
-    /// <summary>Returns the dialog base units of the system font.</summary>
-    [Export]
-    public static int GetDialogBaseUnits() => (16 << 16) | 8;
-
-    /// <summary>Converts dialog units into pixels.</summary>
-    [Export]
-    public static bool MapDialogRect(uint hDlg, uint rect)
-    {
-        var r = Gdi32.ReadRect(rect);
-        Gdi32.WriteRect(rect, new(r.Left * DlgBaseX / 4, r.Top * DlgBaseY / 8, r.Right * DlgBaseX / 4, r.Bottom * DlgBaseY / 8));
-        return true;
-    }
 
     private sealed class DlgItem
     {

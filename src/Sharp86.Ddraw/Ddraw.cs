@@ -95,30 +95,6 @@ public static partial class Ddraw
 
     // ------------------------------------------------------------------ interfaces
 
-    private static readonly string[] DirectDrawV1 = [
-        "QueryInterface", "AddRef", "Release", "Compact", "CreateClipper", "CreatePalette",
-        "CreateSurface", "DuplicateSurface", "EnumDisplayModes", "EnumSurfaces", "FlipToGDISurface", "GetCaps", "GetDisplayMode",
-        "GetFourCCCodes", "GetGDISurface", "GetMonitorFrequency", "GetScanLine", "GetVerticalBlankStatus", "Initialize",
-        "RestoreDisplayMode", "SetCooperativeLevel", "SetDisplayMode", "WaitForVerticalBlank",
-    ];
-
-    private static readonly string[] DirectDrawV2 = [.. DirectDrawV1, "GetAvailableVidMem"];
-    private static readonly string[] DirectDrawV4 = [.. DirectDrawV2, "GetSurfaceFromDC", "RestoreAllSurfaces", "TestCooperativeLevel", "GetDeviceIdentifier"];
-    private static readonly string[] DirectDrawV7 = [.. DirectDrawV4, "StartModeTest", "EvaluateMode"];
-
-    private static readonly string[] SurfaceV1 = [
-        "QueryInterface", "AddRef", "Release", "AddAttachedSurface", "AddOverlayDirtyRect", "Blt",
-        "BltBatch", "BltFast", "DeleteAttachedSurface", "EnumAttachedSurfaces", "EnumOverlayZOrders", "Flip", "GetAttachedSurface",
-        "GetBltStatus", "GetCaps", "GetClipper", "GetColorKey", "GetDC", "GetFlipStatus", "GetOverlayPosition", "GetPalette",
-        "GetPixelFormat", "GetSurfaceDesc", "Initialize", "IsLost", "Lock", "ReleaseDC", "Restore", "SetClipper", "SetColorKey",
-        "SetOverlayPosition", "SetPalette", "Unlock", "UpdateOverlay", "UpdateOverlayDisplay", "UpdateOverlayZOrder",
-    ];
-
-    private static readonly string[] SurfaceV2 = [.. SurfaceV1, "GetDDInterface", "PageLock", "PageUnlock"];
-    private static readonly string[] SurfaceV3 = [.. SurfaceV2, "SetSurfaceDesc"];
-    private static readonly string[] SurfaceV4 = [.. SurfaceV3, "SetPrivateData", "GetPrivateData", "FreePrivateData", "GetUniquenessValue", "ChangeUniquenessValue"];
-    private static readonly string[] SurfaceV7 = [.. SurfaceV4, "SetPriority", "GetPriority", "SetLOD", "GetLOD"];
-
     public static readonly ComInterface IDirectDraw = new("IDirectDraw", Dll, new("6C14DB80-A733-11CE-A521-0020AF0BE560"), DirectDrawV1);
     public static readonly ComInterface IDirectDraw2 = new("IDirectDraw2", Dll, new("B3A6F3E0-2B43-11CF-A2DE-00AA00B93356"), DirectDrawV2);
     public static readonly ComInterface IDirectDraw4 = new("IDirectDraw4", Dll, new("9C59509A-39BD-11D1-8C4A-00C04FD930C5"), DirectDrawV4);
@@ -140,11 +116,40 @@ public static partial class Ddraw
         new("6C14DB85-A733-11CE-A521-0020AF0BE560"),
         ["QueryInterface", "AddRef", "Release", "GetClipList", "GetHWnd", "Initialize", "IsClipListChanged", "SetClipList", "SetHWnd"]);
 
+    /// <summary>GUID reported for the (single) display device.</summary>
+    public static readonly Guid DeviceGuid = new("5348ac86-0001-4d44-8a00-536861727038");
+
     private static readonly ComInterface[] DrawInterfaces = [IDirectDraw, IDirectDraw2, IDirectDraw4, IDirectDraw7];
     private static readonly ComInterface[] SurfaceInterfaces = [IDirectDrawSurface, IDirectDrawSurface2, IDirectDrawSurface3, IDirectDrawSurface4, IDirectDrawSurface7];
 
-    /// <summary>GUID reported for the (single) display device.</summary>
-    public static readonly Guid DeviceGuid = new("5348ac86-0001-4d44-8a00-536861727038");
+    private static string[] DirectDrawV1 => [
+        "QueryInterface", "AddRef", "Release", "Compact", "CreateClipper", "CreatePalette",
+        "CreateSurface", "DuplicateSurface", "EnumDisplayModes", "EnumSurfaces", "FlipToGDISurface", "GetCaps", "GetDisplayMode",
+        "GetFourCCCodes", "GetGDISurface", "GetMonitorFrequency", "GetScanLine", "GetVerticalBlankStatus", "Initialize",
+        "RestoreDisplayMode", "SetCooperativeLevel", "SetDisplayMode", "WaitForVerticalBlank",
+    ];
+
+    private static string[] DirectDrawV2 => [.. DirectDrawV1, "GetAvailableVidMem"];
+
+    private static string[] DirectDrawV4 => [.. DirectDrawV2, "GetSurfaceFromDC", "RestoreAllSurfaces", "TestCooperativeLevel", "GetDeviceIdentifier"];
+
+    private static string[] DirectDrawV7 => [.. DirectDrawV4, "StartModeTest", "EvaluateMode"];
+
+    private static string[] SurfaceV1 => [
+        "QueryInterface", "AddRef", "Release", "AddAttachedSurface", "AddOverlayDirtyRect", "Blt",
+        "BltBatch", "BltFast", "DeleteAttachedSurface", "EnumAttachedSurfaces", "EnumOverlayZOrders", "Flip", "GetAttachedSurface",
+        "GetBltStatus", "GetCaps", "GetClipper", "GetColorKey", "GetDC", "GetFlipStatus", "GetOverlayPosition", "GetPalette",
+        "GetPixelFormat", "GetSurfaceDesc", "Initialize", "IsLost", "Lock", "ReleaseDC", "Restore", "SetClipper", "SetColorKey",
+        "SetOverlayPosition", "SetPalette", "Unlock", "UpdateOverlay", "UpdateOverlayDisplay", "UpdateOverlayZOrder",
+    ];
+
+    private static string[] SurfaceV2 => [.. SurfaceV1, "GetDDInterface", "PageLock", "PageUnlock"];
+
+    private static string[] SurfaceV3 => [.. SurfaceV2, "SetSurfaceDesc"];
+
+    private static string[] SurfaceV4 => [.. SurfaceV3, "SetPrivateData", "GetPrivateData", "FreePrivateData", "GetUniquenessValue", "ChangeUniquenessValue"];
+
+    private static string[] SurfaceV7 => [.. SurfaceV4, "SetPriority", "GetPriority", "SetLOD", "GetLOD"];
 
     public static void DefineInterfaces()
     {

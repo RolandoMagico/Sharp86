@@ -45,16 +45,6 @@ public static partial class Gdi32
 
     // ------------------------------------------------------------------ Line & Shape Rasterization
 
-    private static bool PenDashBit(uint style, int step) => (style & PS_STYLE_MASK) switch
-    {
-        PS_DASH => (step % 12) < 8,
-        PS_DOT => (step % 4) < 2,
-        PS_DASHDOT => (step % 16) switch { < 8 => true, < 10 => false, < 12 => true, _ => false },
-        PS_DASHDOTDOT => (step % 20) switch { < 8 => true, < 10 => false, < 12 => true, < 14 => false, < 16 => true, _ => false },
-        PS_ALTERNATE => (step & 1) == 0,
-        _ => true,
-    };
-
     public static void DrawLineDevice(GdiDc dc, int x0, int y0, int x1, int y1, bool skipLast = false)
     {
         var pen = dc.S.Pen;
@@ -333,4 +323,16 @@ public static partial class Gdi32
 
         DrawPolylineDevice(dc, pts, closed: true);
     }
+
+    // ------------------------------------------------------------------ private helpers
+
+    private static bool PenDashBit(uint style, int step) => (style & PS_STYLE_MASK) switch
+    {
+        PS_DASH => (step % 12) < 8,
+        PS_DOT => (step % 4) < 2,
+        PS_DASHDOT => (step % 16) switch { < 8 => true, < 10 => false, < 12 => true, _ => false },
+        PS_DASHDOTDOT => (step % 20) switch { < 8 => true, < 10 => false, < 12 => true, < 14 => false, < 16 => true, _ => false },
+        PS_ALTERNATE => (step & 1) == 0,
+        _ => true,
+    };
 }

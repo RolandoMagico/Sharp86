@@ -32,38 +32,6 @@ public static partial class User32
         return BitmapFromBits(p, pBits, dibSection);
     }
 
-    private static uint BitmapFromBits(uint pbmi, uint pBits, bool dibSection)
-    {
-        uint compression = M.Read32(pbmi) >= 40 ? M.Read32(pbmi + 16) : 0;
-        if (dibSection && compression is 0 or 3)
-        {
-            // BI_RGB, BI_BITFIELDS (RLE bitmaps become device-dependent bitmaps)
-            uint ppv = E.ProcessHeap.Alloc(4, true);
-            try
-            {
-                uint h = Gdi32.CreateDIBSection(0, pbmi, Gdi32.DIB_RGB_COLORS, ppv, 0, 0);
-                if (h == 0)
-                {
-                    return 0;
-                }
-
-                bool core = M.Read32(pbmi) == 12;
-                int width = core ? M.Read16(pbmi + 4) : (int)M.Read32(pbmi + 4);
-                int height = Math.Abs(core ? (short)M.Read16(pbmi + 6) : (int)M.Read32(pbmi + 8));
-                int bpp = core ? M.Read16(pbmi + 10) : M.Read16(pbmi + 14);
-                int stride = (((width * bpp) + 31) / 32) * 4;
-                M.Write(M.Read32(ppv), M.ReadBytes(pBits, stride * height));
-                return h;
-            }
-            finally
-            {
-                E.ProcessHeap.Free(ppv);
-            }
-        }
-
-        return Gdi32.CreateDIBitmap(Gdi32.ScreenDcHandle, pbmi, Gdi32.CBM_INIT, pBits, pbmi, Gdi32.DIB_RGB_COLORS);
-    }
-
     public static uint LoadBitmapCore(uint hInst, uint name, bool wide, bool dibSection = false)
     {
         if (hInst == 0)
@@ -165,5 +133,39 @@ public static partial class User32
             default:
                 return Fail(87);
         }
+    }
+
+    // ------------------------------------------------------------------ private helpers
+
+    private static uint BitmapFromBits(uint pbmi, uint pBits, bool dibSection)
+    {
+        uint compression = M.Read32(pbmi) >= 40 ? M.Read32(pbmi + 16) : 0;
+        if (dibSection && compression is 0 or 3)
+        {
+            // BI_RGB, BI_BITFIELDS (RLE bitmaps become device-dependent bitmaps)
+            uint ppv = E.ProcessHeap.Alloc(4, true);
+            try
+            {
+                uint h = Gdi32.CreateDIBSection(0, pbmi, Gdi32.DIB_RGB_COLORS, ppv, 0, 0);
+                if (h == 0)
+                {
+                    return 0;
+                }
+
+                bool core = M.Read32(pbmi) == 12;
+                int width = core ? M.Read16(pbmi + 4) : (int)M.Read32(pbmi + 4);
+                int height = Math.Abs(core ? (short)M.Read16(pbmi + 6) : (int)M.Read32(pbmi + 8));
+                int bpp = core ? M.Read16(pbmi + 10) : M.Read16(pbmi + 14);
+                int stride = (((width * bpp) + 31) / 32) * 4;
+                M.Write(M.Read32(ppv), M.ReadBytes(pBits, stride * height));
+                return h;
+            }
+            finally
+            {
+                E.ProcessHeap.Free(ppv);
+            }
+        }
+
+        return Gdi32.CreateDIBitmap(Gdi32.ScreenDcHandle, pbmi, Gdi32.CBM_INIT, pBits, pbmi, Gdi32.DIB_RGB_COLORS);
     }
 }

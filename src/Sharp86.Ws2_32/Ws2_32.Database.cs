@@ -80,13 +80,6 @@ public static partial class Ws2_32
 
     // ------------------------------------------------------------------ records in static buffers (like Windows, one per thread)
 
-    private static uint Str(string s)
-    {
-        uint p = E.ProcessHeap.Alloc((uint)s.Length + 1);
-        E.WriteAnsiString(p, s);
-        return p;
-    }
-
     /// <summary>Fills the static hostent (h_name, h_aliases, h_addrtype, h_length, h_addr_list) with one IPv4 address.</summary>
     public static uint HostEnt(string name, IPAddress ip)
     {
@@ -239,12 +232,6 @@ public static partial class Ws2_32
         M.Write32(ppResult, first);
         E.LastError = 0;
         return 0;
-    }
-
-    private static uint Err(uint code)
-    {
-        E.LastError = code;
-        return code;
     }
 
     public static void FreeAddrInfoCore(uint ai)
@@ -456,5 +443,20 @@ public static partial class Ws2_32
         }
 
         return FailNull(WSANO_DATA);
+    }
+
+    // ------------------------------------------------------------------ private helpers
+
+    private static uint Str(string s)
+    {
+        uint p = E.ProcessHeap.Alloc((uint)s.Length + 1);
+        E.WriteAnsiString(p, s);
+        return p;
+    }
+
+    private static uint Err(uint code)
+    {
+        E.LastError = code;
+        return code;
     }
 }

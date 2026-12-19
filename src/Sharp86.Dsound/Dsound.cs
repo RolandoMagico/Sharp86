@@ -52,17 +52,6 @@ public static partial class Dsound
 
     // ------------------------------------------------------------------ COM interfaces
 
-    private static readonly string[] IDirectSoundMethods = [
-        "QueryInterface", "AddRef", "Release", "CreateSoundBuffer", "GetCaps",
-        "DuplicateSoundBuffer", "SetCooperativeLevel", "Compact", "GetSpeakerConfig", "SetSpeakerConfig", "Initialize",
-    ];
-
-    private static readonly string[] IDirectSoundBufferMethods = [
-        "QueryInterface", "AddRef", "Release", "GetCaps", "GetCurrentPosition",
-        "GetFormat", "GetVolume", "GetPan", "GetFrequency", "GetStatus", "Initialize", "Lock", "Play", "SetCurrentPosition",
-        "SetFormat", "SetVolume", "SetPan", "SetFrequency", "Stop", "Unlock", "Restore",
-    ];
-
     public static readonly ComInterface IDirectSound = new("IDirectSound", Dll, new("279AFA83-4981-11CE-A521-0020AF0BE560"), IDirectSoundMethods);
     public static readonly ComInterface IDirectSound8 = new("IDirectSound8", Dll, new("C50A7E93-F395-4834-9EF6-7FA99DE50966"), [.. IDirectSoundMethods, "VerifyCertification"]);
     public static readonly ComInterface IDirectSoundBuffer = new("IDirectSoundBuffer", Dll, new("279AFA85-4981-11CE-A521-0020AF0BE560"), IDirectSoundBufferMethods);
@@ -89,6 +78,17 @@ public static partial class Dsound
         ]);
 
     private static readonly ComInterface[] All = [IDirectSound, IDirectSound8, IDirectSoundBuffer, IDirectSoundBuffer8, IDirectSoundNotify, IDirectSound3DListener, IDirectSound3DBuffer];
+
+    private static string[] IDirectSoundMethods => [
+        "QueryInterface", "AddRef", "Release", "CreateSoundBuffer", "GetCaps",
+        "DuplicateSoundBuffer", "SetCooperativeLevel", "Compact", "GetSpeakerConfig", "SetSpeakerConfig", "Initialize",
+    ];
+
+    private static string[] IDirectSoundBufferMethods => [
+        "QueryInterface", "AddRef", "Release", "GetCaps", "GetCurrentPosition",
+        "GetFormat", "GetVolume", "GetPan", "GetFrequency", "GetStatus", "Initialize", "Lock", "Play", "SetCurrentPosition",
+        "SetFormat", "SetVolume", "SetPan", "SetFrequency", "Stop", "Unlock", "Restore",
+    ];
 
     public static void Trace(string message)
     {

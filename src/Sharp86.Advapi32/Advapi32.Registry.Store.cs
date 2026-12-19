@@ -58,17 +58,6 @@ public static partial class Advapi32
 
     public static string RegistryFile => E.Paths.ToHost(@"C:\windows\sharp86-registry.reg");
 
-    private static string? ShortPath(string regPath)
-    {
-        foreach (var (l, s) in Roots)
-            if (regPath.Equals(l, StringComparison.OrdinalIgnoreCase) || regPath.StartsWith(l + "\\", StringComparison.OrdinalIgnoreCase))
-            {
-                return s + regPath[l.Length..];
-            }
-
-        return null;
-    }
-
     /// <summary>
     /// Imports a .reg file ("REGEDIT4" in ANSI or "Windows Registry Editor Version 5.00" in UTF-16) into a store:
     /// [key], [-key], "name"=…, @=…, with string, dword:, hex:, hex(n): and - (delete) values.
@@ -401,5 +390,16 @@ public static partial class Advapi32
         }
 
         return 0;
+    }
+
+    private static string? ShortPath(string regPath)
+    {
+        foreach (var (l, s) in Roots)
+            if (regPath.Equals(l, StringComparison.OrdinalIgnoreCase) || regPath.StartsWith(l + "\\", StringComparison.OrdinalIgnoreCase))
+            {
+                return s + regPath[l.Length..];
+            }
+
+        return null;
     }
 }

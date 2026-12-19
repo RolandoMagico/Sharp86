@@ -11,13 +11,13 @@ public static partial class User32
     public static int ScreenHeight = 1080;
     public static int ScreenBpp = 32;
 
+    public static readonly int[] DisplayDepths = [8, 16, 32];
+
     private static readonly (int W, int H)[] StandardSizes = [
         (320, 200), (320, 240), (640, 400), (640, 480), (800, 600), (1024, 768),
         (1152, 864), (1280, 720), (1280, 800), (1280, 1024), (1366, 768), (1440, 900), (1600, 900), (1680, 1050), (1920, 1080),
         (1920, 1200), (2560, 1080), (2560, 1440), (2560, 1600), (3440, 1440), (3840, 2160),
     ];
-
-    public static readonly int[] DisplayDepths = [8, 16, 32];
 
     /// <summary>Called before a screenshot is taken, so that e.g. DirectDraw can copy its primary surface into the window.</summary>
     public static event Action? BeforeScreenshot;
@@ -29,9 +29,6 @@ public static partial class User32
 
     /// <summary>The display modes the (virtual) monitor offers, each with 8, 16 and 32 bits per pixel.</summary>
     public static (int W, int H)[] DisplaySizes { get; private set; } = BuildSizes(1920, 1080);
-
-    private static (int W, int H)[] BuildSizes(int w, int h) =>
-        StandardSizes.Where(s => s.W <= w && s.H <= h).Append((W: w, H: h)).Distinct().OrderBy(s => s.W).ThenBy(s => s.H).ToArray();
 
     /// <summary>
     /// Sets the size of the virtual monitor (--screen or the size of the Mac's display): the desktop starts in this
@@ -351,4 +348,9 @@ public static partial class User32
     /// <summary>Returns the monitor of a window (there is one monitor).</summary>
     [Export]
     public static uint MonitorFromWindow(uint hwnd, uint flags) => MonitorHandle;
+
+    // ------------------------------------------------------------------ private helpers
+
+    private static (int W, int H)[] BuildSizes(int w, int h) =>
+        StandardSizes.Where(s => s.W <= w && s.H <= h).Append((W: w, H: h)).Distinct().OrderBy(s => s.W).ThenBy(s => s.H).ToArray();
 }

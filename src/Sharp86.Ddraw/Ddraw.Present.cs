@@ -174,13 +174,6 @@ public static partial class Ddraw
         }
     }
 
-    /// <summary>Converts an RGB565 pixel to 0xFFRRGGBB (the low bits are filled from the high bits).</summary>
-    private static uint Rgb565(uint v)
-    {
-        uint r = (v >> 11) & 31, g = (v >> 5) & 63, b = v & 31;
-        return 0xFF000000u | (((r << 3) | (r >> 2)) << 16) | (((g << 2) | (g >> 4)) << 8) | ((b << 3) | (b >> 2));
-    }
-
     // ------------------------------------------------------------------ GDI access to surfaces
 
     /// <summary>IDirectDrawSurface::GetDC: a GDI DC whose bitmap is the surface memory (a DIB section).</summary>
@@ -226,4 +219,13 @@ public static partial class Ddraw
     }
 
     public static Gdi32.GdiRect? Rect(uint p) => ReadRectOrNull(p);
+
+    // ------------------------------------------------------------------ private helpers
+
+    /// <summary>Converts an RGB565 pixel to 0xFFRRGGBB (the low bits are filled from the high bits).</summary>
+    private static uint Rgb565(uint v)
+    {
+        uint r = (v >> 11) & 31, g = (v >> 5) & 63, b = v & 31;
+        return 0xFF000000u | (((r << 3) | (r >> 2)) << 16) | (((g << 2) | (g >> 4)) << 8) | ((b << 3) | (b >> 2));
+    }
 }
