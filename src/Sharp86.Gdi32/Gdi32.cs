@@ -114,17 +114,21 @@ public static partial class Gdi32
     public static GdiRect ReadRect(uint p) => new((int)M.Read32(p), (int)M.Read32(p + 4), (int)M.Read32(p + 8), (int)M.Read32(p + 12));
     public static void WriteRect(uint p, GdiRect r)
     {
-        M.Write32(p, (uint)r.Left); M.Write32(p + 4, (uint)r.Top);
-        M.Write32(p + 8, (uint)r.Right); M.Write32(p + 12, (uint)r.Bottom);
+        M.Write32(p, (uint)r.Left);
+        M.Write32(p + 4, (uint)r.Top);
+        M.Write32(p + 8, (uint)r.Right);
+        M.Write32(p + 12, (uint)r.Bottom);
     }
     public static GdiPoint ReadPoint(uint p) => new((int)M.Read32(p), (int)M.Read32(p + 4));
     public static void WritePoint(uint p, int x, int y)
     {
-        M.Write32(p, (uint)x); M.Write32(p + 4, (uint)y);
+        M.Write32(p, (uint)x);
+        M.Write32(p + 4, (uint)y);
     }
     public static void WriteSize(uint p, int cx, int cy)
     {
-        M.Write32(p, (uint)cx); M.Write32(p + 4, (uint)cy);
+        M.Write32(p, (uint)cx);
+        M.Write32(p + 4, (uint)cy);
     }
 
     // ------------------------------------------------------------------ Per-emulator GDI state

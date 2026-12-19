@@ -22,7 +22,12 @@ public static partial class Winmm
 
         public bool HasDueWork
         {
-            get { long now = Now; foreach (var t in Timers.Values) if (t.NextDue <= now) return true; return false; }
+            get
+            {
+                long now = Now;
+                foreach (var t in Timers.Values) if (t.NextDue <= now) return true;
+                return false;
+            }
         }
 
         public void Poll()

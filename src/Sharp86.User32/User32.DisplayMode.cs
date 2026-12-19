@@ -49,7 +49,9 @@ public static partial class User32
     public static void SetScreenMode(int w, int h, int bpp)
     {
         if (w == ScreenWidth && h == ScreenHeight && bpp == ScreenBpp) return;
-        ScreenWidth = w; ScreenHeight = h; ScreenBpp = bpp;
+        ScreenWidth = w;
+        ScreenHeight = h;
+        ScreenBpp = bpp;
         Trace($"display mode {w}x{h}x{bpp}");
         foreach (var t in Ui.TopLevel.ToArray()) Send(t, 0x7E /* WM_DISPLAYCHANGE */, (uint)bpp, (uint)(w & 0xFFFF) | ((uint)h << 16));
     }

@@ -59,7 +59,10 @@ public static partial class User32
             t.ExStyle = M.Read32(p + 8);
             t.Style = M.Read32(p + 12);
             count = M.Read16(p + 16);
-            t.X = (short)M.Read16(p + 18); t.Y = (short)M.Read16(p + 20); t.Cx = (short)M.Read16(p + 22); t.Cy = (short)M.Read16(p + 24);
+            t.X = (short)M.Read16(p + 18);
+            t.Y = (short)M.Read16(p + 20);
+            t.Cx = (short)M.Read16(p + 22);
+            t.Cy = (short)M.Read16(p + 24);
             p += 26;
         }
         else
@@ -67,7 +70,10 @@ public static partial class User32
             t.Style = M.Read32(p);
             t.ExStyle = M.Read32(p + 4);
             count = M.Read16(p + 8);
-            t.X = (short)M.Read16(p + 10); t.Y = (short)M.Read16(p + 12); t.Cx = (short)M.Read16(p + 14); t.Cy = (short)M.Read16(p + 16);
+            t.X = (short)M.Read16(p + 10);
+            t.Y = (short)M.Read16(p + 12);
+            t.Cx = (short)M.Read16(p + 14);
+            t.Cy = (short)M.Read16(p + 16);
             p += 18;
         }
         (t.Menu, p) = ReadSzOrOrd(p);
@@ -90,7 +96,10 @@ public static partial class User32
             {
                 it.ExStyle = M.Read32(p + 4);
                 it.Style = M.Read32(p + 8);
-                it.X = (short)M.Read16(p + 12); it.Y = (short)M.Read16(p + 14); it.Cx = (short)M.Read16(p + 16); it.Cy = (short)M.Read16(p + 18);
+                it.X = (short)M.Read16(p + 12);
+                it.Y = (short)M.Read16(p + 14);
+                it.Cx = (short)M.Read16(p + 16);
+                it.Cy = (short)M.Read16(p + 18);
                 it.Id = M.Read32(p + 20);
                 p += 24;
             }
@@ -98,7 +107,10 @@ public static partial class User32
             {
                 it.Style = M.Read32(p);
                 it.ExStyle = M.Read32(p + 4);
-                it.X = (short)M.Read16(p + 8); it.Y = (short)M.Read16(p + 10); it.Cx = (short)M.Read16(p + 12); it.Cy = (short)M.Read16(p + 14);
+                it.X = (short)M.Read16(p + 8);
+                it.Y = (short)M.Read16(p + 10);
+                it.Cx = (short)M.Read16(p + 12);
+                it.Cy = (short)M.Read16(p + 14);
                 it.Id = M.Read16(p + 16);
                 p += 18;
             }

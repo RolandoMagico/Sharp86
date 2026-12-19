@@ -79,7 +79,8 @@ public sealed unsafe class Memory : IDisposable
     ~Memory() => Free();
     public void Dispose()
     {
-        Free(); GC.SuppressFinalize(this);
+        Free();
+        GC.SuppressFinalize(this);
     }
 
     void Free()
@@ -183,7 +184,8 @@ public sealed unsafe class Memory : IDisposable
 
     public void Write64(uint a, ulong v)
     {
-        Write32(a, (uint)v); Write32(a + 4, (uint)(v >> 32));
+        Write32(a, (uint)v);
+        Write32(a + 4, (uint)(v >> 32));
     }
 
     /// <summary>Checks that a range is mapped and raises the fault for its first unmapped byte otherwise.</summary>
@@ -243,18 +245,24 @@ public sealed unsafe class Memory : IDisposable
 
     public byte[] ReadBytes(uint a, int count)
     {
-        var b = new byte[count]; Read(a, b); return b;
+        var b = new byte[count];
+        Read(a, b);
+        return b;
     }
 
     // ---- Strings: "ANSI" is handled internally as lossless Latin-1 (1 byte = 1 char) ----
 
     public int StrLen(uint a)
     {
-        int n = 0; while (Read8(a + (uint)n) != 0) n++; return n;
+        int n = 0;
+        while (Read8(a + (uint)n) != 0) n++;
+        return n;
     }
     public int WcsLen(uint a)
     {
-        int n = 0; while (Read16(a + (uint)(n * 2)) != 0) n++; return n;
+        int n = 0;
+        while (Read16(a + (uint)(n * 2)) != 0) n++;
+        return n;
     }
 
     public string ReadAnsi(uint a, int max = int.MaxValue)

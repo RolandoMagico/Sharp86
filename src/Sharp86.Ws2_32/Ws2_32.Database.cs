@@ -54,7 +54,9 @@ public static partial class Ws2_32
 
     static uint Str(string s)
     {
-        uint p = E.ProcessHeap.Alloc((uint)s.Length + 1); E.WriteAnsiString(p, s); return p;
+        uint p = E.ProcessHeap.Alloc((uint)s.Length + 1);
+        E.WriteAnsiString(p, s);
+        return p;
     }
 
     static uint _hostent, _protoent, _servent;
@@ -66,10 +68,14 @@ public static partial class Ws2_32
         uint aliases = _hostent + 16, list = aliases + 4, addr = list + 8, nameBuf = addr + 4;
         M.Write32(aliases, 0);
         M.Write(addr, ip.GetAddressBytes());
-        M.Write32(list, addr); M.Write32(list + 4, 0);
+        M.Write32(list, addr);
+        M.Write32(list + 4, 0);
         E.WriteAnsiString(nameBuf, name.Length > 255 ? name[..255] : name);
-        M.Write32(_hostent, nameBuf); M.Write32(_hostent + 4, aliases);
-        M.Write16(_hostent + 8, AF_INET); M.Write16(_hostent + 10, 4); M.Write32(_hostent + 12, list);
+        M.Write32(_hostent, nameBuf);
+        M.Write32(_hostent + 4, aliases);
+        M.Write16(_hostent + 8, AF_INET);
+        M.Write16(_hostent + 10, 4);
+        M.Write32(_hostent + 12, list);
         return _hostent;
     }
 
@@ -79,7 +85,9 @@ public static partial class Ws2_32
         if (_protoent == 0) _protoent = E.ProcessHeap.Alloc(12 + 4 + 32, true);
         M.Write32(_protoent + 12, 0);
         E.WriteAnsiString(_protoent + 16, name);
-        M.Write32(_protoent, _protoent + 16); M.Write32(_protoent + 4, _protoent + 12); M.Write16(_protoent + 8, (ushort)number);
+        M.Write32(_protoent, _protoent + 16);
+        M.Write32(_protoent + 4, _protoent + 12);
+        M.Write16(_protoent + 8, (ushort)number);
         return _protoent;
     }
 
@@ -90,8 +98,10 @@ public static partial class Ws2_32
         M.Write32(_servent + 16, 0);
         E.WriteAnsiString(_servent + 20, name);
         E.WriteAnsiString(_servent + 52, proto);
-        M.Write32(_servent, _servent + 20); M.Write32(_servent + 4, _servent + 16);
-        M.Write16(_servent + 8, (ushort)IPAddress.HostToNetworkOrder((short)port)); M.Write32(_servent + 12, _servent + 52);
+        M.Write32(_servent, _servent + 20);
+        M.Write32(_servent + 4, _servent + 16);
+        M.Write16(_servent + 8, (ushort)IPAddress.HostToNetworkOrder((short)port));
+        M.Write32(_servent + 12, _servent + 52);
         return _servent;
     }
 
@@ -108,7 +118,8 @@ public static partial class Ws2_32
     {
         if (ppResult == 0) return WSAEINVAL;
         M.Write32(ppResult, 0);
-        uint flags = 0; int family = AF_UNSPEC, socktype = 0, protocol = 0;
+        uint flags = 0;
+        int family = AF_UNSPEC, socktype = 0, protocol = 0;
         if (hints != 0)
         {
             flags = M.Read32(hints);
@@ -139,11 +150,15 @@ public static partial class Ws2_32
             foreach (var (st, proto) in types)
             {
                 uint ai = E.ProcessHeap.Alloc(32, true), sa = E.ProcessHeap.Alloc(28, true);
-                allocs.Add(ai); allocs.Add(sa);
+                allocs.Add(ai);
+                allocs.Add(sa);
                 uint len = WriteSockaddr(sa, ip, port.Value);
-                M.Write32(ai, flags); M.Write32(ai + 4, (uint)FamilyOf(ip)); M.Write32(ai + 8, (uint)st);
+                M.Write32(ai, flags);
+                M.Write32(ai + 4, (uint)FamilyOf(ip));
+                M.Write32(ai + 8, (uint)st);
                 M.Write32(ai + 12, (uint)(proto != 0 ? proto : st == SOCK_DGRAM ? IPPROTO_UDP : IPPROTO_TCP));
-                M.Write32(ai + 16, len); M.Write32(ai + 24, sa);
+                M.Write32(ai + 16, len);
+                M.Write32(ai + 24, sa);
                 if (first == 0)
                 {
                     first = ai;
@@ -166,7 +181,8 @@ public static partial class Ws2_32
 
     static uint Err(uint code)
     {
-        E.LastError = code; return code;
+        E.LastError = code;
+        return code;
     }
 
     public static void FreeAddrInfoCore(uint ai)

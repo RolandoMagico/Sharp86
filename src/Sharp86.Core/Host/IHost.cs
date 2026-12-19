@@ -79,7 +79,8 @@ public sealed class NullDisplay : IHostDisplay
     public bool HasInput => false;
     public bool TryGetInput(out InputEvent e)
     {
-        e = default; return false;
+        e = default;
+        return false;
     }
 }
 

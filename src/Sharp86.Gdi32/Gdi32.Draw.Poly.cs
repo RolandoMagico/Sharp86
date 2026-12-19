@@ -53,7 +53,8 @@ public static partial class Gdi32
                 var dp = dc.LpToDp(lastLp.X, lastLp.Y);
                 dc.PathPoints.Add(new PathPoint { X = dp.X, Y = dp.Y, Type = PT_BEZIERTO });
             }
-            dc.S.CurX = lastLp.X; dc.S.CurY = lastLp.Y;
+            dc.S.CurX = lastLp.X;
+            dc.S.CurY = lastLp.Y;
             return true;
         }
         var flat = new List<GdiPoint> { d0 };
@@ -65,7 +66,8 @@ public static partial class Gdi32
             FlattenBezier(flat[^1], dc.LpToDp(lp1.X, lp1.Y), dc.LpToDp(lp2.X, lp2.Y), dc.LpToDp(lastLp.X, lastLp.Y), flat);
         }
         DrawPolylineDevice(dc, flat.ToArray(), closed: false);
-        dc.S.CurX = lastLp.X; dc.S.CurY = lastLp.Y;
+        dc.S.CurX = lastLp.X;
+        dc.S.CurY = lastLp.Y;
         return true;
     }
 
@@ -109,7 +111,8 @@ public static partial class Gdi32
                 if ((tEnd & PT_CLOSEFIGURE) != 0) DrawLineDevice(dc, dp.X, dp.Y, subStart.X, subStart.Y);
                 i += 2;
             }
-            dc.S.CurX = lp.X; dc.S.CurY = lp.Y;
+            dc.S.CurX = lp.X;
+            dc.S.CurY = lp.Y;
         }
         return true;
     }
@@ -167,7 +170,8 @@ public static partial class Gdi32
         }
         if (dc.PathOpen) RecordPathPolyline(dc, pts.AsSpan(1), closed: false, moveFirst: dc.PathPoints.Count == 0);
         else DrawPolylineDevice(dc, pts, closed: false);
-        dc.S.CurX = lastLp.X; dc.S.CurY = lastLp.Y;
+        dc.S.CurX = lastLp.X;
+        dc.S.CurY = lastLp.Y;
         return true;
     }
 

@@ -116,7 +116,9 @@ public static partial class Comctl32
     {
         var l = List(h);
         if (l == null) return false;
-        l.Cx = cx; l.Cy = cy; l.Count = 0;
+        l.Cx = cx;
+        l.Cy = cy;
+        l.Count = 0;
         return true;
     }
 

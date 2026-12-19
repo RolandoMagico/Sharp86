@@ -182,11 +182,15 @@ public static partial class Gdi32
         }
         else if (info.BitCount == 16)
         {
-            info.MaskR = 0x7C00; info.MaskG = 0x03E0; info.MaskB = 0x001F;
+            info.MaskR = 0x7C00;
+            info.MaskG = 0x03E0;
+            info.MaskB = 0x001F;
         }
         else if (info.BitCount == 32)
         {
-            info.MaskR = 0x00FF0000; info.MaskG = 0x0000FF00; info.MaskB = 0x000000FF;
+            info.MaskR = 0x00FF0000;
+            info.MaskG = 0x0000FF00;
+            info.MaskB = 0x000000FF;
         }
         return info.Width > 0 && info.Height > 0;
     }

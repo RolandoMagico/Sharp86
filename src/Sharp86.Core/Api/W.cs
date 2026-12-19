@@ -23,11 +23,13 @@ public static class W
 
     public static uint Fail(uint error)
     {
-        E.LastError = error; return 0;
+        E.LastError = error;
+        return 0;
     }
     public static bool FailB(uint error)
     {
-        E.LastError = error; return false;
+        E.LastError = error;
+        return false;
     }
 
     /// <summary>Reads an ANSI string (code page 1252) from guest memory.</summary>
@@ -42,7 +44,8 @@ public static class W
     {
         var b = Emulator.Ansi.GetBytes(s);
         if (buf == 0 || size < b.Length + 1) return (uint)b.Length + 1;
-        M.Write(buf, b); M.Write8(buf + (uint)b.Length, 0);
+        M.Write(buf, b);
+        M.Write8(buf + (uint)b.Length, 0);
         return (uint)b.Length;
     }
 
@@ -59,7 +62,8 @@ public static class W
         if (size == 0) return 0;
         var b = Emulator.Ansi.GetBytes(s);
         int n = Math.Min(b.Length, (int)size - 1);
-        M.Write(buf, b.AsSpan(0, n)); M.Write8(buf + (uint)n, 0);
+        M.Write(buf, b.AsSpan(0, n));
+        M.Write8(buf + (uint)n, 0);
         if (n < b.Length)
         {
             E.LastError = ERROR_INSUFFICIENT_BUFFER;
@@ -100,9 +104,14 @@ public static class W
 
     public static void WriteSystemTime(uint p, DateTime t)
     {
-        M.Write16(p, (ushort)t.Year); M.Write16(p + 2, (ushort)t.Month); M.Write16(p + 4, (ushort)t.DayOfWeek);
-        M.Write16(p + 6, (ushort)t.Day); M.Write16(p + 8, (ushort)t.Hour); M.Write16(p + 10, (ushort)t.Minute);
-        M.Write16(p + 12, (ushort)t.Second); M.Write16(p + 14, (ushort)t.Millisecond);
+        M.Write16(p, (ushort)t.Year);
+        M.Write16(p + 2, (ushort)t.Month);
+        M.Write16(p + 4, (ushort)t.DayOfWeek);
+        M.Write16(p + 6, (ushort)t.Day);
+        M.Write16(p + 8, (ushort)t.Hour);
+        M.Write16(p + 10, (ushort)t.Minute);
+        M.Write16(p + 12, (ushort)t.Second);
+        M.Write16(p + 14, (ushort)t.Millisecond);
     }
 
     public static DateTime ReadSystemTime(uint p, DateTimeKind kind) =>

@@ -8,7 +8,8 @@ public static partial class User32
 {
     public static Window TopLevelOf(Window w)
     {
-        while (w.IsChildWindow) w = w.Parent!; return w;
+        while (w.IsChildWindow) w = w.Parent!;
+        return w;
     }
 
     public static IEnumerable<Window> Siblings(Window w) => w.IsChildWindow ? w.Parent!.Children : Ui.TopLevel;

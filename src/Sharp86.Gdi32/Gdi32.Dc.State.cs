@@ -76,7 +76,8 @@ public static partial class Gdi32
             {
                 double nx = wx * S.M11 + wy * S.M21 + S.Dx;
                 double ny = wx * S.M12 + wy * S.M22 + S.Dy;
-                wx = nx; wy = ny;
+                wx = nx;
+                wy = ny;
             }
             int dx = S.WinExtX != 0
                 ? (int)Math.Round((wx - S.WinOrgX) * S.VpExtX / S.WinExtX + S.VpOrgX)

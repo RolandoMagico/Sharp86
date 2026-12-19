@@ -23,7 +23,9 @@ public static partial class Shlwapi
                 if (t > 1) t -= 1;
                 return t < 1 / 6.0 ? p + (q - p) * 6 * t : t < 0.5 ? q : t < 2 / 3.0 ? p + (q - p) * (2 / 3.0 - t) * 6 : p;
             }
-            r = Hue(h + 1 / 3.0); g = Hue(h); b = Hue(h - 1 / 3.0);
+            r = Hue(h + 1 / 3.0);
+            g = Hue(h);
+            b = Hue(h - 1 / 3.0);
         }
         uint C(double v) => (uint)Math.Clamp((int)Math.Round(v * 255), 0, 255);
         return C(r) | (C(g) << 8) | (C(b) << 16);

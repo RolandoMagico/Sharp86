@@ -35,7 +35,8 @@ public static partial class Gdi32
             DrawPolylineDevice(dc, pts, closed: false);
         }
         var endLp = dc.DpToLp(pts[^1].X, pts[^1].Y);
-        dc.S.CurX = endLp.X; dc.S.CurY = endLp.Y;
+        dc.S.CurX = endLp.X;
+        dc.S.CurY = endLp.Y;
         return true;
     }
 
@@ -79,7 +80,8 @@ public static partial class Gdi32
                 DrawPolylineDevice(dc, pts, closed: false);
             }
             var endLp = dc.DpToLp(pts[^1].X, pts[^1].Y);
-            dc.S.CurX = endLp.X; dc.S.CurY = endLp.Y;
+            dc.S.CurX = endLp.X;
+            dc.S.CurY = endLp.Y;
         }
         return true;
     }
@@ -207,7 +209,8 @@ public static partial class Gdi32
         {
             DrawLineDevice(dc, p0.X, p0.Y, p1.X, p1.Y, skipLast: true);
         }
-        dc.S.CurX = x; dc.S.CurY = y;
+        dc.S.CurX = x;
+        dc.S.CurY = y;
         return true;
     }
 
@@ -217,7 +220,8 @@ public static partial class Gdi32
         var dc = GetDc(hdc);
         if (dc == null) return false;
         if (ppt != 0) WritePoint(ppt, dc.S.CurX, dc.S.CurY);
-        dc.S.CurX = x; dc.S.CurY = y;
+        dc.S.CurX = x;
+        dc.S.CurY = y;
         if (dc.PathOpen)
         {
             var dp = dc.LpToDp(x, y);

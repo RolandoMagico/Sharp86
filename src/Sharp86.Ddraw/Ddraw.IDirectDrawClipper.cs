@@ -37,7 +37,10 @@ public static partial class Ddraw
             return 0x887600B5;
         } // DDERR_REGIONTOOSMALL
         // RGNDATAHEADER: dwSize, iType (RDH_RECTANGLES), nCount, nRgnSize, rcBound
-        M.Write32(rgnData, 32); M.Write32(rgnData + 4, 1); M.Write32(rgnData + 8, (uint)rects.Length); M.Write32(rgnData + 12, (uint)rects.Length * 16);
+        M.Write32(rgnData, 32);
+        M.Write32(rgnData + 4, 1);
+        M.Write32(rgnData + 8, (uint)rects.Length);
+        M.Write32(rgnData + 12, (uint)rects.Length * 16);
         var bound = rects.Length == 0 ? default : new Gdi32.GdiRect(rects.Min(r => r.Left), rects.Min(r => r.Top), rects.Max(r => r.Right), rects.Max(r => r.Bottom));
         Gdi32.WriteRect(rgnData + 16, bound);
         for (int i = 0; i < rects.Length; i++) Gdi32.WriteRect(rgnData + 32 + (uint)i * 16, rects[i]);

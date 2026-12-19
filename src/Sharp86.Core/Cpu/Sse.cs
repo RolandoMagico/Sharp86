@@ -129,11 +129,15 @@ public sealed partial class X86Cpu
             case 0x17: DecodeModRM(); RequireMem(); Mem.Write(_ea, Xmm(_reg).Slice(8, 8)); return true;
             case 0x14: case 0x15: // UNPCKL/H PS/PD
             {
-                DecodeModRM(); LoadSrc(s, 16);
-                var d = Xmm(_reg); d.CopyTo(t);
+                DecodeModRM();
+                LoadSrc(s, 16);
+                var d = Xmm(_reg);
+                d.CopyTo(t);
                 if (p66)
                 {
-                    var td = U64(t); var sd = U64(s); var dd = U64(d);
+                    var td = U64(t);
+                    var sd = U64(s);
+                    var dd = U64(d);
                     if (op == 0x14)
                     {
                         dd[0] = td[0];
@@ -147,9 +151,14 @@ public sealed partial class X86Cpu
                 }
                 else
                 {
-                    var td = U32(t); var sd = U32(s); var dd = U32(d);
+                    var td = U32(t);
+                    var sd = U32(s);
+                    var dd = U32(d);
                     int o = op == 0x14 ? 0 : 2;
-                    dd[0] = td[o]; dd[1] = sd[o]; dd[2] = td[o + 1]; dd[3] = sd[o + 1];
+                    dd[0] = td[o];
+                    dd[1] = sd[o];
+                    dd[2] = td[o + 1];
+                    dd[3] = sd[o + 1];
                 }
                 return true;
             }
@@ -221,8 +230,10 @@ public sealed partial class X86Cpu
             }
             case 0x54: case 0x55: case 0x56: case 0x57:
             {
-                DecodeModRM(); LoadSrc(s, 16);
-                var d = U64(Xmm(_reg)); var sv = U64(s);
+                DecodeModRM();
+                LoadSrc(s, 16);
+                var d = U64(Xmm(_reg));
+                var sv = U64(s);
                 for (int i = 0; i < 2; i++)
                     d[i] = op switch { 0x54 => d[i] & sv[i], 0x55 => ~d[i] & sv[i], 0x56 => d[i] | sv[i], _ => d[i] ^ sv[i] };
                 return true;
@@ -284,7 +295,8 @@ public sealed partial class X86Cpu
             }
             case 0x5B:
             {
-                DecodeModRM(); LoadSrc(s, 16);
+                DecodeModRM();
+                LoadSrc(s, 16);
                 var d = Xmm(_reg);
                 if (!p66 && !pF3)
                 {
@@ -346,7 +358,8 @@ public sealed partial class X86Cpu
             case 0x70: // PSHUFD / PSHUFLW / PSHUFHW
             {
                 if (!p66 && !pF2 && !pF3) return false;
-                DecodeModRM(); LoadSrc(s, 16);
+                DecodeModRM();
+                LoadSrc(s, 16);
                 byte imm = Fetch8();
                 var d = Xmm(_reg);
                 if (p66)
@@ -358,7 +371,9 @@ public sealed partial class X86Cpu
                 else
                 {
                     s.CopyTo(d);
-                    var sw = U16(s); var dw = U16(d); int o = pF2 ? 0 : 4;
+                    var sw = U16(s);
+                    var dw = U16(d);
+                    int o = pF2 ? 0 : 4;
                     for (int i = 0; i < 4; i++) dw[o + i] = sw[o + ((imm >> (i * 2)) & 3)];
                 }
                 return true;
@@ -398,21 +413,27 @@ public sealed partial class X86Cpu
             case 0xC4: // PINSRW
             {
                 if (!p66) return false;
-                DecodeModRM(); uint v = ReadE(2); int idx = Fetch8() & 7;
+                DecodeModRM();
+                uint v = ReadE(2);
+                int idx = Fetch8() & 7;
                 U16(Xmm(_reg))[idx] = (ushort)v;
                 return true;
             }
             case 0xC5: // PEXTRW
             {
                 if (!p66) return false;
-                DecodeModRM(); int idx = Fetch8() & 7;
+                DecodeModRM();
+                int idx = Fetch8() & 7;
                 R[_reg] = U16(Xmm(_rm))[idx];
                 return true;
             }
             case 0xC6: // SHUFPS / SHUFPD
             {
-                DecodeModRM(); LoadSrc(s, 16); byte imm = Fetch8();
-                var d = Xmm(_reg); d.CopyTo(t);
+                DecodeModRM();
+                LoadSrc(s, 16);
+                byte imm = Fetch8();
+                var d = Xmm(_reg);
+                d.CopyTo(t);
                 if (p66)
                 {
                     var dd = U64(d);
@@ -421,8 +442,13 @@ public sealed partial class X86Cpu
                 }
                 else
                 {
-                    var du = U32(d); var tu = U32(t); var su = U32(s);
-                    du[0] = tu[imm & 3]; du[1] = tu[(imm >> 2) & 3]; du[2] = su[(imm >> 4) & 3]; du[3] = su[(imm >> 6) & 3];
+                    var du = U32(d);
+                    var tu = U32(t);
+                    var su = U32(s);
+                    du[0] = tu[imm & 3];
+                    du[1] = tu[(imm >> 2) & 3];
+                    du[2] = su[(imm >> 4) & 3];
+                    du[3] = su[(imm >> 6) & 3];
                 }
                 return true;
             }
@@ -430,14 +456,16 @@ public sealed partial class X86Cpu
             {
                 if (!p66) return false;
                 DecodeModRM();
-                var x = Xmm(_rm); uint m = 0;
+                var x = Xmm(_rm);
+                uint m = 0;
                 for (int i = 0; i < 16; i++) m |= (uint)(x[i] >> 7) << i;
                 R[_reg] = m;
                 return true;
             }
             case 0xE6:
             {
-                DecodeModRM(); LoadSrc(s, 16);
+                DecodeModRM();
+                LoadSrc(s, 16);
                 var d = Xmm(_reg);
                 if (pF3)
                 {
@@ -464,7 +492,8 @@ public sealed partial class X86Cpu
             {
                 if (!p66) return false;
                 DecodeModRM();
-                var v = Xmm(_reg); var m = Xmm(_rm);
+                var v = Xmm(_reg);
+                var m = Xmm(_rm);
                 for (int i = 0; i < 16; i++) if ((m[i] & 0x80) != 0) Mem.Write8(R[EDI] + (uint)i + _seg, v[i]);
                 return true;
             }
@@ -474,8 +503,10 @@ public sealed partial class X86Cpu
         if (op is (>= 0x60 and <= 0x6D) or (>= 0x74 and <= 0x76) or (>= 0xD1 and <= 0xFE))
         {
             if (!p66) return false;
-            DecodeModRM(); LoadSrc(s, 16);
-            var d = Xmm(_reg); d.CopyTo(t);
+            DecodeModRM();
+            LoadSrc(s, 16);
+            var d = Xmm(_reg);
+            d.CopyTo(t);
             return PackedInt(op, d, t, s);
         }
         return false;
@@ -487,7 +518,8 @@ public sealed partial class X86Cpu
         {
             case 0x71:
             {
-                var w = U16(d); var sw = I16(d);
+                var w = U16(d);
+                var sw = I16(d);
                 for (int i = 0; i < 8; i++)
                     if (kind == 2) w[i] = cnt > 15 ? (ushort)0 : (ushort)(w[i] >> cnt);
                     else if (kind == 4) sw[i] = (short)(sw[i] >> Math.Min(cnt, 15));
@@ -496,7 +528,8 @@ public sealed partial class X86Cpu
             }
             case 0x72:
             {
-                var u = U32(d); var si = I32(d);
+                var u = U32(d);
+                var si = I32(d);
                 for (int i = 0; i < 4; i++)
                     if (kind == 2) u[i] = cnt > 31 ? 0 : u[i] >> cnt;
                     else if (kind == 4) si[i] = si[i] >> Math.Min(cnt, 31);
@@ -511,7 +544,8 @@ public sealed partial class X86Cpu
                 else if (kind == 3 || kind == 7)
                 {
                     Span<byte> tmp = stackalloc byte[16];
-                    d.CopyTo(tmp); d.Clear();
+                    d.CopyTo(tmp);
+                    d.Clear();
                     int n = Math.Min(cnt, 16);
                     if (kind == 3) tmp[n..].CopyTo(d);           // PSRLDQ
                     else tmp[..(16 - n)].CopyTo(d[n..]);         // PSLLDQ
@@ -752,13 +786,16 @@ public sealed partial class X86Cpu
         }
             case 0xF6:
             {
-                var q = U64(d); ulong s0 = 0, s1 = 0;
+                var q = U64(d);
+                ulong s0 = 0, s1 = 0;
                 for (int i = 0; i < 8; i++)
                 {
                     s0 += (ulong)Math.Abs(a[i] - b[i]);
                     s1 += (ulong)Math.Abs(a[8 + i] - b[8 + i]);
                 }
-                q[0] = s0; q[1] = s1; return true;
+                q[0] = s0;
+                q[1] = s1;
+                return true;
             }
             case 0xD8: for (int i = 0; i < 16; i++) d[i] = SatU8(a[i] - b[i]); return true;
             case 0xD9:

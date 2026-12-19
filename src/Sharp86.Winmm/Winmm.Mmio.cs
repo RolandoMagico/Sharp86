@@ -186,8 +186,11 @@ public static partial class Winmm
                 };
                 if (match)
                 {
-                    M.Write32(pck, id); M.Write32(pck + 4, size); M.Write32(pck + 8, type);
-                    M.Write32(pck + 12, (uint)dataOffset); M.Write32(pck + 16, 0);
+                    M.Write32(pck, id);
+                    M.Write32(pck + 4, size);
+                    M.Write32(pck + 8, type);
+                    M.Write32(pck + 12, (uint)dataOffset);
+                    M.Write32(pck + 16, 0);
                     s.Position = container ? dataOffset + 4 : dataOffset;
                     return MMSYSERR_NOERROR;
                 }

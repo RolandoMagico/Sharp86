@@ -67,11 +67,15 @@ public sealed class VaList(Memory mem, uint ptr)
     public uint Ptr { get; private set; } = ptr;
     public uint U32()
     {
-        uint v = mem.Read32(Ptr); Ptr += 4; return v;
+        uint v = mem.Read32(Ptr);
+        Ptr += 4;
+        return v;
     }
     public ulong U64()
     {
-        ulong v = mem.Read64(Ptr); Ptr += 8; return v;
+        ulong v = mem.Read64(Ptr);
+        Ptr += 8;
+        return v;
     }
     public double F64() => BitConverter.UInt64BitsToDouble(U64());
 }

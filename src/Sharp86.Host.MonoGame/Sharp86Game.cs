@@ -171,7 +171,8 @@ sealed class Sharp86Game : Game
             _fracX += (m.X - _mouse.X) * (float)_frameW / _dest.Width;
             _fracY += (m.Y - _mouse.Y) * (float)_frameH / _dest.Height;
             int dx = (int)_fracX, dy = (int)_fracY;
-            _fracX -= dx; _fracY -= dy;
+            _fracX -= dx;
+            _fracY -= dy;
             if (inside && (!relative || dx != 0 || dy != 0))
                 _display.Enqueue(new InputEvent(InputKind.MouseMove, 0, fx, fy, DX: dx, DY: dy));
         }

@@ -91,11 +91,19 @@ public static partial class User32
         public (int l, int t, int r, int b) Insets => NcInsets(Style, ExStyle, !IsChildWindow && Menu != 0);
         public int ClientWidth
         {
-            get { var i = Insets; return Math.Max(0, Width - i.l - i.r); }
+            get
+            {
+                var i = Insets;
+                return Math.Max(0, Width - i.l - i.r);
+            }
         }
         public int ClientHeight
         {
-            get { var i = Insets; return Math.Max(0, Height - i.t - i.b); }
+            get
+            {
+                var i = Insets;
+                return Math.Max(0, Height - i.t - i.b);
+            }
         }
     }
 

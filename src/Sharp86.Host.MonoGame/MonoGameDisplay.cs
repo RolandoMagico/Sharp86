@@ -52,7 +52,10 @@ public sealed class MonoGameDisplay : IHostDisplay
         }
         for (; i < s.Length; i += 4)
         {
-            d[i] = s[i + 2]; d[i + 1] = s[i + 1]; d[i + 2] = s[i]; d[i + 3] = s[i + 3];
+            d[i] = s[i + 2];
+            d[i + 1] = s[i + 1];
+            d[i + 2] = s[i];
+            d[i + 3] = s[i + 3];
         }
     }
 
@@ -64,7 +67,9 @@ public sealed class MonoGameDisplay : IHostDisplay
     {
         lock (_lock)
         {
-            width = _width; height = _height; title = _title;
+            width = _width;
+            height = _height;
+            title = _title;
             if (_version == version || _width == 0) return false;
             (buffer, _frame) = (_frame, buffer);
             version = _version;

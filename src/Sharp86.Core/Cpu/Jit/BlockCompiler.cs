@@ -380,7 +380,8 @@ sealed unsafe class BlockCompiler
             Ld(8);
             _il.Emit(OpCodes.Shr_Un);
         }
-        Ld(0xFF); _il.Emit(OpCodes.And);
+        Ld(0xFF);
+        _il.Emit(OpCodes.And);
     }
 
     /// <summary>Pops a value into the 8-bit register r.</summary>
@@ -389,8 +390,12 @@ sealed unsafe class BlockCompiler
         var il = _il;
         il.Emit(OpCodes.Stloc, _t1);
         int shift = r >= 4 ? 8 : 0;
-        LdR(r & 3); Ld(~(0xFFu << shift)); il.Emit(OpCodes.And);
-        il.Emit(OpCodes.Ldloc, _t1); Ld(0xFF); il.Emit(OpCodes.And);
+        LdR(r & 3);
+        Ld(~(0xFFu << shift));
+        il.Emit(OpCodes.And);
+        il.Emit(OpCodes.Ldloc, _t1);
+        Ld(0xFF);
+        il.Emit(OpCodes.And);
         if (shift != 0)
         {
             Ld(8);
@@ -414,7 +419,10 @@ sealed unsafe class BlockCompiler
     {
         for (int r = 0; r < 8; r++)
         {
-            _il.Emit(OpCodes.Ldloc, _regs); Ld(r); LdR(r); _il.Emit(OpCodes.Stelem_I4);
+            _il.Emit(OpCodes.Ldloc, _regs);
+            Ld(r);
+            LdR(r);
+            _il.Emit(OpCodes.Stelem_I4);
         }
     }
 
@@ -422,7 +430,10 @@ sealed unsafe class BlockCompiler
     {
         for (int r = 0; r < 8; r++)
         {
-            _il.Emit(OpCodes.Ldloc, _regs); Ld(r); _il.Emit(OpCodes.Ldelem_U4); StR(r);
+            _il.Emit(OpCodes.Ldloc, _regs);
+            Ld(r);
+            _il.Emit(OpCodes.Ldelem_U4);
+            StR(r);
         }
     }
 
@@ -440,7 +451,10 @@ sealed unsafe class BlockCompiler
 
     void Return(int count)
     {
-        _il.Emit(OpCodes.Ldloc, _executed); Ld(count); _il.Emit(OpCodes.Add); _il.Emit(OpCodes.Ret);
+        _il.Emit(OpCodes.Ldloc, _executed);
+        Ld(count);
+        _il.Emit(OpCodes.Add);
+        _il.Emit(OpCodes.Ret);
     }
 
     void RecordPending()
@@ -452,7 +466,9 @@ sealed unsafe class BlockCompiler
     {
         RecordPending();
         Flush();
-        _il.Emit(OpCodes.Ldarg_0); Ld(eip); _il.Emit(OpCodes.Stfld, FEip);
+        _il.Emit(OpCodes.Ldarg_0);
+        Ld(eip);
+        _il.Emit(OpCodes.Stfld, FEip);
         Return(count);
     }
 
@@ -460,7 +476,9 @@ sealed unsafe class BlockCompiler
     {
         RecordPending();
         Flush();
-        _il.Emit(OpCodes.Ldarg_0); _il.Emit(OpCodes.Ldloc, eip); _il.Emit(OpCodes.Stfld, FEip);
+        _il.Emit(OpCodes.Ldarg_0);
+        _il.Emit(OpCodes.Ldloc, eip);
+        _il.Emit(OpCodes.Stfld, FEip);
         Return(count);
     }
 
@@ -515,16 +533,31 @@ sealed unsafe class BlockCompiler
         var done = il.DefineLabel();
         if (size > 1)
         {
-            il.Emit(OpCodes.Ldloc, _addr); Ld(0xFFF); il.Emit(OpCodes.And); Ld(0x1000 - size); il.Emit(OpCodes.Bgt_Un, slow);
+            il.Emit(OpCodes.Ldloc, _addr);
+            Ld(0xFFF);
+            il.Emit(OpCodes.And);
+            Ld(0x1000 - size);
+            il.Emit(OpCodes.Bgt_Un, slow);
         }
-        LdPtr(_mem.PageTable); il.Emit(OpCodes.Ldloc, _addr); Ld(12); il.Emit(OpCodes.Shr_Un); il.Emit(OpCodes.Conv_U);
-        il.Emit(OpCodes.Add); il.Emit(OpCodes.Ldind_U1); il.Emit(OpCodes.Brfalse, slow);
-        LdPtr(_mem.Base); il.Emit(OpCodes.Ldloc, _addr); il.Emit(OpCodes.Conv_U); il.Emit(OpCodes.Add);
+        LdPtr(_mem.PageTable);
+        il.Emit(OpCodes.Ldloc, _addr);
+        Ld(12);
+        il.Emit(OpCodes.Shr_Un);
+        il.Emit(OpCodes.Conv_U);
+        il.Emit(OpCodes.Add);
+        il.Emit(OpCodes.Ldind_U1);
+        il.Emit(OpCodes.Brfalse, slow);
+        LdPtr(_mem.Base);
+        il.Emit(OpCodes.Ldloc, _addr);
+        il.Emit(OpCodes.Conv_U);
+        il.Emit(OpCodes.Add);
         il.Emit(size == 1 ? OpCodes.Ldind_U1 : size == 2 ? OpCodes.Ldind_U2 : OpCodes.Ldind_U4);
         il.Emit(OpCodes.Stloc, _rv);
         il.Emit(OpCodes.Br, done);
         il.MarkLabel(slow);
-        il.Emit(OpCodes.Ldarg_0); il.Emit(OpCodes.Ldloc, _addr); Ld(at);
+        il.Emit(OpCodes.Ldarg_0);
+        il.Emit(OpCodes.Ldloc, _addr);
+        Ld(at);
         CallHelper(size == 1 ? MRead8 : size == 2 ? MRead16 : MRead32);
         il.Emit(OpCodes.Stloc, _rv);
         il.MarkLabel(done);
@@ -539,19 +572,37 @@ sealed unsafe class BlockCompiler
         var done = il.DefineLabel();
         if (size > 1)
         {
-            il.Emit(OpCodes.Ldloc, _addr); Ld(0xFFF); il.Emit(OpCodes.And); Ld(0x1000 - size); il.Emit(OpCodes.Bgt_Un, slow);
+            il.Emit(OpCodes.Ldloc, _addr);
+            Ld(0xFFF);
+            il.Emit(OpCodes.And);
+            Ld(0x1000 - size);
+            il.Emit(OpCodes.Bgt_Un, slow);
         }
-        LdPtr(_mem.PageTable); il.Emit(OpCodes.Ldloc, _addr); Ld(12); il.Emit(OpCodes.Shr_Un); il.Emit(OpCodes.Conv_U);
-        il.Emit(OpCodes.Add); il.Emit(OpCodes.Ldind_U1); Ld((int)Memory.PageMapped); il.Emit(OpCodes.Bne_Un, slow);
-        LdPtr(_mem.Base); il.Emit(OpCodes.Ldloc, _addr); il.Emit(OpCodes.Conv_U); il.Emit(OpCodes.Add);
+        LdPtr(_mem.PageTable);
+        il.Emit(OpCodes.Ldloc, _addr);
+        Ld(12);
+        il.Emit(OpCodes.Shr_Un);
+        il.Emit(OpCodes.Conv_U);
+        il.Emit(OpCodes.Add);
+        il.Emit(OpCodes.Ldind_U1);
+        Ld((int)Memory.PageMapped);
+        il.Emit(OpCodes.Bne_Un, slow);
+        LdPtr(_mem.Base);
+        il.Emit(OpCodes.Ldloc, _addr);
+        il.Emit(OpCodes.Conv_U);
+        il.Emit(OpCodes.Add);
         il.Emit(OpCodes.Ldloc, _wv);
         il.Emit(size == 1 ? OpCodes.Stind_I1 : size == 2 ? OpCodes.Stind_I2 : OpCodes.Stind_I4);
         il.Emit(OpCodes.Br, done);
         il.MarkLabel(slow);
-        il.Emit(OpCodes.Ldarg_0); il.Emit(OpCodes.Ldloc, _addr); il.Emit(OpCodes.Ldloc, _wv); Ld(at);
+        il.Emit(OpCodes.Ldarg_0);
+        il.Emit(OpCodes.Ldloc, _addr);
+        il.Emit(OpCodes.Ldloc, _wv);
+        Ld(at);
         CallHelper(size == 1 ? MWrite8 : size == 2 ? MWrite16 : MWrite32);
         il.Emit(OpCodes.Brfalse, done);
-        Ld(1); il.Emit(OpCodes.Stloc, _smc);
+        Ld(1);
+        il.Emit(OpCodes.Stloc, _smc);
         il.MarkLabel(done);
         _wrote = true;
     }
@@ -595,18 +646,26 @@ sealed unsafe class BlockCompiler
     /// <summary>Pushes ESP - 4 into _addr, writes _wv there, then updates ESP.</summary>
     void PushWv(uint at)
     {
-        LdR(4); Ld(4); _il.Emit(OpCodes.Sub); _il.Emit(OpCodes.Stloc, _addr);
+        LdR(4);
+        Ld(4);
+        _il.Emit(OpCodes.Sub);
+        _il.Emit(OpCodes.Stloc, _addr);
         WriteMem(4, at);
-        _il.Emit(OpCodes.Ldloc, _addr); StR(4);
+        _il.Emit(OpCodes.Ldloc, _addr);
+        StR(4);
     }
 
     /// <summary>Pops a dword into _t0 (ESP += 4 + extra).</summary>
     void PopT0(uint at, uint extra = 0)
     {
-        LdR(4); _il.Emit(OpCodes.Stloc, _addr);
+        LdR(4);
+        _il.Emit(OpCodes.Stloc, _addr);
         ReadMem(4, at);
         _il.Emit(OpCodes.Stloc, _t0);
-        LdR(4); Ld(4 + extra); _il.Emit(OpCodes.Add); StR(4);
+        LdR(4);
+        Ld(4 + extra);
+        _il.Emit(OpCodes.Add);
+        StR(4);
     }
 
     // ------------------------------------------------------------------ Flags
@@ -616,7 +675,8 @@ sealed unsafe class BlockCompiler
     {
         var il = _il;
         bool carry = op is 2 or 3; // ADC/SBB: the caller has put CF into _pc (LoadCarry) before the operands
-        il.Emit(OpCodes.Ldloc, _pa); il.Emit(OpCodes.Ldloc, _pb);
+        il.Emit(OpCodes.Ldloc, _pa);
+        il.Emit(OpCodes.Ldloc, _pb);
         switch (op)
         {
             case 0: il.Emit(OpCodes.Add); break;
@@ -738,8 +798,11 @@ sealed unsafe class BlockCompiler
         var il = _il;
         il.Emit(OpCodes.Stloc, _t0);
         LoadCarry(); // reads the previous producer's locals: before _pa is overwritten
-        il.Emit(OpCodes.Ldloc, _t0); il.Emit(OpCodes.Stloc, _pa);
-        il.Emit(OpCodes.Ldloc, _pa); Ld(1); il.Emit(inc ? OpCodes.Add : OpCodes.Sub);
+        il.Emit(OpCodes.Ldloc, _t0);
+        il.Emit(OpCodes.Stloc, _pa);
+        il.Emit(OpCodes.Ldloc, _pa);
+        Ld(1);
+        il.Emit(inc ? OpCodes.Add : OpCodes.Sub);
         if (size == 1)
         {
             Ld(0xFF);
@@ -759,22 +822,42 @@ sealed unsafe class BlockCompiler
         il.Emit(OpCodes.Stloc, _pa);
         if (op is 4 or 6) // SHL: CF = last bit out, OF = MSB(result) ^ CF
         {
-            il.Emit(OpCodes.Ldloc, _pa); Ld(count); il.Emit(OpCodes.Shl); if (size == 1)
+            il.Emit(OpCodes.Ldloc, _pa);
+            Ld(count);
+            il.Emit(OpCodes.Shl);
+            if (size == 1)
 {
     Ld(m);
     il.Emit(OpCodes.And);
 }
             il.Emit(OpCodes.Stloc, _pres);
-            il.Emit(OpCodes.Ldloc, _pa); Ld(bits - count); il.Emit(OpCodes.Shr_Un); Ld(1); il.Emit(OpCodes.And);
+            il.Emit(OpCodes.Ldloc, _pa);
+            Ld(bits - count);
+            il.Emit(OpCodes.Shr_Un);
+            Ld(1);
+            il.Emit(OpCodes.And);
             il.Emit(OpCodes.Stloc, _t1);
-            il.Emit(OpCodes.Ldloc, _pres); Ld(bits - 1); il.Emit(OpCodes.Shr_Un); il.Emit(OpCodes.Ldloc, _t1); il.Emit(OpCodes.Xor);
+            il.Emit(OpCodes.Ldloc, _pres);
+            Ld(bits - 1);
+            il.Emit(OpCodes.Shr_Un);
+            il.Emit(OpCodes.Ldloc, _t1);
+            il.Emit(OpCodes.Xor);
         }
         else if (op == 5) // SHR: OF = MSB(operand)
         {
-            il.Emit(OpCodes.Ldloc, _pa); Ld(count); il.Emit(OpCodes.Shr_Un); il.Emit(OpCodes.Stloc, _pres);
-            il.Emit(OpCodes.Ldloc, _pa); Ld(count - 1); il.Emit(OpCodes.Shr_Un); Ld(1); il.Emit(OpCodes.And);
+            il.Emit(OpCodes.Ldloc, _pa);
+            Ld(count);
+            il.Emit(OpCodes.Shr_Un);
+            il.Emit(OpCodes.Stloc, _pres);
+            il.Emit(OpCodes.Ldloc, _pa);
+            Ld(count - 1);
+            il.Emit(OpCodes.Shr_Un);
+            Ld(1);
+            il.Emit(OpCodes.And);
             il.Emit(OpCodes.Stloc, _t1);
-            il.Emit(OpCodes.Ldloc, _pa); Ld(bits - 1); il.Emit(OpCodes.Shr_Un);
+            il.Emit(OpCodes.Ldloc, _pa);
+            Ld(bits - 1);
+            il.Emit(OpCodes.Shr_Un);
         }
         else // SAR: OF = 0
         {
@@ -783,18 +866,29 @@ sealed unsafe class BlockCompiler
                 il.Emit(OpCodes.Ldloc, _pa);
                 if (size == 1) il.Emit(OpCodes.Conv_I1);
             }
-            Signed(); Ld(count); il.Emit(OpCodes.Shr); if (size == 1)
+            Signed();
+            Ld(count);
+            il.Emit(OpCodes.Shr);
+            if (size == 1)
 {
     Ld(m);
     il.Emit(OpCodes.And);
 }
             il.Emit(OpCodes.Stloc, _pres);
-            Signed(); Ld(count - 1); il.Emit(OpCodes.Shr); Ld(1); il.Emit(OpCodes.And);
+            Signed();
+            Ld(count - 1);
+            il.Emit(OpCodes.Shr);
+            Ld(1);
+            il.Emit(OpCodes.And);
             il.Emit(OpCodes.Stloc, _t1);
             Ld(0);
         }
         // stack: OF (0/1); _t1: CF (0/1)  ->  _pc = CF | OF << 11
-        Ld(11); il.Emit(OpCodes.Shl); il.Emit(OpCodes.Ldloc, _t1); il.Emit(OpCodes.Or); il.Emit(OpCodes.Stloc, _pc);
+        Ld(11);
+        il.Emit(OpCodes.Shl);
+        il.Emit(OpCodes.Ldloc, _t1);
+        il.Emit(OpCodes.Or);
+        il.Emit(OpCodes.Stloc, _pc);
         _ = sb;
         Produced(KSzp, size);
         il.Emit(OpCodes.Ldloc, _pres);
@@ -804,14 +898,26 @@ sealed unsafe class BlockCompiler
     void IMul32()
     {
         var il = _il;
-        il.Emit(OpCodes.Stloc, _t1); il.Emit(OpCodes.Conv_I8);
-        il.Emit(OpCodes.Ldloc, _t1); il.Emit(OpCodes.Conv_I8);
-        il.Emit(OpCodes.Mul); il.Emit(OpCodes.Stloc, _l);
-        il.Emit(OpCodes.Ldloc, _l); il.Emit(OpCodes.Conv_U4); il.Emit(OpCodes.Stloc, _pres);
+        il.Emit(OpCodes.Stloc, _t1);
+        il.Emit(OpCodes.Conv_I8);
+        il.Emit(OpCodes.Ldloc, _t1);
+        il.Emit(OpCodes.Conv_I8);
+        il.Emit(OpCodes.Mul);
+        il.Emit(OpCodes.Stloc, _l);
+        il.Emit(OpCodes.Ldloc, _l);
+        il.Emit(OpCodes.Conv_U4);
+        il.Emit(OpCodes.Stloc, _pres);
         // overflow if the product does not fit into 32 signed bits
-        il.Emit(OpCodes.Ldloc, _l); il.Emit(OpCodes.Ldloc, _l); il.Emit(OpCodes.Conv_I4); il.Emit(OpCodes.Conv_I8);
-        il.Emit(OpCodes.Ceq); Ld(0); il.Emit(OpCodes.Ceq);
-        Ld(FlagCF | FlagOF); il.Emit(OpCodes.Mul); il.Emit(OpCodes.Stloc, _pc);
+        il.Emit(OpCodes.Ldloc, _l);
+        il.Emit(OpCodes.Ldloc, _l);
+        il.Emit(OpCodes.Conv_I4);
+        il.Emit(OpCodes.Conv_I8);
+        il.Emit(OpCodes.Ceq);
+        Ld(0);
+        il.Emit(OpCodes.Ceq);
+        Ld(FlagCF | FlagOF);
+        il.Emit(OpCodes.Mul);
+        il.Emit(OpCodes.Stloc, _pc);
         Produced(KSzp, 4);
         il.Emit(OpCodes.Ldloc, _pres);
     }
@@ -920,7 +1026,9 @@ sealed unsafe class BlockCompiler
 
         if (!done)
         {
-            il.Emit(OpCodes.Ldarg_0); Ld(cc); CallHelper(MCond); // includes the negation
+            il.Emit(OpCodes.Ldarg_0);
+            Ld(cc);
+            CallHelper(MCond); // includes the negation
             return;
         }
         if (neg) Not();
@@ -932,14 +1040,19 @@ sealed unsafe class BlockCompiler
     {
         var il = _il;
         if (flush) Flush();
-        il.Emit(OpCodes.Ldarg_0); Ld(d.Addr); il.Emit(OpCodes.Call, MStep);
+        il.Emit(OpCodes.Ldarg_0);
+        Ld(d.Addr);
+        il.Emit(OpCodes.Call, MStep);
         if (end)
         {
             Return(i + 1);
             return;
         }
         var cont = il.DefineLabel();
-        il.Emit(OpCodes.Ldarg_0); il.Emit(OpCodes.Ldfld, FEip); Ld(d.Next); il.Emit(OpCodes.Beq, cont);
+        il.Emit(OpCodes.Ldarg_0);
+        il.Emit(OpCodes.Ldfld, FEip);
+        Ld(d.Next);
+        il.Emit(OpCodes.Beq, cont);
         Return(i + 1); // unexpected jump: the interpreter already stored everything
         il.MarkLabel(cont);
         if (reload) Reload();
@@ -956,9 +1069,14 @@ sealed unsafe class BlockCompiler
             if (k <= i)
             {
                 // Back edge: count the loop and return to the dispatcher now and then
-                il.Emit(OpCodes.Ldloc, _executed); Ld(i - k + 1); il.Emit(OpCodes.Add); il.Emit(OpCodes.Stloc, _executed);
+                il.Emit(OpCodes.Ldloc, _executed);
+                Ld(i - k + 1);
+                il.Emit(OpCodes.Add);
+                il.Emit(OpCodes.Stloc, _executed);
                 var go = il.DefineLabel();
-                il.Emit(OpCodes.Ldloc, _executed); Ld(LoopBudget); il.Emit(OpCodes.Blt, go);
+                il.Emit(OpCodes.Ldloc, _executed);
+                Ld(LoopBudget);
+                il.Emit(OpCodes.Blt, go);
                 ExitConst(target, 0);
                 il.MarkLabel(go);
             }
@@ -1025,7 +1143,9 @@ sealed unsafe class BlockCompiler
             case >= 0x40 and <= 0x4F:
             {
                 int r = op & 7;
-                LdR(r); IncDec(op < 0x48, 4); StR(r);
+                LdR(r);
+                IncDec(op < 0x48, 4);
+                StR(r);
                 return false;
             }
             case >= 0x50 and <= 0x57:
@@ -1045,8 +1165,10 @@ sealed unsafe class BlockCompiler
             {
                 int size = op == 0x80 ? 1 : 4;
                 if (d.Reg is 2 or 3) LoadCarry();
-                LoadE(d, size); il.Emit(OpCodes.Stloc, _pa);
-                Ld(op == 0x83 ? (uint)(sbyte)d.Imm : d.Imm); il.Emit(OpCodes.Stloc, _pb);
+                LoadE(d, size);
+                il.Emit(OpCodes.Stloc, _pa);
+                Ld(op == 0x83 ? (uint)(sbyte)d.Imm : d.Imm);
+                il.Emit(OpCodes.Stloc, _pb);
                 Alu(d.Reg, size, live);
                 if (d.Reg != 7)
                 {
@@ -1058,16 +1180,20 @@ sealed unsafe class BlockCompiler
             case 0x84: case 0x85:
             {
                 int size = op == 0x84 ? 1 : 4;
-                LoadE(d, size); il.Emit(OpCodes.Stloc, _pa);
-                LdReg(d.Reg, size); il.Emit(OpCodes.Stloc, _pb);
+                LoadE(d, size);
+                il.Emit(OpCodes.Stloc, _pa);
+                LdReg(d.Reg, size);
+                il.Emit(OpCodes.Stloc, _pb);
                 Alu(4, size, live);
                 return false;
             }
             case 0xA8: case 0xA9:
             {
                 int size = op == 0xA8 ? 1 : 4;
-                LdReg(0, size); il.Emit(OpCodes.Stloc, _pa);
-                Ld(d.Imm); il.Emit(OpCodes.Stloc, _pb);
+                LdReg(0, size);
+                il.Emit(OpCodes.Stloc, _pa);
+                Ld(d.Imm);
+                il.Emit(OpCodes.Stloc, _pb);
                 Alu(4, size, live);
                 return false;
             }
@@ -1085,7 +1211,12 @@ sealed unsafe class BlockCompiler
             case >= 0x91 and <= 0x97:
             {
                 int r = op - 0x90;
-                LdR(r); il.Emit(OpCodes.Stloc, _t0); LdR(0); StR(r); il.Emit(OpCodes.Ldloc, _t0); StR(0);
+                LdR(r);
+                il.Emit(OpCodes.Stloc, _t0);
+                LdR(0);
+                StR(r);
+                il.Emit(OpCodes.Ldloc, _t0);
+                StR(0);
                 return false;
             }
             case 0x98: LdR(0); il.Emit(OpCodes.Conv_I2); StR(0); return false;                         // CWDE
@@ -1093,15 +1224,21 @@ sealed unsafe class BlockCompiler
             case 0xA0: case 0xA1:
             {
                 int size = op == 0xA0 ? 1 : 4;
-                Ld(d.Imm); Seg(d); il.Emit(OpCodes.Stloc, _addr);
-                ReadMem(size, d.Addr); StReg(0, size);
+                Ld(d.Imm);
+                Seg(d);
+                il.Emit(OpCodes.Stloc, _addr);
+                ReadMem(size, d.Addr);
+                StReg(0, size);
                 return false;
             }
             case 0xA2: case 0xA3:
             {
                 int size = op == 0xA2 ? 1 : 4;
-                LdReg(0, size); il.Emit(OpCodes.Stloc, _wv);
-                Ld(d.Imm); Seg(d); il.Emit(OpCodes.Stloc, _addr);
+                LdReg(0, size);
+                il.Emit(OpCodes.Stloc, _wv);
+                Ld(d.Imm);
+                Seg(d);
+                il.Emit(OpCodes.Stloc, _addr);
                 WriteMem(size, d.Addr);
                 return false;
             }
@@ -1113,12 +1250,16 @@ sealed unsafe class BlockCompiler
                 int count = ShiftCount(d);
                 if (count > 0)
                 {
-                    LoadE(d, size); ShiftConst(d.Reg, count, size);
+                    LoadE(d, size);
+                    ShiftConst(d.Reg, count, size);
                     StoreE(d, size, reuseAddr: true);
                     return false;
                 }
-                LoadE(d, size); il.Emit(OpCodes.Stloc, _t0);
-                il.Emit(OpCodes.Ldarg_0); Ld(d.Reg); il.Emit(OpCodes.Ldloc, _t0);
+                LoadE(d, size);
+                il.Emit(OpCodes.Stloc, _t0);
+                il.Emit(OpCodes.Ldarg_0);
+                Ld(d.Reg);
+                il.Emit(OpCodes.Ldloc, _t0);
                 if (op <= 0xC1) Ld(d.Imm);
                 else if (op <= 0xD1) Ld(1);
                 else
@@ -1207,10 +1348,13 @@ sealed unsafe class BlockCompiler
                         return false;
                     case >= 0x40 and <= 0x4F:
                     {
-                        LoadE(d, 4); il.Emit(OpCodes.Stloc, _t0);
+                        LoadE(d, 4);
+                        il.Emit(OpCodes.Stloc, _t0);
                         var skip = il.DefineLabel();
-                        Cond(op2 - 0x40); il.Emit(OpCodes.Brfalse, skip);
-                        il.Emit(OpCodes.Ldloc, _t0); StR(d.Reg);
+                        Cond(op2 - 0x40);
+                        il.Emit(OpCodes.Brfalse, skip);
+                        il.Emit(OpCodes.Ldloc, _t0);
+                        StR(d.Reg);
                         il.MarkLabel(skip);
                         return false;
                     }
@@ -1232,7 +1376,10 @@ sealed unsafe class BlockCompiler
     /// <summary>Pushes the address of XMM register r's 16 bytes (managed pointer into X86Cpu._xmm).</summary>
     void LdXmmRef(int r)
     {
-        _il.Emit(OpCodes.Ldarg_0); _il.Emit(OpCodes.Ldfld, FXmm); Ld(r * 16); _il.Emit(OpCodes.Ldelema, typeof(byte));
+        _il.Emit(OpCodes.Ldarg_0);
+        _il.Emit(OpCodes.Ldfld, FXmm);
+        Ld(r * 16);
+        _il.Emit(OpCodes.Ldelema, typeof(byte));
     }
 
     void EmitXmmMove(Insn d)
@@ -1261,9 +1408,18 @@ sealed unsafe class BlockCompiler
         var slow = il.DefineLabel();
         var done = il.DefineLabel();
         // fast path: all 16 bytes on one mapped page (written pages must not hold compiled code)
-        il.Emit(OpCodes.Ldloc, _addr); Ld(0xFFF); il.Emit(OpCodes.And); Ld(0xFF0); il.Emit(OpCodes.Bgt_Un, slow);
-        LdPtr(_mem.PageTable); il.Emit(OpCodes.Ldloc, _addr); Ld(12); il.Emit(OpCodes.Shr_Un); il.Emit(OpCodes.Conv_U);
-        il.Emit(OpCodes.Add); il.Emit(OpCodes.Ldind_U1);
+        il.Emit(OpCodes.Ldloc, _addr);
+        Ld(0xFFF);
+        il.Emit(OpCodes.And);
+        Ld(0xFF0);
+        il.Emit(OpCodes.Bgt_Un, slow);
+        LdPtr(_mem.PageTable);
+        il.Emit(OpCodes.Ldloc, _addr);
+        Ld(12);
+        il.Emit(OpCodes.Shr_Un);
+        il.Emit(OpCodes.Conv_U);
+        il.Emit(OpCodes.Add);
+        il.Emit(OpCodes.Ldind_U1);
         if (load) il.Emit(OpCodes.Brfalse, slow);
         else
         {
@@ -1273,11 +1429,17 @@ sealed unsafe class BlockCompiler
         if (load)
         {
             LdXmmRef(xr);
-            LdPtr(_mem.Base); il.Emit(OpCodes.Ldloc, _addr); il.Emit(OpCodes.Conv_U); il.Emit(OpCodes.Add);
+            LdPtr(_mem.Base);
+            il.Emit(OpCodes.Ldloc, _addr);
+            il.Emit(OpCodes.Conv_U);
+            il.Emit(OpCodes.Add);
         }
         else
         {
-            LdPtr(_mem.Base); il.Emit(OpCodes.Ldloc, _addr); il.Emit(OpCodes.Conv_U); il.Emit(OpCodes.Add);
+            LdPtr(_mem.Base);
+            il.Emit(OpCodes.Ldloc, _addr);
+            il.Emit(OpCodes.Conv_U);
+            il.Emit(OpCodes.Add);
             LdXmmRef(xr);
         }
         Ld(16);
@@ -1285,13 +1447,17 @@ sealed unsafe class BlockCompiler
         il.Emit(OpCodes.Cpblk);
         il.Emit(OpCodes.Br, done);
         il.MarkLabel(slow);
-        il.Emit(OpCodes.Ldarg_0); il.Emit(OpCodes.Ldloc, _addr); Ld(xr); Ld(d.Addr);
+        il.Emit(OpCodes.Ldarg_0);
+        il.Emit(OpCodes.Ldloc, _addr);
+        Ld(xr);
+        Ld(d.Addr);
         if (load) CallHelper(MXmmLoad);
         else
         {
             CallHelper(MXmmStore);
             il.Emit(OpCodes.Brfalse, done);
-            Ld(1); il.Emit(OpCodes.Stloc, _smc);
+            Ld(1);
+            il.Emit(OpCodes.Stloc, _smc);
         }
         il.MarkLabel(done);
         if (!load) _wrote = true;

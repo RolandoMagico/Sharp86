@@ -16,9 +16,13 @@ public static partial class Dsound
     {
         var b = Buffer(self);
         if (b == null || p == 0 || M.Read32(p) < 64) return DSERR_INVALIDPARAM;
-        WriteVector(p + 4, b.Position3D); WriteVector(p + 16, b.Velocity3D);
-        WriteFloat(p + 28, b.DistanceFactor); WriteFloat(p + 32, b.RolloffFactor); WriteFloat(p + 36, b.DopplerFactor);
-        WriteVector(p + 40, b.Front); WriteVector(p + 52, b.Top);
+        WriteVector(p + 4, b.Position3D);
+        WriteVector(p + 16, b.Velocity3D);
+        WriteFloat(p + 28, b.DistanceFactor);
+        WriteFloat(p + 32, b.RolloffFactor);
+        WriteFloat(p + 36, b.DopplerFactor);
+        WriteVector(p + 40, b.Front);
+        WriteVector(p + 52, b.Top);
         return DS_OK;
     }
 
@@ -90,9 +94,13 @@ public static partial class Dsound
         var b = Buffer(self);
         if (b == null || p == 0) return DSERR_INVALIDPARAM;
         float F(uint o) => ReadFloat(p + o);
-        b.Position3D = [F(4), F(8), F(12)]; b.Velocity3D = [F(16), F(20), F(24)];
-        b.DistanceFactor = F(28); b.RolloffFactor = F(32); b.DopplerFactor = F(36);
-        b.Front = [F(40), F(44), F(48)]; b.Top = [F(52), F(56), F(60)];
+        b.Position3D = [F(4), F(8), F(12)];
+        b.Velocity3D = [F(16), F(20), F(24)];
+        b.DistanceFactor = F(28);
+        b.RolloffFactor = F(32);
+        b.DopplerFactor = F(36);
+        b.Front = [F(40), F(44), F(48)];
+        b.Top = [F(52), F(56), F(60)];
         return DS_OK;
     }
 

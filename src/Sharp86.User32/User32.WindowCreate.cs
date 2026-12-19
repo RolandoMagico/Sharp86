@@ -99,8 +99,10 @@ public static partial class User32
                     return 0;
                 }
                 // the hook may change position and size in the CREATESTRUCT
-                w.X = (int)M.Read32(cs + 28); w.Y = (int)M.Read32(cs + 24);
-                w.Width = Math.Max(0, (int)M.Read32(cs + 20)); w.Height = Math.Max(0, (int)M.Read32(cs + 16));
+                w.X = (int)M.Read32(cs + 28);
+                w.Y = (int)M.Read32(cs + 24);
+                w.Width = Math.Max(0, (int)M.Read32(cs + 20));
+                w.Height = Math.Max(0, (int)M.Read32(cs + 16));
                 EnsureSurface(w);
             }
             if (Send(w, WM_NCCREATE, 0, cs) == 0 || w.Destroyed)

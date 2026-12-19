@@ -40,7 +40,8 @@ public static partial class User32
         else if (!child && owner != null)
         {
             var (cx0, cy0) = ClientOrigin(owner);
-            x += cx0; y += cy0;
+            x += cx0;
+            y += cy0;
         }
 
         uint cls = t.Class != null ? (t.Class.StartsWith('#') ? uint.Parse(t.Class[1..]) : AllocText(t.Class, wide)) : 0x8002;

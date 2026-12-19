@@ -86,7 +86,12 @@ public static partial class Gdi32
         var dc = GetDc(hdc);
         if (dc == null || pXform == 0) return false;
         void Wf(uint off, float v) => M.Write32(pXform + off, BitConverter.SingleToUInt32Bits(v));
-        Wf(0, dc.S.M11); Wf(4, dc.S.M12); Wf(8, dc.S.M21); Wf(12, dc.S.M22); Wf(16, dc.S.Dx); Wf(20, dc.S.Dy);
+        Wf(0, dc.S.M11);
+        Wf(4, dc.S.M12);
+        Wf(8, dc.S.M21);
+        Wf(12, dc.S.M22);
+        Wf(16, dc.S.Dx);
+        Wf(20, dc.S.Dy);
         return true;
     }
 
@@ -112,7 +117,12 @@ public static partial class Gdi32
         if (dc == null || dc.S.GraphicsMode != GM_ADVANCED) return false;
         if (mode == MWT_IDENTITY)
         {
-            dc.S.M11 = 1f; dc.S.M12 = 0f; dc.S.M21 = 0f; dc.S.M22 = 1f; dc.S.Dx = 0f; dc.S.Dy = 0f;
+            dc.S.M11 = 1f;
+            dc.S.M12 = 0f;
+            dc.S.M21 = 0f;
+            dc.S.M22 = 1f;
+            dc.S.Dx = 0f;
+            dc.S.Dy = 0f;
             return true;
         }
         if (pXform == 0) return false;
@@ -126,7 +136,12 @@ public static partial class Gdi32
             float n22 = a21 * dc.S.M12 + a22 * dc.S.M22;
             float ndx = adx * dc.S.M11 + ady * dc.S.M21 + dc.S.Dx;
             float ndy = adx * dc.S.M12 + ady * dc.S.M22 + dc.S.Dy;
-            dc.S.M11 = n11; dc.S.M12 = n12; dc.S.M21 = n21; dc.S.M22 = n22; dc.S.Dx = ndx; dc.S.Dy = ndy;
+            dc.S.M11 = n11;
+            dc.S.M12 = n12;
+            dc.S.M21 = n21;
+            dc.S.M22 = n22;
+            dc.S.Dx = ndx;
+            dc.S.Dy = ndy;
             return true;
         }
         if (mode == MWT_RIGHTMULTIPLY)
@@ -137,7 +152,12 @@ public static partial class Gdi32
             float n22 = dc.S.M21 * a12 + dc.S.M22 * a22;
             float ndx = dc.S.Dx * a11 + dc.S.Dy * a21 + adx;
             float ndy = dc.S.Dx * a12 + dc.S.Dy * a22 + ady;
-            dc.S.M11 = n11; dc.S.M12 = n12; dc.S.M21 = n21; dc.S.M22 = n22; dc.S.Dx = ndx; dc.S.Dy = ndy;
+            dc.S.M11 = n11;
+            dc.S.M12 = n12;
+            dc.S.M21 = n21;
+            dc.S.M22 = n22;
+            dc.S.Dx = ndx;
+            dc.S.Dy = ndy;
             return true;
         }
         return false;
@@ -149,7 +169,8 @@ public static partial class Gdi32
         var dc = GetDc(hdc);
         if (dc == null) return false;
         if (ppt != 0) WritePoint(ppt, dc.S.VpOrgX, dc.S.VpOrgY);
-        dc.S.VpOrgX += x; dc.S.VpOrgY += y;
+        dc.S.VpOrgX += x;
+        dc.S.VpOrgY += y;
         return true;
     }
 
@@ -159,7 +180,8 @@ public static partial class Gdi32
         var dc = GetDc(hdc);
         if (dc == null) return false;
         if (ppt != 0) WritePoint(ppt, dc.S.WinOrgX, dc.S.WinOrgY);
-        dc.S.WinOrgX += x; dc.S.WinOrgY += y;
+        dc.S.WinOrgX += x;
+        dc.S.WinOrgY += y;
         return true;
     }
 
@@ -228,7 +250,8 @@ public static partial class Gdi32
         if (psz != 0) WriteSize(psz, dc.S.VpExtX, dc.S.VpExtY);
         if (dc.S.MapMode is MM_ISOTROPIC or MM_ANISOTROPIC && x != 0 && y != 0)
         {
-            dc.S.VpExtX = x; dc.S.VpExtY = y;
+            dc.S.VpExtX = x;
+            dc.S.VpExtY = y;
         }
         return true;
     }
@@ -239,7 +262,8 @@ public static partial class Gdi32
         var dc = GetDc(hdc);
         if (dc == null) return false;
         if (ppt != 0) WritePoint(ppt, dc.S.VpOrgX, dc.S.VpOrgY);
-        dc.S.VpOrgX = x; dc.S.VpOrgY = y;
+        dc.S.VpOrgX = x;
+        dc.S.VpOrgY = y;
         return true;
     }
 
@@ -251,7 +275,8 @@ public static partial class Gdi32
         if (psz != 0) WriteSize(psz, dc.S.WinExtX, dc.S.WinExtY);
         if (dc.S.MapMode is MM_ISOTROPIC or MM_ANISOTROPIC && x != 0 && y != 0)
         {
-            dc.S.WinExtX = x; dc.S.WinExtY = y;
+            dc.S.WinExtX = x;
+            dc.S.WinExtY = y;
         }
         return true;
     }
@@ -262,7 +287,8 @@ public static partial class Gdi32
         var dc = GetDc(hdc);
         if (dc == null) return false;
         if (ppt != 0) WritePoint(ppt, dc.S.WinOrgX, dc.S.WinOrgY);
-        dc.S.WinOrgX = x; dc.S.WinOrgY = y;
+        dc.S.WinOrgX = x;
+        dc.S.WinOrgY = y;
         return true;
     }
 
@@ -274,7 +300,12 @@ public static partial class Gdi32
         float F(uint off) => BitConverter.UInt32BitsToSingle(M.Read32(pXform + off));
         float m11 = F(0), m12 = F(4), m21 = F(8), m22 = F(12), dx = F(16), dy = F(20);
         if (Math.Abs(m11 * m22 - m12 * m21) < 1e-12f) return false;
-        dc.S.M11 = m11; dc.S.M12 = m12; dc.S.M21 = m21; dc.S.M22 = m22; dc.S.Dx = dx; dc.S.Dy = dy;
+        dc.S.M11 = m11;
+        dc.S.M12 = m12;
+        dc.S.M21 = m21;
+        dc.S.M22 = m22;
+        dc.S.Dx = dx;
+        dc.S.Dy = dy;
         return true;
     }
 }

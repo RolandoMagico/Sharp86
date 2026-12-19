@@ -68,13 +68,22 @@ public static partial class User32
                     M.Write32(p, v);
                     p += 4;
                 }
-                Gdi32.WriteLogFont(font, p, wide); p += lf;                         // lfCaptionFont
-                M.Write32(p, 22); M.Write32(p + 4, 22); p += 8;
-                Gdi32.WriteLogFont(font, p, wide); p += lf;                         // lfSmCaptionFont
-                M.Write32(p, 19); M.Write32(p + 4, 19); p += 8;
-                Gdi32.WriteLogFont(font, p, wide); p += lf;                         // lfMenuFont
-                Gdi32.WriteLogFont(font, p, wide); p += lf;                         // lfStatusFont
-                Gdi32.WriteLogFont(font, p, wide); p += lf;                         // lfMessageFont
+                Gdi32.WriteLogFont(font, p, wide);
+                p += lf;                         // lfCaptionFont
+                M.Write32(p, 22);
+                M.Write32(p + 4, 22);
+                p += 8;
+                Gdi32.WriteLogFont(font, p, wide);
+                p += lf;                         // lfSmCaptionFont
+                M.Write32(p, 19);
+                M.Write32(p + 4, 19);
+                p += 8;
+                Gdi32.WriteLogFont(font, p, wide);
+                p += lf;                         // lfMenuFont
+                Gdi32.WriteLogFont(font, p, wide);
+                p += lf;                         // lfStatusFont
+                Gdi32.WriteLogFont(font, p, wide);
+                p += lf;                         // lfMessageFont
                 if (size >= p - pv + 4) M.Write32(p, 4);                         // iPaddedBorderWidth
                 return true;
             }
@@ -94,7 +103,9 @@ public static partial class User32
             {
                 uint size = M.Read32(pv);
                 M.Fill(pv + 4, 0, Math.Max(size, 4) - 4);
-                M.Write32(pv + 4, 75); M.Write32(pv + 8, 75); M.Write32(pv + 12, 1);
+                M.Write32(pv + 4, 75);
+                M.Write32(pv + 8, 75);
+                M.Write32(pv + 12, 1);
                 Gdi32.WriteLogFont((Gdi32.GdiFont)E.Handles.Get(Gdi32.State.Stock[Gdi32.DEFAULT_GUI_FONT])!, pv + 16, wide);
                 return true;
             }

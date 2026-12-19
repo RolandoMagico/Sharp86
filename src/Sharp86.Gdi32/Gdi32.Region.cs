@@ -133,7 +133,8 @@ public static partial class Gdi32
             foreach (var c in contours)
                 for (int i = 0; i < c.Length; i++)
                 {
-                    var a = c[i]; var b = c[(i + 1) % c.Length];
+                    var a = c[i];
+                    var b = c[(i + 1) % c.Length];
                     if (a.Y == b.Y) continue;
                     int yMin = Math.Min(a.Y, b.Y), yMax = Math.Max(a.Y, b.Y);
                     if (y < yMin || y >= yMax) continue;

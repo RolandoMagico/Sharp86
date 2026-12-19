@@ -24,10 +24,14 @@ public static int AbortDoc(uint hdc) => GetDc(hdc) != null ? 1 : -1;
             M.Write32(ppfd + 4, 0x25); // PFD_DRAW_TO_WINDOW | PFD_SUPPORT_OPENGL | PFD_DOUBLEBUFFER
             M.Write8(ppfd + 8, 0);    // PFD_TYPE_RGBA
             M.Write8(ppfd + 9, 32);   // cColorBits
-            M.Write8(ppfd + 10, 8); M.Write8(ppfd + 11, 16);
-            M.Write8(ppfd + 12, 8); M.Write8(ppfd + 13, 8);
-            M.Write8(ppfd + 14, 8); M.Write8(ppfd + 15, 0);
-            M.Write8(ppfd + 16, 8); M.Write8(ppfd + 17, 24);
+            M.Write8(ppfd + 10, 8);
+            M.Write8(ppfd + 11, 16);
+            M.Write8(ppfd + 12, 8);
+            M.Write8(ppfd + 13, 8);
+            M.Write8(ppfd + 14, 8);
+            M.Write8(ppfd + 15, 0);
+            M.Write8(ppfd + 16, 8);
+            M.Write8(ppfd + 17, 24);
             M.Write8(ppfd + 23, 24);  // cDepthBits
             M.Write8(ppfd + 24, 8);   // cStencilBits
         }

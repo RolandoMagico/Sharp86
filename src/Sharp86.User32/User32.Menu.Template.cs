@@ -28,7 +28,8 @@ public static partial class User32
     {
         while (true)
         {
-            ushort flags = M.Read16(p); p += 2;
+            ushort flags = M.Read16(p);
+            p += 2;
             uint id = 0;
             if ((flags & MF_POPUP) == 0)
             {

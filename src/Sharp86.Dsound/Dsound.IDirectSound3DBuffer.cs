@@ -12,10 +12,15 @@ public static partial class Dsound
     {
         var b = Buffer(self);
         if (b == null || p == 0 || M.Read32(p) < 64) return DSERR_INVALIDPARAM;
-        WriteVector(p + 4, b.Position3D); WriteVector(p + 16, b.Velocity3D);
-        M.Write32(p + 28, b.InsideCone); M.Write32(p + 32, b.OutsideCone);
-        WriteVector(p + 36, b.ConeOrientation); M.Write32(p + 48, (uint)b.ConeOutsideVolume);
-        WriteFloat(p + 52, b.MinDistance); WriteFloat(p + 56, b.MaxDistance); M.Write32(p + 60, b.Mode);
+        WriteVector(p + 4, b.Position3D);
+        WriteVector(p + 16, b.Velocity3D);
+        M.Write32(p + 28, b.InsideCone);
+        M.Write32(p + 32, b.OutsideCone);
+        WriteVector(p + 36, b.ConeOrientation);
+        M.Write32(p + 48, (uint)b.ConeOutsideVolume);
+        WriteFloat(p + 52, b.MinDistance);
+        WriteFloat(p + 56, b.MaxDistance);
+        M.Write32(p + 60, b.Mode);
         return DS_OK;
     }
 
@@ -107,10 +112,15 @@ public static partial class Dsound
         var b = Buffer(self);
         if (b == null || p == 0) return DSERR_INVALIDPARAM;
         float F(uint o) => ReadFloat(p + o);
-        b.Position3D = [F(4), F(8), F(12)]; b.Velocity3D = [F(16), F(20), F(24)];
-        b.InsideCone = M.Read32(p + 28); b.OutsideCone = M.Read32(p + 32);
-        b.ConeOrientation = [F(36), F(40), F(44)]; b.ConeOutsideVolume = (int)M.Read32(p + 48);
-        b.MinDistance = F(52); b.MaxDistance = F(56); b.Mode = M.Read32(p + 60);
+        b.Position3D = [F(4), F(8), F(12)];
+        b.Velocity3D = [F(16), F(20), F(24)];
+        b.InsideCone = M.Read32(p + 28);
+        b.OutsideCone = M.Read32(p + 32);
+        b.ConeOrientation = [F(36), F(40), F(44)];
+        b.ConeOutsideVolume = (int)M.Read32(p + 48);
+        b.MinDistance = F(52);
+        b.MaxDistance = F(56);
+        b.Mode = M.Read32(p + 60);
         return DS_OK;
     }
 
@@ -120,7 +130,8 @@ public static partial class Dsound
     {
         var b = Buffer(self);
         if (b == null || inside > 360 || outside > 360) return DSERR_INVALIDPARAM;
-        b.InsideCone = inside; b.OutsideCone = outside;
+        b.InsideCone = inside;
+        b.OutsideCone = outside;
         return DS_OK;
     }
 

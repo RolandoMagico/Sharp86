@@ -145,7 +145,8 @@ public static partial class Gdi32
         var bmp = E.Handles.Get<GdiBitmap>(hbm);
         if (bmp == null) return false;
         if (psz != 0) WriteSize(psz, bmp.DimWidth, bmp.DimHeight);
-        bmp.DimWidth = w; bmp.DimHeight = h;
+        bmp.DimWidth = w;
+        bmp.DimHeight = h;
         return true;
     }
 }

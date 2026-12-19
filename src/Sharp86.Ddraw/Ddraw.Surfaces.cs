@@ -41,12 +41,15 @@ public static partial class Ddraw
         int width, height, bpp;
         if (primary)
         {
-            width = User32.ScreenWidth; height = User32.ScreenHeight; bpp = User32.ScreenBpp;
+            width = User32.ScreenWidth;
+            height = User32.ScreenHeight;
+            bpp = User32.ScreenBpp;
         }
         else
         {
             if ((flags & (DDSD_WIDTH | DDSD_HEIGHT)) != (DDSD_WIDTH | DDSD_HEIGHT)) return DDERR_INVALIDPARAMS;
-            width = (int)M.Read32(desc + 12); height = (int)M.Read32(desc + 8);
+            width = (int)M.Read32(desc + 12);
+            height = (int)M.Read32(desc + 8);
             bpp = User32.ScreenBpp;
             if ((flags & DDSD_PIXELFORMAT) != 0)
             {
@@ -62,7 +65,9 @@ public static partial class Ddraw
         SetPixelFormat(s, bpp);
         if (!primary && (flags & DDSD_PIXELFORMAT) != 0 && bpp > 8)
         {
-            s.MaskR = M.Read32(desc + 72 + 16); s.MaskG = M.Read32(desc + 72 + 20); s.MaskB = M.Read32(desc + 72 + 24);
+            s.MaskR = M.Read32(desc + 72 + 16);
+            s.MaskG = M.Read32(desc + 72 + 20);
+            s.MaskB = M.Read32(desc + 72 + 24);
             s.MaskA = M.Read32(desc + 72 + 28);
             if (s.MaskR == 0 && s.MaskG == 0 && s.MaskB == 0) SetPixelFormat(s, bpp);
             if (s.MaskA != 0) s.PfFlags |= DDPF_ALPHAPIXELS;

@@ -47,7 +47,11 @@ public sealed class BlockJit
         _cpu = cpu;
         _mem = cpu.Mem;
         _compiler = new BlockCompiler(_mem);
-        _mem.CodeWritten += page => { DropPage(page, rewrite: true); _cpu.SmcHit = true; };
+        _mem.CodeWritten += page =>
+        {
+            DropPage(page, rewrite: true);
+            _cpu.SmcHit = true;
+        };
         _mem.Unmapped += DropRange;
     }
 
@@ -107,7 +111,9 @@ public sealed class BlockJit
         if (++_hits[h] < Threshold) return null;
         fn = _failed.Contains(eip) || _interpretOnly.Contains(eip >> 12) ? null : Compile(eip);
         if (fn == null) _failed.Add(eip);
-        e.Eip = eip; e.Fn = fn; e.Interpret = fn == null;
+        e.Eip = eip;
+        e.Fn = fn;
+        e.Interpret = fn == null;
         return fn;
     }
 

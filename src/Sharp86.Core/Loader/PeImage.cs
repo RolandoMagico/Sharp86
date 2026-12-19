@@ -127,7 +127,8 @@ public sealed class PeImage
             for (uint e = p + 8; e < p + blockSize; e += 2)
             {
                 ushort entry = mem.Read16(e);
-                int type = entry >> 12; uint addr = ImageBase + pageRva + (uint)(entry & 0xFFF);
+                int type = entry >> 12;
+                uint addr = ImageBase + pageRva + (uint)(entry & 0xFFF);
                 switch (type)
                 {
                     case 0: break;

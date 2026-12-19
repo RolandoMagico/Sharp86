@@ -36,12 +36,14 @@ public static partial class Dsound
 
         public void Add(SoundBuffer b)
         {
-            if (!_buffers.Contains(b)) _buffers.Add(b); E.Async.Register(this);
+            if (!_buffers.Contains(b)) _buffers.Add(b);
+            E.Async.Register(this);
         }
         public void Remove(SoundBuffer b) => _buffers.Remove(b);
         public void StopAll()
         {
-            foreach (var b in _buffers) b.Playing = false; _buffers.Clear();
+            foreach (var b in _buffers) b.Playing = false;
+            _buffers.Clear();
         }
 
         public double QueuedSeconds => _out == null ? 0 : (_out.SubmittedBytes - _out.PlayedBytes) / (double)MixFormat.BytesPerSecond;

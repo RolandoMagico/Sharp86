@@ -43,7 +43,12 @@ public sealed partial class X86Cpu
             case 6: res = a ^ b; _lop = LLogic; break;
             default: res = a - b; _lop = LSub; _lc = 0; break; // SUB, CMP
         }
-        _la = a; _lb = b; _lr = res; _lmask = 0xFFFFFFFF; _lsign = 0x80000000; _lazy = AllArith;
+        _la = a;
+        _lb = b;
+        _lr = res;
+        _lmask = 0xFFFFFFFF;
+        _lsign = 0x80000000;
+        _lazy = AllArith;
         return res;
     }
 
@@ -170,7 +175,9 @@ public sealed partial class X86Cpu
                 Push32(Reg(op - 0x50)); return true;
             case 0x58: case 0x59: case 0x5A: case 0x5B: case 0x5C: case 0x5D: case 0x5E: case 0x5F:
             {
-                uint v = Pop32(); Reg(op - 0x58) = v; return true;
+                uint v = Pop32();
+                Reg(op - 0x58) = v;
+                return true;
             }
             case 0x70: case 0x71: case 0x72: case 0x73: case 0x74: case 0x75: case 0x76: case 0x77:
             case 0x78: case 0x79: case 0x7A: case 0x7B: case 0x7C: case 0x7D: case 0x7E: case 0x7F:

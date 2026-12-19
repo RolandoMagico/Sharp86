@@ -186,7 +186,8 @@ public sealed partial class X86Cpu
             case 0xC7: DecodeModRM(); WriteE(OS, FetchImm(OS)); return;
             case 0xC8: // ENTER
             {
-                ushort size = Fetch16(); int level = Fetch8() & 31;
+                ushort size = Fetch16();
+                int level = Fetch8() & 31;
                 Push32(R[EBP]);
                 uint frame = R[ESP];
                 for (int i = 1; i < level; i++)
@@ -195,7 +196,8 @@ public sealed partial class X86Cpu
                     Push32(Mem.Read32(R[EBP]));
                 }
                 if (level > 0) Push32(frame);
-                R[EBP] = frame; R[ESP] -= size;
+                R[EBP] = frame;
+                R[ESP] -= size;
                 return;
             }
             case 0xC9: R[ESP] = R[EBP]; R[EBP] = Pop32(); return;
@@ -373,21 +375,27 @@ public sealed partial class X86Cpu
                 }
                 if (s == 1)
                 {
-                    uint n = R[EAX] & 0xFFFF; uint q = n / v;
+                    uint n = R[EAX] & 0xFFFF;
+                    uint q = n / v;
                     if (q > 0xFF) throw DivOverflow();
-                    SetReg(EAX, 1, q); SetReg(4, 1, n % v);
+                    SetReg(EAX, 1, q);
+                    SetReg(4, 1, n % v);
                 }
                 else if (s == 2)
                 {
-                    uint n = ((R[EDX] & 0xFFFF) << 16) | (R[EAX] & 0xFFFF); uint q = n / v;
+                    uint n = ((R[EDX] & 0xFFFF) << 16) | (R[EAX] & 0xFFFF);
+                    uint q = n / v;
                     if (q > 0xFFFF) throw DivOverflow();
-                    SetReg(EAX, 2, q); SetReg(EDX, 2, n % v);
+                    SetReg(EAX, 2, q);
+                    SetReg(EDX, 2, n % v);
                 }
                 else
                 {
-                    ulong n = ((ulong)R[EDX] << 32) | R[EAX]; ulong q = n / v;
+                    ulong n = ((ulong)R[EDX] << 32) | R[EAX];
+                    ulong q = n / v;
                     if (q > 0xFFFFFFFF) throw DivOverflow();
-                    R[EAX] = (uint)q; R[EDX] = (uint)(n % v);
+                    R[EAX] = (uint)q;
+                    R[EDX] = (uint)(n % v);
                 }
                 return;
             }
@@ -400,24 +408,31 @@ public sealed partial class X86Cpu
                 }
                 if (s == 1)
                 {
-                    int n = (short)R[EAX]; int d = (sbyte)v; int q = n / d;
+                    int n = (short)R[EAX];
+                    int d = (sbyte)v;
+                    int q = n / d;
                     if (q != (sbyte)q) throw DivOverflow();
-                    SetReg(EAX, 1, (uint)q); SetReg(4, 1, (uint)(n % d));
+                    SetReg(EAX, 1, (uint)q);
+                    SetReg(4, 1, (uint)(n % d));
                 }
                 else if (s == 2)
                 {
-                    int n = (int)(((R[EDX] & 0xFFFF) << 16) | (R[EAX] & 0xFFFF)); int d = (short)v;
+                    int n = (int)(((R[EDX] & 0xFFFF) << 16) | (R[EAX] & 0xFFFF));
+                    int d = (short)v;
                     long q = (long)n / d;
                     if (q != (short)q) throw DivOverflow();
-                    SetReg(EAX, 2, (uint)q); SetReg(EDX, 2, (uint)(n % d));
+                    SetReg(EAX, 2, (uint)q);
+                    SetReg(EDX, 2, (uint)(n % d));
                 }
                 else
                 {
-                    long n = (long)(((ulong)R[EDX] << 32) | R[EAX]); long d = (int)v;
+                    long n = (long)(((ulong)R[EDX] << 32) | R[EAX]);
+                    long d = (int)v;
                     if (n == long.MinValue && d == -1) throw DivOverflow();
                     long q = n / d;
                     if (q != (int)q) throw DivOverflow();
-                    R[EAX] = (uint)q; R[EDX] = (uint)(n % d);
+                    R[EAX] = (uint)q;
+                    R[EDX] = (uint)(n % d);
                 }
                 return;
             }
@@ -426,7 +441,8 @@ public sealed partial class X86Cpu
 
     GuestException DivOverflow()
     {
-        Eip = InstrStart; return new GuestException(GuestException.IntOverflow, $"Division overflow at 0x{InstrStart:X8}");
+        Eip = InstrStart;
+        return new GuestException(GuestException.IntOverflow, $"Division overflow at 0x{InstrStart:X8}");
     }
 
     /// <summary>0=MOVS 1=CMPS 2=STOS 3=LODS 4=SCAS, with REP/REPE/REPNE.</summary>
@@ -454,7 +470,8 @@ public sealed partial class X86Cpu
                 else Mem.Copy(dst, src, bytes);
                 R[ESI] += bytes;
             }
-            R[EDI] += bytes; R[ECX] = 0;
+            R[EDI] += bytes;
+            R[ECX] = 0;
             return;
         }
 
@@ -481,7 +498,8 @@ public sealed partial class X86Cpu
 
     void Daa()
     {
-        uint al = R[EAX] & 0xFF; bool cf = CF;
+        uint al = R[EAX] & 0xFF;
+        bool cf = CF;
         if ((al & 0xF) > 9 || AF)
         {
             al += 6;
@@ -494,12 +512,14 @@ public sealed partial class X86Cpu
             CF = true;
         }
         else CF = false;
-        SetReg(EAX, 1, al); SetSZP(al, 1);
+        SetReg(EAX, 1, al);
+        SetSZP(al, 1);
     }
 
     void Das()
     {
-        uint old = R[EAX] & 0xFF, al = old; bool cf = CF;
+        uint old = R[EAX] & 0xFF, al = old;
+        bool cf = CF;
         if ((al & 0xF) > 9 || AF)
         {
             al -= 6;
@@ -512,6 +532,7 @@ public sealed partial class X86Cpu
             CF = true;
         }
         else CF = false;
-        SetReg(EAX, 1, al); SetSZP(al, 1);
+        SetReg(EAX, 1, al);
+        SetSZP(al, 1);
     }
 }

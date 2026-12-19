@@ -25,8 +25,12 @@ public static partial class Dsound
 
     public static void WriteFormat(uint p, AudioFormat f)
     {
-        M.Write16(p, (ushort)(f.IsFloat ? 3 : 1)); M.Write16(p + 2, (ushort)f.Channels); M.Write32(p + 4, (uint)f.SampleRate);
-        M.Write32(p + 8, (uint)f.BytesPerSecond); M.Write16(p + 12, (ushort)f.BlockAlign); M.Write16(p + 14, (ushort)f.BitsPerSample);
+        M.Write16(p, (ushort)(f.IsFloat ? 3 : 1));
+        M.Write16(p + 2, (ushort)f.Channels);
+        M.Write32(p + 4, (uint)f.SampleRate);
+        M.Write32(p + 8, (uint)f.BytesPerSecond);
+        M.Write16(p + 12, (ushort)f.BlockAlign);
+        M.Write16(p + 14, (ushort)f.BitsPerSample);
         M.Write16(p + 16, 0);
     }
 

@@ -68,7 +68,8 @@ public static partial class Gdi32
         var pal = E.Handles.Get<GdiPalette>(hPal);
         if (pal == null || pal.Entries.Length == 0) return CLR_INVALID;
         int r = (int)(color & 0xFF), g = (int)((color >> 8) & 0xFF), b = (int)((color >> 16) & 0xFF);
-        uint best = 0; int bestDist = int.MaxValue;
+        uint best = 0;
+        int bestDist = int.MaxValue;
         for (int i = 0; i < pal.Entries.Length; i++)
         {
             uint c = pal.Entries[i];

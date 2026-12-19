@@ -77,10 +77,15 @@ public static partial class User32
         {
             Send(w, WM_WINDOWPOSCHANGING, 0, wp);
             if (w.Destroyed) return false;
-            x = (int)M.Read32(wp + 8); y = (int)M.Read32(wp + 12);
-            cx = Math.Max(0, (int)M.Read32(wp + 16)); cy = Math.Max(0, (int)M.Read32(wp + 20));
+            x = (int)M.Read32(wp + 8);
+            y = (int)M.Read32(wp + 12);
+            cx = Math.Max(0, (int)M.Read32(wp + 16));
+            cy = Math.Max(0, (int)M.Read32(wp + 20));
             bool moved = x != w.X || y != w.Y, sized = cx != w.Width || cy != w.Height;
-            w.X = x; w.Y = y; w.Width = cx; w.Height = cy;
+            w.X = x;
+            w.Y = y;
+            w.Width = cx;
+            w.Height = cy;
             EnsureSurface(w);
             if ((flags & SWP_NOZORDER) == 0)
             {

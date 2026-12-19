@@ -31,19 +31,22 @@ public static partial class Ws2_32
     /// <summary>Sets the WinSock error and returns SOCKET_ERROR.</summary>
     public static int SocketError(uint error)
     {
-        E.LastError = error; return SOCKET_ERROR;
+        E.LastError = error;
+        return SOCKET_ERROR;
     }
 
     /// <summary>Sets the WinSock error and returns INVALID_SOCKET.</summary>
     public static uint FailSocket(uint error)
     {
-        E.LastError = error; return INVALID_SOCKET;
+        E.LastError = error;
+        return INVALID_SOCKET;
     }
 
     /// <summary>Sets the WinSock error and returns NULL.</summary>
     public static uint FailNull(uint error)
     {
-        E.LastError = error; return 0;
+        E.LastError = error;
+        return 0;
     }
 
     /// <summary>Writes a line to the API trace (only with --trace).</summary>

@@ -120,7 +120,8 @@ public sealed class Emulator
 
     public void Log(string s)
     {
-        Console.Flush(); Options.Log.WriteLine(s);
+        Console.Flush();
+        Options.Log.WriteLine(s);
     }
 
     public uint LastError
@@ -175,7 +176,8 @@ public sealed class Emulator
     {
         uint stackSize = Math.Clamp(image.StackReserve, 0x100000u, 0x4000000u);
         uint stack = Space.Allocate(0, stackSize, true, 0x04, AddressSpace.MEM_PRIVATE, "stack");
-        StackLimit = stack; StackTop = stack + stackSize;
+        StackLimit = stack;
+        StackTop = stack + stackSize;
         Cpu.R[X86Cpu.ESP] = StackTop - 16;
         Cpu.R[X86Cpu.EBP] = 0;
 
@@ -195,7 +197,8 @@ public sealed class Emulator
 
         Mem.Write32(PebAddr + 0x08, image.ImageBase);
         uint ldr = PebAddr + 0x800;
-        Mem.Write32(ldr, 0x30); Mem.Write8(ldr + 4, 1);
+        Mem.Write32(ldr, 0x30);
+        Mem.Write8(ldr + 4, 1);
         for (uint o = 0x0C; o <= 0x1C; o += 8)
         {
             Mem.Write32(ldr + o, ldr + o);
@@ -204,11 +207,18 @@ public sealed class Emulator
         Mem.Write32(PebAddr + 0x0C, ldr);
         // RTL_USER_PROCESS_PARAMETERS with ImagePathName and CommandLine
         uint pp = ProcessHeap.Alloc(0x300, true);
-        uint img = ProcessHeap.Alloc((uint)(ExeWinPath.Length + 1) * 2); Mem.WriteUtf16(img, ExeWinPath);
-        uint cmd = ProcessHeap.Alloc((uint)(CommandLine.Length + 1) * 2); Mem.WriteUtf16(cmd, CommandLine);
-        Mem.Write32(pp, 0x300); Mem.Write32(pp + 8, 1);
-        Mem.Write16(pp + 0x38, (ushort)(ExeWinPath.Length * 2)); Mem.Write16(pp + 0x3A, (ushort)(ExeWinPath.Length * 2 + 2)); Mem.Write32(pp + 0x3C, img);
-        Mem.Write16(pp + 0x40, (ushort)(CommandLine.Length * 2)); Mem.Write16(pp + 0x42, (ushort)(CommandLine.Length * 2 + 2)); Mem.Write32(pp + 0x44, cmd);
+        uint img = ProcessHeap.Alloc((uint)(ExeWinPath.Length + 1) * 2);
+        Mem.WriteUtf16(img, ExeWinPath);
+        uint cmd = ProcessHeap.Alloc((uint)(CommandLine.Length + 1) * 2);
+        Mem.WriteUtf16(cmd, CommandLine);
+        Mem.Write32(pp, 0x300);
+        Mem.Write32(pp + 8, 1);
+        Mem.Write16(pp + 0x38, (ushort)(ExeWinPath.Length * 2));
+        Mem.Write16(pp + 0x3A, (ushort)(ExeWinPath.Length * 2 + 2));
+        Mem.Write32(pp + 0x3C, img);
+        Mem.Write16(pp + 0x40, (ushort)(CommandLine.Length * 2));
+        Mem.Write16(pp + 0x42, (ushort)(CommandLine.Length * 2 + 2));
+        Mem.Write32(pp + 0x44, cmd);
         Mem.Write32(PebAddr + 0x10, pp);
         Mem.Write32(PebAddr + 0x18, ProcessHeapHandle);
         Mem.Write32(PebAddr + 0x64, 1);             // NumberOfProcessors
@@ -549,22 +559,36 @@ public sealed class Emulator
     {
         Mem.Fill(ctx, 0, ContextSize);
         Mem.Write32(ctx, 0x1003F);
-        Mem.Write32(ctx + 0x8C, 0x2B); Mem.Write32(ctx + 0x90, 0x53); Mem.Write32(ctx + 0x94, 0x2B); Mem.Write32(ctx + 0x98, 0x2B);
-        Mem.Write32(ctx + 0x9C, Cpu.R[X86Cpu.EDI]); Mem.Write32(ctx + 0xA0, Cpu.R[X86Cpu.ESI]);
-        Mem.Write32(ctx + 0xA4, Cpu.R[X86Cpu.EBX]); Mem.Write32(ctx + 0xA8, Cpu.R[X86Cpu.EDX]);
-        Mem.Write32(ctx + 0xAC, Cpu.R[X86Cpu.ECX]); Mem.Write32(ctx + 0xB0, Cpu.R[X86Cpu.EAX]);
-        Mem.Write32(ctx + 0xB4, Cpu.R[X86Cpu.EBP]); Mem.Write32(ctx + 0xB8, Cpu.Eip);
-        Mem.Write32(ctx + 0xBC, 0x23); Mem.Write32(ctx + 0xC0, Cpu.Eflags);
-        Mem.Write32(ctx + 0xC4, Cpu.R[X86Cpu.ESP]); Mem.Write32(ctx + 0xC8, 0x2B);
+        Mem.Write32(ctx + 0x8C, 0x2B);
+        Mem.Write32(ctx + 0x90, 0x53);
+        Mem.Write32(ctx + 0x94, 0x2B);
+        Mem.Write32(ctx + 0x98, 0x2B);
+        Mem.Write32(ctx + 0x9C, Cpu.R[X86Cpu.EDI]);
+        Mem.Write32(ctx + 0xA0, Cpu.R[X86Cpu.ESI]);
+        Mem.Write32(ctx + 0xA4, Cpu.R[X86Cpu.EBX]);
+        Mem.Write32(ctx + 0xA8, Cpu.R[X86Cpu.EDX]);
+        Mem.Write32(ctx + 0xAC, Cpu.R[X86Cpu.ECX]);
+        Mem.Write32(ctx + 0xB0, Cpu.R[X86Cpu.EAX]);
+        Mem.Write32(ctx + 0xB4, Cpu.R[X86Cpu.EBP]);
+        Mem.Write32(ctx + 0xB8, Cpu.Eip);
+        Mem.Write32(ctx + 0xBC, 0x23);
+        Mem.Write32(ctx + 0xC0, Cpu.Eflags);
+        Mem.Write32(ctx + 0xC4, Cpu.R[X86Cpu.ESP]);
+        Mem.Write32(ctx + 0xC8, 0x2B);
     }
 
     public void LoadContext(uint ctx)
     {
-        Cpu.R[X86Cpu.EDI] = Mem.Read32(ctx + 0x9C); Cpu.R[X86Cpu.ESI] = Mem.Read32(ctx + 0xA0);
-        Cpu.R[X86Cpu.EBX] = Mem.Read32(ctx + 0xA4); Cpu.R[X86Cpu.EDX] = Mem.Read32(ctx + 0xA8);
-        Cpu.R[X86Cpu.ECX] = Mem.Read32(ctx + 0xAC); Cpu.R[X86Cpu.EAX] = Mem.Read32(ctx + 0xB0);
-        Cpu.R[X86Cpu.EBP] = Mem.Read32(ctx + 0xB4); Cpu.Eip = Mem.Read32(ctx + 0xB8);
-        Cpu.Eflags = Mem.Read32(ctx + 0xC0); Cpu.R[X86Cpu.ESP] = Mem.Read32(ctx + 0xC4);
+        Cpu.R[X86Cpu.EDI] = Mem.Read32(ctx + 0x9C);
+        Cpu.R[X86Cpu.ESI] = Mem.Read32(ctx + 0xA0);
+        Cpu.R[X86Cpu.EBX] = Mem.Read32(ctx + 0xA4);
+        Cpu.R[X86Cpu.EDX] = Mem.Read32(ctx + 0xA8);
+        Cpu.R[X86Cpu.ECX] = Mem.Read32(ctx + 0xAC);
+        Cpu.R[X86Cpu.EAX] = Mem.Read32(ctx + 0xB0);
+        Cpu.R[X86Cpu.EBP] = Mem.Read32(ctx + 0xB4);
+        Cpu.Eip = Mem.Read32(ctx + 0xB8);
+        Cpu.Eflags = Mem.Read32(ctx + 0xC0);
+        Cpu.R[X86Cpu.ESP] = Mem.Read32(ctx + 0xC4);
     }
 
     int _exceptionDepth;
@@ -589,11 +613,14 @@ public sealed class Emulator
             uint scratch = ptrs - 16;
             SaveContext(ctx);
             Mem.Fill(rec, 0, 0x50);
-            Mem.Write32(rec, code); Mem.Write32(rec + 4, flags); Mem.Write32(rec + 12, address);
+            Mem.Write32(rec, code);
+            Mem.Write32(rec + 4, flags);
+            Mem.Write32(rec + 12, address);
             int n = Math.Min(info.Length, 15);
             Mem.Write32(rec + 16, (uint)n);
             for (int i = 0; i < n; i++) Mem.Write32(rec + 20 + (uint)i * 4, info[i]);
-            Mem.Write32(ptrs, rec); Mem.Write32(ptrs + 4, ctx);
+            Mem.Write32(ptrs, rec);
+            Mem.Write32(ptrs + 4, ctx);
             Cpu.R[X86Cpu.ESP] = scratch;
 
             uint frame = Mem.Read32(TebAddr);
@@ -660,11 +687,15 @@ public sealed class Emulator
 
     public uint AllocAnsi(string s)
     {
-        uint a = ProcessHeap.Alloc((uint)s.Length + 1); Mem.WriteAnsi(a, s); return a;
+        uint a = ProcessHeap.Alloc((uint)s.Length + 1);
+        Mem.WriteAnsi(a, s);
+        return a;
     }
     public uint AllocUtf16(string s)
     {
-        uint a = ProcessHeap.Alloc((uint)(s.Length + 1) * 2); Mem.WriteUtf16(a, s); return a;
+        uint a = ProcessHeap.Alloc((uint)(s.Length + 1) * 2);
+        Mem.WriteUtf16(a, s);
+        return a;
     }
 
     /// <summary>ANSI code page (1252) &lt;-&gt; .NET string.</summary>

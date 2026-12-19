@@ -23,7 +23,8 @@ public sealed partial class X86Cpu
     public void FpuPush(double v)
     {
         _top = (_top - 1) & 7;
-        _st[_top] = v; _stEmpty[_top] = false;
+        _st[_top] = v;
+        _stEmpty[_top] = false;
     }
 
     public double FpuPop()
@@ -40,7 +41,10 @@ public sealed partial class X86Cpu
     void SetCC(bool c0, bool c1, bool c2, bool c3)
     {
         _fswFlags = (ushort)(_fswFlags & ~(C0 | C1 | C2 | C3));
-        if (c0) _fswFlags |= C0; if (c1) _fswFlags |= C1; if (c2) _fswFlags |= C2; if (c3) _fswFlags |= C3;
+        if (c0) _fswFlags |= C0;
+        if (c1) _fswFlags |= C1;
+        if (c2) _fswFlags |= C2;
+        if (c3) _fswFlags |= C3;
     }
 
     void FCompare(double a, double b)
@@ -134,7 +138,9 @@ public sealed partial class X86Cpu
     double ReadExtended(uint a) => FromExtended(Mem.Read64(a), Mem.Read16(a + 8));
     void WriteExtended(uint a, double v)
     {
-        var (m, e) = ToExtended(v); Mem.Write64(a, m); Mem.Write16(a + 8, e);
+        var (m, e) = ToExtended(v);
+        Mem.Write64(a, m);
+        Mem.Write16(a + 8, e);
     }
 
     double ReadF32(uint a) => BitConverter.UInt32BitsToSingle(Mem.Read32(a));
@@ -164,7 +170,9 @@ public sealed partial class X86Cpu
 
     void FInit()
     {
-        FpuControl = 0x037F; _fswFlags = 0; _top = 0;
+        FpuControl = 0x037F;
+        _fswFlags = 0;
+        _top = 0;
         for (int i = 0; i < 8; i++)
         {
             _stEmpty[i] = true;
@@ -174,7 +182,9 @@ public sealed partial class X86Cpu
 
     void FStoreEnv(uint a)
     {
-        Mem.Write32(a, FpuControl); Mem.Write32(a + 4, FpuStatus); Mem.Write32(a + 8, TagWord());
+        Mem.Write32(a, FpuControl);
+        Mem.Write32(a + 4, FpuStatus);
+        Mem.Write32(a + 8, TagWord());
         for (uint i = 12; i < 28; i += 4) Mem.Write32(a + i, 0);
     }
 
@@ -182,17 +192,21 @@ public sealed partial class X86Cpu
     {
         FpuControl = Mem.Read16(a);
         ushort sw = Mem.Read16(a + 4);
-        _top = (sw >> 11) & 7; _fswFlags = (ushort)(sw & ~0x3800);
+        _top = (sw >> 11) & 7;
+        _fswFlags = (ushort)(sw & ~0x3800);
         SetTagWord(Mem.Read16(a + 8));
     }
 
     void FxSave(uint a)
     {
         Mem.Fill(a, 0, 512);
-        Mem.Write16(a, FpuControl); Mem.Write16(a + 2, FpuStatus);
-        byte ftw = 0; for (int i = 0; i < 8; i++) if (!_stEmpty[i]) ftw |= (byte)(1 << i);
+        Mem.Write16(a, FpuControl);
+        Mem.Write16(a + 2, FpuStatus);
+        byte ftw = 0;
+        for (int i = 0; i < 8; i++) if (!_stEmpty[i]) ftw |= (byte)(1 << i);
         Mem.Write8(a + 4, ftw);
-        Mem.Write32(a + 24, Mxcsr); Mem.Write32(a + 28, 0xFFFF);
+        Mem.Write32(a + 24, Mxcsr);
+        Mem.Write32(a + 28, 0xFFFF);
         for (int i = 0; i < 8; i++) WriteExtended(a + 32 + (uint)i * 16, ST(i));
         for (int i = 0; i < 8; i++) Mem.Write(a + 160 + (uint)i * 16, Xmm(i));
     }
@@ -200,7 +214,9 @@ public sealed partial class X86Cpu
     void FxRstor(uint a)
     {
         FpuControl = Mem.Read16(a);
-        ushort sw = Mem.Read16(a + 2); _top = (sw >> 11) & 7; _fswFlags = (ushort)(sw & ~0x3800);
+        ushort sw = Mem.Read16(a + 2);
+        _top = (sw >> 11) & 7;
+        _fswFlags = (ushort)(sw & ~0x3800);
         byte ftw = Mem.Read8(a + 4);
         Mxcsr = Mem.Read32(a + 24);
         for (int i = 0; i < 8; i++) ST(i) = ReadExtended(a + 32 + (uint)i * 16);
@@ -312,7 +328,9 @@ public sealed partial class X86Cpu
                         FpuPop();
                         return;
                     } // FCOMPP
-                    FCompare(ST(0), ST(i)); if (reg == 3) FpuPop(); return;
+                    FCompare(ST(0), ST(i));
+                    if (reg == 3) FpuPop();
+                    return;
                 }
                 int r2 = reg switch { 4 => 5, 5 => 4, 6 => 7, 7 => 6, _ => reg };
                 ST(i) = Arith(r2, ST(i), ST(0));
@@ -375,7 +393,8 @@ public sealed partial class X86Cpu
                             return;
                         }
                         int e = Math.ILogB(v);
-                        ST(0) = e; FpuPush(Math.ScaleB(v, -e));
+                        ST(0) = e;
+                        FpuPush(Math.ScaleB(v, -e));
                         return;
                     }
                     case 0xF5: case 0xF8:

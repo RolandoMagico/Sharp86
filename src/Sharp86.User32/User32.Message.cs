@@ -25,7 +25,10 @@ public static partial class User32
         if (HasHooks(WH_CALLWNDPROC))
         {
             uint cwp = E.ProcessHeap.Alloc(16); // CWPSTRUCT: lParam, wParam, message, hwnd
-            M.Write32(cwp, lp); M.Write32(cwp + 4, wp); M.Write32(cwp + 8, msg); M.Write32(cwp + 12, w.Handle);
+            M.Write32(cwp, lp);
+            M.Write32(cwp + 4, wp);
+            M.Write32(cwp + 8, msg);
+            M.Write32(cwp + 12, w.Handle);
             CallHooks(WH_CALLWNDPROC, 0, 1, cwp);
             E.ProcessHeap.Free(cwp);
             if (w.Destroyed) return 0;
@@ -34,7 +37,11 @@ public static partial class User32
         if (HasHooks(WH_CALLWNDPROCRET))
         {
             uint ret = E.ProcessHeap.Alloc(20); // CWPRETSTRUCT: lResult, lParam, wParam, message, hwnd
-            M.Write32(ret, result); M.Write32(ret + 4, lp); M.Write32(ret + 8, wp); M.Write32(ret + 12, msg); M.Write32(ret + 16, w.Handle);
+            M.Write32(ret, result);
+            M.Write32(ret + 4, lp);
+            M.Write32(ret + 8, wp);
+            M.Write32(ret + 12, msg);
+            M.Write32(ret + 16, w.Handle);
             CallHooks(WH_CALLWNDPROCRET, 0, 1, ret);
             E.ProcessHeap.Free(ret);
         }

@@ -17,7 +17,8 @@ public sealed partial class X86Cpu
             case 0x31: // RDTSC
             {
                 ulong t = (ulong)Clock.ElapsedTicks * 10;
-                R[EAX] = (uint)t; R[EDX] = (uint)(t >> 32);
+                R[EAX] = (uint)t;
+                R[EDX] = (uint)(t >> 32);
                 return;
             }
             case 0x40: case 0x41: case 0x42: case 0x43: case 0x44: case 0x45: case 0x46: case 0x47: case 0x48: case 0x49: case 0x4A: case 0x4B: case 0x4C: case 0x4D: case 0x4E: case 0x4F:
@@ -96,7 +97,8 @@ public sealed partial class X86Cpu
                     // TZCNT/LZCNT (only if the guest uses them despite CPUID)
                     uint r = op == 0xBC ? (v == 0 ? (uint)(s * 8) : (uint)BitOperations.TrailingZeroCount(v))
                                         : (uint)(BitOperations.LeadingZeroCount(v) - (32 - s * 8));
-                    CF = v == 0; ZF = r == 0;
+                    CF = v == 0;
+                    ZF = r == 0;
                     SetReg(_reg, s, r);
                     return;
                 }
@@ -155,7 +157,9 @@ public sealed partial class X86Cpu
     {
         int s = OS;
         int bits = s * 8;
-        uint v; uint addr = 0; int bit;
+        uint v;
+        uint addr = 0;
+        int bit;
         if (_eIsReg)
         {
             v = GetReg(_rm, s);

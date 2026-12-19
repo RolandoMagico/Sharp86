@@ -60,7 +60,8 @@ public static class CFormat
             int prec = -1;
             if (i < fmt.Length && fmt[i] == '.')
             {
-                i++; prec = 0;
+                i++;
+                prec = 0;
                 if (i < fmt.Length && fmt[i] == '*')
                 {
                     prec = (int)va.U32();
@@ -176,7 +177,8 @@ public static class CFormat
                         }
                         else
                         {
-                            int blen = mem.Read16(p); uint buf = mem.Read32(p + 4);
+                            int blen = mem.Read16(p);
+                            uint buf = mem.Read32(p + 4);
                             body = wideStr ? WideToOut(mem.ReadUtf16(buf, blen / 2), wideOut) : NarrowToOut(mem.ReadBytes(buf, blen), wideOut);
                         }
                     }
@@ -188,7 +190,8 @@ public static class CFormat
                     }
                     else
                     {
-                        int n = 0; int max = prec >= 0 ? prec : int.MaxValue;
+                        int n = 0;
+                        int max = prec >= 0 ? prec : int.MaxValue;
                         while (n < max && mem.Read8(p + (uint)n) != 0) n++;
                         body = NarrowToOut(mem.ReadBytes(p, n), wideOut);
                     }
@@ -325,7 +328,9 @@ public static class CFormat
         public int Consumed;
         public int Get()
         {
-            int c = get(); if (c >= 0) Consumed++; return c;
+            int c = get();
+            if (c >= 0) Consumed++;
+            return c;
         }
         public void Unget(int c) { if (c >= 0)
 {
@@ -335,7 +340,9 @@ public static class CFormat
         }
         public int Peek()
         {
-            int c = get(); if (c >= 0) unget(c); return c;
+            int c = get();
+            if (c >= 0) unget(c);
+            return c;
         }
     }
 
@@ -366,7 +373,8 @@ public static class CFormat
     break;
 }
                 }
-                i++; continue;
+                i++;
+                continue;
             }
             if (f != '%')
             {
@@ -377,7 +385,9 @@ public static class CFormat
                     input.Unget(c);
                     return assigned;
                 }
-                anyInput = true; i++; continue;
+                anyInput = true;
+                i++;
+                continue;
             }
             i++;
             if (i < fmt.Length && fmt[i] == '%')
@@ -389,7 +399,8 @@ public static class CFormat
                     input.Unget(c);
                     return assigned;
                 }
-                i++; continue;
+                i++;
+                continue;
             }
             bool suppress = false;
             if (i < fmt.Length && fmt[i] == '*')
@@ -545,7 +556,8 @@ public static class CFormat
 }
                                 tok.Append((char)c3);
                             }
-                            c = -2; break;
+                            c = -2;
+                            break;
                         }
                         else break;
                         c = input.Get();
@@ -568,7 +580,8 @@ public static class CFormat
                     Func<int, bool> accept;
                     if (conv == '[')
                     {
-                        bool neg = false; var set = new HashSet<char>();
+                        bool neg = false;
+                        var set = new HashSet<char>();
                         if (i < fmt.Length && fmt[i] == '^')
                         {
                             neg = true;
@@ -642,7 +655,8 @@ public static class CFormat
                 case 'p':
                 {
                     SkipWs(input);
-                    var tok = new StringBuilder(); int c;
+                    var tok = new StringBuilder();
+                    int c;
                     while ((c = input.Get()) >= 0 && IsDigit((char)c, 16)) tok.Append((char)c);
                     input.Unget(c);
                     if (tok.Length == 0) return assigned;
@@ -726,7 +740,9 @@ public static class CFormat
         }
         if (rest.StartsWith("0x"))
         {
-            int j = i + 2; double val = 0; bool any = false;
+            int j = i + 2;
+            double val = 0;
+            bool any = false;
             while (j < s.Length && char.IsAsciiHexDigit(s[j]))
             {
                 val = val * 16 + HexVal(s[j]);
@@ -747,13 +763,15 @@ public static class CFormat
             }
             if (any && j < s.Length && (s[j] == 'p' || s[j] == 'P'))
             {
-                int k = j + 1; bool eneg = false;
+                int k = j + 1;
+                bool eneg = false;
                 if (k < s.Length && (s[k] == '+' || s[k] == '-'))
                 {
                     eneg = s[k] == '-';
                     k++;
                 }
-                int e = 0; bool ed = false;
+                int e = 0;
+                bool ed = false;
                 while (k < s.Length && char.IsAsciiDigit(s[k]))
                 {
                     e = e * 10 + (s[k] - '0');

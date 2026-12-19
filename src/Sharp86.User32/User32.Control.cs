@@ -177,7 +177,8 @@ public static partial class User32
                     {
                         string ins = ReadText(lp, wide);
                         int s = (int)Math.Min(d.SelStart, d.SelEnd), e = (int)Math.Max(d.SelStart, d.SelEnd);
-                        s = Math.Min(s, w.Text.Length); e = Math.Min(e, w.Text.Length);
+                        s = Math.Min(s, w.Text.Length);
+                        e = Math.Min(e, w.Text.Length);
                         w.Text = w.Text[..s] + ins + w.Text[e..];
                         d.SelStart = d.SelEnd = (uint)(s + ins.Length);
                         d.Modified = true;

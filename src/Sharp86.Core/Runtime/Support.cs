@@ -10,7 +10,10 @@ public sealed class HandleTable
 
     public uint Add(object o)
     {
-        uint h = _next; _next += 4; _map[h] = o; return h;
+        uint h = _next;
+        _next += 4;
+        _map[h] = o;
+        return h;
     }
     public object? Get(uint h) => _map.TryGetValue(h, out var o) ? o : null;
     public T? Get<T>(uint h) where T : class => Get(h) as T;
@@ -98,7 +101,12 @@ public sealed class ConsoleIO
     public uint OutputCodePage
     {
         get => _outputCp;
-        set { _outputCp = value; _decOut = Enc(value).GetDecoder(); _decErr = Enc(value).GetDecoder(); }
+        set
+        {
+            _outputCp = value;
+            _decOut = Enc(value).GetDecoder();
+            _decErr = Enc(value).GetDecoder();
+        }
     }
 
     public uint InputCodePage { get => _inputCp; set => _inputCp = value; }

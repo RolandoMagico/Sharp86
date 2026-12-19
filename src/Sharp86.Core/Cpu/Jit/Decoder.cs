@@ -104,7 +104,9 @@ static class Decoder
             {
                 d.HasModRM = true;
                 byte m = Next();
-                d.Mod = m >> 6; d.Reg = (m >> 3) & 7; d.Rm = m & 7;
+                d.Mod = m >> 6;
+                d.Reg = (m >> 3) & 7;
+                d.Rm = m & 7;
                 if (d.Mod != 3)
                 {
                     if (d.Rm == 4)
@@ -147,14 +149,18 @@ static class Decoder
 
     static uint Read32(Memory mem, ref uint p)
     {
-        uint v = mem.Read32(p); p += 4; return v;
+        uint v = mem.Read32(p);
+        p += 4;
+        return v;
     }
 
     /// <summary>Operand layout of the one-byte opcodes. imm: 0, 1, 2, 4, 3 = ENTER, 6 = far pointer.</summary>
     static bool OneByte(byte op, bool opSize, out bool modrm, out int imm, out bool control)
     {
         int z = opSize ? 2 : 4;
-        modrm = false; imm = 0; control = false;
+        modrm = false;
+        imm = 0;
+        control = false;
         if (op < 0x40)
         {
             switch (op & 7)
@@ -218,7 +224,9 @@ static class Decoder
     /// <summary>Operand layout of the 0F xx opcodes the interpreter knows.</summary>
     static bool TwoByte(byte op, out bool modrm, out int imm, out bool control)
     {
-        modrm = false; imm = 0; control = false;
+        modrm = false;
+        imm = 0;
+        control = false;
         switch (op)
         {
             case 0x00: case 0x01: case 0x0D: modrm = true; return true;

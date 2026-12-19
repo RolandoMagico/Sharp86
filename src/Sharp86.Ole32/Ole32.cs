@@ -105,7 +105,8 @@ public static partial class Ole32
     [Export]
     public static void CoTaskMemFree(uint p)
     {
-        if (p != 0) E.ProcessHeap.Free(p);;
+        if (p != 0) E.ProcessHeap.Free(p);
+        ;
     }
 
     /// <summary>Resizes COM task memory.</summary>
@@ -116,7 +117,8 @@ public static partial class Ole32
     [Export]
     public static void CoUninitialize()
     {
-        if (InitCount > 0) InitCount--;;
+        if (InitCount > 0) InitCount--;
+        ;
     }
 
     /// <summary>Parses an IID string.</summary>
@@ -155,7 +157,8 @@ public static partial class Ole32
     [Export]
     public static void OleUninitialize()
     {
-        if (InitCount > 0) InitCount--;;
+        if (InitCount > 0) InitCount--;
+        ;
     }
 
     /// <summary>Registers a window as drop target (there is no drag and drop headless).</summary>

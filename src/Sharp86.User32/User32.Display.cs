@@ -188,9 +188,21 @@ public static partial class User32
         int w = bmp.Width, h = bmp.Height, size = w * h * 4;
         using var fs = File.Create(path);
         using var bw = new BinaryWriter(fs);
-        bw.Write((ushort)0x4D42); bw.Write(54 + size); bw.Write(0); bw.Write(54);
-        bw.Write(40); bw.Write(w); bw.Write(-h); bw.Write((ushort)1); bw.Write((ushort)32);
-        bw.Write(0); bw.Write(size); bw.Write(2835); bw.Write(2835); bw.Write(0); bw.Write(0);
+        bw.Write((ushort)0x4D42);
+        bw.Write(54 + size);
+        bw.Write(0);
+        bw.Write(54);
+        bw.Write(40);
+        bw.Write(w);
+        bw.Write(-h);
+        bw.Write((ushort)1);
+        bw.Write((ushort)32);
+        bw.Write(0);
+        bw.Write(size);
+        bw.Write(2835);
+        bw.Write(2835);
+        bw.Write(0);
+        bw.Write(0);
         for (int y = 0; y < h; y++)
             for (int x = 0; x < w; x++) bw.Write(bmp.GetPixelBgra(x, y));
     }
