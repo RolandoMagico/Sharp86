@@ -169,8 +169,9 @@ public sealed partial class X86Cpu
                     if (this.rep == 0xF3)
                     {
                         // TZCNT/LZCNT (only if the guest uses them despite CPUID)
-                        uint r = op == 0xBC ? (v == 0 ? (uint)(s * 8) : (uint)BitOperations.TrailingZeroCount(v))
-                                            : (uint)(BitOperations.LeadingZeroCount(v) - (32 - (s * 8)));
+                        uint r = op == 0xBC
+                            ? (v == 0 ? (uint)(s * 8) : (uint)BitOperations.TrailingZeroCount(v))
+                            : (uint)(BitOperations.LeadingZeroCount(v) - (32 - (s * 8)));
                         this.CF = v == 0;
                         this.ZF = r == 0;
                         this.SetReg(this.reg, s, r);

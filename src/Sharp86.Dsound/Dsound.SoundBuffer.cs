@@ -189,7 +189,8 @@ public static partial class Dsound
         public (float l, float r) ReadFrame(uint frame)
         {
             uint p = this.Memory + (frame * (uint)this.Format.BlockAlign);
-            float Sample(uint a) => this.Format.IsFloat ? BitConverter.UInt32BitsToSingle(M.Read32(a))
+            float Sample(uint a) => this.Format.IsFloat
+                ? BitConverter.UInt32BitsToSingle(M.Read32(a))
                 : this.Format.BitsPerSample == 8 ? (M.Read8(a) - 128) / 128f : (short)M.Read16(a) / 32768f;
             if (this.Format.Channels == 1)
             {

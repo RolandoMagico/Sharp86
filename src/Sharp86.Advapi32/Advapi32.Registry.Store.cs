@@ -75,9 +75,11 @@ public static partial class Advapi32
     /// </summary>
     public static int Import(byte[] bytes, Dictionary<string, Dictionary<string, (uint type, byte[] data)>> store)
     {
-        string text = bytes.Length >= 2 && bytes[0] == 0xFF && bytes[1] == 0xFE ? System.Text.Encoding.Unicode.GetString(bytes, 2, bytes.Length - 2)
-            : bytes.Length >= 3 && bytes[0] == 0xEF && bytes[1] == 0xBB && bytes[2] == 0xBF ? System.Text.Encoding.UTF8.GetString(bytes, 3, bytes.Length - 3)
-            : Emulator.Ansi.GetString(bytes);
+        string text = bytes.Length >= 2 && bytes[0] == 0xFF && bytes[1] == 0xFE
+            ? System.Text.Encoding.Unicode.GetString(bytes, 2, bytes.Length - 2)
+            : bytes.Length >= 3 && bytes[0] == 0xEF && bytes[1] == 0xBB && bytes[2] == 0xBF
+                ? System.Text.Encoding.UTF8.GetString(bytes, 3, bytes.Length - 3)
+                : Emulator.Ansi.GetString(bytes);
         var lines = new List<string>();
         foreach (var raw in text.Replace("\r\n", "\n").Split('\n'))
         {

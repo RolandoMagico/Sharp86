@@ -185,7 +185,8 @@ public static class PeResources
     {
         foreach (var (id, target) in Entries(mem, root, dir))
         {
-            bool match = wanted.IsId ? id.IsId && id.Id == wanted.Id
+            bool match = wanted.IsId
+                ? id.IsId && id.Id == wanted.Id
                 : !id.IsId && string.Equals(id.Name, wanted.Name, StringComparison.OrdinalIgnoreCase);
             if (!match)
             {

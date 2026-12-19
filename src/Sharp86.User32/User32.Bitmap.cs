@@ -131,7 +131,8 @@ public static partial class User32
                 if (fromFile)
                 {
                     return File.Exists(E.Paths.ToHost(ReadText(name, false)))
-                        ? E.Handles.Add(new IconObject { Cursor = type == 2, Name = ReadText(name, false) }) : Fail(2);
+                        ? E.Handles.Add(new IconObject { Cursor = type == 2, Name = ReadText(name, false) })
+                        : Fail(2);
                 }
 
                 return LoadIconCore(hInstance, name, false, cursor: type == 2);
@@ -155,7 +156,8 @@ public static partial class User32
                 if (fromFile)
                 {
                     return File.Exists(E.Paths.ToHost(ReadText(name, true)))
-                        ? E.Handles.Add(new IconObject { Cursor = type == 2, Name = ReadText(name, true) }) : Fail(2);
+                        ? E.Handles.Add(new IconObject { Cursor = type == 2, Name = ReadText(name, true) })
+                        : Fail(2);
                 }
 
                 return LoadIconCore(hInstance, name, true, cursor: type == 2);

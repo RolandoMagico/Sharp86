@@ -58,13 +58,15 @@ public sealed partial class X86Cpu
             return int.MinValue;
         }
 
-        double r = truncate ? Math.Truncate(v) : ((this.Mxcsr >> 13) & 3) switch
-        {
-            0 => Math.Round(v, MidpointRounding.ToEven),
-            1 => Math.Floor(v),
-            2 => Math.Ceiling(v),
-            _ => Math.Truncate(v),
-        };
+        double r = truncate
+            ? Math.Truncate(v)
+            : ((this.Mxcsr >> 13) & 3) switch
+            {
+                0 => Math.Round(v, MidpointRounding.ToEven),
+                1 => Math.Floor(v),
+                2 => Math.Ceiling(v),
+                _ => Math.Truncate(v),
+            };
         if (r < int.MinValue || r > int.MaxValue)
         {
             return int.MinValue;

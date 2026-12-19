@@ -51,9 +51,11 @@ internal static unsafe class SdlDisplay
     private static bool TryLoadSdl(out nint lib)
     {
         string arch = RuntimeInformation.ProcessArchitecture == Architecture.Arm64 ? "arm64" : "x64";
-        var candidates = OperatingSystem.IsMacOS() ? new[] { "runtimes/osx/native/libSDL2-2.0.0.dylib", "libSDL2-2.0.0.dylib" }
-            : OperatingSystem.IsWindows() ? [$"runtimes/win-{arch}/native/SDL2.dll", "SDL2.dll"]
-            : [$"runtimes/linux-{arch}/native/libSDL2-2.0.so.0", "libSDL2-2.0.so.0"];
+        var candidates = OperatingSystem.IsMacOS()
+            ? new[] { "runtimes/osx/native/libSDL2-2.0.0.dylib", "libSDL2-2.0.0.dylib" }
+            : OperatingSystem.IsWindows()
+                ? [$"runtimes/win-{arch}/native/SDL2.dll", "SDL2.dll"]
+                : [$"runtimes/linux-{arch}/native/libSDL2-2.0.so.0", "libSDL2-2.0.so.0"];
         foreach (var c in candidates)
         {
             string path = Path.Combine(AppContext.BaseDirectory, c);

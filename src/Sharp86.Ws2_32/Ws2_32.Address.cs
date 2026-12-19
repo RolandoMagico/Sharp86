@@ -184,7 +184,8 @@ public static partial class Ws2_32
 
             try
             {
-                values[i] = p.StartsWith("0x", StringComparison.OrdinalIgnoreCase) ? Convert.ToUInt64(p[2..], 16)
+                values[i] = p.StartsWith("0x", StringComparison.OrdinalIgnoreCase)
+                    ? Convert.ToUInt64(p[2..], 16)
                     : p.Length > 1 && p[0] == '0' ? Convert.ToUInt64(p, 8) : ulong.Parse(p);
             }
             catch

@@ -303,11 +303,18 @@ public sealed class ApiRegistry
         for (int i = 0; i < ps.Length; i++)
         {
             var t = ps[i].ParameterType;
-            e.Params[i] = t == typeof(ApiCall) ? ParamKind.Call
-                : t == typeof(uint) ? ParamKind.U32 : t == typeof(int) ? ParamKind.I32 : t == typeof(bool) ? ParamKind.Bool
-                : t == typeof(double) ? ParamKind.F64 : t == typeof(float) ? ParamKind.F32
-                : t == typeof(long) ? ParamKind.I64 : t == typeof(ulong) ? ParamKind.U64
-                : throw new InvalidOperationException($"Parameter type {t} in {m.Name} not supported");
+            e.Params[i] = t switch
+            {
+                _ when t == typeof(ApiCall) => ParamKind.Call,
+                _ when t == typeof(uint) => ParamKind.U32,
+                _ when t == typeof(int) => ParamKind.I32,
+                _ when t == typeof(bool) => ParamKind.Bool,
+                _ when t == typeof(double) => ParamKind.F64,
+                _ when t == typeof(float) => ParamKind.F32,
+                _ when t == typeof(long) => ParamKind.I64,
+                _ when t == typeof(ulong) => ParamKind.U64,
+                _ => throw new InvalidOperationException($"Parameter type {t} in {m.Name} not supported"),
+            };
             bytes += e.Params[i] switch { ParamKind.Call => 0, ParamKind.F64 or ParamKind.I64 or ParamKind.U64 => 8, _ => 4 };
         }
 
