@@ -8,6 +8,12 @@ namespace Sharp86.Runtime;
 /// <summary>The emulated Windows process.</summary>
 public sealed class Emulator
 {
+    /// <summary>Process ID reported to the program.</summary>
+    public readonly uint ProcessId = 0x1000 + (((uint)System.Environment.ProcessId % 0x1000) * 4);
+
+    /// <summary>Thread ID of the main thread.</summary>
+    public readonly uint ThreadId = 0x2004;
+
     /// <summary>Handle of the standard input.</summary>
     public uint StdIn;
 
@@ -22,12 +28,6 @@ public sealed class Emulator
 
     /// <summary>Exit code of the program.</summary>
     public int ExitCode;
-
-    /// <summary>Process ID reported to the program.</summary>
-    public readonly uint ProcessId = 0x1000 + (((uint)System.Environment.ProcessId % 0x1000) * 4);
-
-    /// <summary>Thread ID of the main thread.</summary>
-    public readonly uint ThreadId = 0x2004;
 
     /// <summary>Size of the Windows CONTEXT structure for x86 in bytes.</summary>
     public const int ContextSize = 0x2CC;

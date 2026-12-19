@@ -180,6 +180,8 @@ public static partial class User32
 
     private sealed class DlgTemplate
     {
+        public readonly List<DlgItem> Items = [];
+
         public uint Style;
         public uint ExStyle;
         public int X;
@@ -189,6 +191,5 @@ public static partial class User32
         public ResId? Menu;
         public string? Class;
         public string Title = string.Empty;
-        public readonly List<DlgItem> Items = [];
     }
 }

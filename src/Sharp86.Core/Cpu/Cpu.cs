@@ -41,6 +41,9 @@ public sealed partial class X86Cpu
     /// <summary>The eight general registers (index: <see cref="EAX"/> … <see cref="EDI"/>).</summary>
     public readonly uint[] R = new uint[8];
 
+    /// <summary>The guest memory.</summary>
+    public readonly Memory Mem;
+
     /// <summary>Instruction pointer: address of the next instruction.</summary>
     public uint Eip;
 
@@ -65,9 +68,6 @@ public sealed partial class X86Cpu
     /// <summary>Base address of the GS segment.</summary>
     public uint GsBase;
 
-    /// <summary>The guest memory.</summary>
-    public readonly Memory Mem;
-
     /// <summary>Number of instructions executed so far.</summary>
     public ulong InstructionCount;
 
@@ -90,6 +90,9 @@ public sealed partial class X86Cpu
     private const int LAdd = 0;
     private const int LSub = 1;
     private const int LLogic = 2;
+
+    private readonly unsafe byte* memBase; // Mem.Base: host address of guest address 0
+
     private uint fv;
     private uint lazy;
     private int lop;
@@ -99,8 +102,6 @@ public sealed partial class X86Cpu
     private uint lr;
     private uint lmask;
     private uint lsign;
-
-    private readonly unsafe byte* memBase; // Mem.Base: host address of guest address 0
 
     // Decoding state of the current instruction
     private uint seg;          // segment base from prefix (only FS/GS != 0)

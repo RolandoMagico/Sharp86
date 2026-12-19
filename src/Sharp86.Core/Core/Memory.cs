@@ -23,12 +23,12 @@ public sealed unsafe class Memory : IDisposable
 
     private const ulong Size = 0x1_0000_0000;
 
-    private byte* @base;
-
     // Page states: 0 = unmapped, 1 = mapped, 2 = mapped and holds compiled code (writes go through CodeWritten).
     private readonly byte* present = (byte*)NativeMemory.AllocZeroed(0x100000);
 
     private readonly uint hostPage = (uint)Math.Max(Environment.SystemPageSize, (int)PageSize);
+
+    private byte* @base;
 
     /// <summary>Initializes a new instance of the <see cref="Memory"/> class and reserves the 4 GB address space.</summary>
     public Memory()

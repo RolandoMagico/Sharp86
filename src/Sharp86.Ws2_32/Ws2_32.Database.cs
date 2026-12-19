@@ -25,12 +25,12 @@ public static partial class Ws2_32
         ("smtps", 465, "tcp"), ("syslog", 514, "udp"), ("imaps", 993, "tcp"), ("pop3s", 995, "tcp"),
     ];
 
+    /// <summary>Guest allocations of every addrinfo list, so freeaddrinfo can release them.</summary>
+    private static readonly Dictionary<uint, List<uint>> AddrInfoAllocations = new();
+
     private static uint hostent;
     private static uint protoent;
     private static uint servent;
-
-    /// <summary>Guest allocations of every addrinfo list, so freeaddrinfo can release them.</summary>
-    private static readonly Dictionary<uint, List<uint>> AddrInfoAllocations = new();
 
     public static string HostName => Environment.MachineName is { Length: > 0 } n ? n : "localhost";
 

@@ -7,11 +7,11 @@ namespace Sharp86.Host.MonoGame;
 /// </summary>
 public sealed class MonoGameDisplay : IHostDisplay
 {
-    /// <summary>Frames can be shown; cleared if the window cannot be opened.</summary>
-    public volatile bool Available = true;
-
     /// <summary>Set when the first frame arrives (the main thread then opens the window).</summary>
     public readonly ManualResetEventSlim FrameArrived = new();
+
+    /// <summary>Frames can be shown; cleared if the window cannot be opened.</summary>
+    public volatile bool Available = true;
 
     /// <summary>Fullscreen requested by the program (read by the window thread).</summary>
     public volatile bool WantFullscreen;

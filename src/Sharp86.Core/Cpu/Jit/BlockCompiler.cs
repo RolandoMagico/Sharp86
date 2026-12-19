@@ -72,6 +72,9 @@ internal sealed unsafe class BlockCompiler
     private static readonly uint AllArith = (uint)Convert.ToInt64(F("AllArith").GetRawConstantValue());
 
     private readonly Memory mem;
+
+    private readonly LocalBuilder[] r = new LocalBuilder[8];
+
     private ILGenerator il = null!;
     private List<Insn> insns = null!;
     private Dictionary<uint, int> index = null!;
@@ -80,7 +83,7 @@ internal sealed unsafe class BlockCompiler
     private bool[] fastCond = null!;
     private bool[] fastCarry = null!;
     private (int Kind, int Size, bool Carry)? pending; // producer whose lazy record was skipped (recorded on early exits)
-    private readonly LocalBuilder[] r = new LocalBuilder[8];
+
     private LocalBuilder regs = null!;
     private LocalBuilder executed = null!;
     private LocalBuilder addr = null!;

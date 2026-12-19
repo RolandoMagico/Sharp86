@@ -59,19 +59,22 @@ public static partial class Gdi32
 
     public sealed class GdiDc : GdiObject
     {
+        public readonly Stack<GdiDcState> Saved = new();
+
+        public readonly List<PathPoint> PathPoints = [];
+
         public bool IsMemory;
         public bool IsScreen;
         public bool IsMeta;
         public bool IsEnhMeta;
 
         public GdiDcState S = new();
-        public readonly Stack<GdiDcState> Saved = new();
+
         public int PixelFormat;
 
         // Path recording
         public bool PathOpen;
         public bool PathReady;
-        public readonly List<PathPoint> PathPoints = [];
 
         // Bounds accumulation
         public GdiRect BoundsRect;

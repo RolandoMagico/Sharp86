@@ -362,9 +362,9 @@ public static partial class Winmm
     /// <summary>An open waveOut device: forwards PCM blocks to a host stream and reports finished blocks.</summary>
     public sealed class WaveOutDevice(IAudioStream stream, uint flags, uint callback, uint instance) : IAsyncSource
     {
-        public uint Handle;
-
         public readonly Queue<(uint Header, long End)> Pending = new();
+
+        public uint Handle;
 
         public IAudioStream Stream { get; } = stream;
 

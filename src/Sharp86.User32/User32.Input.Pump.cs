@@ -25,10 +25,10 @@ public static partial class User32
     public const uint WM_SYSDEADCHAR = 0x107;
     public const uint CS_DBLCLKS = 0x8;
 
+    private static readonly bool InputLog = Environment.GetEnvironmentVariable("SHARP86_INPUTLOG") == "1";
+
     private static (int Button, long Time, int X, int Y) lastClick = (-1, 0, 0, 0);
     private static bool pumping;
-
-    private static readonly bool InputLog = Environment.GetEnvironmentVariable("SHARP86_INPUTLOG") == "1";
 
     /// <summary>Turns the host's input events into window messages (called from the message functions).</summary>
     public static void PumpInput()

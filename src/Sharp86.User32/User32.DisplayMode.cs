@@ -6,12 +6,12 @@ namespace Sharp86.Dlls;
 /// <content>user32.dll: monitors and display modes.</content>
 public static partial class User32
 {
+    public static readonly int[] DisplayDepths = [8, 16, 32];
+
     /// <summary>The current display mode (changed by ChangeDisplaySettings and DirectDraw's SetDisplayMode).</summary>
     public static int ScreenWidth = 1920;
     public static int ScreenHeight = 1080;
     public static int ScreenBpp = 32;
-
-    public static readonly int[] DisplayDepths = [8, 16, 32];
 
     private static readonly (int W, int H)[] StandardSizes = [
         (320, 200), (320, 240), (640, 400), (640, 480), (800, 600), (1024, 768),

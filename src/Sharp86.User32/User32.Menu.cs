@@ -157,8 +157,10 @@ public static partial class User32
 
     public sealed class MenuObject
     {
-        public uint Handle;
         public readonly List<MenuItem> Items = [];
+
+        public uint Handle;
+
         public bool Popup;
     }
 }

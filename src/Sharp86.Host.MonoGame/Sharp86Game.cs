@@ -13,6 +13,9 @@ internal sealed class Sharp86Game : Game
     private readonly MonoGameDisplay display;
     private readonly ManualResetEventSlim finished;
     private readonly GraphicsDeviceManager graphics;
+
+    private readonly bool windowed;     // --windowed: never follow the program's fullscreen request
+
     private SpriteBatch? batch;
     private Texture2D? texture;
     private uint[] pixels = [];
@@ -23,7 +26,7 @@ internal sealed class Sharp86Game : Game
     private KeyboardState keys;
     private MouseState mouse;
     private bool mouseInitialized;
-    private readonly bool windowed;     // --windowed: never follow the program's fullscreen request
+
     private bool fullscreen;
     private bool? userFullscreen;       // set by Alt+Enter; overrides the program's request
     private bool programFullscreen;

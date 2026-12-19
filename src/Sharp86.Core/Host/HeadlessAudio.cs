@@ -6,9 +6,10 @@ namespace Sharp86.Host;
 /// <param name="useAfplay">Play sounds with "afplay"; otherwise they are silent.</param>
 public sealed class HeadlessAudio(bool useAfplay) : IHostAudio
 {
+    private readonly object @lock = new();
+
     private Process? current;
     private CancellationTokenSource? loop;
-    private readonly object @lock = new();
 
     /// <inheritdoc/>
     public bool HasOutputDevice => true;

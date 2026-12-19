@@ -15,11 +15,13 @@ public sealed class ConsoleIO
     private readonly Stream err = Console.OpenStandardError();
     private readonly Stream @in = Console.OpenStandardInput();
     private readonly MemoryStream outBuf = new();
+
+    private readonly Queue<byte> pendingInput = new();
+
     private uint outputCp = 1252;
     private uint inputCp = 1252;
     private Decoder decOut;
     private Decoder decErr;
-    private readonly Queue<byte> pendingInput = new();
 
     /// <summary>Initializes a new instance of the <see cref="ConsoleIO"/> class.</summary>
     public ConsoleIO()

@@ -69,6 +69,8 @@ public static partial class Ddraw
 
     public sealed class Surface : ComObject
     {
+        public readonly List<Surface> Attached = [];
+
         public required DirectDraw Owner;
         public int Width;
         public int Height;
@@ -84,7 +86,7 @@ public static partial class Ddraw
         public bool OwnsMemory = true;
         public Surface? Next;         // flipping chain: front -> back -> … (GetAttachedSurface(BACKBUFFER))
         public Surface? ChainFront;   // the front buffer of the chain this surface belongs to
-        public readonly List<Surface> Attached = [];
+
         public Ddraw.Palette? Palette;
         public Ddraw.Clipper? Clipper;
         public uint SrcKeyLow;
@@ -98,6 +100,7 @@ public static partial class Ddraw
         public uint Uniqueness = 1;
 
         public bool IsPrimary => (this.Caps & DDSCAPS_PRIMARYSURFACE) != 0;
+
         public bool IsVisible => this.IsPrimary || ((this.Caps & DDSCAPS_FRONTBUFFER) != 0 && this.ChainFront == this);
 
         public override string? InterfaceFor(Guid iid) => SurfaceInterfaces.FirstOrDefault(i => i.Iid == iid)?.Name;
@@ -139,8 +142,9 @@ public static partial class Ddraw
 
     public sealed class Palette : ComObject
     {
-        public uint Caps;
         public readonly uint[] Entries = new uint[256]; // PALETTEENTRY as 0xFFBBGGRR (peRed, peGreen, peBlue, peFlags)
+
+        public uint Caps;
 
         public override string? InterfaceFor(Guid iid) => iid == IDirectDrawPalette.Iid ? "IDirectDrawPalette" : null;
     }

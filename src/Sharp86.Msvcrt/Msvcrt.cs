@@ -7,9 +7,10 @@ namespace Sharp86.Dlls;
 [Dll("msvcrt.dll", Cdecl = true)]
 public static partial class Msvcrt
 {
+    public static readonly List<string> Argv = [];
+
     public static uint Data; // block holding the global CRT variables
     public static bool Inited;
-    public static readonly List<string> Argv = [];
 
     public static void EnsureInit()
     {

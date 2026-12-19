@@ -213,6 +213,11 @@ public static partial class User32
     /// <summary>A window. Position is relative to the parent's client area (children) or the screen (top-level).</summary>
     public sealed class Window
     {
+        public readonly List<Window> Children = [];
+
+        public readonly Dictionary<string, uint> Props = new(StringComparer.OrdinalIgnoreCase);
+        public readonly ScrollInfo[] Scroll = [new(), new(), new()];
+
         public uint Handle;
         public WndClass Class = null!;
         public uint Style;
@@ -240,16 +245,16 @@ public static partial class User32
         /// <summary>Set by DirectDraw in exclusive fullscreen mode: its picture covers the child windows, as on Windows.</summary>
         public bool ExclusiveFullscreen;
         public byte[] Extra = [];
-        public readonly List<Window> Children = [];
+
         public bool NeedsPaint;
         public bool NeedsErase;
         public Gdi32.GdiRect Update;
         public Gdi32.GdiBitmap Surface = null!;
-        public readonly Dictionary<string, uint> Props = new(StringComparer.OrdinalIgnoreCase);
-        public readonly ScrollInfo[] Scroll = [new(), new(), new()];
 
         public bool Visible => (this.Style & WS_VISIBLE) != 0;
+
         public bool IsChildWindow => (this.Style & WS_CHILD) != 0 && this.Parent != null;
+
         public (int L, int T, int R, int B) Insets => NcInsets(this.Style, this.ExStyle, !this.IsChildWindow && this.Menu != 0);
 
         public int ClientWidth
@@ -293,12 +298,29 @@ public static partial class User32
     public sealed class UiState
     {
         public readonly Dictionary<string, WndClass> Classes = new(StringComparer.OrdinalIgnoreCase);
-        public ushort NextAtom = 0xC000;
+
         public readonly List<Window> TopLevel = []; // z-order, topmost first
         public readonly LinkedList<Msg> Posted = new();
+
+        public readonly List<WinTimer> Timers = [];
+
+        public readonly Dictionary<string, uint> RegisteredMessages = new(StringComparer.OrdinalIgnoreCase);
+
+        public readonly Dictionary<uint, Window> WindowDcs = new();
+        public readonly HashSet<uint> AutoClosed = [];
+
+        public readonly uint DefProcA;
+        public readonly uint DefProcW;
+        public readonly uint DefDlgA;
+        public readonly uint DefDlgW;
+        public readonly uint ControlProc;
+        public readonly Dictionary<uint, DialogState> Dialogs = new();
+
+        public ushort NextAtom = 0xC000;
+
         public bool QuitPosted;
         public uint QuitCode;
-        public readonly List<WinTimer> Timers = [];
+
         public uint NextTimerId = 0x7FF0;
         public uint Focus;
         public uint Active;
@@ -311,20 +333,13 @@ public static partial class User32
         public int CursorY = 540;
         public bool CursorWarped; // SetCursorPos was called while the cursor is hidden (relative mouse mode)
         public Msg Last;
-        public readonly Dictionary<string, uint> RegisteredMessages = new(StringComparer.OrdinalIgnoreCase);
+
         public uint NextMessage = 0xC000;
-        public readonly Dictionary<uint, Window> WindowDcs = new();
-        public readonly HashSet<uint> AutoClosed = [];
+
         public bool ScreenshotTaken;
         public bool CloseAfterDone;
         public long CloseAfterAt;
         public long FirstWindowTicks = -1;
-        public readonly uint DefProcA;
-        public readonly uint DefProcW;
-        public readonly uint DefDlgA;
-        public readonly uint DefDlgW;
-        public readonly uint ControlProc;
-        public readonly Dictionary<uint, DialogState> Dialogs = new();
 
         public UiState()
         {

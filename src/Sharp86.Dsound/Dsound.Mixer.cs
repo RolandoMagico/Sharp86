@@ -26,11 +26,12 @@ public static partial class Dsound
         private const double TargetLatency = 0.06;   // seconds queued at the host
         private const int ChunkFrames = 441;          // 10 ms per mixing step
 
-        private IAudioStream? @out;
         private readonly List<SoundBuffer> buffers = [];
 
         // Events that must happen when audio becomes audible (notifications, end of a one-shot buffer)
         private readonly List<(long Due, Action Action)> scheduled = [];
+
+        private IAudioStream? @out;
 
         public double QueuedSeconds => this.@out == null ? 0 : (this.@out.SubmittedBytes - this.@out.PlayedBytes) / (double)MixFormat.BytesPerSecond;
 

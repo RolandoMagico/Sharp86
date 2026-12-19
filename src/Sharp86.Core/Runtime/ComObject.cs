@@ -7,11 +7,11 @@ namespace Sharp86.Runtime;
 /// </summary>
 public abstract class ComObject
 {
-    /// <summary>Reference count shared by all interfaces of the object.</summary>
-    public int RefCount = 1;
-
     /// <summary>Guest pointers per interface name.</summary>
     public readonly Dictionary<string, uint> Pointers = new();
+
+    /// <summary>Reference count shared by all interfaces of the object.</summary>
+    public int RefCount = 1;
 
     /// <summary>Determines the interface name for an IID.</summary>
     /// <param name="iid">The interface ID.</param>
