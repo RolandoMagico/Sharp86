@@ -194,6 +194,7 @@ public static partial class User32
         public bool Wide;
         public bool Destroying;
         public bool Destroyed;
+
         /// <summary>Set by DirectDraw in exclusive fullscreen mode: its picture covers the child windows, as on Windows.</summary>
         public bool ExclusiveFullscreen;
         public byte[] Extra = [];

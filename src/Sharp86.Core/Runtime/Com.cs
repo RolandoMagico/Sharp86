@@ -75,6 +75,7 @@ public sealed class ComRegistry(Emulator emu)
     public T? Get<T>(uint self) where T : ComObject => this.objects.TryGetValue(self, out var e) ? e.obj as T : null;
 
     public ComObject? Get(uint self) => this.objects.TryGetValue(self, out var e) ? e.obj : null;
+
     /// <summary>The interface name through which a guest pointer exposes its object (e.g. "IDirectDrawSurface7").</summary>
     public string? InterfaceOf(uint self) => this.objects.TryGetValue(self, out var e) ? e.iface : null;
 

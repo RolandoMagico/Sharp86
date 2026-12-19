@@ -10,20 +10,27 @@ public sealed class EmulatorOptions
     public required string ExePath;
     public string[] Args = [];
     public bool Trace;
+
     /// <summary>Assemblies containing the DLL classes (Kernel32, Msvcrt, …).</summary>
     public IReadOnlyList<System.Reflection.Assembly> ApiAssemblies = [];
     public bool NoGui;
+
     /// <summary>Windows version reported to the program (GetVersion, GetVersionEx, PEB).</summary>
     public (int Major, int Minor, int Build) WindowsVersion = (10, 0, 19045);
+
     /// <summary>Language and region reported to the program (GetSystemDefaultLCID, GetLocaleInfo, …).</summary>
     public LocaleData Locale = Locales.EnUs;
+
     /// <summary>Compile hot x86 code to native code (dynamic recompiler); false = interpreter only.</summary>
     public bool Jit = true;
+
     /// <summary>Backend for audio (and later display/input). Default: <see cref="Sharp86.Host.HeadlessHost"/>.</summary>
     public Sharp86.Host.IHost? Host;
     public string? CDrive;
+
     /// <summary>Saves the main window as a BMP file when the program first waits for input (--screenshot).</summary>
     public string? ScreenshotPath;
+
     /// <summary>Closes the main window (WM_CLOSE) this many milliseconds after it was created; 0 = never (--close-after).</summary>
     public uint CloseAfterMs;
     public TextWriter Log = Console.Error;

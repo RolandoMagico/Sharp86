@@ -33,8 +33,10 @@ public sealed unsafe class Memory : IDisposable
 
     /// <summary>Incremented on every Map/Unmap.</summary>
     public int Version { get; private set; }
+
     /// <summary>Raised after pages were unmapped (the CPU drops its cached code page).</summary>
     public event Action<uint, uint>? Unmapped;
+
     /// <summary>Raised before a page that holds compiled code is written (argument: page number).</summary>
     public event Action<uint>? CodeWritten;
 

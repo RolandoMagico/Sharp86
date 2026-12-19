@@ -13,6 +13,7 @@ public sealed record LocaleData(
 {
     /// <summary>Day names Monday..Sunday (as Windows LOCALE_SDAYNAME1..7).</summary>
     public string[] DayNames => this.Days.Split('|');
+
     /// <summary>Month names January..December.</summary>
     public string[] MonthNames => this.Months.Split('|');
     public string LanguageCode => this.Name[..2];

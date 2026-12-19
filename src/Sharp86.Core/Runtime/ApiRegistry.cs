@@ -14,6 +14,7 @@ namespace Sharp86.Runtime;
 public sealed class DllAttribute(string name) : Attribute
 {
     public string Name { get; } = name;
+
     /// <summary>Default calling convention of the functions: cdecl (C runtime) instead of stdcall (WINAPI).</summary>
     public bool Cdecl { get; init; }
 }
@@ -40,6 +41,7 @@ public sealed class CdeclAttribute : Attribute;
 
 [AttributeUsage(AttributeTargets.Method)]
 public sealed class StdcallAttribute : Attribute;
+
 /// <summary>Data export: the method (with one ApiCall parameter) returns the guest address of the variable (e.g. msvcrt!_iob).</summary>
 [AttributeUsage(AttributeTargets.Method)]
 public sealed class DataExportAttribute : Attribute;
@@ -59,6 +61,7 @@ public sealed class ApiCall(Emulator emu, uint argBase, uint returnAddress, stri
     public uint ArgBase { get; } = argBase;
     public uint ReturnAddress { get; } = returnAddress;
     public string Name { get; } = name;
+
     /// <summary>The handler has set EIP/ESP itself (e.g. longjmp) – no normal return.</summary>
     public bool ControlTransferred { get; set; }
 

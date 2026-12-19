@@ -228,6 +228,7 @@ public sealed partial class X86Cpu
     public readonly Memory Mem;
     private readonly unsafe byte* memBase; // Mem.Base: host address of guest address 0
     public ulong InstructionCount;
+
     /// <summary>Dynamic recompiler (null = interpret everything).</summary>
     public Jit.BlockJit? Jit;
 

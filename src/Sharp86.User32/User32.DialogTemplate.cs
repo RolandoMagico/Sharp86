@@ -12,6 +12,7 @@ public static partial class User32
     public const uint DS_CENTER = 0x800;
     public const uint DS_CENTERMOUSE = 0x1000;
     public const uint DS_CONTROL = 0x400;
+
     /// <summary>Dialog base units of "MS Shell Dlg" 8 pt at 96 DPI.</summary>
     public const int DlgBaseX = 6;
     public const int DlgBaseY = 13;

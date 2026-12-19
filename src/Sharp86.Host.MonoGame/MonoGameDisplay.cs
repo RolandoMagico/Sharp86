@@ -95,6 +95,7 @@ public sealed class MonoGameDisplay : IHostDisplay
 
     /// <summary>Fullscreen requested by the program (read by the window thread).</summary>
     public volatile bool WantFullscreen;
+
     /// <summary>Relative mouse mode requested by the program (read by the window thread).</summary>
     public volatile bool WantRelativeMouse;
 

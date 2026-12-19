@@ -10,6 +10,7 @@ public sealed class PeImport
     public string? Name;       // null => import by ordinal
     public ushort Ordinal;
     public uint IatAddress;    // absolute address of the IAT entry
+
     /// <summary>True for delay-load imports: resolved at the first call by the program's own helper (LoadLibrary + GetProcAddress).</summary>
     public bool Delay;
 
@@ -39,6 +40,7 @@ public sealed class PeImage
     public uint StackCommit { get; private set; }
     public List<PeSection> Sections { get; } = [];
     public List<PeImport> Imports { get; } = [];
+
     /// <summary>Delay-load imports (IMAGE_DIRECTORY_ENTRY_DELAY_IMPORT); informational only.</summary>
     public List<PeImport> DelayImports { get; } = [];
     public uint TlsDirRva { get; private set; }

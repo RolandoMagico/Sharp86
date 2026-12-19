@@ -20,8 +20,10 @@ public static partial class Dsound
         public int Pan;
         public bool Playing;
         public bool Looping;
+
         /// <summary>All data has been mixed, but the end is not audible yet (still Playing until then).</summary>
         public bool Draining;
+
         /// <summary>Incremented by Play/Stop so that scheduled events of an earlier run are ignored.</summary>
         public int Generation;
         public double Position;          // read position in frames (fractional while resampling)

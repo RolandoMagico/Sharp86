@@ -37,8 +37,10 @@ public sealed class BlockJit
     private readonly Stopwatch compileTime = new();
 
     public int BlocksCompiled { get; private set; }
+
     /// <summary>x86 instructions executed inside compiled blocks (the rest ran in the interpreter).</summary>
     public ulong CompiledInstructions { get; private set; }
+
     /// <summary>Times the dispatcher started a compiled block.</summary>
     public ulong BlockRuns { get; private set; }
     public int BlocksDropped { get; private set; }
