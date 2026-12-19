@@ -54,12 +54,36 @@ public sealed partial class X86Cpu
     int _lop;
     uint _la, _lb, _lc, _lr, _lmask, _lsign;
 
-    public bool CF { get => (_lazy & FC) != 0 ? LazyCF() : (_fv & FC) != 0; set { _lazy &= ~FC; _fv = (_fv & ~FC) | (value ? FC : 0); } }
-    public bool PF { get => (_lazy & FP) != 0 ? Parity[_lr & 0xFF] : (_fv & FP) != 0; set { _lazy &= ~FP; _fv = (_fv & ~FP) | (value ? FP : 0); } }
-    public bool AF { get => (_lazy & FA) != 0 ? LazyAF() : (_fv & FA) != 0; set { _lazy &= ~FA; _fv = (_fv & ~FA) | (value ? FA : 0); } }
-    public bool ZF { get => (_lazy & FZ) != 0 ? _lr == 0 : (_fv & FZ) != 0; set { _lazy &= ~FZ; _fv = (_fv & ~FZ) | (value ? FZ : 0); } }
-    public bool SF { get => (_lazy & FS) != 0 ? (_lr & _lsign) != 0 : (_fv & FS) != 0; set { _lazy &= ~FS; _fv = (_fv & ~FS) | (value ? FS : 0); } }
-    public bool OF { get => (_lazy & FO) != 0 ? LazyOF() : (_fv & FO) != 0; set { _lazy &= ~FO; _fv = (_fv & ~FO) | (value ? FO : 0); } }
+    public bool CF
+    {
+        get => (_lazy & FC) != 0 ? LazyCF() : (_fv & FC) != 0;
+        set { _lazy &= ~FC; _fv = (_fv & ~FC) | (value ? FC : 0); }
+    }
+    public bool PF
+    {
+        get => (_lazy & FP) != 0 ? Parity[_lr & 0xFF] : (_fv & FP) != 0;
+        set { _lazy &= ~FP; _fv = (_fv & ~FP) | (value ? FP : 0); }
+    }
+    public bool AF
+    {
+        get => (_lazy & FA) != 0 ? LazyAF() : (_fv & FA) != 0;
+        set { _lazy &= ~FA; _fv = (_fv & ~FA) | (value ? FA : 0); }
+    }
+    public bool ZF
+    {
+        get => (_lazy & FZ) != 0 ? _lr == 0 : (_fv & FZ) != 0;
+        set { _lazy &= ~FZ; _fv = (_fv & ~FZ) | (value ? FZ : 0); }
+    }
+    public bool SF
+    {
+        get => (_lazy & FS) != 0 ? (_lr & _lsign) != 0 : (_fv & FS) != 0;
+        set { _lazy &= ~FS; _fv = (_fv & ~FS) | (value ? FS : 0); }
+    }
+    public bool OF
+    {
+        get => (_lazy & FO) != 0 ? LazyOF() : (_fv & FO) != 0;
+        set { _lazy &= ~FO; _fv = (_fv & ~FO) | (value ? FO : 0); }
+    }
 
     bool LazyCF() => _lop switch
     {
@@ -196,11 +220,26 @@ public sealed partial class X86Cpu
     [MethodImpl(MethodImplOptions.AggressiveInlining)] static uint Sign(int s) => s == 4 ? 0x80000000u : s == 2 ? 0x8000u : 0x80u;
     static int SignExtend(uint v, int s) => s == 4 ? (int)v : s == 2 ? (short)v : (sbyte)v;
 
-    public void Push32(uint v) { R[ESP] -= 4; Mem.Write32(R[ESP], v); }
-    public uint Pop32() { uint v = Mem.Read32(R[ESP]); R[ESP] += 4; return v; }
-    void Push16(ushort v) { R[ESP] -= 2; Mem.Write16(R[ESP], v); }
-    ushort Pop16() { ushort v = Mem.Read16(R[ESP]); R[ESP] += 2; return v; }
-    void PushOS(uint v) { if (_opSize) Push16((ushort)v); else Push32(v); }
+    public void Push32(uint v)
+    {
+        R[ESP] -= 4; Mem.Write32(R[ESP], v);
+    }
+    public uint Pop32()
+    {
+        uint v = Mem.Read32(R[ESP]); R[ESP] += 4; return v;
+    }
+    void Push16(ushort v)
+    {
+        R[ESP] -= 2; Mem.Write16(R[ESP], v);
+    }
+    ushort Pop16()
+    {
+        ushort v = Mem.Read16(R[ESP]); R[ESP] += 2; return v;
+    }
+    void PushOS(uint v)
+    {
+        if (_opSize) Push16((ushort)v); else Push32(v);
+    }
     uint PopOS() => _opSize ? Pop16() : Pop32();
 
     [MethodImpl(MethodImplOptions.AggressiveInlining)] public uint GetReg(int r, int size) => size switch
@@ -264,8 +303,14 @@ public sealed partial class X86Cpu
     }
 
     [MethodImpl(MethodImplOptions.AggressiveInlining)] uint ReadE(int size) => _eIsReg ? GetReg(_rm, size) : ReadMem(_ea, size);
-    [MethodImpl(MethodImplOptions.AggressiveInlining)] void WriteE(int size, uint v) { if (_eIsReg) SetReg(_rm, size, v); else WriteMem(_ea, size, v); }
-    void RequireMem() { if (_eIsReg) throw Illegal(); }
+    [MethodImpl(MethodImplOptions.AggressiveInlining)] void WriteE(int size, uint v)
+    {
+        if (_eIsReg) SetReg(_rm, size, v); else WriteMem(_ea, size, v);
+    }
+    void RequireMem()
+    {
+        if (_eIsReg) throw Illegal();
+    }
 
     GuestException Illegal(string? what = null)
     {
@@ -325,8 +370,14 @@ public sealed partial class X86Cpu
         _ => Sub(a, b, 0, size), // CMP
     };
 
-    uint Inc(uint v, int size) { bool c = CF; var r = Add(v, 1, 0, size); CF = c; return r; }
-    uint Dec(uint v, int size) { bool c = CF; var r = Sub(v, 1, 0, size); CF = c; return r; }
+    uint Inc(uint v, int size)
+    {
+        bool c = CF; var r = Add(v, 1, 0, size); CF = c; return r;
+    }
+    uint Dec(uint v, int size)
+    {
+        bool c = CF; var r = Sub(v, 1, 0, size); CF = c; return r;
+    }
 
     [MethodImpl(MethodImplOptions.AggressiveInlining)] bool Cond(int cc)
     {
@@ -478,21 +529,48 @@ public sealed partial class X86Cpu
 
     internal bool SmcHit; // set when a write hit a page with compiled code
 
-    internal uint JitRead8(uint a, uint at) { InstrStart = Eip = at; return Mem.Read8(a); }
-    internal uint JitRead16(uint a, uint at) { InstrStart = Eip = at; return Mem.Read16(a); }
-    internal uint JitRead32(uint a, uint at) { InstrStart = Eip = at; return Mem.Read32(a); }
-    internal bool JitWrite8(uint a, uint v, uint at) { InstrStart = Eip = at; SmcHit = false; Mem.Write8(a, (byte)v); return SmcHit; }
-    internal bool JitWrite16(uint a, uint v, uint at) { InstrStart = Eip = at; SmcHit = false; Mem.Write16(a, (ushort)v); return SmcHit; }
-    internal bool JitWrite32(uint a, uint v, uint at) { InstrStart = Eip = at; SmcHit = false; Mem.Write32(a, v); return SmcHit; }
+    internal uint JitRead8(uint a, uint at)
+    {
+        InstrStart = Eip = at; return Mem.Read8(a);
+    }
+    internal uint JitRead16(uint a, uint at)
+    {
+        InstrStart = Eip = at; return Mem.Read16(a);
+    }
+    internal uint JitRead32(uint a, uint at)
+    {
+        InstrStart = Eip = at; return Mem.Read32(a);
+    }
+    internal bool JitWrite8(uint a, uint v, uint at)
+    {
+        InstrStart = Eip = at; SmcHit = false; Mem.Write8(a, (byte)v); return SmcHit;
+    }
+    internal bool JitWrite16(uint a, uint v, uint at)
+    {
+        InstrStart = Eip = at; SmcHit = false; Mem.Write16(a, (ushort)v); return SmcHit;
+    }
+    internal bool JitWrite32(uint a, uint v, uint at)
+    {
+        InstrStart = Eip = at; SmcHit = false; Mem.Write32(a, v); return SmcHit;
+    }
     internal uint JitShift(int op, uint v, int count, int size) => Shift(op, v, count, size);
     internal uint JitIMul(uint a, uint b) => IMul2((int)a, (int)b, 4);
     internal uint JitInc(uint v, int size) => Inc(v, size);
     internal uint JitDec(uint v, int size) => Dec(v, size);
     internal bool JitCond(int cc) => Cond(cc);
     internal void JitXmmMove(int dst, int src) => Xmm(src).CopyTo(Xmm(dst));
-    internal void JitXmmLoad(uint a, int reg, uint at) { InstrStart = Eip = at; Mem.Read(a, Xmm(reg)); }
-    internal bool JitXmmStore(uint a, int reg, uint at) { InstrStart = Eip = at; SmcHit = false; Mem.Write(a, Xmm(reg)); return SmcHit; }
+    internal void JitXmmLoad(uint a, int reg, uint at)
+    {
+        InstrStart = Eip = at; Mem.Read(a, Xmm(reg));
+    }
+    internal bool JitXmmStore(uint a, int reg, uint at)
+    {
+        InstrStart = Eip = at; SmcHit = false; Mem.Write(a, Xmm(reg)); return SmcHit;
+    }
     internal uint JitCarry() => CF ? 1u : 0u;
     [MethodImpl(MethodImplOptions.AggressiveOptimization)] // called from compiled code: no slow warm-up phase
-    internal void JitStep(uint at) { Eip = at; Step(); }
+    internal void JitStep(uint at)
+    {
+        Eip = at; Step();
+    }
 }

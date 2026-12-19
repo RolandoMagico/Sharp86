@@ -52,7 +52,10 @@ public static partial class Ws2_32
 
     // ------------------------------------------------------------------ records in static buffers (like Windows, one per thread)
 
-    static uint Str(string s) { uint p = E.ProcessHeap.Alloc((uint)s.Length + 1); E.WriteAnsiString(p, s); return p; }
+    static uint Str(string s)
+    {
+        uint p = E.ProcessHeap.Alloc((uint)s.Length + 1); E.WriteAnsiString(p, s); return p;
+    }
 
     static uint _hostent, _protoent, _servent;
 
@@ -161,7 +164,10 @@ public static partial class Ws2_32
         return 0;
     }
 
-    static uint Err(uint code) { E.LastError = code; return code; }
+    static uint Err(uint code)
+    {
+        E.LastError = code; return code;
+    }
 
     public static void FreeAddrInfoCore(uint ai)
     {

@@ -40,9 +40,15 @@ public sealed unsafe class Memory : IDisposable
     public byte* PageTable => _present;
 
     /// <summary>Marks a mapped page as holding compiled code: writes to it raise <see cref="CodeWritten"/>.</summary>
-    public void MarkCode(uint page) { if (_present[page] != 0) _present[page] = PageCode; }
+    public void MarkCode(uint page)
+    {
+        if (_present[page] != 0) _present[page] = PageCode;
+    }
     /// <summary>Back to a plain mapped page (its compiled code was dropped).</summary>
-    public void UnmarkCode(uint page) { if (_present[page] == PageCode) _present[page] = PageMapped; }
+    public void UnmarkCode(uint page)
+    {
+        if (_present[page] == PageCode) _present[page] = PageMapped;
+    }
 
     /// <summary>Slow path of every write: raises the fault for unmapped pages and reports writes to code pages.</summary>
     [MethodImpl(MethodImplOptions.NoInlining)]
@@ -71,7 +77,10 @@ public sealed unsafe class Memory : IDisposable
     }
 
     ~Memory() => Free();
-    public void Dispose() { Free(); GC.SuppressFinalize(this); }
+    public void Dispose()
+    {
+        Free(); GC.SuppressFinalize(this);
+    }
 
     void Free()
     {
@@ -172,7 +181,10 @@ public sealed unsafe class Memory : IDisposable
         *(uint*)(_base + a) = v;
     }
 
-    public void Write64(uint a, ulong v) { Write32(a, (uint)v); Write32(a + 4, (uint)(v >> 32)); }
+    public void Write64(uint a, ulong v)
+    {
+        Write32(a, (uint)v); Write32(a + 4, (uint)(v >> 32));
+    }
 
     /// <summary>Checks that a range is mapped and raises the fault for its first unmapped byte otherwise.</summary>
     void Check(uint a, ulong count, bool write)
@@ -229,12 +241,21 @@ public sealed unsafe class Memory : IDisposable
         return new Span<byte>(_base + a, count);
     }
 
-    public byte[] ReadBytes(uint a, int count) { var b = new byte[count]; Read(a, b); return b; }
+    public byte[] ReadBytes(uint a, int count)
+    {
+        var b = new byte[count]; Read(a, b); return b;
+    }
 
     // ---- Strings: "ANSI" is handled internally as lossless Latin-1 (1 byte = 1 char) ----
 
-    public int StrLen(uint a) { int n = 0; while (Read8(a + (uint)n) != 0) n++; return n; }
-    public int WcsLen(uint a) { int n = 0; while (Read16(a + (uint)(n * 2)) != 0) n++; return n; }
+    public int StrLen(uint a)
+    {
+        int n = 0; while (Read8(a + (uint)n) != 0) n++; return n;
+    }
+    public int WcsLen(uint a)
+    {
+        int n = 0; while (Read16(a + (uint)(n * 2)) != 0) n++; return n;
+    }
 
     public string ReadAnsi(uint a, int max = int.MaxValue)
     {

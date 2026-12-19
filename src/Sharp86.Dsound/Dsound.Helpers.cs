@@ -32,7 +32,10 @@ public static partial class Dsound
 
     public static float ReadFloat(uint p) => BitConverter.UInt32BitsToSingle(M.Read32(p));
     public static void WriteFloat(uint p, float v) => M.Write32(p, BitConverter.SingleToUInt32Bits(v));
-    public static void WriteVector(uint p, float[] v) { for (int i = 0; i < 3; i++) WriteFloat(p + (uint)i * 4, v[i]); }
+    public static void WriteVector(uint p, float[] v)
+    {
+        for (int i = 0; i < 3; i++) WriteFloat(p + (uint)i * 4, v[i]);
+    }
 
     /// <summary>Creates a buffer object as described by DSBUFFERDESC.</summary>
     public static uint CreateBuffer(SoundDevice dev, uint desc, uint ppBuffer)

@@ -131,10 +131,7 @@ public static partial class Msvcrt
     // ------------------------------------------------------------------ exported functions
 
     [Export]
-    public static void clearerr(uint f)
-    {
-        SetFlag(f, IOEOF | IOERR, false);
-    }
+    public static void clearerr(uint f) => SetFlag(f, IOEOF | IOERR, false);
 
     [Export]
     public static int fclose(uint f)

@@ -12,7 +12,10 @@ public static partial class User32
 {
     public const int DWL_MSGRESULT = 0, DWL_DLGPROC = 4, DWL_USER = 8, DLGWINDOWEXTRA = 30;
 
-    public sealed class DialogState { public bool Modal, Ended; public uint Result; public bool AutoClosed; }
+    public sealed class DialogState
+    {
+        public bool Modal, Ended; public uint Result; public bool AutoClosed;
+    }
 
     /// <summary>Creates a dialog from a template in memory (CreateDialogIndirectParam, DialogBoxIndirectParam).</summary>
     public static uint CreateDialogCore(uint hInst, uint template, uint hOwner, uint dlgProc, uint param, bool wide, bool modal)

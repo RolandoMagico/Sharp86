@@ -7,7 +7,10 @@ namespace Sharp86.Dlls;
 public static partial class Comctl32
 {
     /// <summary>An image list: image size and count (images are not drawn headless).</summary>
-    public sealed class ImageList { public int Cx, Cy, Count, Max; public uint Flags, BkColor = 0xFFFFFFFF; }
+    public sealed class ImageList
+    {
+        public int Cx, Cy, Count, Max; public uint Flags, BkColor = 0xFFFFFFFF;
+    }
 
     public static ImageList? List(uint h) => E.Handles.Get(h) as ImageList;
 

@@ -8,7 +8,10 @@ public sealed class HandleTable
     readonly Dictionary<uint, object> _map = new();
     uint _next = 0x100;
 
-    public uint Add(object o) { uint h = _next; _next += 4; _map[h] = o; return h; }
+    public uint Add(object o)
+    {
+        uint h = _next; _next += 4; _map[h] = o; return h;
+    }
     public object? Get(uint h) => _map.TryGetValue(h, out var o) ? o : null;
     public T? Get<T>(uint h) where T : class => Get(h) as T;
     public bool Close(uint h)
@@ -19,7 +22,10 @@ public sealed class HandleTable
     }
 }
 
-public enum ConsoleKind { In, Out, Err }
+public enum ConsoleKind
+{
+    In, Out, Err
+}
 
 public sealed class FileObject
 {
@@ -30,12 +36,30 @@ public sealed class FileObject
     public bool DeleteOnClose;
 }
 
-public sealed class EventObject { public bool Signaled; public bool ManualReset; public string? Name; }
-public sealed class MutexObject { public int Count; public string? Name; }
-public sealed class SemaphoreObject { public int Count, Max; }
-public sealed class ThreadObject { public uint Id; public uint ExitCode = 259; public bool Finished; }
-public sealed class ProcessObject { public uint Id; }
-public sealed class FindObject { public required IEnumerator<string> Entries; public required string Dir; }
+public sealed class EventObject
+{
+    public bool Signaled; public bool ManualReset; public string? Name;
+}
+public sealed class MutexObject
+{
+    public int Count; public string? Name;
+}
+public sealed class SemaphoreObject
+{
+    public int Count, Max;
+}
+public sealed class ThreadObject
+{
+    public uint Id; public uint ExitCode = 259; public bool Finished;
+}
+public sealed class ProcessObject
+{
+    public uint Id;
+}
+public sealed class FindObject
+{
+    public required IEnumerator<string> Entries; public required string Dir;
+}
 
 /// <summary>
 /// Console: converts the Windows code page (default 1252) to UTF-8 for the macOS terminal and

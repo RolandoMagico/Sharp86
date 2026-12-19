@@ -10,11 +10,17 @@ public static partial class Wininet
     public const uint ERROR_INTERNET_NAME_NOT_RESOLVED = 12007, ERROR_INTERNET_CANNOT_CONNECT = 12029, ERROR_INTERNET_INCORRECT_HANDLE_TYPE = 12018;
 
     /// <summary>An internet handle (session, connection or request).</summary>
-    public sealed class InternetHandle { public string Kind = ""; public string Host = ""; }
+    public sealed class InternetHandle
+    {
+        public string Kind = ""; public string Host = "";
+    }
 
     public static uint NewHandle(string kind, string host = "") => E.Handles.Add(new InternetHandle { Kind = kind, Host = host });
 
-    public static void Trace(string s) { if (E.Options.Trace) E.Log("[wininet] " + s); }
+    public static void Trace(string s)
+    {
+        if (E.Options.Trace) E.Log("[wininet] " + s);
+    }
 
     // ------------------------------------------------------------------ exported functions
 

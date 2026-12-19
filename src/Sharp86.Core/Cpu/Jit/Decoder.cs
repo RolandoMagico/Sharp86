@@ -43,7 +43,10 @@ enum InsnKind
 
 /// <summary>How an instruction uses the arithmetic flags.</summary>
 [Flags]
-enum FlagUse { None = 0, Read = 1, Write = 2, ReadWrite = 3 }
+enum FlagUse
+{
+    None = 0, Read = 1, Write = 2, ReadWrite = 3
+}
 
 /// <summary>
 /// Length decoder for the 32-bit x86 instruction set: finds prefixes, ModRM/SIB/displacement and immediates.
@@ -142,7 +145,10 @@ static class Decoder
         }
     }
 
-    static uint Read32(Memory mem, ref uint p) { uint v = mem.Read32(p); p += 4; return v; }
+    static uint Read32(Memory mem, ref uint p)
+    {
+        uint v = mem.Read32(p); p += 4; return v;
+    }
 
     /// <summary>Operand layout of the one-byte opcodes. imm: 0, 1, 2, 4, 3 = ENTER, 6 = far pointer.</summary>
     static bool OneByte(byte op, bool opSize, out bool modrm, out int imm, out bool control)

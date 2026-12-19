@@ -29,7 +29,10 @@ public sealed class AsyncScheduler(Emulator emu)
     /// <summary>True if at least one source is registered.</summary>
     public bool Active => _sources.Count > 0;
 
-    public void Register(IAsyncSource source) { if (!_sources.Contains(source)) _sources.Add(source); }
+    public void Register(IAsyncSource source)
+    {
+        if (!_sources.Contains(source)) _sources.Add(source);
+    }
     public void Unregister(IAsyncSource source) => _sources.Remove(source);
 
     public void Service()

@@ -29,9 +29,15 @@ public sealed class EmulatorOptions
     public TextWriter Log = Console.Error;
 }
 
-public sealed class ProcessExitException(int code) : Exception($"ExitProcess({code})") { public int Code { get; } = code; }
+public sealed class ProcessExitException(int code) : Exception($"ExitProcess({code})")
+{
+    public int Code { get; } = code;
+}
 
-public sealed class UnhandledGuestException(string message, uint code) : Exception(message) { public uint Code { get; } = code; }
+public sealed class UnhandledGuestException(string message, uint code) : Exception(message)
+{
+    public uint Code { get; } = code;
+}
 
 /// <summary>A loaded module: either a real PE DLL/EXE or a built-in (.NET) DLL.</summary>
 public sealed class Module
@@ -112,7 +118,10 @@ public sealed class Emulator
     /// <summary>Milliseconds "since boot" as reported by GetTickCount/timeGetTime (starts at one hour).</summary>
     public uint TickCount => (uint)(System.Environment.TickCount64 - StartTicks + 3_600_000);
 
-    public void Log(string s) { Console.Flush(); Options.Log.WriteLine(s); }
+    public void Log(string s)
+    {
+        Console.Flush(); Options.Log.WriteLine(s);
+    }
 
     public uint LastError
     {
@@ -453,7 +462,10 @@ public sealed class Emulator
         }
     }
 
-    sealed class GateUnwind(int frame) : Exception { public int Frame { get; } = frame; }
+    sealed class GateUnwind(int frame) : Exception
+    {
+        public int Frame { get; } = frame;
+    }
 
     /// <summary>Calls guest code (cdecl or stdcall) and returns as soon as it returns via "ret".</summary>
     public uint CallGuest(uint addr, params uint[] args) => CallGuestOnStack(addr, 0, args);
@@ -646,8 +658,14 @@ public sealed class Emulator
 
     // ------------------------------------------------------------------ Helpers for API implementations
 
-    public uint AllocAnsi(string s) { uint a = ProcessHeap.Alloc((uint)s.Length + 1); Mem.WriteAnsi(a, s); return a; }
-    public uint AllocUtf16(string s) { uint a = ProcessHeap.Alloc((uint)(s.Length + 1) * 2); Mem.WriteUtf16(a, s); return a; }
+    public uint AllocAnsi(string s)
+    {
+        uint a = ProcessHeap.Alloc((uint)s.Length + 1); Mem.WriteAnsi(a, s); return a;
+    }
+    public uint AllocUtf16(string s)
+    {
+        uint a = ProcessHeap.Alloc((uint)(s.Length + 1) * 2); Mem.WriteUtf16(a, s); return a;
+    }
 
     /// <summary>ANSI code page (1252) &lt;-&gt; .NET string.</summary>
     public static readonly Encoding Ansi = InitAnsi();

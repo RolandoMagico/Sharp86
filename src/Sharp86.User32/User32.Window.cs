@@ -6,7 +6,10 @@ namespace Sharp86.Dlls;
 /// <summary>user32.dll: finding and enumerating windows, parents and relations.</summary>
 public static partial class User32
 {
-    public static Window TopLevelOf(Window w) { while (w.IsChildWindow) w = w.Parent!; return w; }
+    public static Window TopLevelOf(Window w)
+    {
+        while (w.IsChildWindow) w = w.Parent!; return w;
+    }
 
     public static IEnumerable<Window> Siblings(Window w) => w.IsChildWindow ? w.Parent!.Children : Ui.TopLevel;
 

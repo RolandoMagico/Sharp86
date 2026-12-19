@@ -193,12 +193,9 @@ public static partial class Kernel32
     [Export]
     public static bool SetThreadPriorityBoost(uint h, bool b) => true;
 
+    // Delivers multimedia timer and audio callbacks while sleeping
     [Export]
-    public static void Sleep(uint ms)
-    {
-        // Delivers multimedia timer and audio callbacks while sleeping
-        E.Async.Sleep(ms);
-    }
+    public static void Sleep(uint ms) => E.Async.Sleep(ms);
 
     [Export]
     public static uint SleepEx(uint ms, bool alertable)

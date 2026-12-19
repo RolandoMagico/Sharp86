@@ -26,12 +26,21 @@ public static partial class Oleaut32
 
     public static uint AllocBstr(string s) => AllocBstr(System.Text.Encoding.Unicode.GetBytes(s));
 
-    public static void FreeBstr(uint b) { if (b != 0) E.ProcessHeap.Free(b - 4); }
+    public static void FreeBstr(uint b)
+    {
+        if (b != 0) E.ProcessHeap.Free(b - 4);
+    }
 
     public static string BstrText(uint b) => b == 0 ? "" : M.ReadUtf16(b, (int)(M.Read32(b - 4) / 2));
 
-    static void Release(uint unk) { if (unk != 0) E.CallGuest(M.Read32(M.Read32(unk) + 8), unk); }
-    static void AddRef(uint unk) { if (unk != 0) E.CallGuest(M.Read32(M.Read32(unk) + 4), unk); }
+    static void Release(uint unk)
+    {
+        if (unk != 0) E.CallGuest(M.Read32(M.Read32(unk) + 8), unk);
+    }
+    static void AddRef(uint unk)
+    {
+        if (unk != 0) E.CallGuest(M.Read32(M.Read32(unk) + 4), unk);
+    }
 
     public static uint Clear(uint v)
     {

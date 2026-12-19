@@ -11,7 +11,10 @@ static unsafe class SdlDisplay
     const uint SDL_INIT_VIDEO = 0x20;
 
     [StructLayout(LayoutKind.Sequential)]
-    struct SDL_DisplayMode { public uint Format; public int W, H, RefreshRate; public nint DriverData; }
+    struct SDL_DisplayMode
+    {
+        public uint Format; public int W, H, RefreshRate; public nint DriverData;
+    }
 
     public static (int Width, int Height)? DesktopSize()
     {

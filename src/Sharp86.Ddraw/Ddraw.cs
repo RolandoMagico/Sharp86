@@ -86,7 +86,10 @@ public static partial class Ddraw
         E.Com.Define(IDirectDrawClipper);
     }
 
-    public static void Trace(string message) { if (E.Options.Trace) E.Log("[ddraw] " + message); }
+    public static void Trace(string message)
+    {
+        if (E.Options.Trace) E.Log("[ddraw] " + message);
+    }
 
     // ------------------------------------------------------------------ creation
 

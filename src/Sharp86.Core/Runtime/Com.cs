@@ -31,7 +31,9 @@ public abstract class ComObject
     public abstract string? InterfaceFor(Guid iid);
 
     /// <summary>Called when the last reference is released.</summary>
-    public virtual void OnFinalRelease() { }
+    public virtual void OnFinalRelease()
+    {
+    }
 }
 
 /// <summary>A COM interface definition: method names in vtable order (IUnknown methods first).</summary>

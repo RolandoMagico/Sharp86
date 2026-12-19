@@ -21,8 +21,14 @@ public static class W
         ERROR_PROC_NOT_FOUND = 127, ERROR_DIR_NOT_EMPTY = 145, ERROR_ALREADY_EXISTS = 183, ERROR_ENVVAR_NOT_FOUND = 203,
         ERROR_MORE_DATA = 234, ERROR_NO_MORE_ITEMS = 259;
 
-    public static uint Fail(uint error) { E.LastError = error; return 0; }
-    public static bool FailB(uint error) { E.LastError = error; return false; }
+    public static uint Fail(uint error)
+    {
+        E.LastError = error; return 0;
+    }
+    public static bool FailB(uint error)
+    {
+        E.LastError = error; return false;
+    }
 
     /// <summary>Reads an ANSI string (code page 1252) from guest memory.</summary>
     public static string A(uint p) => E.ReadAnsiString(p);

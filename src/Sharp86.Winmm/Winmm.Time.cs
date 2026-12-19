@@ -20,7 +20,10 @@ public static partial class Winmm
         public uint NextId = 1;
         public static long Now => Environment.TickCount64;
 
-        public bool HasDueWork { get { long now = Now; foreach (var t in Timers.Values) if (t.NextDue <= now) return true; return false; } }
+        public bool HasDueWork
+        {
+            get { long now = Now; foreach (var t in Timers.Values) if (t.NextDue <= now) return true; return false; }
+        }
 
         public void Poll()
         {

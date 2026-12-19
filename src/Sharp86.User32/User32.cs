@@ -89,15 +89,27 @@ public static partial class User32
         public bool Visible => (Style & WS_VISIBLE) != 0;
         public bool IsChildWindow => (Style & WS_CHILD) != 0 && Parent != null;
         public (int l, int t, int r, int b) Insets => NcInsets(Style, ExStyle, !IsChildWindow && Menu != 0);
-        public int ClientWidth { get { var i = Insets; return Math.Max(0, Width - i.l - i.r); } }
-        public int ClientHeight { get { var i = Insets; return Math.Max(0, Height - i.t - i.b); } }
+        public int ClientWidth
+        {
+            get { var i = Insets; return Math.Max(0, Width - i.l - i.r); }
+        }
+        public int ClientHeight
+        {
+            get { var i = Insets; return Math.Max(0, Height - i.t - i.b); }
+        }
     }
 
-    public sealed class ScrollInfo { public int Min, Max = 100, Page, Pos; public bool Visible = true; }
+    public sealed class ScrollInfo
+    {
+        public int Min, Max = 100, Page, Pos; public bool Visible = true;
+    }
 
     public readonly record struct Msg(uint Hwnd, uint Message, uint WParam, uint LParam, uint Time, int X, int Y);
 
-    public sealed class WinTimer { public uint Hwnd, Id, Proc, Interval; public long Due; }
+    public sealed class WinTimer
+    {
+        public uint Hwnd, Id, Proc, Interval; public long Due;
+    }
 
     /// <summary>All window-manager state of the process.</summary>
     public sealed class UiState
@@ -150,7 +162,10 @@ public static partial class User32
         }
     }
 
-    public static void Trace(string message) { if (E.Options.Trace) E.Log("[user32] " + message); }
+    public static void Trace(string message)
+    {
+        if (E.Options.Trace) E.Log("[user32] " + message);
+    }
 
     /// <summary>Registers a system window class served by the built-in control procedure (e.g. comctl32's controls).</summary>
     public static void RegisterSystemClass(string name)

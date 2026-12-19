@@ -8,7 +8,10 @@ namespace Sharp86.Dlls;
 public static partial class User32
 {
     /// <summary>An icon or cursor handle (the image itself is not needed headless).</summary>
-    public sealed class IconObject { public bool Cursor; public string Name = ""; }
+    public sealed class IconObject
+    {
+        public bool Cursor; public string Name = "";
+    }
 
     static readonly Dictionary<(bool, uint), uint> _stockIcons = new();
 

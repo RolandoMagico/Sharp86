@@ -8,7 +8,9 @@ public static partial class Gdi32
         public uint Handle;
         public bool IsStock;
         public abstract uint ObjectType { get; }
-        public virtual void OnDelete() { }
+        public virtual void OnDelete()
+        {
+        }
     }
 
     public sealed class GdiPen : GdiObject
@@ -67,7 +69,9 @@ public static partial class Gdi32
         public override uint ObjectType => OBJ_REGION;
         public List<GdiRect> Rects = [];
 
-        public GdiRegion() { }
+        public GdiRegion()
+        {
+        }
         public GdiRegion(IEnumerable<GdiRect> rects) => Rects = rects.Where(r => !r.IsEmpty).ToList();
 
         public int Complexity => Rects.Count switch { 0 => NULLREGION, 1 => SIMPLEREGION, _ => COMPLEXREGION };

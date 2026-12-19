@@ -23,11 +23,17 @@ public sealed class DllAttribute(string name) : Attribute
 /// unless other name(s) are given (e.g. C++ names).
 /// </summary>
 [AttributeUsage(AttributeTargets.Method, AllowMultiple = true)]
-public sealed class ExportAttribute(string? name = null) : Attribute { public string? Name { get; } = name; }
+public sealed class ExportAttribute(string? name = null) : Attribute
+{
+    public string? Name { get; } = name;
+}
 
 /// <summary>Export ordinal, for DLLs whose functions are often imported by number only (e.g. wsock32.dll).</summary>
 [AttributeUsage(AttributeTargets.Method)]
-public sealed class OrdinalAttribute(ushort ordinal) : Attribute { public ushort Ordinal { get; } = ordinal; }
+public sealed class OrdinalAttribute(ushort ordinal) : Attribute
+{
+    public ushort Ordinal { get; } = ordinal;
+}
 
 [AttributeUsage(AttributeTargets.Method)] public sealed class CdeclAttribute : Attribute;
 [AttributeUsage(AttributeTargets.Method)] public sealed class StdcallAttribute : Attribute;
@@ -59,8 +65,14 @@ public sealed class ApiCall(Emulator emu, uint argBase, uint returnAddress, stri
 public sealed class VaList(Memory mem, uint ptr)
 {
     public uint Ptr { get; private set; } = ptr;
-    public uint U32() { uint v = mem.Read32(Ptr); Ptr += 4; return v; }
-    public ulong U64() { ulong v = mem.Read64(Ptr); Ptr += 8; return v; }
+    public uint U32()
+    {
+        uint v = mem.Read32(Ptr); Ptr += 4; return v;
+    }
+    public ulong U64()
+    {
+        ulong v = mem.Read64(Ptr); Ptr += 8; return v;
+    }
     public double F64() => BitConverter.UInt64BitsToDouble(U64());
 }
 
@@ -77,7 +89,10 @@ public sealed class ApiEntry
     public string FullName => $"{Dll}!{Name}";
 }
 
-public enum ParamKind { Call, U32, I32, Bool, F64, F32, I64, U64 }
+public enum ParamKind
+{
+    Call, U32, I32, Bool, F64, F32, I64, U64
+}
 
 /// <summary>
 /// Knows all Windows functions implemented in C#. Every imported function gets a

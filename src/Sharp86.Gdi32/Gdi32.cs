@@ -72,7 +72,10 @@ public static partial class Gdi32
         PATCOPY = 0x00F00021, PATPAINT = 0x00FB0A09, PATINVERT = 0x005A0049,
         DSTINVERT = 0x00550009, BLACKNESS = 0x00000042, WHITENESS = 0x00FF0062;
 
-    public static void Trace(string message) { if (E.Options.Trace) E.Log("[gdi32] " + message); }
+    public static void Trace(string message)
+    {
+        if (E.Options.Trace) E.Log("[gdi32] " + message);
+    }
 
     // ------------------------------------------------------------------ Color helpers
 
@@ -115,8 +118,14 @@ public static partial class Gdi32
         M.Write32(p + 8, (uint)r.Right); M.Write32(p + 12, (uint)r.Bottom);
     }
     public static GdiPoint ReadPoint(uint p) => new((int)M.Read32(p), (int)M.Read32(p + 4));
-    public static void WritePoint(uint p, int x, int y) { M.Write32(p, (uint)x); M.Write32(p + 4, (uint)y); }
-    public static void WriteSize(uint p, int cx, int cy) { M.Write32(p, (uint)cx); M.Write32(p + 4, (uint)cy); }
+    public static void WritePoint(uint p, int x, int y)
+    {
+        M.Write32(p, (uint)x); M.Write32(p + 4, (uint)y);
+    }
+    public static void WriteSize(uint p, int cx, int cy)
+    {
+        M.Write32(p, (uint)cx); M.Write32(p + 4, (uint)cy);
+    }
 
     // ------------------------------------------------------------------ Per-emulator GDI state
 

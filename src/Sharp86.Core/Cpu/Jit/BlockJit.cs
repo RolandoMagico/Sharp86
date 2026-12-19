@@ -16,7 +16,10 @@ public sealed class BlockJit
     const int CacheBits = 16;
     const int MaxPageRewrites = 32;     // after that many code drops a page is only interpreted
 
-    struct Entry { public uint Eip; public BlockFn? Fn; public bool Interpret; } // Interpret: known not to compile
+    struct Entry
+    {
+        public uint Eip; public BlockFn? Fn; public bool Interpret;
+    } // Interpret: known not to compile
 
     readonly X86Cpu _cpu;
     readonly Memory _mem;

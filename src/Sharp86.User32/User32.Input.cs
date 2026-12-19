@@ -105,7 +105,9 @@ public static partial class User32
 
     /// <summary>Synthesizes a keystroke (ignored headless).</summary>
     [Export]
-    public static void keybd_event(uint vk, uint scan, uint flags, uint extra) { }
+    public static void keybd_event(uint vk, uint scan, uint flags, uint extra)
+    {
+    }
 
     /// <summary>Translates virtual-key codes and scan codes (US layout).</summary>
     [Export]
@@ -139,7 +141,9 @@ public static partial class User32
 
     /// <summary>Synthesizes mouse input (ignored headless).</summary>
     [Export]
-    public static void mouse_event(uint flags, uint dx, uint dy, uint data, uint extra) { }
+    public static void mouse_event(uint flags, uint dx, uint dy, uint data, uint extra)
+    {
+    }
 
     /// <summary>Registers a system-wide hot key (it never fires: there is no keyboard input headless).</summary>
     [Export]

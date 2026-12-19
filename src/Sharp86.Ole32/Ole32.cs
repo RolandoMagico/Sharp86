@@ -47,11 +47,15 @@ public static partial class Ole32
 
     /// <summary>Unloads COM DLLs that are no longer in use.</summary>
     [Export]
-    public static void CoFreeUnusedLibraries() { }
+    public static void CoFreeUnusedLibraries()
+    {
+    }
 
     /// <summary>Unloads COM DLLs that are no longer in use.</summary>
     [Export]
-    public static void CoFreeUnusedLibrariesEx(uint delay, uint reserved) { }
+    public static void CoFreeUnusedLibrariesEx(uint delay, uint reserved)
+    {
+    }
 
     /// <summary>Returns the class factory of a COM class (none are registered).</summary>
     [Export]

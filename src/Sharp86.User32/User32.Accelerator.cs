@@ -7,7 +7,10 @@ namespace Sharp86.Dlls;
 /// <summary>user32.dll: keyboard accelerators.</summary>
 public static partial class User32
 {
-    public sealed class AcceleratorTable { public readonly List<(byte virt, ushort key, ushort cmd)> Entries = []; }
+    public sealed class AcceleratorTable
+    {
+        public readonly List<(byte virt, ushort key, ushort cmd)> Entries = [];
+    }
 
     public static uint LoadAcceleratorsCore(uint hInst, uint name, bool wide)
     {

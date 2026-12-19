@@ -17,7 +17,10 @@ public interface IHost
 }
 
 /// <summary>Kind of an input event coming from the host window.</summary>
-public enum InputKind { KeyDown, KeyUp, Char, MouseMove, MouseDown, MouseUp, Wheel, Close }
+public enum InputKind
+{
+    KeyDown, KeyUp, Char, MouseMove, MouseDown, MouseUp, Wheel, Close
+}
 
 /// <summary>
 /// An input event. Keys use Windows virtual-key codes (<paramref name="Code"/>); mouse events carry the position in
@@ -48,7 +51,9 @@ public interface IHostDisplay
     /// Fullscreen request of the program (DirectDraw exclusive mode). The host may ignore it (window mode chosen by
     /// the user).
     /// </summary>
-    void SetFullscreen(bool fullscreen) { }
+    void SetFullscreen(bool fullscreen)
+    {
+    }
 
     /// <summary>Size of the host's display (used as the native resolution of the virtual monitor), if known.</summary>
     (int Width, int Height)? DesktopSize => null;
@@ -58,7 +63,9 @@ public interface IHostDisplay
     /// steering with the mouse). The host then hides its cursor, keeps it inside the window and reports movements
     /// (<see cref="InputEvent.DX"/>, <see cref="InputEvent.DY"/>) instead of positions.
     /// </summary>
-    void SetRelativeMouse(bool relative) { }
+    void SetRelativeMouse(bool relative)
+    {
+    }
 }
 
 /// <summary>Display of headless runs: frames are dropped, there is no input.</summary>
@@ -66,9 +73,14 @@ public sealed class NullDisplay : IHostDisplay
 {
     public static readonly NullDisplay Instance = new();
     public bool Available => false;
-    public void Present(ReadOnlySpan<uint> argb, int width, int height, string title) { }
+    public void Present(ReadOnlySpan<uint> argb, int width, int height, string title)
+    {
+    }
     public bool HasInput => false;
-    public bool TryGetInput(out InputEvent e) { e = default; return false; }
+    public bool TryGetInput(out InputEvent e)
+    {
+        e = default; return false;
+    }
 }
 
 /// <summary>PCM format of an audio stream (integer PCM, or 32-bit IEEE float).</summary>

@@ -29,16 +29,28 @@ public static partial class Ws2_32
         WSAHOST_NOT_FOUND = 11001, WSANO_DATA = 11004;
 
     /// <summary>Sets the WinSock error and returns SOCKET_ERROR.</summary>
-    public static int SocketError(uint error) { E.LastError = error; return SOCKET_ERROR; }
+    public static int SocketError(uint error)
+    {
+        E.LastError = error; return SOCKET_ERROR;
+    }
 
     /// <summary>Sets the WinSock error and returns INVALID_SOCKET.</summary>
-    public static uint FailSocket(uint error) { E.LastError = error; return INVALID_SOCKET; }
+    public static uint FailSocket(uint error)
+    {
+        E.LastError = error; return INVALID_SOCKET;
+    }
 
     /// <summary>Sets the WinSock error and returns NULL.</summary>
-    public static uint FailNull(uint error) { E.LastError = error; return 0; }
+    public static uint FailNull(uint error)
+    {
+        E.LastError = error; return 0;
+    }
 
     /// <summary>Writes a line to the API trace (only with --trace).</summary>
-    public static void Trace(string message) { if (E.Options.Trace) E.Log("[winsock] " + message); }
+    public static void Trace(string message)
+    {
+        if (E.Options.Trace) E.Log("[winsock] " + message);
+    }
 
     /// <summary>Per-function static buffer in guest memory (like the CRT's static result buffers).</summary>
     public static uint StaticBuffer(string key, uint size)

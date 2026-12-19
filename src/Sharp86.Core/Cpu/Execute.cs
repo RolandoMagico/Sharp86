@@ -424,7 +424,10 @@ public sealed partial class X86Cpu
         }
     }
 
-    GuestException DivOverflow() { Eip = InstrStart; return new GuestException(GuestException.IntOverflow, $"Division overflow at 0x{InstrStart:X8}"); }
+    GuestException DivOverflow()
+    {
+        Eip = InstrStart; return new GuestException(GuestException.IntOverflow, $"Division overflow at 0x{InstrStart:X8}");
+    }
 
     /// <summary>0=MOVS 1=CMPS 2=STOS 3=LODS 4=SCAS, with REP/REPE/REPNE.</summary>
     void StringOp(int kind, int s)
