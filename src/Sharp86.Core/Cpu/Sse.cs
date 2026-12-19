@@ -480,7 +480,7 @@ public sealed partial class X86Cpu
                 {
                     this.WriteE(4, U32(this.Xmm(this.reg))[0]);
                     return true;
-                }      // MOVD r/m32, xmm
+                } // MOVD r/m32, xmm
 
                 if (pF3)
                 {

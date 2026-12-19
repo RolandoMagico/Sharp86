@@ -232,7 +232,7 @@ public static partial class User32
         switch (type)
         {
             case 0 or 4: return (uint)(ScanCode((int)code) & 0xFF);                     // MAPVK_VK_TO_VSC(_EX)
-            case 1 or 3:                                                                 // MAPVK_VSC_TO_VK(_EX)
+            case 1 or 3: // MAPVK_VSC_TO_VK(_EX)
                 for (int vk = 1; vk < 256; vk++)
                 {
                     if ((ScanCode(vk) & 0xFF) == code && vk is not (0xA0 or 0xA2 or 0xA4))
@@ -254,7 +254,7 @@ public static partial class User32
         switch (type)
         {
             case 0 or 4: return (uint)(ScanCode((int)code) & 0xFF);                     // MAPVK_VK_TO_VSC(_EX)
-            case 1 or 3:                                                                 // MAPVK_VSC_TO_VK(_EX)
+            case 1 or 3: // MAPVK_VSC_TO_VK(_EX)
                 for (int vk = 1; vk < 256; vk++)
                 {
                     if ((ScanCode(vk) & 0xFF) == code && vk is not (0xA0 or 0xA2 or 0xA4))

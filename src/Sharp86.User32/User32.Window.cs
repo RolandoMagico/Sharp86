@@ -206,7 +206,7 @@ public static partial class User32
         {
             case 1: return w.IsChildWindow ? w.Parent!.Handle : DesktopHandle;   // GA_PARENT
             case 2: return TopLevelOf(w).Handle;                                  // GA_ROOT
-            default:                                                              // GA_ROOTOWNER
+            default: // GA_ROOTOWNER
                 var t = TopLevelOf(w);
                 while (Win(t.Owner) is { } o)
                 {
