@@ -17,13 +17,20 @@ public static partial class Ddraw
         }
 
         Gdi32.GdiRect[] rects;
-        if (c.ClipList != null) rects = c.ClipList;
+        if (c.ClipList != null)
+        {
+            rects = c.ClipList;
+        }
         else if (User32.Win(c.Hwnd) is { } w)
         {
             var (x, y) = User32.ClientOrigin(w);
             rects = [new(x, y, x + w.ClientWidth, y + w.ClientHeight)];
         }
-        else return DDERR_NOCLIPLIST;
+        else
+        {
+            return DDERR_NOCLIPLIST;
+        }
+
         if (rect != 0)
         {
             var lim = Gdi32.ReadRect(rect);

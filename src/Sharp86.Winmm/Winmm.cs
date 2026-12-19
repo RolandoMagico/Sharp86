@@ -92,7 +92,11 @@ public static partial class Winmm
                 return null;
             }
         }
-        else if (tag != 1 && tag != 3) return null;
+        else if (tag != 1 && tag != 3)
+        {
+            return null;
+        }
+
         if (channels is < 1 or > 8 || rate is < 1000 or > 384000)
         {
             return null;

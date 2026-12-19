@@ -51,7 +51,9 @@ public static partial class Shell32
                 {
                     cur.Append('\\', n / 2);
                     if (n % 2 == 1)
+                    {
                         cur.Append('"');
+                    }
                     else
                     {
                         inQ = !inQ;

@@ -64,7 +64,10 @@ public static partial class Winmm
                         ev.Signaled = true;
                     }
                 }
-                else E.CallGuest(t.Callback, t.Id, 0, t.User, 0, 0);
+                else
+                {
+                    E.CallGuest(t.Callback, t.Id, 0, t.User, 0, 0);
+                }
             }
             if (Timers.Count == 0)
             {

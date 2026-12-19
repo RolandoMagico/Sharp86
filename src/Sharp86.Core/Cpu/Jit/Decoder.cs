@@ -100,9 +100,15 @@ static class Decoder
                     modrm = true;
                     imm = 1;
                 }
-                else if (!TwoByte(d.Op2, out modrm, out imm, out d.ControlFlow)) return null;
+                else if (!TwoByte(d.Op2, out modrm, out imm, out d.ControlFlow))
+                {
+                    return null;
+                }
             }
-            else if (!OneByte(op, d.OpSize, out modrm, out imm, out d.ControlFlow)) return null;
+            else if (!OneByte(op, d.OpSize, out modrm, out imm, out d.ControlFlow))
+            {
+                return null;
+            }
 
             if (modrm)
             {
@@ -132,8 +138,15 @@ static class Decoder
                             d.Base = bas;
                         }
                     }
-                    else if (d.Rm == 5 && d.Mod == 0) d.Disp = Read32(mem, ref p);
-                    else d.Base = d.Rm;
+                    else if (d.Rm == 5 && d.Mod == 0)
+                    {
+                        d.Disp = Read32(mem, ref p);
+                    }
+                    else
+                    {
+                        d.Base = d.Rm;
+                    }
+
                     if (d.Mod == 1)
                     {
                         d.Disp += (uint)(sbyte)Next();

@@ -174,7 +174,10 @@ public static partial class Msvcrt
             E.ProcessHeap.Free(f);
         }
         else
+        {
             E.Console.Flush();
+        }
+
         return 0;
     }
 

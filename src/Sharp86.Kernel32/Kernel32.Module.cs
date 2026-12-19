@@ -48,7 +48,10 @@ public static partial class Kernel32
             h = m?.Base ?? (name >= ApiRegistry.ThunkBase ? E.Modules.FirstOrDefault(x => x.Image == null)?.Base ?? 0 : 0);
         }
         else
+        {
             h = ModuleHandle(name == 0 ? null : Utf16OrAnsi(name, wide));
+        }
+
         if (ph != 0)
         {
             M.Write32(ph, h);

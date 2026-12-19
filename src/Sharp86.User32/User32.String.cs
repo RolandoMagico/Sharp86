@@ -61,7 +61,9 @@ public static partial class User32
         }
 
         if (wide)
+        {
             M.WriteUtf16(buf, s);
+        }
         else
         {
             M.Write(buf, Latin1.GetBytes(s));

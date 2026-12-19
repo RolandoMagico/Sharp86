@@ -183,7 +183,10 @@ public static partial class User32
             return FailB(ERROR_INVALID_WINDOW_HANDLE);
         }
 
-        if (!w.IsChildWindow) Activate(w);
+        if (!w.IsChildWindow)
+        {
+            Activate(w);
+        }
         else
         {
             w.Parent!.Children.Remove(w);

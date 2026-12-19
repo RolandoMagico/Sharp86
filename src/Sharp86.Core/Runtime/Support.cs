@@ -173,7 +173,10 @@ public sealed class ConsoleIO
                     break;
                 }
             }
-            if (b < 0 && line.Count == 0) InputEof = true;
+            if (b < 0 && line.Count == 0)
+            {
+                InputEof = true;
+            }
             else
             {
                 string text = Encoding.UTF8.GetString(line.ToArray());

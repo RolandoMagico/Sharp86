@@ -11,7 +11,10 @@ public static partial class Ddraw
     public static void WaitVBlank()
     {
         long now = Environment.TickCount64;
-        if (_nextVBlank <= now) _nextVBlank = now + 16;
+        if (_nextVBlank <= now)
+        {
+            _nextVBlank = now + 16;
+        }
         else
         {
             E.Async.Sleep((uint)(_nextVBlank - now));

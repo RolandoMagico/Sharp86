@@ -56,7 +56,10 @@ public static partial class User32
                         lines.Add(line);
                         line = word;
                     }
-                    else line = candidate;
+                    else
+                    {
+                        line = candidate;
+                    }
                 }
                 lines.Add(line);
             }

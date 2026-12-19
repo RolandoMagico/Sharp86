@@ -241,7 +241,9 @@ public static partial class Msvcrt
             }
 
             if (M.Read16(e) == 0)
+            {
                 state = 0;
+            }
             else
             {
                 M.Write16(e, 0);

@@ -102,7 +102,10 @@ public sealed partial class X86Cpu
                 DecodeModRM();
                 if (pF3)
                 {
-                    if (_eIsReg) Xmm(_rm)[..4].CopyTo(Xmm(_reg));
+                    if (_eIsReg)
+                    {
+                        Xmm(_rm)[..4].CopyTo(Xmm(_reg));
+                    }
                     else
                     {
                         LoadSrc(s, 4);
@@ -111,7 +114,10 @@ public sealed partial class X86Cpu
                 }
                 else if (pF2)
                 {
-                    if (_eIsReg) Xmm(_rm)[..8].CopyTo(Xmm(_reg));
+                    if (_eIsReg)
+                    {
+                        Xmm(_rm)[..8].CopyTo(Xmm(_reg));
+                    }
                     else
                     {
                         LoadSrc(s, 8);
@@ -148,7 +154,11 @@ public sealed partial class X86Cpu
                         Mem.Write(_ea, Xmm(_reg)[..8]);
                     }
                 }
-                else StoreDst(Xmm(_reg), 16);
+                else
+                {
+                    StoreDst(Xmm(_reg), 16);
+                }
+
                 return true;
             case 0x12: // MOVLPS/MOVLPD/MOVHLPS
                 DecodeModRM();
@@ -465,7 +475,11 @@ public sealed partial class X86Cpu
                     Xmm(_reg)[..8].CopyTo(d);
                     U64(d)[1] = 0;
                 }
-                else Mem.Write(_ea, Xmm(_reg)[..8]);
+                else
+                {
+                    Mem.Write(_ea, Xmm(_reg)[..8]);
+                }
+
                 return true;
             case 0x6F:
                 if (!p66 && !pF3)

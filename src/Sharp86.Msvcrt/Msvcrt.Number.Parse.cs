@@ -28,7 +28,10 @@ public static partial class Msvcrt
             i += 2;
         }
         else if (radix == 0)
+        {
             radix = i < s.Length && s[i] == '0' ? 8 : 10;
+        }
+
         int start = i;
         ulong v = 0;
         while (i < s.Length)

@@ -142,9 +142,13 @@ public static partial class Kernel32
                 }
             }
             else if (k >= 0)
+            {
                 entries[k] = (key, value);
+            }
             else
+            {
                 entries.Add((key, value));
+            }
         }
 
         var sb = new StringBuilder();

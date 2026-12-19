@@ -92,7 +92,11 @@ public static partial class Ddraw
                 skLow = src.SrcKeyLow;
                 skHigh = src.SrcKeyHigh;
             }
-            else srcKey = false;
+            else
+            {
+                srcKey = false;
+            }
+
             if (skHigh < skLow)
             {
                 skHigh = skLow;
@@ -110,7 +114,11 @@ public static partial class Ddraw
                 dkLow = dst.DestKeyLow;
                 dkHigh = dst.DestKeyHigh;
             }
-            else dstKey = false;
+            else
+            {
+                dstKey = false;
+            }
+
             if (dkHigh < dkLow)
             {
                 dkHigh = dkLow;
@@ -140,7 +148,10 @@ public static partial class Ddraw
                 {
                     int x = c.Left + i;
                     uint v;
-                    if (fill) v = fillColor;
+                    if (fill)
+                    {
+                        v = fillColor;
+                    }
                     else
                     {
                         int sx = (int)((long)(x - dr.Left) * sr.Width / dr.Width);

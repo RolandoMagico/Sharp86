@@ -13,7 +13,10 @@ public static partial class Shlwapi
     {
         double h = (ushort)hue / 240.0, l = (ushort)lum / 240.0, s = (ushort)sat / 240.0;
         double r, g, b;
-        if (s == 0) r = g = b = l;
+        if (s == 0)
+        {
+            r = g = b = l;
+        }
         else
         {
             double q = l < 0.5 ? l * (1 + s) : l + s - l * s, p = 2 * l - q;

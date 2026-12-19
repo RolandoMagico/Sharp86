@@ -164,7 +164,10 @@ public static class CFormat
                     len = 4;
                     i++;
                 }
-                else break;
+                else
+                {
+                    break;
+                }
             }
             if (i >= fmt.Length)
             {
@@ -239,7 +242,10 @@ public static class CFormat
                                 body = wideStr ? WideToOut(mem.ReadUtf16(buf, blen / 2), wideOut) : NarrowToOut(mem.ReadBytes(buf, blen), wideOut);
                             }
                         }
-                        else if (p == 0) body = "(null)";
+                        else if (p == 0)
+                        {
+                            body = "(null)";
+                        }
                         else if (wideStr)
                         {
                             int max = prec >= 0 ? prec : int.MaxValue;
@@ -300,7 +306,11 @@ public static class CFormat
 
                             numeric = false;
                         }
-                        else body = FormatDouble(Math.Abs(v), conv, prec, alt);
+                        else
+                        {
+                            body = FormatDouble(Math.Abs(v), conv, prec, alt);
+                        }
+
                         break;
                     }
                 default:
@@ -325,7 +335,10 @@ public static class CFormat
                     sb.Append(' ', pad).Append(prefix).Append(body);
                 }
             }
-            else sb.Append(prefix).Append(body);
+            else
+            {
+                sb.Append(prefix).Append(body);
+            }
         }
         return sb.ToString();
     }
@@ -339,7 +352,10 @@ public static class CFormat
     static string IntDigits(ulong v, int radix, bool upper, int prec)
     {
         string d;
-        if (prec == 0 && v == 0) d = "";
+        if (prec == 0 && v == 0)
+        {
+            d = "";
+        }
         else
         {
             d = radix switch
@@ -408,7 +424,11 @@ public static class CFormat
 
                         r = mant + exp;
                     }
-                    else if (!r.Contains('.')) r += ".";
+                    else if (!r.Contains('.'))
+                    {
+                        r += ".";
+                    }
+
                     return r;
                 }
             default: // 'a'
@@ -598,7 +618,10 @@ public static class CFormat
 
                     i++;
                 }
-                else break;
+                else
+                {
+                    break;
+                }
             }
             if (i >= fmt.Length)
             {
@@ -730,7 +753,10 @@ public static class CFormat
                         while (c >= 0 && tok.Length < width)
                         {
                             char ch = (char)c;
-                            if (char.IsAsciiDigit(ch)) tok.Append(ch);
+                            if (char.IsAsciiDigit(ch))
+                            {
+                                tok.Append(ch);
+                            }
                             else if (ch == '.' && !seenDot && !seenExp)
                             {
                                 seenDot = true;
@@ -745,7 +771,10 @@ public static class CFormat
                                 {
                                     tok.Append((char)c);
                                 }
-                                else continue;
+                                else
+                                {
+                                    continue;
+                                }
                             }
                             else if (tok.Length <= 1 && "iInN".Contains(ch))
                             {
@@ -764,7 +793,11 @@ public static class CFormat
                                 c = -2;
                                 break;
                             }
-                            else break;
+                            else
+                            {
+                                break;
+                            }
+
                             c = input.Get();
                         }
                         if (c != -2)
@@ -827,7 +860,10 @@ public static class CFormat
 
                                     i += 3;
                                 }
-                                else set.Add(fmt[i++]);
+                                else
+                                {
+                                    set.Add(fmt[i++]);
+                                }
                             }
                             i++;
                             accept = c => set.Contains((char)c) != neg;

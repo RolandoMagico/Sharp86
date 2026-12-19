@@ -109,7 +109,10 @@ public static partial class Gdi32
     {
         var r = new GdiRect(x1, y1, x2, y2).Normalized();
         GdiRegion rgn;
-        if (r.IsEmpty) rgn = new GdiRegion();
+        if (r.IsEmpty)
+        {
+            rgn = new GdiRegion();
+        }
         else
         {
             double cx = (r.Left + r.Right) * 0.5, cy = (r.Top + r.Bottom) * 0.5;
@@ -209,12 +212,18 @@ public static partial class Gdi32
     {
         var r = new GdiRect(x1, y1, x2, y2).Normalized();
         GdiRegion rgn;
-        if (r.IsEmpty) rgn = new GdiRegion();
+        if (r.IsEmpty)
+        {
+            rgn = new GdiRegion();
+        }
         else
         {
             double rx = Math.Clamp(Math.Abs(w) * 0.5, 0, r.Width * 0.5);
             double ry = Math.Clamp(Math.Abs(h) * 0.5, 0, r.Height * 0.5);
-            if (rx < 1 || ry < 1) rgn = new GdiRegion([r]);
+            if (rx < 1 || ry < 1)
+            {
+                rgn = new GdiRegion([r]);
+            }
             else
             {
                 rgn = RasterizeScanlineRegion(r.Top, r.Bottom, y =>

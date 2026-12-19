@@ -287,7 +287,11 @@ sealed class Sharp86Game : Game
             _batch.Draw(source, _dest, Color.White);
             _batch.End();
         }
-        else GraphicsDevice.Clear(Color.Black);
+        else
+        {
+            GraphicsDevice.Clear(Color.Black);
+        }
+
         base.Draw(gameTime);
     }
 }

@@ -268,7 +268,11 @@ public static partial class User32
                         uint msg = button switch { 0 => dbl ? WM_LBUTTONDBLCLK : WM_LBUTTONDOWN, 1 => dbl ? WM_RBUTTONDBLCLK : WM_RBUTTONDOWN, _ => dbl ? WM_MBUTTONDBLCLK : WM_MBUTTONDOWN };
                         PostInput(w, msg, MouseKeys(), lp);
                     }
-                    else PostInput(w, button switch { 0 => WM_LBUTTONUP, 1 => WM_RBUTTONUP, _ => WM_MBUTTONUP }, MouseKeys(), lp);
+                    else
+                    {
+                        PostInput(w, button switch { 0 => WM_LBUTTONUP, 1 => WM_RBUTTONUP, _ => WM_MBUTTONUP }, MouseKeys(), lp);
+                    }
+
                     return;
                 }
             case InputKind.Close:

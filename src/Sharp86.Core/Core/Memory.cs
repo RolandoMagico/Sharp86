@@ -520,7 +520,10 @@ public sealed class AddressSpace(Memory mem)
     public uint Allocate(uint addr, uint size, bool commit, uint protect = 0x04, uint type = MEM_PRIVATE, string name = "")
     {
         size = AlignUp(size, Memory.PageSize);
-        if (addr == 0) addr = FindFree(size);
+        if (addr == 0)
+        {
+            addr = FindFree(size);
+        }
         else
         {
             addr &= ~(Memory.PageSize - 1);

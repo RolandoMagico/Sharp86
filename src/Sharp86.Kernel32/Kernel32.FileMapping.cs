@@ -79,7 +79,11 @@ public static partial class Kernel32
             }
             m.File = f;
         }
-        else if (sizeLow == 0) return Fail(ERROR_INVALID_PARAMETER);
+        else if (sizeLow == 0)
+        {
+            return Fail(ERROR_INVALID_PARAMETER);
+        }
+
         m.Size = sizeLow;
         if (name != null)
         {

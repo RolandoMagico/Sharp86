@@ -84,7 +84,10 @@ public static partial class Msvcrt
                 Directory.CreateDirectory(h);
             }
             else
+            {
                 Directory.Delete(h);
+            }
+
             return 0;
         }
         catch

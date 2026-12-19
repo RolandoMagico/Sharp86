@@ -222,7 +222,11 @@ public static partial class Ws2_32
                         M.Write32(ai + 20, c);
                     }
                 }
-                else M.Write32(prev + 28, ai);
+                else
+                {
+                    M.Write32(prev + 28, ai);
+                }
+
                 prev = ai;
             }
         }

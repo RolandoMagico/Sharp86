@@ -61,9 +61,13 @@ public static partial class Msvcrt
             uint props = M.Read32(ct);
             uint size = M.Read32(ct + 20), copy = M.Read32(ct + 24);
             if ((adjectives & 8) != 0)
+            {
                 M.Write32(dst, src); // reference
+            }
             else if ((props & 1) != 0 || copy == 0)
+            {
                 M.Copy(dst, src, size); // simple type / trivially copyable
+            }
             else
             {
                 CPU.R[X86Cpu.ECX] = dst; // thiscall copy constructor

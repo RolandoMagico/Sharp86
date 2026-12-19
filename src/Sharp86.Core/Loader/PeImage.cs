@@ -209,7 +209,10 @@ public sealed class PeImage
                     }
 
                     var imp = new PeImport { Dll = dll, IatAddress = Va(iatRef) + i * 4, Delay = true };
-                    if ((entry & 0x80000000) != 0) imp.Ordinal = (ushort)entry;
+                    if ((entry & 0x80000000) != 0)
+                    {
+                        imp.Ordinal = (ushort)entry;
+                    }
                     else
                     {
                         uint hint = Va(entry);
@@ -249,7 +252,10 @@ public sealed class PeImage
                 }
 
                 var imp = new PeImport { Dll = dll, IatAddress = ImageBase + iat + i * 4 };
-                if ((entry & 0x80000000) != 0) imp.Ordinal = (ushort)entry;
+                if ((entry & 0x80000000) != 0)
+                {
+                    imp.Ordinal = (ushort)entry;
+                }
                 else
                 {
                     imp.Ordinal = mem.Read16(ImageBase + entry);

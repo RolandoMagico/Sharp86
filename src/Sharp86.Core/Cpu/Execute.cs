@@ -729,13 +729,21 @@ public sealed partial class X86Cpu
             al += 6;
             AF = true;
         }
-        else AF = false;
+        else
+        {
+            AF = false;
+        }
+
         if ((R[EAX] & 0xFF) > 0x99 || cf)
         {
             al += 0x60;
             CF = true;
         }
-        else CF = false;
+        else
+        {
+            CF = false;
+        }
+
         SetReg(EAX, 1, al);
         SetSZP(al, 1);
     }
@@ -749,13 +757,21 @@ public sealed partial class X86Cpu
             al -= 6;
             AF = true;
         }
-        else AF = false;
+        else
+        {
+            AF = false;
+        }
+
         if (old > 0x99 || cf)
         {
             al -= 0x60;
             CF = true;
         }
-        else CF = false;
+        else
+        {
+            CF = false;
+        }
+
         SetReg(EAX, 1, al);
         SetSZP(al, 1);
     }

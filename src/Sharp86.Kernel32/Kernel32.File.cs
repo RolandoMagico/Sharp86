@@ -309,7 +309,9 @@ public static partial class Kernel32
         int got;
         var tmp = new byte[n];
         if (f.Console != null)
+        {
             got = E.Console.Read(tmp);
+        }
         else if (f.Stream != null)
         {
             try
@@ -322,7 +324,10 @@ public static partial class Kernel32
             }
         }
         else
+        {
             return FailB(ERROR_INVALID_HANDLE);
+        }
+
         M.Write(buf, tmp.AsSpan(0, got));
         if (pRead != 0)
         {
@@ -456,7 +461,9 @@ public static partial class Kernel32
 
         var data = M.ReadBytes(buf, (int)n);
         if (f.Console is ConsoleKind k)
+        {
             E.Console.Write(k == ConsoleKind.Err, data);
+        }
         else if (f.Stream != null)
         {
             try
@@ -469,7 +476,10 @@ public static partial class Kernel32
             }
         }
         else
+        {
             return FailB(ERROR_INVALID_HANDLE);
+        }
+
         if (pWritten != 0)
         {
             M.Write32(pWritten, n);

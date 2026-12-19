@@ -323,8 +323,14 @@ public static partial class Shlwapi
             int b = a < 0 ? -1 : p.IndexOf('\\', a + 1);
             root = b < 0 ? p : p[..b];
         }
-        else if (p.Length >= 2 && p[1] == ':') root = p.Length >= 3 && p[2] == '\\' ? p[..3] : p[..2];
-        else if (p.StartsWith('\\')) root = "\\";
+        else if (p.Length >= 2 && p[1] == ':')
+        {
+            root = p.Length >= 3 && p[2] == '\\' ? p[..3] : p[..2];
+        }
+        else if (p.StartsWith('\\'))
+        {
+            root = "\\";
+        }
         else
         {
             E.WriteAnsiString(path, "");
@@ -346,8 +352,14 @@ public static partial class Shlwapi
             int b = a < 0 ? -1 : p.IndexOf('\\', a + 1);
             root = b < 0 ? p : p[..b];
         }
-        else if (p.Length >= 2 && p[1] == ':') root = p.Length >= 3 && p[2] == '\\' ? p[..3] : p[..2];
-        else if (p.StartsWith('\\')) root = "\\";
+        else if (p.Length >= 2 && p[1] == ':')
+        {
+            root = p.Length >= 3 && p[2] == '\\' ? p[..3] : p[..2];
+        }
+        else if (p.StartsWith('\\'))
+        {
+            root = "\\";
+        }
         else
         {
             M.WriteUtf16(path, "");

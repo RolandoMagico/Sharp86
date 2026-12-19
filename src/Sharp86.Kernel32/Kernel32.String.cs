@@ -313,7 +313,10 @@ public static partial class Kernel32
             bytes = M.ReadBytes(src, n + 1);
         }
         else
+        {
             bytes = M.ReadBytes(src, srcLen);
+        }
+
         string s = CpEncoding(cp).GetString(bytes);
         if (dstLen == 0)
         {
@@ -338,7 +341,9 @@ public static partial class Kernel32
         byte[] bytes;
         bool used = false;
         if (enc is UTF8Encoding)
+        {
             bytes = enc.GetBytes(s);
+        }
         else
         {
             var e2 = (Encoding)enc.Clone();

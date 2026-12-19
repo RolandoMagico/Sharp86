@@ -468,7 +468,11 @@ public sealed partial class X86Cpu
             _ea = Fetch32() + _seg;
             return;
         }
-        else a = Reg(rm);
+        else
+        {
+            a = Reg(rm);
+        }
+
         if (mod == 1)
         {
             a += (uint)(sbyte)Fetch8();

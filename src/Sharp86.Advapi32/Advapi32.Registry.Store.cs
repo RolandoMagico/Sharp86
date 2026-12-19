@@ -155,7 +155,11 @@ public static partial class Advapi32
                 name = sb.ToString();
                 eq = line.IndexOf('=', end);
             }
-            else continue;
+            else
+            {
+                continue;
+            }
+
             if (eq < 0)
             {
                 continue;
@@ -182,7 +186,9 @@ public static partial class Advapi32
                 current[name] = (1, System.Text.Encoding.Unicode.GetBytes(sb + "\0"));
             }
             else if (v.StartsWith("dword:", StringComparison.OrdinalIgnoreCase))
+            {
                 current[name] = (4, BitConverter.GetBytes(Convert.ToUInt32(v[6..].Trim(), 16)));
+            }
             else if (v.StartsWith("hex", StringComparison.OrdinalIgnoreCase))
             {
                 uint type = 3;
@@ -195,7 +201,11 @@ public static partial class Advapi32
                 var data = v[(colon + 1)..].Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries).Select(h => Convert.ToByte(h, 16)).ToArray();
                 current[name] = (type, data);
             }
-            else continue;
+            else
+            {
+                continue;
+            }
+
             values++;
         }
         return values;

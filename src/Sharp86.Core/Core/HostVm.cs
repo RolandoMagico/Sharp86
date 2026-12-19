@@ -31,7 +31,9 @@ static unsafe partial class HostVm
     {
         void* p;
         if (OperatingSystem.IsWindows())
+        {
             p = VirtualAlloc(null, (nuint)size, MEM_RESERVE, PAGE_NOACCESS);
+        }
         else
         {
             p = mmap(null, (nuint)size, PROT_NONE, MAP_PRIVATE | MapAnon | MapNoReserve, -1, 0);

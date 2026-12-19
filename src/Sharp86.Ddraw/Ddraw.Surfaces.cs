@@ -151,7 +151,11 @@ public static partial class Ddraw
             dd.Primary = s;
             Trace($"primary surface {width}x{height}x{bpp}, {backs} back buffer(s)");
         }
-        else Trace($"surface {width}x{height}x{bpp} caps=0x{s.Caps:X} at 0x{s.Memory:X8}");
+        else
+        {
+            Trace($"surface {width}x{height}x{bpp} caps=0x{s.Caps:X} at 0x{s.Memory:X8}");
+        }
+
         M.Write32(ppSurface, Expose(s, version));
         return DD_OK;
     }

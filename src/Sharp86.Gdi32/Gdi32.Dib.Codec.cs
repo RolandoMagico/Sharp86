@@ -86,7 +86,10 @@ public static partial class Gdi32
                 x = 0;
                 y++;
             }
-            else if (val == 1) break;
+            else if (val == 1)
+            {
+                break;
+            }
             else if (val == 2)
             {
                 x += M.Read8(p++);
@@ -107,7 +110,11 @@ public static partial class Gdi32
                             p++;
                         }
                     }
-                    else idx = M.Read8(p++);
+                    else
+                    {
+                        idx = M.Read8(p++);
+                    }
+
                     int dstY = topDown ? y : (h - 1 - y);
                     if (x < w && (uint)dstY < (uint)h)
                     {

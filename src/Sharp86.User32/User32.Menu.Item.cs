@@ -48,7 +48,11 @@ public static partial class User32
             it.Sub = Menu(idOrPopup);
             it.Id = idOrPopup;
         }
-        else it.Id = idOrPopup;
+        else
+        {
+            it.Id = idOrPopup;
+        }
+
         if ((flags & (MF_SEPARATOR | MF_BITMAP | MF_OWNERDRAW)) == 0)
         {
             it.Text = ReadText(newItem, wide);

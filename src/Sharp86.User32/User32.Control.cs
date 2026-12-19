@@ -200,7 +200,11 @@ public static partial class User32
                                 w.Text = w.Text[..s0] + c + w.Text[s1..];
                                 s0++;
                             }
-                            else return 0;
+                            else
+                            {
+                                return 0;
+                            }
+
                             d.SelStart = d.SelEnd = (uint)s0;
                             d.Modified = true;
                             Invalidate(w, null, true);

@@ -161,7 +161,11 @@ public static class PeResources
                 uint s = root + (nameField & 0x7FFFFFFF);
                 id = new ResId(0, mem.ReadUtf16(s + 2, mem.Read16(s)));
             }
-            else id = ResId.FromId((ushort)nameField);
+            else
+            {
+                id = ResId.FromId((ushort)nameField);
+            }
+
             yield return (id, target);
         }
     }

@@ -38,7 +38,9 @@ public static partial class Msvcrt
 
         uint end = s + strcspn(s, delim);
         if (M.Read8(end) == 0)
+        {
             state = 0;
+        }
         else
         {
             M.Write8(end, 0);

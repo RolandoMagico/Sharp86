@@ -179,7 +179,10 @@ public static partial class Gdi32
                     M.Write8(palPtr + (uint)i * 3 + 1, (byte)(c >> 8));
                     M.Write8(palPtr + (uint)i * 3 + 2, (byte)(c >> 16));
                 }
-                else M.Write32(palPtr + (uint)i * 4, c);
+                else
+                {
+                    M.Write32(palPtr + (uint)i * 4, c);
+                }
             }
         }
         int stride = DibStrideBytes(bmp.Width, info.BitCount);

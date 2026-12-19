@@ -23,7 +23,11 @@ public static partial class Ws2_32
             M.Write(p + 8, ip.GetAddressBytes());
             M.Write32(p + 24, (uint)ip.ScopeId);
         }
-        else M.Write(p + 4, ip.GetAddressBytes());
+        else
+        {
+            M.Write(p + 4, ip.GetAddressBytes());
+        }
+
         return size;
     }
 

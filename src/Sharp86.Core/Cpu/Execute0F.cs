@@ -132,7 +132,10 @@ public sealed partial class X86Cpu
                     uint dst = ReadE(s);
                     uint acc = GetReg(EAX, s);
                     Sub(acc, dst, 0, s);
-                    if (ZF) WriteE(s, GetReg(_reg, s));
+                    if (ZF)
+                    {
+                        WriteE(s, GetReg(_reg, s));
+                    }
                     else
                     {
                         if (!_eIsReg)

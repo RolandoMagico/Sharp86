@@ -794,7 +794,11 @@ sealed unsafe class BlockCompiler
                 Ld(0xFFFF);
                 _il.Emit(OpCodes.And);
             }
-            else LdReg(d.Rm, size);
+            else
+            {
+                LdReg(d.Rm, size);
+            }
+
             return;
         }
         EA(d);
@@ -875,7 +879,11 @@ sealed unsafe class BlockCompiler
             Record(kind, size, carry);
             _pending = null;
         }
-        else _pending = (kind, size, carry);
+        else
+        {
+            _pending = (kind, size, carry);
+        }
+
         _prodKind = carry ? -1 : kind;
         _prodSize = size;
     }
@@ -954,14 +962,21 @@ sealed unsafe class BlockCompiler
             il.Emit(OpCodes.Ldloc, _pb);
             il.Emit(OpCodes.Clt_Un);
         }
-        else if (_prodKind == LLogic) Ld(0);
+        else if (_prodKind == LLogic)
+        {
+            Ld(0);
+        }
         else if (_prodKind == KSzp)
         {
             il.Emit(OpCodes.Ldloc, _pc);
             Ld(FlagCF);
             il.Emit(OpCodes.And);
         }
-        else il.Emit(OpCodes.Ldloc, _pc); // KInc/KDec: already 0/1
+        else
+        {
+            il.Emit(OpCodes.Ldloc, _pc); // KInc/KDec: already 0/1
+        }
+
         il.Emit(OpCodes.Stloc, _pc);
     }
 
@@ -973,7 +988,11 @@ sealed unsafe class BlockCompiler
             Record(kind, size, false);
             _pending = null;
         }
-        else _pending = (kind, size, false);
+        else
+        {
+            _pending = (kind, size, false);
+        }
+
         _prodKind = kind;
         _prodSize = size;
     }
@@ -1149,7 +1168,10 @@ sealed unsafe class BlockCompiler
         }
 
         bool done = true;
-        if (!_fastCond[_cur]) done = false;
+        if (!_fastCond[_cur])
+        {
+            done = false;
+        }
         else if (_prodKind == LSub)
         {
             switch (c)
@@ -1214,7 +1236,10 @@ sealed unsafe class BlockCompiler
                 default: done = false; break;
             }
         }
-        else done = false;
+        else
+        {
+            done = false;
+        }
 
         if (!done)
         {
@@ -1497,8 +1522,14 @@ sealed unsafe class BlockCompiler
                     il.Emit(OpCodes.Ldarg_0);
                     Ld(d.Reg);
                     il.Emit(OpCodes.Ldloc, _t0);
-                    if (op <= 0xC1) Ld(d.Imm);
-                    else if (op <= 0xD1) Ld(1);
+                    if (op <= 0xC1)
+                    {
+                        Ld(d.Imm);
+                    }
+                    else if (op <= 0xD1)
+                    {
+                        Ld(1);
+                    }
                     else
                     {
                         LdR(1);
@@ -1684,7 +1715,10 @@ sealed unsafe class BlockCompiler
         il.Emit(OpCodes.Conv_U);
         il.Emit(OpCodes.Add);
         il.Emit(OpCodes.Ldind_U1);
-        if (load) il.Emit(OpCodes.Brfalse, slow);
+        if (load)
+        {
+            il.Emit(OpCodes.Brfalse, slow);
+        }
         else
         {
             Ld((int)Memory.PageMapped);
@@ -1715,7 +1749,10 @@ sealed unsafe class BlockCompiler
         il.Emit(OpCodes.Ldloc, _addr);
         Ld(xr);
         Ld(d.Addr);
-        if (load) CallHelper(MXmmLoad);
+        if (load)
+        {
+            CallHelper(MXmmLoad);
+        }
         else
         {
             CallHelper(MXmmStore);
