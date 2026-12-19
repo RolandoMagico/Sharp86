@@ -25,6 +25,9 @@ public static partial class User32
     /// <summary>Key states as in GetKeyboardState: bit 0x80 = down, bit 0x01 = toggled.</summary>
     public static readonly byte[] KeyStates = new byte[256];
 
+    /// <summary>Scan codes of the keys 0 to 9 on the numeric keypad.</summary>
+    private static readonly int[] NumpadScanCodes = [0x52, 0x4F, 0x50, 0x51, 0x4B, 0x4C, 0x4D, 0x47, 0x48, 0x49];
+
     private static readonly bool[] PressedSinceQuery = new bool[256];
 
     public static bool IsDown(int vk) => (KeyStates[vk & 0xFF] & 0x80) != 0;
@@ -112,7 +115,7 @@ public static partial class User32
         0x7B => 0x58,
         0xA3 => 0x11D,
         0xA5 => 0x138,
-        >= 0x60 and <= 0x69 => new[] { 0x52, 0x4F, 0x50, 0x51, 0x4B, 0x4C, 0x4D, 0x47, 0x48, 0x49 }[vk - 0x60],
+        >= 0x60 and <= 0x69 => NumpadScanCodes[vk - 0x60],
         _ => 0,
     };
 
