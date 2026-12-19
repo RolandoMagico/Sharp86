@@ -3,7 +3,7 @@ using System.Runtime.InteropServices;
 namespace Sharp86.Core;
 
 /// <summary>Reserves, commits and releases host virtual memory (mmap/mprotect on Unix, VirtualAlloc on Windows).</summary>
-static unsafe partial class HostVm
+internal static unsafe partial class HostVm
 {
     private const int PROT_NONE = 0;
     private const int PROT_READ_WRITE = 3;
