@@ -338,7 +338,7 @@ public static class CFormat
                 {
                     sb.Append(prefix).Append(body).Append(' ', pad);
                 }
-                else if (zero && numeric && prec < 0 || zero && numeric && "fFeEgGaA".Contains(conv))
+                else if ((zero && numeric && prec < 0) || (zero && numeric && "fFeEgGaA".Contains(conv)))
                 {
                     sb.Append(prefix).Append('0', pad).Append(body);
                 }

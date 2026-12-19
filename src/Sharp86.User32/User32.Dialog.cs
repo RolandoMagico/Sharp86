@@ -255,7 +255,7 @@ public static partial class User32
 
             if (r != 0)
             {
-                if (msg is >= WM_CTLCOLORMSGBOX and <= WM_CTLCOLORSTATIC or WM_INITDIALOG or 0x39 or 0x2E or 0x2F or 0x37)
+                if (msg is (>= WM_CTLCOLORMSGBOX and <= WM_CTLCOLORSTATIC) or WM_INITDIALOG or 0x39 or 0x2E or 0x2F or 0x37)
                 {
                     return r;
                 }

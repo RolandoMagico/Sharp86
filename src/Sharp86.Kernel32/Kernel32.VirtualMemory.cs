@@ -17,7 +17,7 @@ public static partial class Kernel32
     public static bool IsBadCodePtr(uint p) => !M.IsMapped(p) && p < ApiRegistry.ThunkBase;
 
     [Export]
-    public static bool IsBadReadPtr(uint p, uint n) => p == 0 && n > 0 || !M.IsRangeMapped(p, n);
+    public static bool IsBadReadPtr(uint p, uint n) => (p == 0 && n > 0) || !M.IsRangeMapped(p, n);
 
     [Export]
     public static bool IsBadStringPtrA(uint p, uint max) => p == 0 || !M.IsMapped(p);

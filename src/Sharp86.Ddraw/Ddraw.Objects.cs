@@ -64,7 +64,7 @@ public static partial class Ddraw
         public uint Uniqueness = 1;
 
         public bool IsPrimary => (this.Caps & DDSCAPS_PRIMARYSURFACE) != 0;
-        public bool IsVisible => this.IsPrimary || (this.Caps & DDSCAPS_FRONTBUFFER) != 0 && this.ChainFront == this;
+        public bool IsVisible => this.IsPrimary || ((this.Caps & DDSCAPS_FRONTBUFFER) != 0 && this.ChainFront == this);
 
         public override string? InterfaceFor(Guid iid) => SurfaceInterfaces.FirstOrDefault(i => i.Iid == iid)?.Name;
 

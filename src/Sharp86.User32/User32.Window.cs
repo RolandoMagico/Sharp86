@@ -307,7 +307,7 @@ public static partial class User32
 
     /// <summary>Checks whether a window and all its parents have WS_VISIBLE.</summary>
     [Export]
-    public static bool IsWindowVisible(uint hwnd) => hwnd == DesktopHandle || Win(hwnd) is { } w && ReallyVisible(w);
+    public static bool IsWindowVisible(uint hwnd) => hwnd == DesktopHandle || (Win(hwnd) is { } w && ReallyVisible(w));
 
     /// <summary>Moves a window to another parent (or makes it top-level).</summary>
     [Export]

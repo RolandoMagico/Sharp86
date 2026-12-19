@@ -267,7 +267,7 @@ public static partial class Kernel32
         }
 
         var l = Locales.ByName(n);
-        if (l == null || !l.Name.Equals(n, StringComparison.OrdinalIgnoreCase) && !l.LanguageCode.Equals(n, StringComparison.OrdinalIgnoreCase))
+        if (l == null || (!l.Name.Equals(n, StringComparison.OrdinalIgnoreCase) && !l.LanguageCode.Equals(n, StringComparison.OrdinalIgnoreCase)))
         {
             E.LastError = 87;
             return 0;

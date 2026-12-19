@@ -197,7 +197,7 @@ public static partial class User32
 
             default:
                 // other SPI_GET* actions store a BOOL/UINT; SPI_SET* actions are accepted
-                bool isGet = action < 0x2000 && (action & 1) == 0 || action is >= 0x1000 and < 0x2000 && (action & 1) == 0;
+                bool isGet = (action < 0x2000 && (action & 1) == 0) || (action is >= 0x1000 and < 0x2000 && (action & 1) == 0);
                 if (isGet && pv != 0 && param <= 4)
                 {
                     M.Write32(pv, 0);

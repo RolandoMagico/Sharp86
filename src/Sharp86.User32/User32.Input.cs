@@ -242,7 +242,7 @@ public static partial class User32
                 }
 
                 return 0;
-            case 2: return code is >= 0x30 and <= 0x39 or >= 0x41 and <= 0x5A ? code : 0; // MAPVK_VK_TO_CHAR
+            case 2: return code is (>= 0x30 and <= 0x39) or (>= 0x41 and <= 0x5A) ? code : 0; // MAPVK_VK_TO_CHAR
             default: return 0;
         }
     }
@@ -264,7 +264,7 @@ public static partial class User32
                 }
 
                 return 0;
-            case 2: return code is >= 0x30 and <= 0x39 or >= 0x41 and <= 0x5A ? code : 0; // MAPVK_VK_TO_CHAR
+            case 2: return code is (>= 0x30 and <= 0x39) or (>= 0x41 and <= 0x5A) ? code : 0; // MAPVK_VK_TO_CHAR
             default: return 0;
         }
     }

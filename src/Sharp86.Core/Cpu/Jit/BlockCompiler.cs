@@ -287,7 +287,7 @@ internal sealed unsafe class BlockCompiler
 
     private static uint BranchTarget(Insn d) => d.Op switch
     {
-        >= 0x70 and <= 0x7F or 0xEB => (uint)(d.Next + (sbyte)d.Imm),
+        (>= 0x70 and <= 0x7F) or 0xEB => (uint)(d.Next + (sbyte)d.Imm),
         _ => d.Next + d.Imm, // E8, E9, 0F 8x
     };
 
@@ -541,7 +541,7 @@ internal sealed unsafe class BlockCompiler
             return -1; // helpers and ADC/SBB: flags in the fields
         }
 
-        if (op is 0x69 or 0x6B or 0xC0 or 0xC1 or 0xD0 or 0xD1 || op == 0x0F && d.Op2 == 0xAF)
+        if (op is 0x69 or 0x6B or 0xC0 or 0xC1 or 0xD0 or 0xD1 || (op == 0x0F && d.Op2 == 0xAF))
         {
             return KSzp;
         }

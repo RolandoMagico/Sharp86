@@ -273,7 +273,7 @@ public static partial class User32
                         }
 
                         if (w.IsChildWindow && (w.Style & WS_DISABLED) == 0 &&
-                            (w.Class.System && w.Class.Name.ToUpperInvariant() is "EDIT" or "BUTTON" or "LISTBOX" or "COMBOBOX" || (w.Style & 0x10000) != 0))
+                            ((w.Class.System && w.Class.Name.ToUpperInvariant() is "EDIT" or "BUTTON" or "LISTBOX" or "COMBOBOX") || (w.Style & 0x10000) != 0))
                         {
                             SetFocusCore(w.Handle);
                         }
