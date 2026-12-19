@@ -11,8 +11,9 @@
     <!-- StyleCop needs the documentation file for its XML comment rules; CS1591 only repeats SA1600 -->
     <GenerateDocumentationFile>true</GenerateDocumentationFile>
     <NoWarn>$(NoWarn);CS1591</NoWarn>
-    <!-- SA1633: no file headers. SA1300, SA1310: names follow the Windows API (strlen, WM_PAINT) -->
-    <NoWarn>$(NoWarn);SA1633;SA1300;SA1310</NoWarn>
+    <!-- SA1633: no file headers. SA1300, SA1310: names follow the Windows API (strlen, WM_PAINT).
+         SA1401: public fields are allowed (data holders, CPU registers) -->
+    <NoWarn>$(NoWarn);SA1633;SA1300;SA1310;SA1401</NoWarn>
     <Authors>Sharp86</Authors>
   </PropertyGroup>
   <ItemGroup>
