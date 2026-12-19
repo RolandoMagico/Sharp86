@@ -53,7 +53,7 @@ public static class W
     /// <summary>Reads an ANSI string (code page 1252) from guest memory.</summary>
     public static string A(uint p) => E.ReadAnsiString(p);
 
-    public static string U(uint p) => p == 0 ? "" : M.ReadUtf16(p);
+    public static string U(uint p) => p == 0 ? string.Empty : M.ReadUtf16(p);
 
     /// <summary>
     /// Copies s to buf (size in characters). Return value as for most Win32 functions:

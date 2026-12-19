@@ -220,7 +220,7 @@ public static class Program
             Console.Error.WriteLine($"sharp86: exit code {code}, {emu.Cpu.InstructionCount:N0} x86 instructions, {emu.Api.CallCount:N0} API calls, {sw.Elapsed.TotalSeconds:F2} s " +
                                     $"({emu.Cpu.InstructionCount / Math.Max(sw.Elapsed.TotalSeconds, 0.001) / 1e6:F1} MIPS)" +
                                     (emu.Cpu.Jit is { } jit ? $", {jit.BlocksCompiled:N0} blocks compiled in {jit.CompileTime.TotalSeconds:F2} s ({jit.BlocksDropped:N0} dropped), " +
-                                                                  $"{100.0 * jit.CompiledInstructions / Math.Max(1, emu.Cpu.InstructionCount):F1} % of the instructions in compiled code, {jit.BlockRuns:N0} block runs" : ""));
+                                                                  $"{100.0 * jit.CompiledInstructions / Math.Max(1, emu.Cpu.InstructionCount):F1} % of the instructions in compiled code, {jit.BlockRuns:N0} block runs" : string.Empty));
         }
 
         return code;
@@ -236,7 +236,7 @@ public static class Program
         {
             string dllName = g.First().Dll;
             bool builtin = emu.Api.IsBuiltinDll(dllName);
-            Console.WriteLine($"\n{dllName}{(g.Key.Delay ? "  (delay-load)" : "")}{(builtin ? "" : "  (not a built-in DLL – must be located next to the EXE)")}");
+            Console.WriteLine($"\n{dllName}{(g.Key.Delay ? "  (delay-load)" : string.Empty)}{(builtin ? string.Empty : "  (not a built-in DLL – must be located next to the EXE)")}");
             foreach (var imp in g)
             {
                 bool ok = builtin && emu.Api.IsImplemented(imp.Dll, imp.Name ?? "#" + imp.Ordinal);
@@ -245,7 +245,7 @@ public static class Program
                     missing++;
                 }
 
-                string shown = imp.Name ?? $"#{imp.Ordinal}" + (emu.Api.NameForOrdinal(imp.Dll, imp.Ordinal) is string n ? $" ({n})" : "");
+                string shown = imp.Name ?? $"#{imp.Ordinal}" + (emu.Api.NameForOrdinal(imp.Dll, imp.Ordinal) is string n ? $" ({n})" : string.Empty);
                 Console.WriteLine($"  {(ok ? "✓" : builtin ? "✗" : "?")} {shown}");
             }
         }

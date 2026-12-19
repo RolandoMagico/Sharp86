@@ -59,7 +59,7 @@ public static partial class Oleaut32
         }
     }
 
-    public static string BstrText(uint b) => b == 0 ? "" : M.ReadUtf16(b, (int)(M.Read32(b - 4) / 2));
+    public static string BstrText(uint b) => b == 0 ? string.Empty : M.ReadUtf16(b, (int)(M.Read32(b - 4) / 2));
 
     private static void Release(uint unk)
     {
@@ -267,7 +267,7 @@ public static partial class Oleaut32
     [Ordinal(3)]
     public static bool SysReAllocString(uint pBstr, uint s)
     {
-        uint n = s == 0 ? AllocBstr("") : AllocBstr(U(s));
+        uint n = s == 0 ? AllocBstr(string.Empty) : AllocBstr(U(s));
         FreeBstr(M.Read32(pBstr));
         M.Write32(pBstr, n);
         return n != 0;

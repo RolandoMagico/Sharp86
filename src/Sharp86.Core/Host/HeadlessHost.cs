@@ -9,7 +9,7 @@ namespace Sharp86.Host;
 /// </summary>
 public sealed class HeadlessHost(bool sound = true) : IHost
 {
-    public string Name => "headless" + (sound && OperatingSystem.IsMacOS() ? " (PlaySound via afplay)" : "");
+    public string Name => "headless" + (sound && OperatingSystem.IsMacOS() ? " (PlaySound via afplay)" : string.Empty);
     public IHostAudio Audio { get; } = new HeadlessAudio(sound && OperatingSystem.IsMacOS());
     public IHostDisplay Display => NullDisplay.Instance;
 }
@@ -52,7 +52,7 @@ public sealed class HeadlessAudio(bool useAfplay) : IHostAudio
             "systemasterisk" => "Glass",
             "systemstart" or "systemexit" => "Hero",
             ".default" or "systemdefault" or "" => "Tink",
-            _ => "",
+            _ => string.Empty,
         };
         if (name.Length == 0)
         {

@@ -133,7 +133,7 @@ public static partial class Msvcrt
                 'X' => t.ToString("HH:mm:ss", ci),
                 'y' => t.ToString("yy", ci),
                 'Y' => t.Year.ToString(),
-                'z' => TimeZoneInfo.Local.GetUtcOffset(t) is var o ? (o < TimeSpan.Zero ? "-" : "+") + o.ToString("hhmm") : "",
+                'z' => TimeZoneInfo.Local.GetUtcOffset(t) is var o ? (o < TimeSpan.Zero ? "-" : "+") + o.ToString("hhmm") : string.Empty,
                 'Z' => TimeZoneInfo.Local.StandardName,
                 '%' => "%",
                 'U' => ((t.DayOfYear + 6 - (int)t.DayOfWeek) / 7).ToString("00"),

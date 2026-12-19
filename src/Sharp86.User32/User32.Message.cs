@@ -177,7 +177,7 @@ public static partial class User32
         return s.Length;
     }
 
-    public static string ReadText(uint p, bool wide) => p == 0 ? "" : wide ? U(p) : A(p);
+    public static string ReadText(uint p, bool wide) => p == 0 ? string.Empty : wide ? U(p) : A(p);
 
     // ------------------------------------------------------------------ exported functions
 

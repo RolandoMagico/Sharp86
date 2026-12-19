@@ -384,7 +384,7 @@ public sealed unsafe class Memory : IDisposable
     {
         if (a == 0)
         {
-            return "";
+            return string.Empty;
         }
 
         var sb = new StringBuilder();
@@ -406,7 +406,7 @@ public sealed unsafe class Memory : IDisposable
     {
         if (a == 0)
         {
-            return "";
+            return string.Empty;
         }
 
         var sb = new StringBuilder();
@@ -458,7 +458,7 @@ public sealed class MemRegion
     public uint Protect;
     public uint AllocProtect;
     public uint Type;
-    public string Name = "";
+    public string Name = string.Empty;
 
     public uint End => this.Base + this.Size;
 }

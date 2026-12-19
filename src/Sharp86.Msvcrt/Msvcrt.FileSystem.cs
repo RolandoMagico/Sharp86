@@ -216,13 +216,13 @@ public static partial class Msvcrt
     public static void _splitpath(uint path, uint drive, uint dir, uint fname, uint ext)
     {
         string p = A(path);
-        string d = p.Length >= 2 && p[1] == ':' ? p[..2] : "";
+        string d = p.Length >= 2 && p[1] == ':' ? p[..2] : string.Empty;
         string rest = p[d.Length..];
         int slash = rest.LastIndexOfAny(['\\', '/']);
-        string di = slash >= 0 ? rest[..(slash + 1)] : "";
+        string di = slash >= 0 ? rest[..(slash + 1)] : string.Empty;
         string file = rest[(slash + 1)..];
         int dot = file.LastIndexOf('.');
-        string fn = dot >= 0 ? file[..dot] : file, ex = dot >= 0 ? file[dot..] : "";
+        string fn = dot >= 0 ? file[..dot] : file, ex = dot >= 0 ? file[dot..] : string.Empty;
         if (drive != 0)
         {
             E.WriteAnsiString(drive, d);

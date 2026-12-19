@@ -94,7 +94,7 @@ public readonly record struct AudioFormat(int SampleRate, int Channels, int Bits
     public int BlockAlign => this.Channels * this.BitsPerSample / 8;
     public int BytesPerSecond => this.SampleRate * this.BlockAlign;
 
-    public override string ToString() => $"{this.SampleRate} Hz, {this.BitsPerSample} bit{(this.IsFloat ? " float" : "")}, {this.Channels} ch";
+    public override string ToString() => $"{this.SampleRate} Hz, {this.BitsPerSample} bit{(this.IsFloat ? " float" : string.Empty)}, {this.Channels} ch";
 }
 
 public interface IHostAudio

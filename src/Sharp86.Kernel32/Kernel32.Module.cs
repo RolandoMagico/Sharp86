@@ -66,7 +66,7 @@ public static partial class Kernel32
         var m = E.ModuleByHandle(hModule);
         if (m == null)
         {
-            return "";
+            return string.Empty;
         }
 
         if (m == E.MainModule)

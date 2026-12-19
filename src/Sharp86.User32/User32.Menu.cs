@@ -22,7 +22,7 @@ public static partial class User32
     {
         public uint Flags;
         public uint Id;
-        public string Text = "";
+        public string Text = string.Empty;
         public MenuObject? Sub;
 
         public bool Separator => (this.Flags & MF_SEPARATOR) != 0;
@@ -120,7 +120,7 @@ public static partial class User32
         }
 
         var m = NewMenu(true);
-        foreach (var (id, text) in new[] { (0xF120u, "&Restore"), (0xF010u, "&Move"), (0xF000u, "&Size"), (0xF020u, "Mi&nimize"), (0xF030u, "Ma&ximize"), (0u, ""), (0xF060u, "&Close\tAlt+F4") })
+        foreach (var (id, text) in new[] { (0xF120u, "&Restore"), (0xF010u, "&Move"), (0xF000u, "&Size"), (0xF020u, "Mi&nimize"), (0xF030u, "Ma&ximize"), (0u, string.Empty), (0xF060u, "&Close\tAlt+F4") })
             m.Items.Add(new MenuItem { Id = id, Text = text, Flags = id == 0 ? MF_SEPARATOR : 0 });
         w.Props["sharp86.sysmenu"] = m.Handle;
         return m.Handle;

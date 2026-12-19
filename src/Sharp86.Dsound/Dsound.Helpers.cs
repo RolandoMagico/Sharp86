@@ -186,7 +186,7 @@ public static partial class Dsound
         uint guid = E.ProcessHeap.Alloc(16);
         ComRegistry.WriteGuid(guid, DeviceGuid);
         uint Str(string s) => wide ? E.AllocUtf16(s) : E.AllocAnsi(s);
-        uint empty = Str("");
+        uint empty = Str(string.Empty);
         if (E.CallGuest(callback, 0, Str("Primary Sound Driver"), empty, context) == 0)
         {
             return DS_OK;

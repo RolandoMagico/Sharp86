@@ -139,7 +139,7 @@ public static partial class Msvcrt
         public ConsoleKind? Console;
         public bool Text = true;
         public bool Append;
-        public string HostPath = "";
+        public string HostPath = string.Empty;
     }
 
     // ------------------------------------------------------------------ exported functions

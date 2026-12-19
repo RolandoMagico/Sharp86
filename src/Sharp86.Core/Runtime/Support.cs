@@ -44,7 +44,7 @@ public enum ConsoleKind
 public sealed class FileObject
 {
     public Stream? Stream;
-    public string HostPath = "";
+    public string HostPath = string.Empty;
     public ConsoleKind? Console;
     public bool IsDirectory;
     public bool DeleteOnClose;

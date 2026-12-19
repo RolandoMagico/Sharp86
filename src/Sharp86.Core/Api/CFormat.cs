@@ -181,7 +181,7 @@ public static class CFormat
 
             char conv = fmt[i++];
 
-            string prefix = "", body;
+            string prefix = string.Empty, body;
             bool numeric = true;
             switch (conv)
             {
@@ -191,7 +191,7 @@ public static class CFormat
                         long v = len == 4 ? (long)va.U64() : len == 1 ? (short)va.U32() : len == 2 ? (sbyte)va.U32() : (int)va.U32();
                         ulong mag = v < 0 ? (ulong)(-(v + 1)) + 1 : (ulong)v;
                         body = IntDigits(mag, 10, false, prec);
-                        prefix = v < 0 ? "-" : plus ? "+" : space ? " " : "";
+                        prefix = v < 0 ? "-" : plus ? "+" : space ? " " : string.Empty;
                         break;
                     }
 
@@ -306,7 +306,7 @@ public static class CFormat
                     {
                         double v = va.F64();
                         bool neg = double.IsNegative(v) && !double.IsNaN(v);
-                        prefix = neg ? "-" : plus ? "+" : space ? " " : "";
+                        prefix = neg ? "-" : plus ? "+" : space ? " " : string.Empty;
                         if (double.IsNaN(v) || double.IsInfinity(v))
                         {
                             body = double.IsNaN(v) ? "nan" : "inf";
@@ -367,7 +367,7 @@ public static class CFormat
         string d;
         if (prec == 0 && v == 0)
         {
-            d = "";
+            d = string.Empty;
         }
         else
         {
@@ -432,7 +432,7 @@ public static class CFormat
                     if (!alt)
                     {
                         int ePos = r.IndexOfAny(['e', 'E']);
-                        string mant = ePos >= 0 ? r[..ePos] : r, exp = ePos >= 0 ? r[ePos..] : "";
+                        string mant = ePos >= 0 ? r[..ePos] : r, exp = ePos >= 0 ? r[ePos..] : string.Empty;
                         if (mant.Contains('.'))
                         {
                             mant = mant.TrimEnd('0').TrimEnd('.');
@@ -466,7 +466,7 @@ public static class CFormat
                         hex = mant.ToString("x13")[..Math.Min(prec, 13)].PadRight(prec, '0');
                     }
 
-                    string s = $"0x{lead}{(hex.Length > 0 || alt ? "." : "")}{hex}p{(e >= 0 ? "+" : "")}{e}";
+                    string s = $"0x{lead}{(hex.Length > 0 || alt ? "." : string.Empty)}{hex}p{(e >= 0 ? "+" : string.Empty)}{e}";
                     return char.IsUpper(conv) ? s.ToUpperInvariant() : s;
                 }
         }

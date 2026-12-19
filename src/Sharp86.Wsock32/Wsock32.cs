@@ -164,7 +164,7 @@ public static partial class Wsock32
     /// <summary>Prints the last WinSock error to stderr.</summary>
     [Export]
     [Ordinal(1108)]
-    public static void s_perror(uint msg) => E.Console.WriteText(true, (msg != 0 ? A(msg) + ": " : "") + $"WinSock error {E.LastError}\n");
+    public static void s_perror(uint msg) => E.Console.WriteText(true, (msg != 0 ? A(msg) + ": " : string.Empty) + $"WinSock error {E.LastError}\n");
 
     /// <summary>Sends a file over a socket. Stub: returns FALSE.</summary>
     [Export]

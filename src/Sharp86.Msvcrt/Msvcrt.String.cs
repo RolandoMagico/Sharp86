@@ -60,7 +60,7 @@ public static partial class Msvcrt
     [Export]
     public static void perror(uint msg)
     {
-        string m = msg != 0 && M.Read8(msg) != 0 ? A(msg) + ": " : "";
+        string m = msg != 0 && M.Read8(msg) != 0 ? A(msg) + ": " : string.Empty;
         E.Console.WriteText(true, m + ErrStr(GetErrno()) + "\n");
     }
 
@@ -380,7 +380,7 @@ public static partial class Msvcrt
     public static uint _strerror(uint msg)
     {
         uint b = StaticBuf("strerror", 256);
-        string m = msg != 0 ? A(msg) + ": " : "";
+        string m = msg != 0 ? A(msg) + ": " : string.Empty;
         E.WriteAnsiString(b, m + ErrStr(GetErrno()) + "\n");
         return b;
     }
@@ -500,5 +500,5 @@ public static partial class Msvcrt
     }
 
     [Export]
-    public static void _wperror(uint msg) => E.Console.WriteText(true, (msg != 0 ? U(msg) + ": " : "") + ErrStr(GetErrno()) + "\n");
+    public static void _wperror(uint msg) => E.Console.WriteText(true, (msg != 0 ? U(msg) + ": " : string.Empty) + ErrStr(GetErrno()) + "\n");
 }

@@ -27,8 +27,8 @@ public static partial class User32
         public int Y;
         public int Cx;
         public int Cy;
-        public string Class = "";
-        public string Title = "";
+        public string Class = string.Empty;
+        public string Title = string.Empty;
     }
 
     private sealed class DlgTemplate
@@ -41,7 +41,7 @@ public static partial class User32
         public int Cy;
         public ResId? Menu;
         public string? Class;
-        public string Title = "";
+        public string Title = string.Empty;
         public readonly List<DlgItem> Items = [];
     }
 
@@ -146,7 +146,7 @@ public static partial class User32
             (icls, p) = ReadSzOrOrd(p);
             (ititle, p) = ReadSzOrOrd(p);
             it.Class = ControlClass(icls);
-            it.Title = ititle is { IsId: false } tt ? tt.Name! : "";
+            it.Title = ititle is { IsId: false } tt ? tt.Name! : string.Empty;
             ushort extra = M.Read16(p);
             if (extra > 0)
             {

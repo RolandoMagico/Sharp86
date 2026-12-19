@@ -17,8 +17,8 @@ public static partial class Kernel32
         var days = l.DayNames;
         dtf.DayNames = [days[6], days[0], days[1], days[2], days[3], days[4], days[5]]; // .NET starts with Sunday
         dtf.AbbreviatedDayNames = dtf.DayNames.Select(d => Abbrev(d, l)).ToArray();
-        dtf.MonthNames = [.. l.MonthNames, ""];
-        dtf.AbbreviatedMonthNames = [.. l.MonthNames.Select(m => Abbrev(m, l)), ""];
+        dtf.MonthNames = [.. l.MonthNames, string.Empty];
+        dtf.AbbreviatedMonthNames = [.. l.MonthNames.Select(m => Abbrev(m, l)), string.Empty];
         dtf.MonthGenitiveNames = dtf.MonthNames;
         dtf.AbbreviatedMonthGenitiveNames = dtf.AbbreviatedMonthNames;
         dtf.AMDesignator = "AM";
@@ -81,8 +81,8 @@ public static partial class Kernel32
     public static int GetNumberFormatW(uint lcid, uint flags, uint value, uint fmt, uint buf, int size) => FormatOut(U(value), buf, size, true);
 
     [Export]
-    public static int GetTimeFormatA(uint lcid, uint flags, uint st, uint fmt, uint buf, int size) => FormatOut(DateOrTime(LocaleFor(lcid), st, fmt == 0 ? ((flags & 2) != 0 ? LocaleFor(lcid).TimeFormat.Replace(":ss", "") : LocaleFor(lcid).TimeFormat) : A(fmt), false), buf, size, false);
+    public static int GetTimeFormatA(uint lcid, uint flags, uint st, uint fmt, uint buf, int size) => FormatOut(DateOrTime(LocaleFor(lcid), st, fmt == 0 ? ((flags & 2) != 0 ? LocaleFor(lcid).TimeFormat.Replace(":ss", string.Empty) : LocaleFor(lcid).TimeFormat) : A(fmt), false), buf, size, false);
 
     [Export]
-    public static int GetTimeFormatW(uint lcid, uint flags, uint st, uint fmt, uint buf, int size) => FormatOut(DateOrTime(LocaleFor(lcid), st, fmt == 0 ? ((flags & 2) != 0 ? LocaleFor(lcid).TimeFormat.Replace(":ss", "") : LocaleFor(lcid).TimeFormat) : U(fmt), false), buf, size, true);
+    public static int GetTimeFormatW(uint lcid, uint flags, uint st, uint fmt, uint buf, int size) => FormatOut(DateOrTime(LocaleFor(lcid), st, fmt == 0 ? ((flags & 2) != 0 ? LocaleFor(lcid).TimeFormat.Replace(":ss", string.Empty) : LocaleFor(lcid).TimeFormat) : U(fmt), false), buf, size, true);
 }

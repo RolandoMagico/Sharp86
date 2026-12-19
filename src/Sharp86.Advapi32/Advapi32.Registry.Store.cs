@@ -139,7 +139,7 @@ public static partial class Advapi32
             int eq;
             if (line.StartsWith('@'))
             {
-                name = "";
+                name = string.Empty;
                 eq = line.IndexOf('=');
             }
             else if (line.StartsWith('"'))

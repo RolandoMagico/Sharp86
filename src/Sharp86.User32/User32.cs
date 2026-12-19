@@ -151,7 +151,7 @@ public static partial class User32
     /// <summary>A registered window class (RegisterClass/RegisterClassEx or a system class like "BUTTON").</summary>
     public sealed class WndClass
     {
-        public string Name = "";
+        public string Name = string.Empty;
         public ushort Atom;
         public uint Style;
         public uint WndProc;
@@ -185,7 +185,7 @@ public static partial class User32
         public uint OwnDc;
         public uint Icon;
         public uint IconSm;
-        public string Text = "";
+        public string Text = string.Empty;
         public Window? Parent;
         public int X;
         public int Y;

@@ -61,7 +61,7 @@ public static partial class Kernel32
         var ini = ReadIni(IniPath(file));
         if (app == null)
         {
-            return string.Join("\0", ini.Select(s => s.section)) + (ini.Count > 0 ? "\0" : "");
+            return string.Join("\0", ini.Select(s => s.section)) + (ini.Count > 0 ? "\0" : string.Empty);
         }
 
         var sec = ini.FirstOrDefault(s => string.Equals(s.section, app, StringComparison.OrdinalIgnoreCase));
@@ -72,7 +72,7 @@ public static partial class Kernel32
 
         if (key == null)
         {
-            return string.Join("\0", sec.entries.Select(e => e.key)) + (sec.entries.Count > 0 ? "\0" : "");
+            return string.Join("\0", sec.entries.Select(e => e.key)) + (sec.entries.Count > 0 ? "\0" : string.Empty);
         }
 
         var hit = sec.entries.FirstOrDefault(e => string.Equals(e.key, key, StringComparison.OrdinalIgnoreCase));
@@ -182,14 +182,14 @@ public static partial class Kernel32
     [Export]
     public static uint GetPrivateProfileStringA(uint app, uint key, uint def, uint buf, uint size, uint file)
     {
-        string v = IniGet(app == 0 ? null : A(app), key == 0 ? null : A(key), def == 0 ? "" : A(def), A(file));
+        string v = IniGet(app == 0 ? null : A(app), key == 0 ? null : A(key), def == 0 ? string.Empty : A(def), A(file));
         return IniOut(v, buf, size, false, app == 0 || key == 0);
     }
 
     [Export]
     public static uint GetPrivateProfileStringW(uint app, uint key, uint def, uint buf, uint size, uint file)
     {
-        string v = IniGet(app == 0 ? null : U(app), key == 0 ? null : U(key), def == 0 ? "" : U(def), U(file));
+        string v = IniGet(app == 0 ? null : U(app), key == 0 ? null : U(key), def == 0 ? string.Empty : U(def), U(file));
         return IniOut(v, buf, size, true, app == 0 || key == 0);
     }
 
@@ -199,7 +199,7 @@ public static partial class Kernel32
 
     /// <summary>Reads a number from win.ini.</summary>
     [Export]
-    public static uint GetProfileIntW(uint app, uint key, int def) => int.TryParse(IniGet(U(app), U(key), def.ToString(), ""), out int v) ? (uint)v : (uint)def;
+    public static uint GetProfileIntW(uint app, uint key, int def) => int.TryParse(IniGet(U(app), U(key), def.ToString(), string.Empty), out int v) ? (uint)v : (uint)def;
 
     [Export]
     public static uint GetProfileStringA(uint app, uint key, uint def, uint buf, uint size) => GetPrivateProfileStringA(app, key, def, buf, size, 0);
@@ -222,7 +222,7 @@ public static partial class Kernel32
             p += (uint)(line.Length + 1) * 1u;
         }
 
-        string ini = file == 0 ? "" : A(file);
+        string ini = file == 0 ? string.Empty : A(file);
         IniWrite(section, null, null, ini);              // replace the whole section
         foreach (var e in entries)
         {
@@ -254,7 +254,7 @@ public static partial class Kernel32
             p += (uint)(line.Length + 1) * 2u;
         }
 
-        string ini = file == 0 ? "" : U(file);
+        string ini = file == 0 ? string.Empty : U(file);
         IniWrite(section, null, null, ini);              // replace the whole section
         foreach (var e in entries)
         {
@@ -288,5 +288,5 @@ public static partial class Kernel32
 
     /// <summary>Writes a value to win.ini.</summary>
     [Export]
-    public static bool WriteProfileStringW(uint app, uint key, uint value) => IniWrite(U(app), key == 0 ? null : U(key), value == 0 ? null : U(value), "");
+    public static bool WriteProfileStringW(uint app, uint key, uint value) => IniWrite(U(app), key == 0 ? null : U(key), value == 0 ? null : U(value), string.Empty);
 }

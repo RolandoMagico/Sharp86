@@ -34,7 +34,7 @@ public static partial class Gdi32
     {
         if (ptr == 0 || count == 0)
         {
-            return "";
+            return string.Empty;
         }
 
         if (count < 0)

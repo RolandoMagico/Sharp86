@@ -44,7 +44,7 @@ public static partial class User32
         var lines = new List<string>();
         if ((format & DT_SINGLELINE) != 0)
         {
-            lines.Add(text.Replace("\r", "").Replace("\n", " "));
+            lines.Add(text.Replace("\r", string.Empty).Replace("\n", " "));
         }
         else
         {
@@ -56,7 +56,7 @@ public static partial class User32
                     continue;
                 }
 
-                string line = "";
+                string line = string.Empty;
                 foreach (var word in raw.Split(' '))
                 {
                     string candidate = line.Length == 0 ? word : line + " " + word;
@@ -111,7 +111,7 @@ public static partial class User32
     }
 
     /// <summary>Removes '&amp;' mnemonic markers ("&amp;&amp;" stays a literal ampersand).</summary>
-    public static string StripPrefix(string s) => s.Contains('&') ? s.Replace("&&", "\u0001").Replace("&", "").Replace("\u0001", "&") : s;
+    public static string StripPrefix(string s) => s.Contains('&') ? s.Replace("&&", "\u0001").Replace("&", string.Empty).Replace("\u0001", "&") : s;
 
     // ------------------------------------------------------------------ exported functions
 

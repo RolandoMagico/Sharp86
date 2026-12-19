@@ -35,7 +35,7 @@ public static partial class Shlwapi
         int i = p.LastIndexOf('\\');
         if (i < 0)
         {
-            return "";
+            return string.Empty;
         }
 
         if (i == 2 && p[1] == ':')
@@ -336,7 +336,7 @@ public static partial class Shlwapi
         }
         else
         {
-            E.WriteAnsiString(path, "");
+            E.WriteAnsiString(path, string.Empty);
             return false;
         }
 
@@ -366,7 +366,7 @@ public static partial class Shlwapi
         }
         else
         {
-            M.WriteUtf16(path, "");
+            M.WriteUtf16(path, string.Empty);
             return false;
         }
 

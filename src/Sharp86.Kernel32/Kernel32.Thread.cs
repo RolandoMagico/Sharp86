@@ -149,7 +149,7 @@ public static partial class Kernel32
     [Export]
     public static uint GetThreadDescription(uint h, uint p)
     {
-        M.Write32(p, E.AllocUtf16(""));
+        M.Write32(p, E.AllocUtf16(string.Empty));
         return 0;
     }
 

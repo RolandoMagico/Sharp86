@@ -52,7 +52,7 @@ public sealed class Module
     public required string Name;         // e.g. "KERNEL32.dll"
     public uint Base;
     public PeImage? Image;               // null = built-in (implemented in .NET)
-    public string HostPath = "";
+    public string HostPath = string.Empty;
     public Dictionary<string, uint> Exports = new(StringComparer.Ordinal);
     public Dictionary<ushort, uint> OrdinalExports = new();
     public Dictionary<string, string> Forwarders = new(StringComparer.Ordinal);
@@ -84,8 +84,8 @@ public sealed class Emulator
     public uint StackLimit { get; private set; }
     public Module MainModule { get; private set; } = null!;
     public List<Module> Modules { get; } = [];
-    public string ExeWinPath { get; private set; } = "";
-    public string CommandLine { get; private set; } = "";
+    public string ExeWinPath { get; private set; } = string.Empty;
+    public string CommandLine { get; private set; } = string.Empty;
 
     public uint StdIn;
     public uint StdOut;
@@ -559,7 +559,7 @@ public sealed class Emulator
         catch (UnimplementedApiException e)
         {
             this.Console.Flush();
-            this.Log("");
+            this.Log(string.Empty);
             this.Log($"sharp86: {e.Message}");
             this.Log("  -> This function still has to be implemented in .NET (see src/Sharp86.<Dll>/).");
             this.ExitCode = 0x7F;
@@ -567,7 +567,7 @@ public sealed class Emulator
         catch (UnhandledGuestException e)
         {
             this.Console.Flush();
-            this.Log("");
+            this.Log(string.Empty);
             this.Log("sharp86: " + e.Message);
             this.Log("  " + this.Cpu);
             this.ExitCode = unchecked((int)e.Code);
@@ -899,7 +899,7 @@ public sealed class Emulator
         return Encoding.GetEncoding(1252);
     }
 
-    public string ReadAnsiString(uint a) => a == 0 ? "" : Ansi.GetString(this.Mem.ReadBytes(a, this.Mem.StrLen(a)));
+    public string ReadAnsiString(uint a) => a == 0 ? string.Empty : Ansi.GetString(this.Mem.ReadBytes(a, this.Mem.StrLen(a)));
 
     public void WriteAnsiString(uint a, string s, bool terminate = true)
     {

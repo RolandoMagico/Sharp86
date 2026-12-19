@@ -14,7 +14,7 @@ public sealed class MonoGameDisplay : IHostDisplay
     private int width;
     private int height;
     private int version;
-    private string title = "";
+    private string title = string.Empty;
 
     public volatile bool Available = true;
 

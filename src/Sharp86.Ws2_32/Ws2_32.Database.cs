@@ -428,7 +428,7 @@ public static partial class Ws2_32
     [Ordinal(55)]
     public static uint getservbyname(uint name, uint proto)
     {
-        string n = A(name), p = proto == 0 ? "" : A(proto);
+        string n = A(name), p = proto == 0 ? string.Empty : A(proto);
         foreach (var s in Services)
         {
             if (s.name.Equals(n, StringComparison.OrdinalIgnoreCase) && (p.Length == 0 || s.proto.Equals(p, StringComparison.OrdinalIgnoreCase)))
@@ -446,7 +446,7 @@ public static partial class Ws2_32
     public static uint getservbyport(int port, uint proto)
     {
         int hostPort = (ushort)System.Net.IPAddress.NetworkToHostOrder((short)port);
-        string p = proto == 0 ? "" : A(proto);
+        string p = proto == 0 ? string.Empty : A(proto);
         foreach (var s in Services)
         {
             if (s.port == hostPort && (p.Length == 0 || s.proto.Equals(p, StringComparison.OrdinalIgnoreCase)))

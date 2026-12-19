@@ -72,13 +72,13 @@ public static partial class Kernel32
         0x25 => l.ShortDate.Contains("dd") ? "1" : "0", // IDAYLZERO
         0x26 => l.ShortDate.Contains("MM") ? "1" : "0", // IMONLZERO
         0x27 => l.TimeFormat.StartsWith("HH") || l.TimeFormat.StartsWith("hh") ? "1" : "0", // ITLZERO
-        0x28 => l.TimeFormat.Contains("tt") ? "AM" : "",
-        0x29 => l.TimeFormat.Contains("tt") ? "PM" : "",
+        0x28 => l.TimeFormat.Contains("tt") ? "AM" : string.Empty,
+        0x29 => l.TimeFormat.Contains("tt") ? "PM" : string.Empty,
         >= 0x2A and <= 0x30 => l.DayNames[(type & 0xFF) - 0x2A],
         >= 0x31 and <= 0x37 => Abbrev(l.DayNames[(type & 0xFF) - 0x31], l),
         >= 0x38 and <= 0x43 => l.MonthNames[(type & 0xFF) - 0x38],
         >= 0x44 and <= 0x4F => Abbrev(l.MonthNames[(type & 0xFF) - 0x44], l),
-        0x50 => "",
+        0x50 => string.Empty,
         0x51 => "-",
         0x59 => l.LanguageCode, // SISO639LANGNAME
         0x5A => l.CountryIso, // SISO3166CTRYNAME
@@ -97,7 +97,7 @@ public static partial class Kernel32
         _ => null,
     };
 
-    private static string Abbrev(string name, LocaleData l) => l.LanguageCode == "en" || name.Length <= 3 ? name[..Math.Min(3, name.Length)] : name[..3] + (l.LanguageCode == "de" ? "" : ".");
+    private static string Abbrev(string name, LocaleData l) => l.LanguageCode == "en" || name.Length <= 3 ? name[..Math.Min(3, name.Length)] : name[..3] + (l.LanguageCode == "de" ? string.Empty : ".");
 
     public static int LocaleInfo(uint type, uint buf, int size, bool wide) => LocaleInfo(DefaultLocale, type, buf, size, wide);
 
@@ -256,7 +256,7 @@ public static partial class Kernel32
         }
 
         string n = M.ReadUtf16(name);
-        if (n == "")
+        if (n == string.Empty)
         {
             return 0x7F; // LOCALE_INVARIANT
         }

@@ -427,7 +427,7 @@ public static partial class User32
                             d.Selected = -1;
                             if (cb)
                             {
-                                w.Text = "";
+                                w.Text = string.Empty;
                             }
 
                             if (!cb)
@@ -441,7 +441,7 @@ public static partial class User32
                             d.Selected = (int)wp < d.Items.Count ? (int)wp : -1;
                             if (cb)
                             {
-                                w.Text = d.Selected >= 0 ? d.Items[d.Selected].text : "";
+                                w.Text = d.Selected >= 0 ? d.Items[d.Selected].text : string.Empty;
                             }
 
                             Invalidate(w, null, true);

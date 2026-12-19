@@ -233,9 +233,9 @@ public static partial class Advapi32
                 return ERROR_INVALID_HANDLE;
             }
 
-            if (Store.TryGetValue(path, out var vals) && vals.ContainsKey(""))
+            if (Store.TryGetValue(path, out var vals) && vals.ContainsKey(string.Empty))
             {
-                return Query(key, "", 0, data, pSize, false);
+                return Query(key, string.Empty, 0, data, pSize, false);
             }
 
             // a key without a default value returns an empty string
@@ -297,9 +297,9 @@ public static partial class Advapi32
                 return ERROR_INVALID_HANDLE;
             }
 
-            if (Store.TryGetValue(path, out var vals) && vals.ContainsKey(""))
+            if (Store.TryGetValue(path, out var vals) && vals.ContainsKey(string.Empty))
             {
-                return Query(key, "", 0, data, pSize, true);
+                return Query(key, string.Empty, 0, data, pSize, true);
             }
 
             // a key without a default value returns an empty string
@@ -355,7 +355,7 @@ public static partial class Advapi32
         string text = A(data);
         uint tmp = E.ProcessHeap.Alloc((uint)text.Length + 1);
         E.WriteAnsiString(tmp, text);
-        uint result = Set(key, "", 1, tmp, (uint)(text.Length + 1) * 1u, false);
+        uint result = Set(key, string.Empty, 1, tmp, (uint)(text.Length + 1) * 1u, false);
         E.ProcessHeap.Free(tmp);
         if (key != hKey)
         {
@@ -396,7 +396,7 @@ public static partial class Advapi32
         string text = U(data);
         uint tmp = E.AllocUtf16(text);
 
-        uint result = Set(key, "", 1, tmp, (uint)(text.Length + 1) * 2u, true);
+        uint result = Set(key, string.Empty, 1, tmp, (uint)(text.Length + 1) * 2u, true);
         E.ProcessHeap.Free(tmp);
         if (key != hKey)
         {

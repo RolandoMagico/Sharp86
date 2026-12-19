@@ -11,7 +11,7 @@ public static partial class User32
     public sealed class IconObject
     {
         public bool Cursor;
-        public string Name = "";
+        public string Name = string.Empty;
     }
 
     private static readonly Dictionary<(bool, uint), uint> StockIcons = new();

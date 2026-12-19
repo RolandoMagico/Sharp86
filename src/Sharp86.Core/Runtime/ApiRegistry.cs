@@ -425,7 +425,7 @@ public sealed class ApiRegistry
             double d => d.ToString(System.Globalization.CultureInfo.InvariantCulture),
             _ => a?.ToString() ?? "null",
         });
-        string r = result switch { null => "", uint u => " = 0x" + u.ToString("X"), bool b => " = " + (b ? "TRUE" : "FALSE"), _ => " = " + result };
+        string r = result switch { null => string.Empty, uint u => " = 0x" + u.ToString("X"), bool b => " = " + (b ? "TRUE" : "FALSE"), _ => " = " + result };
         this.emu.Log($"[api] {e.FullName}({string.Join(", ", parts)}){r}   <- 0x{ret:X8}");
     }
 }

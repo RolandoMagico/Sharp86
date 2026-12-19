@@ -223,27 +223,27 @@ public static partial class Gdi32
 
     [Export]
     public static int EnumFontFamiliesA(uint hdc, uint pFamily, uint lpProc, uint lParam) =>
-        EnumImpl(hdc, pFamily != 0 ? A(pFamily) : "", lpProc, lParam, wide: false);
+        EnumImpl(hdc, pFamily != 0 ? A(pFamily) : string.Empty, lpProc, lParam, wide: false);
 
     [Export]
     public static int EnumFontFamiliesExA(uint hdc, uint lpLogfont, uint lpProc, uint lParam, uint dwFlags) =>
-        EnumImpl(hdc, lpLogfont != 0 ? A(lpLogfont + 28) : "", lpProc, lParam, wide: false);
+        EnumImpl(hdc, lpLogfont != 0 ? A(lpLogfont + 28) : string.Empty, lpProc, lParam, wide: false);
 
     [Export]
     public static int EnumFontFamiliesExW(uint hdc, uint lpLogfont, uint lpProc, uint lParam, uint dwFlags) =>
-        EnumImpl(hdc, lpLogfont != 0 ? U(lpLogfont + 28) : "", lpProc, lParam, wide: true);
+        EnumImpl(hdc, lpLogfont != 0 ? U(lpLogfont + 28) : string.Empty, lpProc, lParam, wide: true);
 
     [Export]
     public static int EnumFontFamiliesW(uint hdc, uint pFamily, uint lpProc, uint lParam) =>
-        EnumImpl(hdc, pFamily != 0 ? U(pFamily) : "", lpProc, lParam, wide: true);
+        EnumImpl(hdc, pFamily != 0 ? U(pFamily) : string.Empty, lpProc, lParam, wide: true);
 
     [Export]
     public static int EnumFontsA(uint hdc, uint pFaceName, uint lpProc, uint lParam) =>
-        EnumImpl(hdc, pFaceName != 0 ? A(pFaceName) : "", lpProc, lParam, wide: false);
+        EnumImpl(hdc, pFaceName != 0 ? A(pFaceName) : string.Empty, lpProc, lParam, wide: false);
 
     [Export]
     public static int EnumFontsW(uint hdc, uint pFaceName, uint lpProc, uint lParam) =>
-        EnumImpl(hdc, pFaceName != 0 ? U(pFaceName) : "", lpProc, lParam, wide: true);
+        EnumImpl(hdc, pFaceName != 0 ? U(pFaceName) : string.Empty, lpProc, lParam, wide: true);
 
     [Export]
     public static uint GetFontData(uint hdc, uint dwTable, uint dwOffset, uint pvBuffer, uint cjBuffer) => 0xFFFFFFFF;

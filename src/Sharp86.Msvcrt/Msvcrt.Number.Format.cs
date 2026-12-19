@@ -48,11 +48,11 @@ public static partial class Msvcrt
             int nd = fixedMode ? Math.Max(exp + digits, 0) : Math.Max(digits, 1);
             string e = v.ToString("E" + Math.Max(nd - 1, 0), System.Globalization.CultureInfo.InvariantCulture);
             int ePos = e.IndexOf('E');
-            s = e[..ePos].Replace(".", "");
+            s = e[..ePos].Replace(".", string.Empty);
             dec = int.Parse(e[(ePos + 1)..]) + 1;
             if (nd == 0)
             {
-                s = "";
+                s = string.Empty;
             }
         }
 
@@ -73,7 +73,7 @@ public static partial class Msvcrt
     [Export]
     public static uint _gcvt(double v, int digits, uint buf)
     {
-        E.WriteAnsiString(buf, CFormat.FormatDouble(Math.Abs(v), 'g', digits, false).Insert(0, v < 0 ? "-" : ""));
+        E.WriteAnsiString(buf, CFormat.FormatDouble(Math.Abs(v), 'g', digits, false).Insert(0, v < 0 ? "-" : string.Empty));
         return buf;
     }
 

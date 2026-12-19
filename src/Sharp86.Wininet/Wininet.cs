@@ -14,8 +14,8 @@ public static partial class Wininet
     /// <summary>An internet handle (session, connection or request).</summary>
     public sealed class InternetHandle
     {
-        public string Kind = "";
-        public string Host = "";
+        public string Kind = string.Empty;
+        public string Host = string.Empty;
     }
 
     public static uint NewHandle(string kind, string host = "") => E.Handles.Add(new InternetHandle { Kind = kind, Host = host });
