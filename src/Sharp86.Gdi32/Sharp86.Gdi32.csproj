@@ -1,8 +1,8 @@
 <Project Sdk="Microsoft.NET.Sdk">
-  <!-- Simulation of gdi32.dll (Graphics Device Interface): every exported function is a class of its own.
+  <!-- Simulation of gdi32.dll (Graphics Device Interface): all exported functions are methods of one class.
        Provides software-rasterized device contexts, bitmaps/DIBs, pens, brushes, fonts, regions and paths. -->
   <PropertyGroup>
-    <RootNamespace>Sharp86.Gdi32</RootNamespace>
+    <RootNamespace>Sharp86.Dlls</RootNamespace>
   </PropertyGroup>
   <ItemGroup>
     <ProjectReference Include="../Sharp86.Core/Sharp86.Core.csproj" />

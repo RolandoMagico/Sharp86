@@ -1,7 +1,7 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <!-- Simulation of opengl32.dll. Not implemented yet: wglCreateContext fails, so programs choose another renderer; the gl* functions are no-ops. -->
   <PropertyGroup>
-    <RootNamespace>Sharp86.Opengl32</RootNamespace>
+    <RootNamespace>Sharp86.Dlls</RootNamespace>
   </PropertyGroup>
   <ItemGroup>
     <ProjectReference Include="../Sharp86.Core/Sharp86.Core.csproj" />

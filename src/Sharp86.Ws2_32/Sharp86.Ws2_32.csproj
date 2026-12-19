@@ -1,8 +1,8 @@
 <Project Sdk="Microsoft.NET.Sdk">
-  <!-- Simulation of ws2_32.dll (WinSock 2): every exported function is a class of its own.
+  <!-- Simulation of ws2_32.dll (WinSock 2): all exported functions are methods of one class.
        wsock32.dll forwards its WinSock 1.1 functions to this project, as on Windows. -->
   <PropertyGroup>
-    <RootNamespace>Sharp86.Ws2_32</RootNamespace>
+    <RootNamespace>Sharp86.Dlls</RootNamespace>
   </PropertyGroup>
   <ItemGroup>
     <ProjectReference Include="../Sharp86.Core/Sharp86.Core.csproj" />

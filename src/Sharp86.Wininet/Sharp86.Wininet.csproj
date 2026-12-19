@@ -1,7 +1,7 @@
 <Project Sdk="Microsoft.NET.Sdk">
-  <!-- Simulation of wininet.dll (HTTP/FTP client): every exported function is a class of its own. There is no network: connections fail as if the host were unreachable. -->
+  <!-- Simulation of wininet.dll (HTTP/FTP client): all exported functions are methods of one class. There is no network: connections fail as if the host were unreachable. -->
   <PropertyGroup>
-    <RootNamespace>Sharp86.Wininet</RootNamespace>
+    <RootNamespace>Sharp86.Dlls</RootNamespace>
   </PropertyGroup>
   <ItemGroup>
     <ProjectReference Include="../Sharp86.Core/Sharp86.Core.csproj" />

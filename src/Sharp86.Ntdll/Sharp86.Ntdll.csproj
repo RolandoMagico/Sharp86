@@ -1,7 +1,7 @@
 <Project Sdk="Microsoft.NET.Sdk">
-  <!-- Simulation of ntdll.dll: every exported function is a class of its own -->
+  <!-- Simulation of ntdll.dll: all exported functions are methods of one class -->
   <PropertyGroup>
-    <RootNamespace>Sharp86.Ntdll</RootNamespace>
+    <RootNamespace>Sharp86.Dlls</RootNamespace>
   </PropertyGroup>
   <ItemGroup>
     <ProjectReference Include="../Sharp86.Core/Sharp86.Core.csproj" />

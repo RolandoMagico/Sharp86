@@ -1,7 +1,7 @@
 <Project Sdk="Microsoft.NET.Sdk">
-  <!-- Simulation of oleaut32.dll (OLE Automation): BSTR strings and VARIANTs. Every exported function is a class of its own. -->
+  <!-- Simulation of oleaut32.dll (OLE Automation): BSTR strings and VARIANTs. All exported functions are methods of one class. -->
   <PropertyGroup>
-    <RootNamespace>Sharp86.Oleaut32</RootNamespace>
+    <RootNamespace>Sharp86.Dlls</RootNamespace>
   </PropertyGroup>
   <ItemGroup>
     <ProjectReference Include="../Sharp86.Core/Sharp86.Core.csproj" />

@@ -3,11 +3,11 @@ using static Sharp86.Api.W;
 namespace Sharp86.Runtime;
 
 /// <summary>
-/// Marks an API class as the implementation of a COM interface method (e.g. "IDirectSound", "CreateSoundBuffer").
+/// Marks a method of a DLL class as the implementation of a COM interface method (e.g. "IDirectSound", "CreateSoundBuffer").
 /// The method is called through the object's vtable with the interface pointer ("this") as first argument
-/// (stdcall). A class may implement the same method for several interfaces (IDirectSound and IDirectSound8).
+/// (stdcall). One C# method may implement the same method for several interfaces (IDirectSound and IDirectSound8).
 /// </summary>
-[AttributeUsage(AttributeTargets.Class, AllowMultiple = true)]
+[AttributeUsage(AttributeTargets.Method, AllowMultiple = true)]
 public sealed class ComMethodAttribute(string iface, string method) : Attribute
 {
     public string Interface { get; } = iface;
@@ -99,10 +99,12 @@ public sealed class ComRegistry(Emulator emu)
     public static void WriteGuid(uint p, Guid g) => M.Write(p, g.ToByteArray());
 }
 
-[Dll(ComRegistry.ComDll), ComMethod("IUnknown", "QueryInterface")]
-public static class IUnknown_QueryInterface
+/// <summary>The generic IUnknown methods, used by all COM objects that do not implement their own.</summary>
+[Dll(ComRegistry.ComDll)]
+public static class ComUnknown
 {
-    public static uint Call(uint self, uint riid, uint ppv)
+    [ComMethod("IUnknown", "QueryInterface")]
+    public static uint QueryInterface(uint self, uint riid, uint ppv)
     {
         if (ppv == 0) return ComRegistry.E_POINTER;
         var obj = E.Com.Get(self);
@@ -118,22 +120,16 @@ public static class IUnknown_QueryInterface
         M.Write32(ppv, E.Com.Expose(obj, iface));
         return ComRegistry.S_OK;
     }
-}
 
-[Dll(ComRegistry.ComDll), ComMethod("IUnknown", "AddRef")]
-public static class IUnknown_AddRef
-{
-    public static uint Call(uint self)
+    [ComMethod("IUnknown", "AddRef")]
+    public static uint AddRef(uint self)
     {
         var obj = E.Com.Get(self);
         return obj == null ? 0 : (uint)++obj.RefCount;
     }
-}
 
-[Dll(ComRegistry.ComDll), ComMethod("IUnknown", "Release")]
-public static class IUnknown_Release
-{
-    public static uint Call(uint self)
+    [ComMethod("IUnknown", "Release")]
+    public static uint Release(uint self)
     {
         var obj = E.Com.Get(self);
         if (obj == null) return 0;

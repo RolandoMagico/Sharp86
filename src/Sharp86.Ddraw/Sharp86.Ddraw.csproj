@@ -3,7 +3,7 @@
        Surfaces live in guest memory; blits run in .NET; the primary surface is shown in the cooperative window
        (off-screen; the screenshot option saves it). -->
   <PropertyGroup>
-    <RootNamespace>Sharp86.Ddraw</RootNamespace>
+    <RootNamespace>Sharp86.Dlls</RootNamespace>
   </PropertyGroup>
   <ItemGroup>
     <ProjectReference Include="../Sharp86.Core/Sharp86.Core.csproj" />

@@ -1,8 +1,8 @@
 <Project Sdk="Microsoft.NET.Sdk">
-  <!-- Simulation of winmm.dll (Windows Multimedia): every exported function is a class of its own.
+  <!-- Simulation of winmm.dll (Windows Multimedia): all exported functions are methods of one class.
        Audio goes through the host interface (Sharp86.Host.IHostAudio). -->
   <PropertyGroup>
-    <RootNamespace>Sharp86.Winmm</RootNamespace>
+    <RootNamespace>Sharp86.Dlls</RootNamespace>
   </PropertyGroup>
   <ItemGroup>
     <ProjectReference Include="../Sharp86.Core/Sharp86.Core.csproj" />

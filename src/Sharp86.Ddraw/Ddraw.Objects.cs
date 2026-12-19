@@ -1,0 +1,105 @@
+using Sharp86.Runtime;
+using static Sharp86.Api.W;
+
+namespace Sharp86.Dlls;
+
+/// <summary>ddraw.dll: state of the COM objects (device, surface, palette, clipper).</summary>
+public static partial class Ddraw
+{
+    public sealed class DirectDraw : ComObject
+    {
+        public uint CoopHwnd, CoopFlags;
+        public Surface? Primary;
+        public bool ModeChanged;
+        public bool Exclusive => (CoopFlags & DDSCL_EXCLUSIVE) != 0;
+
+        public override string? InterfaceFor(Guid iid) => DrawInterfaces.FirstOrDefault(i => i.Iid == iid)?.Name;
+
+        public override void OnFinalRelease()
+        {
+            if (ModeChanged) User32.SetScreenMode(1920, 1080, 32);
+            if (Current == this) Current = null;
+            Trace("DirectDraw object released");
+        }
+    }
+
+    public sealed class Surface : ComObject
+    {
+        public required DirectDraw Owner;
+        public int Width, Height, Bpp, Pitch;
+        public uint Memory, Caps, PfFlags, MaskR, MaskG, MaskB, MaskA;
+        public bool OwnsMemory = true;
+        public Surface? Next;         // flipping chain: front -> back -> … (GetAttachedSurface(BACKBUFFER))
+        public Surface? ChainFront;   // the front buffer of the chain this surface belongs to
+        public readonly List<Surface> Attached = [];
+        public Ddraw.Palette? Palette;
+        public Ddraw.Clipper? Clipper;
+        public uint SrcKeyLow, SrcKeyHigh, DestKeyLow, DestKeyHigh;
+        public bool HasSrcKey, HasDestKey;
+        public int LockCount;
+        public uint Dc;
+        public uint Uniqueness = 1;
+        public bool IsPrimary => (Caps & DDSCAPS_PRIMARYSURFACE) != 0;
+        public bool IsVisible => IsPrimary || (Caps & DDSCAPS_FRONTBUFFER) != 0 && ChainFront == this;
+
+        public override string? InterfaceFor(Guid iid) => SurfaceInterfaces.FirstOrDefault(i => i.Iid == iid)?.Name;
+
+        public override void OnFinalRelease()
+        {
+            if (Owner.Primary == this) Owner.Primary = null;
+            for (var s = Next; s != null && s != this; s = s.Next) s.FreeMemory();
+            FreeMemory();
+            Trace($"surface {Width}x{Height}x{Bpp} released");
+        }
+
+        public void FreeMemory()
+        {
+            if (Dc != 0) { E.Handles.Close(Dc); Dc = 0; }
+            if (OwnsMemory && Memory != 0) E.Space.Release(Memory);
+            Memory = 0;
+        }
+
+        public uint Address(int x, int y) => Memory + (uint)(y * Pitch + x * (Bpp / 8));
+    }
+
+    public sealed class Palette : ComObject
+    {
+        public uint Caps;
+        public readonly uint[] Entries = new uint[256]; // PALETTEENTRY as 0xFFBBGGRR (peRed, peGreen, peBlue, peFlags)
+        public override string? InterfaceFor(Guid iid) => iid == IDirectDrawPalette.Iid ? "IDirectDrawPalette" : null;
+    }
+
+    public sealed class Clipper : ComObject
+    {
+        public uint Hwnd;
+        public Gdi32.GdiRect[]? ClipList;
+        public override string? InterfaceFor(Guid iid) => iid == IDirectDrawClipper.Iid ? "IDirectDrawClipper" : null;
+    }
+
+    public static DirectDraw? Current;
+
+    public static DirectDraw? Draw(uint self) => E.Com.Get<DirectDraw>(self);
+    public static Surface? Surf(uint self) => E.Com.Get<Surface>(self);
+    public static Palette? Pal(uint self) => E.Com.Get<Palette>(self);
+    public static Clipper? Clip(uint self) => E.Com.Get<Clipper>(self);
+
+    /// <summary>Interface version of a guest pointer: 1, 2, 3, 4 or 7.</summary>
+    public static int VersionOf(uint self)
+    {
+        string? n = E.Com.InterfaceOf(self);
+        if (n == null) return 1;
+        char last = n[^1];
+        return char.IsAsciiDigit(last) ? last - '0' : 1;
+    }
+
+    static string SurfaceInterface(int version) => version switch { 7 => "IDirectDrawSurface7", 4 => "IDirectDrawSurface4", 3 => "IDirectDrawSurface3", 2 => "IDirectDrawSurface2", _ => "IDirectDrawSurface" };
+
+    /// <summary>The surface interface that matches a DirectDraw interface (IDirectDraw4 creates IDirectDrawSurface4, …).</summary>
+    public static string SurfaceInterfaceFor(uint ddSelf) => VersionOf(ddSelf) switch { 7 => "IDirectDrawSurface7", 4 => "IDirectDrawSurface4", _ => "IDirectDrawSurface" };
+
+    public static uint Expose(Surface s, int version)
+    {
+        s.RefCount++;
+        return E.Com.Expose(s, SurfaceInterface(version));
+    }
+}
