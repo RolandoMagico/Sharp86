@@ -3,7 +3,7 @@ using static Sharp86.Api.W;
 
 namespace Sharp86.Dlls;
 
-/// <summary>ddraw.dll: the IDirectDraw interfaces.</summary>
+/// <content>ddraw.dll: the IDirectDraw interfaces.</content>
 public static partial class Ddraw
 {
     /// <summary>Changes the display mode (IDirectDraw2 and later: with refresh rate and flags).</summary>
@@ -13,13 +13,24 @@ public static partial class Ddraw
     public static uint IDirectDraw2_SetDisplayMode(uint self, uint width, uint height, uint bpp, uint refreshRate, uint flags)
     {
         var dd = Draw(self);
-        if (dd == null) return DDERR_INVALIDOBJECT;
-        if (!User32.IsSupportedMode((int)width, (int)height, (int)bpp)) return DDERR_INVALIDMODE;
+        if (dd == null)
+        {
+            return DDERR_INVALIDOBJECT;
+        }
+
+        if (!User32.IsSupportedMode((int)width, (int)height, (int)bpp))
+        {
+            return DDERR_INVALIDMODE;
+        }
+
         User32.SetScreenMode((int)width, (int)height, (int)bpp);
         dd.ModeChanged = true;
         Trace($"SetDisplayMode({width}x{height}x{bpp})");
         if (dd.Exclusive && User32.Win(dd.CoopHwnd) is { } w && !w.IsChildWindow)
+        {
             User32.SetWindowPosCore(w, User32.HWND_TOP, 0, 0, (int)width, (int)height, User32.SWP_NOACTIVATE);
+        }
+
         return DD_OK;
     }
 
@@ -37,8 +48,16 @@ public static partial class Ddraw
     [ComMethod("IDirectDraw7", "CreateClipper")]
     public static uint IDirectDraw_CreateClipper(uint self, uint flags, uint ppClipper, uint outer)
     {
-        if (ppClipper == 0) return DDERR_INVALIDPARAMS;
-        if (outer != 0) return DDERR_NOAGGREGATION;
+        if (ppClipper == 0)
+        {
+            return DDERR_INVALIDPARAMS;
+        }
+
+        if (outer != 0)
+        {
+            return DDERR_NOAGGREGATION;
+        }
+
         M.Write32(ppClipper, E.Com.Expose(new Clipper(), "IDirectDrawClipper"));
         return DD_OK;
     }
@@ -50,11 +69,23 @@ public static partial class Ddraw
     [ComMethod("IDirectDraw7", "CreatePalette")]
     public static uint IDirectDraw_CreatePalette(uint self, uint flags, uint entries, uint ppPalette, uint outer)
     {
-        if (ppPalette == 0) return DDERR_INVALIDPARAMS;
-        if (outer != 0) return DDERR_NOAGGREGATION;
+        if (ppPalette == 0)
+        {
+            return DDERR_INVALIDPARAMS;
+        }
+
+        if (outer != 0)
+        {
+            return DDERR_NOAGGREGATION;
+        }
+
         var p = new Palette { Caps = flags };
         int count = (flags & DDPCAPS_4BIT) != 0 ? 16 : (flags & 0x2) != 0 ? 4 : (flags & 0x800) != 0 ? 2 : 256;
-        for (int i = 0; i < count && entries != 0; i++) p.Entries[i] = M.Read32(entries + (uint)i * 4);
+        for (int i = 0; i < count && entries != 0; i++)
+        {
+            p.Entries[i] = M.Read32(entries + ((uint)i * 4));
+        }
+
         M.Write32(ppPalette, E.Com.Expose(p, "IDirectDrawPalette"));
         return DD_OK;
     }
@@ -73,7 +104,11 @@ public static partial class Ddraw
     [ComMethod("IDirectDraw7", "DuplicateSurface")]
     public static uint IDirectDraw_DuplicateSurface(uint self, uint src, uint ppDup)
     {
-        if (ppDup != 0) M.Write32(ppDup, 0);
+        if (ppDup != 0)
+        {
+            M.Write32(ppDup, 0);
+        }
+
         return DDERR_UNSUPPORTED;
     }
 
@@ -84,27 +119,54 @@ public static partial class Ddraw
     [ComMethod("IDirectDraw7", "EnumDisplayModes")]
     public static uint IDirectDraw_EnumDisplayModes(uint self, uint flags, uint desc, uint context, uint callback)
     {
-        if (callback == 0) return DDERR_INVALIDPARAMS;
+        if (callback == 0)
+        {
+            return DDERR_INVALIDPARAMS;
+        }
+
         bool v2 = VersionOf(self) >= 4;
         int fw = 0, fh = 0, fbpp = 0;
         if (desc != 0)
         {
             uint f = M.Read32(desc + 4);
-            if ((f & DDSD_WIDTH) != 0) fw = (int)M.Read32(desc + 12);
-            if ((f & DDSD_HEIGHT) != 0) fh = (int)M.Read32(desc + 8);
-            if ((f & DDSD_PIXELFORMAT) != 0) fbpp = (int)M.Read32(desc + 72 + 12);
+            if ((f & DDSD_WIDTH) != 0)
+            {
+                fw = (int)M.Read32(desc + 12);
+            }
+
+            if ((f & DDSD_HEIGHT) != 0)
+            {
+                fh = (int)M.Read32(desc + 8);
+            }
+
+            if ((f & DDSD_PIXELFORMAT) != 0)
+            {
+                fbpp = (int)M.Read32(desc + 72 + 12);
+            }
         }
+
         uint d = E.ProcessHeap.Alloc(124, true);
         try
         {
             foreach (var (w, h, bpp) in User32.DisplayModes())
             {
-                if ((fw != 0 && w != fw) || (fh != 0 && h != fh) || (fbpp != 0 && bpp != fbpp)) continue;
+                if ((fw != 0 && w != fw) || (fh != 0 && h != fh) || (fbpp != 0 && bpp != fbpp))
+                {
+                    continue;
+                }
+
                 WriteModeDesc(d, v2, w, h, bpp);
-                if (E.CallGuest(callback, d, context) == 0) break; // DDENUMRET_CANCEL
+                if (E.CallGuest(callback, d, context) == 0)
+                {
+                    break; // DDENUMRET_CANCEL
+                }
             }
         }
-        finally { E.ProcessHeap.Free(d); }
+        finally
+        {
+            E.ProcessHeap.Free(d);
+        }
+
         return DD_OK;
     }
 
@@ -132,8 +194,16 @@ public static partial class Ddraw
     [ComMethod("IDirectDraw7", "GetAvailableVidMem")]
     public static uint IDirectDraw_GetAvailableVidMem(uint self, uint caps, uint pTotal, uint pFree)
     {
-        if (pTotal != 0) M.Write32(pTotal, 256u << 20);
-        if (pFree != 0) M.Write32(pFree, 200u << 20);
+        if (pTotal != 0)
+        {
+            M.Write32(pTotal, 256u << 20);
+        }
+
+        if (pFree != 0)
+        {
+            M.Write32(pFree, 200u << 20);
+        }
+
         return DD_OK;
     }
 
@@ -147,19 +217,29 @@ public static partial class Ddraw
         // DDCAPS: dwSize, dwCaps, dwCaps2, dwCKeyCaps, dwFXCaps, dwFXAlphaCaps, dwPalCaps, … dwVidMemTotal (60), dwVidMemFree (64)
         foreach (uint caps in new[] { driverCaps, helCaps })
         {
-            if (caps == 0) continue;
+            if (caps == 0)
+            {
+                continue;
+            }
+
             uint size = Math.Clamp(M.Read32(caps), 4u, 380u);
             M.Fill(caps + 4, 0, size - 4);
             M.Write32(caps + 4, 0x40 | 0x200 | 0x400000 | 0x4000000 | 0x8000000); // BLT, BLTSTRETCH, COLORKEY, BLTCOLORFILL, PALETTE
             M.Write32(caps + 12, 0x200 | 0x2);                                     // CKEY_SRCBLT, CKEY_DESTBLT
             M.Write32(caps + 24, DDPCAPS_8BIT | DDPCAPS_PRIMARYSURFACE);
-            if (size >= 68) { M.Write32(caps + 60, 256u << 20); M.Write32(caps + 64, 200u << 20); }
+            if (size >= 68)
+            {
+                M.Write32(caps + 60, 256u << 20);
+                M.Write32(caps + 64, 200u << 20);
+            }
         }
+
         return DD_OK;
     }
 
     /// <summary>Returns the name of the display driver.</summary>
-    [ComMethod("IDirectDraw4", "GetDeviceIdentifier"), ComMethod("IDirectDraw7", "GetDeviceIdentifier")]
+    [ComMethod("IDirectDraw4", "GetDeviceIdentifier")]
+    [ComMethod("IDirectDraw7", "GetDeviceIdentifier")]
     public static uint IDirectDraw_GetDeviceIdentifier(uint self, uint id, uint flags)
     {
         // DDDEVICEIDENTIFIER(2): szDriver[512], szDescription[512], liDriverVersion, dwVendorId, dwDeviceId, dwSubSysId, dwRevision, guidDeviceIdentifier [, dwWHQLLevel]
@@ -178,7 +258,11 @@ public static partial class Ddraw
     [ComMethod("IDirectDraw7", "GetDisplayMode")]
     public static uint IDirectDraw_GetDisplayMode(uint self, uint desc)
     {
-        if (desc == 0) return DDERR_INVALIDPARAMS;
+        if (desc == 0)
+        {
+            return DDERR_INVALIDPARAMS;
+        }
+
         WriteModeDesc(desc, M.Read32(desc) >= 124, User32.ScreenWidth, User32.ScreenHeight, User32.ScreenBpp);
         return DD_OK;
     }
@@ -190,7 +274,11 @@ public static partial class Ddraw
     [ComMethod("IDirectDraw7", "GetFourCCCodes")]
     public static uint IDirectDraw_GetFourCCCodes(uint self, uint pCount, uint codes)
     {
-        if (pCount != 0) M.Write32(pCount, 0);
+        if (pCount != 0)
+        {
+            M.Write32(pCount, 0);
+        }
+
         return DD_OK;
     }
 
@@ -202,8 +290,17 @@ public static partial class Ddraw
     public static uint IDirectDraw_GetGDISurface(uint self, uint ppSurface)
     {
         var dd = Draw(self);
-        if (ppSurface == 0) return DDERR_INVALIDPARAMS;
-        if (dd?.Primary == null) { M.Write32(ppSurface, 0); return DDERR_NOTFOUND; }
+        if (ppSurface == 0)
+        {
+            return DDERR_INVALIDPARAMS;
+        }
+
+        if (dd?.Primary == null)
+        {
+            M.Write32(ppSurface, 0);
+            return DDERR_NOTFOUND;
+        }
+
         M.Write32(ppSurface, Expose(dd.Primary, VersionOf(self) >= 4 ? VersionOf(self) : 1));
         return DD_OK;
     }
@@ -215,7 +312,11 @@ public static partial class Ddraw
     [ComMethod("IDirectDraw7", "GetMonitorFrequency")]
     public static uint IDirectDraw_GetMonitorFrequency(uint self, uint pFreq)
     {
-        if (pFreq != 0) M.Write32(pFreq, 60);
+        if (pFreq != 0)
+        {
+            M.Write32(pFreq, 60);
+        }
+
         return DD_OK;
     }
 
@@ -226,15 +327,24 @@ public static partial class Ddraw
     [ComMethod("IDirectDraw7", "GetScanLine")]
     public static uint IDirectDraw_GetScanLine(uint self, uint pLine)
     {
-        if (pLine != 0) M.Write32(pLine, (uint)(Environment.TickCount64 % 17 * User32.ScreenHeight / 17));
+        if (pLine != 0)
+        {
+            M.Write32(pLine, (uint)((Environment.TickCount64 % 17) * User32.ScreenHeight / 17));
+        }
+
         return DD_OK;
     }
 
     /// <summary>Returns the surface of a DC (only DCs from GetDC of a surface; not tracked).</summary>
-    [ComMethod("IDirectDraw4", "GetSurfaceFromDC"), ComMethod("IDirectDraw7", "GetSurfaceFromDC")]
+    [ComMethod("IDirectDraw4", "GetSurfaceFromDC")]
+    [ComMethod("IDirectDraw7", "GetSurfaceFromDC")]
     public static uint IDirectDraw_GetSurfaceFromDC(uint self, uint hdc, uint ppSurface)
     {
-        if (ppSurface != 0) M.Write32(ppSurface, 0);
+        if (ppSurface != 0)
+        {
+            M.Write32(ppSurface, 0);
+        }
+
         return DDERR_NOTFOUND;
     }
 
@@ -245,7 +355,11 @@ public static partial class Ddraw
     [ComMethod("IDirectDraw7", "GetVerticalBlankStatus")]
     public static uint IDirectDraw_GetVerticalBlankStatus(uint self, uint pIsInVB)
     {
-        if (pIsInVB != 0) M.Write32(pIsInVB, Environment.TickCount64 % 17 == 0 ? 1u : 0u);
+        if (pIsInVB != 0)
+        {
+            M.Write32(pIsInVB, Environment.TickCount64 % 17 == 0 ? 1u : 0u);
+        }
+
         return DD_OK;
     }
 
@@ -257,7 +371,8 @@ public static partial class Ddraw
     public static uint IDirectDraw_Initialize(uint self, uint guid) => DDERR_ALREADYINITIALIZED;
 
     /// <summary>Restores lost surfaces (surfaces are never lost).</summary>
-    [ComMethod("IDirectDraw4", "RestoreAllSurfaces"), ComMethod("IDirectDraw7", "RestoreAllSurfaces")]
+    [ComMethod("IDirectDraw4", "RestoreAllSurfaces")]
+    [ComMethod("IDirectDraw7", "RestoreAllSurfaces")]
     public static uint IDirectDraw_RestoreAllSurfaces(uint self) => DD_OK;
 
     /// <summary>Restores the desktop display mode.</summary>
@@ -268,7 +383,12 @@ public static partial class Ddraw
     public static uint IDirectDraw_RestoreDisplayMode(uint self)
     {
         var dd = Draw(self);
-        if (dd != null && dd.ModeChanged) { User32.SetScreenMode(1920, 1080, 32); dd.ModeChanged = false; }
+        if (dd != null && dd.ModeChanged)
+        {
+            User32.SetScreenMode(1920, 1080, 32);
+            dd.ModeChanged = false;
+        }
+
         return DD_OK;
     }
 
@@ -280,15 +400,34 @@ public static partial class Ddraw
     public static uint IDirectDraw_SetCooperativeLevel(uint self, uint hwnd, uint flags)
     {
         var dd = Draw(self);
-        if (dd == null) return DDERR_INVALIDOBJECT;
-        if ((flags & DDSCL_EXCLUSIVE) != 0 && (flags & DDSCL_FULLSCREEN) == 0) return DDERR_INVALIDPARAMS;
-        if (User32.Win(dd.CoopHwnd) is { } old) old.ExclusiveFullscreen = false;
+        if (dd == null)
+        {
+            return DDERR_INVALIDOBJECT;
+        }
+
+        if ((flags & DDSCL_EXCLUSIVE) != 0 && (flags & DDSCL_FULLSCREEN) == 0)
+        {
+            return DDERR_INVALIDPARAMS;
+        }
+
+        if (User32.Win(dd.CoopHwnd) is { } old)
+        {
+            old.ExclusiveFullscreen = false;
+        }
+
         dd.CoopHwnd = hwnd;
-        if (User32.Win(hwnd) is { } cw) cw.ExclusiveFullscreen = (flags & DDSCL_EXCLUSIVE) != 0;
+        if (User32.Win(hwnd) is { } cw)
+        {
+            cw.ExclusiveFullscreen = (flags & DDSCL_EXCLUSIVE) != 0;
+        }
+
         dd.CoopFlags = flags;
         Trace($"SetCooperativeLevel(0x{hwnd:X}, {((flags & DDSCL_EXCLUSIVE) != 0 ? "exclusive fullscreen" : "normal")})");
         if ((flags & DDSCL_FULLSCREEN) != 0 && User32.Win(hwnd) is { } w && !w.IsChildWindow)
+        {
             User32.SetWindowPosCore(w, User32.HWND_TOP, 0, 0, User32.ScreenWidth, User32.ScreenHeight, User32.SWP_NOACTIVATE);
+        }
+
         return DD_OK;
     }
 
@@ -297,13 +436,24 @@ public static partial class Ddraw
     public static uint IDirectDraw_SetDisplayMode(uint self, uint width, uint height, uint bpp)
     {
         var dd = Draw(self);
-        if (dd == null) return DDERR_INVALIDOBJECT;
-        if (!User32.IsSupportedMode((int)width, (int)height, (int)bpp)) return DDERR_INVALIDMODE;
+        if (dd == null)
+        {
+            return DDERR_INVALIDOBJECT;
+        }
+
+        if (!User32.IsSupportedMode((int)width, (int)height, (int)bpp))
+        {
+            return DDERR_INVALIDMODE;
+        }
+
         User32.SetScreenMode((int)width, (int)height, (int)bpp);
         dd.ModeChanged = true;
         Trace($"SetDisplayMode({width}x{height}x{bpp})");
         if (dd.Exclusive && User32.Win(dd.CoopHwnd) is { } w && !w.IsChildWindow)
+        {
             User32.SetWindowPosCore(w, User32.HWND_TOP, 0, 0, (int)width, (int)height, User32.SWP_NOACTIVATE);
+        }
+
         return DD_OK;
     }
 
@@ -312,7 +462,8 @@ public static partial class Ddraw
     public static uint IDirectDraw_StartModeTest(uint self, uint modes, uint count, uint flags) => DDERR_UNSUPPORTED;
 
     /// <summary>Checks whether the cooperative level allows drawing (always).</summary>
-    [ComMethod("IDirectDraw4", "TestCooperativeLevel"), ComMethod("IDirectDraw7", "TestCooperativeLevel")]
+    [ComMethod("IDirectDraw4", "TestCooperativeLevel")]
+    [ComMethod("IDirectDraw7", "TestCooperativeLevel")]
     public static uint IDirectDraw_TestCooperativeLevel(uint self) => DD_OK;
 
     /// <summary>Waits for the next vertical blank (60 Hz).</summary>

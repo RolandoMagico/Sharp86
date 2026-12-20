@@ -3,7 +3,7 @@ using static Sharp86.Api.W;
 
 namespace Sharp86.Dlls;
 
-/// <summary>msvcrt.dll: the printf/scanf entry points of the universal C runtime.</summary>
+/// <content>msvcrt.dll: the printf/scanf entry points of the universal C runtime.</content>
 public static partial class Msvcrt
 {
     // UCRT (Visual Studio 2015+): all printf variants go through these functions
@@ -40,7 +40,10 @@ public static partial class Msvcrt
         string s = Fmt(fmt, new VaList(M, va), false);
         bool standard = (opts & 2) != 0; // _CRT_INTERNAL_PRINTF_STANDARD_SNPRINTF_BEHAVIOR
         if (buf == 0)
+        {
             return Latin1.GetByteCount(s);
+        }
+
         int r = SPrintf(buf, n, s, true);
         return standard || s.Length < n ? r : -1;
     }
@@ -56,7 +59,10 @@ public static partial class Msvcrt
     {
         string s = Fmt(fmt, new VaList(M, va), true);
         if (buf == 0)
+        {
             return s.Length;
+        }
+
         int r = SWPrintf(buf, n, s, true);
         return (opts & 2) != 0 || s.Length < n ? r : -1;
     }

@@ -3,18 +3,18 @@ using static Sharp86.Api.W;
 
 namespace Sharp86.Dlls;
 
-/// <summary>msvcrt.dll: starting and ending processes, signals and exit handlers.</summary>
+/// <content>msvcrt.dll: starting and ending processes, signals and exit handlers.</content>
 public static partial class Msvcrt
 {
+    public static readonly Dictionary<uint, List<uint>> OnExitTables = new();
+    public static readonly Dictionary<int, uint> Signals = new();
+
     public static int ExecUnsupported(string what)
     {
         E.Log($"sharp86: {what} – starting other programs is not supported.");
         SetErrno(2);
         return -1;
     }
-
-    public static readonly Dictionary<uint, List<uint>> OnExitTables = new();
-    public static readonly Dictionary<int, uint> Signals = new();
 
     // ------------------------------------------------------------------ exported functions
 
@@ -42,7 +42,10 @@ public static partial class Msvcrt
     {
         E.RunAtExit();
         foreach (var t in OnExitTables.Keys.ToList())
+        {
             _execute_onexit_table(t);
+        }
+
         fflush(0);
         throw new ProcessExitException(code);
     }
@@ -62,9 +65,15 @@ public static partial class Msvcrt
         }
 
         if (h == 1)
+        {
             return 0; // SIG_IGN
+        }
+
         if (sig == 22)
+        {
             abort();
+        }
+
         throw new ProcessExitException(3);
     }
 
@@ -80,22 +89,33 @@ public static partial class Msvcrt
     public static int system(uint cmd)
     {
         if (cmd == 0)
+        {
             return 1;
+        }
+
         string c = A(cmd).Trim();
         E.Console.Flush();
         switch (c.ToLowerInvariant())
         {
             case "cls":
                 if (!Console.IsOutputRedirected)
+                {
                     E.Console.WriteText(false, "\u001b[2J\u001b[H");
+                }
+
                 return 0;
             case "pause":
                 E.Console.WriteText(false, "Press any key to continue . . . ");
                 E.Console.Flush();
                 if (!Console.IsInputRedirected)
+                {
                     Console.ReadKey(true);
+                }
                 else
+                {
                     Console.In.Read();
+                }
+
                 E.Console.WriteText(false, "\n");
                 return 0;
         }
@@ -107,7 +127,10 @@ public static partial class Msvcrt
         }
 
         if (c.StartsWith("title ", StringComparison.OrdinalIgnoreCase) || c.StartsWith("color ", StringComparison.OrdinalIgnoreCase) || c.StartsWith("chcp", StringComparison.OrdinalIgnoreCase))
+        {
             return 0;
+        }
+
         E.Log($"sharp86: system(\"{c}\") – Windows commands are not executed.");
         SetErrno(2);
         return -1;
@@ -125,7 +148,10 @@ public static partial class Msvcrt
     {
         E.RunAtExit();
         foreach (var t in OnExitTables.Keys.ToList())
+        {
             _execute_onexit_table(t);
+        }
+
         fflush(0);
     }
 
@@ -149,16 +175,26 @@ public static partial class Msvcrt
     public static int _execute_onexit_table(uint t)
     {
         if (!OnExitTables.Remove(t, out var l))
+        {
             return 0;
+        }
+
         for (int i = l.Count - 1; i >= 0; i--)
+        {
             E.CallGuest(l[i]);
+        }
+
         return 0;
     }
 
-    [Export("_execv"), Export("_execvp"), Export("_execve"), Export("_execvpe")]
+    [Export("_execv")]
+    [Export("_execvp")]
+    [Export("_execve")]
+    [Export("_execvpe")]
     public static int _execv(uint path, uint argv) => ExecUnsupported("_exec(\"" + A(path) + "\")");
 
-    [Export("_exit"), Export("_Exit")]
+    [Export("_exit")]
+    [Export("_Exit")]
     public static void _exit(int code)
     {
         fflush(0);
@@ -197,7 +233,10 @@ public static partial class Msvcrt
     public static int _register_onexit_function(uint t, uint fn)
     {
         if (!OnExitTables.TryGetValue(t, out var l))
+        {
             OnExitTables[t] = l = [];
+        }
+
         l.Add(fn);
         return 0;
     }
@@ -210,13 +249,16 @@ public static partial class Msvcrt
     [Export]
     public static uint _set_abort_behavior(uint flags, uint mask) => 0;
 
-    [Export("_spawnl"), Export("_spawnlp")]
+    [Export("_spawnl")]
+    [Export("_spawnlp")]
     public static int _spawnl(int mode, uint path) => ExecUnsupported("_spawn(\"" + A(path) + "\")");
 
-    [Export("_spawnv"), Export("_spawnvp")]
+    [Export("_spawnv")]
+    [Export("_spawnvp")]
     public static int _spawnv(int mode, uint path, uint argv) => ExecUnsupported("_spawn(\"" + A(path) + "\")");
 
-    [Export("_wexecv"), Export("_wexecvp")]
+    [Export("_wexecv")]
+    [Export("_wexecvp")]
     public static int _wexecv(uint path, uint argv) => ExecUnsupported("_wexec(\"" + U(path) + "\")");
 
     [Export]

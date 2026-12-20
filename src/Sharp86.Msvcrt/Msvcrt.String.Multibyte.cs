@@ -3,7 +3,7 @@ using static Sharp86.Api.W;
 
 namespace Sharp86.Dlls;
 
-/// <summary>msvcrt.dll: multibyte strings and conversions.</summary>
+/// <content>msvcrt.dll: multibyte strings and conversions.</content>
 public static partial class Msvcrt
 {
     [Export]
@@ -20,7 +20,10 @@ public static partial class Msvcrt
     {
         string s = A(src);
         if (dst == 0)
+        {
             return (uint)s.Length;
+        }
+
         int cnt = (int)Math.Min(n, (uint)s.Length);
         M.WriteUtf16(dst, s[..cnt], cnt < n);
         return (uint)cnt;
@@ -32,9 +35,15 @@ public static partial class Msvcrt
         string s = A(src);
         int cnt = (int)Math.Min(Math.Min(n, (uint)s.Length), size == 0 ? (uint)s.Length : size - 1);
         if (dst != 0)
+        {
             M.WriteUtf16(dst, s[..cnt]);
+        }
+
         if (pRet != 0)
+        {
             M.Write32(pRet, (uint)cnt + 1);
+        }
+
         return 0;
     }
 
@@ -42,10 +51,16 @@ public static partial class Msvcrt
     public static int mbtowc(uint pwc, uint s, uint n)
     {
         if (s == 0)
+        {
             return 0;
+        }
+
         byte b = M.Read8(s);
         if (pwc != 0)
+        {
             M.Write16(pwc, Emulator.Ansi.GetString([b])[0]);
+        }
+
         return b == 0 ? 0 : 1;
     }
 
@@ -57,11 +72,17 @@ public static partial class Msvcrt
     {
         var b = Emulator.Ansi.GetBytes(U(src));
         if (dst == 0)
+        {
             return (uint)b.Length;
+        }
+
         int cnt = (int)Math.Min(n, (uint)b.Length);
         M.Write(dst, b.AsSpan(0, cnt));
         if (cnt < n)
+        {
             M.Write8(dst + (uint)cnt, 0);
+        }
+
         return (uint)cnt;
     }
 
@@ -77,7 +98,10 @@ public static partial class Msvcrt
         }
 
         if (pRet != 0)
+        {
             M.Write32(pRet, (uint)cnt + 1);
+        }
+
         return 0;
     }
 
@@ -85,7 +109,10 @@ public static partial class Msvcrt
     public static int wctomb(uint s, uint wc)
     {
         if (s == 0)
+        {
             return 0;
+        }
+
         M.Write8(s, Emulator.Ansi.GetBytes([(char)wc])[0]);
         return 1;
     }
@@ -95,7 +122,10 @@ public static partial class Msvcrt
     {
         int r = wctomb(s, wc);
         if (pRet != 0)
+        {
             M.Write32(pRet, (uint)r);
+        }
+
         return 0;
     }
 

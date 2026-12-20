@@ -11,7 +11,11 @@ public static partial class Oleacc
     [Export]
     public static uint AccessibleObjectFromWindow(uint hwnd, uint objectId, uint iid, uint ppv)
     {
-        if (ppv != 0) M.Write32(ppv, 0);
+        if (ppv != 0)
+        {
+            M.Write32(ppv, 0);
+        }
+
         return 0x80004001;
     }
 
@@ -19,7 +23,11 @@ public static partial class Oleacc
     [Export]
     public static uint CreateStdAccessibleObject(uint hwnd, int objectId, uint iid, uint ppv)
     {
-        if (ppv != 0) M.Write32(ppv, 0);
+        if (ppv != 0)
+        {
+            M.Write32(ppv, 0);
+        }
+
         return 0x80004001; // E_NOTIMPL
     }
 

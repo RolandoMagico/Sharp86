@@ -3,7 +3,7 @@ using static Sharp86.Api.W;
 
 namespace Sharp86.Dlls;
 
-/// <summary>msvcrt.dll: character and line I/O of streams.</summary>
+/// <content>msvcrt.dll: character and line I/O of streams.</content>
 public static partial class Msvcrt
 {
     public static int ReadByteRaw(CrtFd fd)
@@ -15,15 +15,23 @@ public static partial class Msvcrt
         }
 
         if (fd.Stream == null)
+        {
             return EOF;
+        }
+
         int c = fd.Stream.ReadByte();
         if (fd.Text && c == '\r' && fd.Stream.CanSeek)
         {
             int n = fd.Stream.ReadByte();
             if (n == '\n')
+            {
                 return '\n';
+            }
+
             if (n >= 0)
+            {
                 fd.Stream.Seek(-1, SeekOrigin.Current);
+            }
         }
 
         return c;
@@ -33,16 +41,22 @@ public static partial class Msvcrt
     {
         var fd = FdOf(f);
         if (fd == null)
-            return EOF;
-        if (Files.TryGetValue(f, out var e) && e.unget >= 0)
         {
-            Files[f] = (e.fd, -1);
-            return e.unget;
+            return EOF;
+        }
+
+        if (Files.TryGetValue(f, out var e) && e.Unget >= 0)
+        {
+            Files[f] = (e.Fd, -1);
+            return e.Unget;
         }
 
         int c = ReadByteRaw(fd);
         if (c < 0)
+        {
             SetFlag(f, IOEOF, true);
+        }
+
         return c;
     }
 
@@ -50,7 +64,10 @@ public static partial class Msvcrt
     {
         var fd = FdOf(f);
         if (fd == null)
+        {
             return -1;
+        }
+
         if (wide && fd.Console is ConsoleKind k)
         {
             E.Console.WriteText(k == ConsoleKind.Err, s);
@@ -76,20 +93,31 @@ public static partial class Msvcrt
     public static uint fgets(uint buf, int n, uint f)
     {
         if (n <= 0)
+        {
             return 0;
+        }
+
         int i = 0;
         while (i < n - 1)
         {
             int c = FileGetc(f);
             if (c < 0)
+            {
                 break;
+            }
+
             M.Write8(buf + (uint)i++, (byte)c);
             if (c == '\n')
+            {
                 break;
+            }
         }
 
         if (i == 0)
+        {
             return 0;
+        }
+
         M.Write8(buf + (uint)i, 0);
         return buf;
     }
@@ -99,9 +127,15 @@ public static partial class Msvcrt
     {
         int c = FileGetc(f);
         if (c < 0)
+        {
             return 0xFFFF;
+        }
+
         if (c < 0x80)
+        {
             return (uint)c;
+        }
+
         return Emulator.Ansi.GetString([(byte)c])[0];
     }
 
@@ -113,15 +147,23 @@ public static partial class Msvcrt
         {
             uint c = fgetwc(f);
             if (c == 0xFFFF)
+            {
                 break;
-            M.Write16(buf + (uint)i++ * 2, (ushort)c);
+            }
+
+            M.Write16(buf + ((uint)i++ * 2), (ushort)c);
             if (c == '\n')
+            {
                 break;
+            }
         }
 
         if (i == 0)
+        {
             return 0;
-        M.Write16(buf + (uint)i * 2, 0);
+        }
+
+        M.Write16(buf + ((uint)i * 2), 0);
         return buf;
     }
 
@@ -148,9 +190,15 @@ public static partial class Msvcrt
     {
         int i = 0, c;
         while ((c = FileGetc(Iob)) >= 0 && c != '\n')
+        {
             M.Write8(buf + (uint)i++, (byte)c);
+        }
+
         if (c < 0 && i == 0)
+        {
             return 0;
+        }
+
         M.Write8(buf + (uint)i, 0);
         return buf;
     }
@@ -160,10 +208,18 @@ public static partial class Msvcrt
     {
         int i = 0, c;
         while ((c = FileGetc(Iob)) >= 0 && c != '\n')
+        {
             if (i < size - 1)
+            {
                 M.Write8(buf + (uint)i++, (byte)c);
+            }
+        }
+
         if (c < 0 && i == 0)
+        {
             return 0;
+        }
+
         M.Write8(buf + (uint)i, 0);
         return buf;
     }
@@ -197,8 +253,11 @@ public static partial class Msvcrt
     public static int ungetc(int c, uint f)
     {
         if (c == EOF || !Files.TryGetValue(f, out var e))
+        {
             return EOF;
-        Files[f] = (e.fd, c & 0xFF);
+        }
+
+        Files[f] = (e.Fd, c & 0xFF);
         SetFlag(f, IOEOF, false);
         return c & 0xFF;
     }

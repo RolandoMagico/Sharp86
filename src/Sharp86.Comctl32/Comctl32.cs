@@ -17,7 +17,11 @@ public static partial class Comctl32
 
     public static bool Initialize()
     {
-        foreach (var c in ControlClasses) User32.RegisterSystemClass(c);
+        foreach (var c in ControlClasses)
+        {
+            User32.RegisterSystemClass(c);
+        }
+
         return true;
     }
 
@@ -31,7 +35,11 @@ public static partial class Comctl32
             int w = p?.ClientWidth ?? 640, h = p?.ClientHeight ?? 480;
             return User32.CreateWindowCore(0, cls, t, style | 0x40000000, 0, h - 22, w, 22, parent, id, 0, 0, wide);
         }
-        finally { E.ProcessHeap.Free(cls); E.ProcessHeap.Free(t); }
+        finally
+        {
+            E.ProcessHeap.Free(cls);
+            E.ProcessHeap.Free(t);
+        }
     }
 
     // ------------------------------------------------------------------ exported functions
@@ -58,8 +66,14 @@ public static partial class Comctl32
     {
         Initialize();
         uint cls = User32.AllocText("ToolbarWindow32", false);
-        try { return User32.CreateWindowCore(0, cls, 0, style | 0x40000000, 0, 0, User32.Win(parent)?.ClientWidth ?? 640, 28, parent, id, hInst, 0, false); }
-        finally { E.ProcessHeap.Free(cls); }
+        try
+        {
+            return User32.CreateWindowCore(0, cls, 0, style | 0x40000000, 0, 0, User32.Win(parent)?.ClientWidth ?? 640, 28, parent, id, hInst, 0, false);
+        }
+        finally
+        {
+            E.ProcessHeap.Free(cls);
+        }
     }
 
     /// <summary>Destroys a property sheet page.</summary>
@@ -80,11 +94,12 @@ public static partial class Comctl32
 
     /// <summary>Returns the client area not covered by status bars and toolbars (the whole client area).</summary>
     [Export]
-    public static void GetEffectiveClientRect(uint hwnd, uint rect, uint info) { User32.GetClientRect(hwnd, rect); }
+    public static void GetEffectiveClientRect(uint hwnd, uint rect, uint info) => User32.GetClientRect(hwnd, rect);
 
     /// <summary>Registers the common control window classes.</summary>
-    [Export, Ordinal(17)]
-    public static void InitCommonControls() { Initialize(); }
+    [Export]
+    [Ordinal(17)]
+    public static void InitCommonControls() => Initialize();
 
     /// <summary>Registers the common control window classes.</summary>
     [Export]
@@ -92,7 +107,9 @@ public static partial class Comctl32
 
     /// <summary>Sets the language of the common controls.</summary>
     [Export]
-    public static void InitMUILanguage(uint lang) { }
+    public static void InitMUILanguage(uint lang)
+    {
+    }
 
     /// <summary>Shows a property sheet (not available headless: -1).</summary>
     [Export]

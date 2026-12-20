@@ -67,8 +67,9 @@ src/
   Directory.Build.props      shared settings (net10.0, nullable, …)
   Sharp86/                   main program (command line), references all other projects
   Sharp86.Core/              core without any Windows API
-  Sharp86.Host.MonoGame/     window, keyboard/mouse and sound via MonoGame (DesktopGL)
-    Core/Memory.cs             flat 4 GB address space (host reservation + 4 KB page table), VirtualAlloc regions, heap
+    Core/Memory.cs             flat 4 GB address space (host reservation + 4 KB page table)
+    Core/AddressSpace.cs       VirtualAlloc regions
+    Core/Heap.cs               heap for HeapAlloc, malloc, …
     Core/HostVm.cs             host virtual memory (mmap/mprotect, VirtualAlloc)
     Loader/PeImage.cs          PE32 parser: sections, relocations, imports/exports, TLS
     Cpu/                       x86 interpreter: integer (i686), x87 FPU, SSE/SSE2; Fast.cs = fast paths
@@ -78,6 +79,7 @@ src/
                                console, path mapping
     Host/                      host interface (audio) and the dependency-free HeadlessHost
     Api/W.cs, Api/CFormat.cs   helpers for API implementations, printf/scanf engine
+  Sharp86.Host.MonoGame/     window, keyboard/mouse and sound via MonoGame (DesktopGL)
   Sharp86.Kernel32/          kernel32.dll (+ kernelbase, api-ms-win-core-*)          522 APIs
   Sharp86.Msvcrt/            msvcrt.dll (+ ucrtbase, api-ms-win-crt-*, vcruntime140, msvcr*)  800 APIs
   Sharp86.User32/            user32.dll (headless windows, messages, dialogs, hooks)  430 APIs
@@ -158,7 +160,7 @@ Sources implement `IAsyncSource` and register with `Emulator.Async`.
 
 Many DirectX DLLs export only a few functions (e.g. `DirectSoundCreate`); everything else is called
 through COM vtables (`ds->lpVtbl->CreateSoundBuffer(ds, …)`). `ComRegistry`
-(`src/Sharp86.Core/Runtime/Com.cs`) creates guest objects whose vtables point to thunks:
+(`src/Sharp86.Core/Runtime/ComRegistry.cs`) creates guest objects whose vtables point to thunks:
 
 * An interface is defined once with its methods in vtable order:
   `new ComInterface("IDirectSoundBuffer", "dsound.dll", iid, ["QueryInterface", "AddRef", "Release", "GetCaps", …])`.
@@ -337,10 +339,10 @@ Add a method to the matching topic file of the DLL class, e.g. in `src/Sharp86.U
 * C runtime functions are cdecl: `[Dll("msvcrt.dll", Cdecl = true)]` on the class; single methods can deviate with
   `[Cdecl]` or `[Stdcall]`.
 * Different or additional export names: `[Export("??2@YAPAXI@Z")]` on the method.
-* Functions that programs import by number: `[Export, Ordinal(23)]` on the method (see `Sharp86.Wsock32`).
+* Functions that programs import by number: `[Export]` and `[Ordinal(23)]` on the method (see `Sharp86.Wsock32`).
 * Variadic functions take a first parameter `ApiCall c` and read arguments with `c.Args(n)`.
 * For a new DLL: create the project `src/Sharp86.<Dll>` with the class `<Dll>`, add it to the solution, reference it from the
-  main project and register it in `ApiModules.All` (`src/Sharp86/Program.cs`).
+  main project and register it in `ApiModules.All` (`src/Sharp86/ApiModules.cs`).
 
 `--imports` immediately shows which functions a program is still missing.
 

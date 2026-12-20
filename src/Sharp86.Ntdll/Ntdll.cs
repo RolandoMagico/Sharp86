@@ -34,7 +34,10 @@ public static partial class Ntdll
     {
         uint i = 0;
         while (i < n && M.Read8(a + i) == M.Read8(b + i))
+        {
             i++;
+        }
+
         return i;
     }
 
@@ -93,13 +96,13 @@ public static partial class Ntdll
         0xC0000034 => 2,
         0xC0000022 => 5,
         0xC0000017 => 8,
-        _ => 317
+        _ => 317,
     };
 
     [Export]
     public static uint RtlRandom(uint seed)
     {
-        uint s = M.Read32(seed) * 1103515245 + 12345;
+        uint s = (M.Read32(seed) * 1103515245) + 12345;
         M.Write32(seed, s);
         return s & 0x7FFFFFFF;
     }

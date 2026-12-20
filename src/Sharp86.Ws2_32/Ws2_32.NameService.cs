@@ -3,14 +3,18 @@ using static Sharp86.Api.W;
 
 namespace Sharp86.Dlls;
 
-/// <summary>ws2_32.dll: protocol enumeration and the name service.</summary>
+/// <content>ws2_32.dll: protocol enumeration and the name service.</content>
 public static partial class Ws2_32
 {
     /// <summary>Enumerates the installed transport protocols. Stub: none are installed, returns 0.</summary>
     [Export]
     public static int WSAEnumProtocolsA(uint protocols, uint buffer, uint pLength)
     {
-        if (pLength == 0) return SocketError(WSAEFAULT);
+        if (pLength == 0)
+        {
+            return SocketError(WSAEFAULT);
+        }
+
         M.Write32(pLength, 0);
         return 0;
     }
@@ -19,7 +23,11 @@ public static partial class Ws2_32
     [Export]
     public static int WSAEnumProtocolsW(uint protocols, uint buffer, uint pLength)
     {
-        if (pLength == 0) return SocketError(WSAEFAULT);
+        if (pLength == 0)
+        {
+            return SocketError(WSAEFAULT);
+        }
+
         M.Write32(pLength, 0);
         return 0;
     }

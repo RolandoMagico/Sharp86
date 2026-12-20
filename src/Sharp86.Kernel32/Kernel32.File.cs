@@ -3,25 +3,39 @@ using static Sharp86.Api.W;
 
 namespace Sharp86.Dlls;
 
-/// <summary>kernel32.dll: opening, reading and writing files, pipes and handles.</summary>
+/// <content>kernel32.dll: opening, reading and writing files, pipes and handles.</content>
 public static partial class Kernel32
 {
-    public const uint GENERIC_READ = 0x80000000, GENERIC_WRITE = 0x40000000;
+    public const uint GENERIC_READ = 0x80000000;
+    public const uint GENERIC_WRITE = 0x40000000;
+
     public static uint CreateFileCore(string winPath, uint access, uint disp, uint flags)
     {
         string host = E.Paths.ToHost(winPath);
         if (host is "CON" or "CONOUT$")
+        {
             return E.Handles.Add(new FileObject { Console = ConsoleKind.Out });
+        }
+
         if (host == "CONIN$")
+        {
             return E.Handles.Add(new FileObject { Console = ConsoleKind.In });
+        }
+
         if (host == "NUL")
+        {
             return E.Handles.Add(new FileObject { Stream = Stream.Null, HostPath = "NUL" });
+        }
+
         try
         {
             if (Directory.Exists(host))
             {
                 if ((flags & 0x02000000) == 0)
+                {
                     return FailHandle(ERROR_ACCESS_DENIED); // FILE_FLAG_BACKUP_SEMANTICS missing
+                }
+
                 return E.Handles.Add(new FileObject { HostPath = host, IsDirectory = true });
             }
 
@@ -39,7 +53,10 @@ public static partial class Kernel32
             bool read = (access & (GENERIC_READ | 0x10000000 | 0x1)) != 0 || !write;
             FileAccess fa = read && write ? FileAccess.ReadWrite : write ? FileAccess.Write : FileAccess.Read;
             if (fa == FileAccess.Read && mode is FileMode.Create or FileMode.CreateNew or FileMode.OpenOrCreate or FileMode.Truncate)
+            {
                 fa = FileAccess.ReadWrite;
+            }
+
             var fs = new FileStream(host, mode, fa, FileShare.ReadWrite | FileShare.Delete);
             uint h = E.Handles.Add(new FileObject { Stream = fs, HostPath = host, DeleteOnClose = (flags & 0x04000000) != 0 });
             E.LastError = exists && (disp == 2 || disp == 4) ? ERROR_ALREADY_EXISTS : 0;
@@ -48,7 +65,10 @@ public static partial class Kernel32
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
         {
             if (E.Options.Trace)
+            {
                 E.Log($"[file] CreateFile(\"{winPath}\" -> \"{host}\") failed: {ex.Message}");
+            }
+
             return FailHandle(File.Exists(host) && disp == 1 ? ERROR_FILE_EXISTS : ErrorFromException(ex));
         }
     }
@@ -82,9 +102,14 @@ public static partial class Kernel32
     {
         var f = E.Handles.Get<FileObject>(h);
         if (f?.Console != null)
+        {
             E.Console.Flush();
+        }
         else
+        {
             f?.Stream?.Flush();
+        }
+
         return f != null || FailB(ERROR_INVALID_HANDLE);
     }
 
@@ -93,10 +118,16 @@ public static partial class Kernel32
     {
         var f = E.Handles.Get<FileObject>(h);
         if (f == null)
+        {
             return FailB(ERROR_INVALID_HANDLE);
+        }
+
         M.Fill(p, 0, 52);
         if (f.Console != null)
+        {
             return true;
+        }
+
         FileSystemInfo info = f.IsDirectory ? new DirectoryInfo(f.HostPath) : new FileInfo(f.HostPath);
         M.Write32(p, Attributes(info));
         M.Write64(p + 4, ToFileTime(info.CreationTimeUtc));
@@ -117,10 +148,14 @@ public static partial class Kernel32
     {
         var f = E.Handles.Get<FileObject>(h);
         if (f == null)
-            return FailB(ERROR_INVALID_HANDLE);
-        M.Fill(info, 0, size);
-        if (cls == 1 && f.Stream != null) // FileStandardInfo
         {
+            return FailB(ERROR_INVALID_HANDLE);
+        }
+
+        M.Fill(info, 0, size);
+        if (cls == 1 && f.Stream != null)
+        {
+            // FileStandardInfo
             M.Write64(info, (ulong)f.Stream.Length);
             M.Write64(info + 8, (ulong)f.Stream.Length);
             M.Write32(info + 16, 1);
@@ -141,7 +176,10 @@ public static partial class Kernel32
 
         long len = s.Length;
         if (pHigh != 0)
+        {
             M.Write32(pHigh, (uint)(len >> 32));
+        }
+
         E.LastError = 0;
         return (uint)len;
     }
@@ -151,7 +189,10 @@ public static partial class Kernel32
     {
         var s = E.Handles.Get<FileObject>(h)?.Stream;
         if (s == null)
+        {
             return FailB(ERROR_INVALID_HANDLE);
+        }
+
         M.Write64(p, (ulong)s.Length);
         return true;
     }
@@ -161,14 +202,26 @@ public static partial class Kernel32
     {
         var f = E.Handles.Get<FileObject>(h);
         if (f == null || string.IsNullOrEmpty(f.HostPath))
+        {
             return FailB(ERROR_INVALID_HANDLE);
+        }
+
         var info = new FileInfo(f.HostPath);
         if (c != 0)
+        {
             M.Write64(c, ToFileTime(info.CreationTimeUtc));
+        }
+
         if (a != 0)
+        {
             M.Write64(a, ToFileTime(info.LastAccessTimeUtc));
+        }
+
         if (w != 0)
+        {
             M.Write64(w, ToFileTime(info.LastWriteTimeUtc));
+        }
+
         return true;
     }
 
@@ -177,14 +230,17 @@ public static partial class Kernel32
     {
         var f = E.Handles.Get<FileObject>(h);
         if (f == null)
+        {
             return Fail(ERROR_INVALID_HANDLE);
+        }
+
         if (f.Console is ConsoleKind k)
         {
             bool redirected = k switch
             {
                 ConsoleKind.In => Console.IsInputRedirected,
                 ConsoleKind.Out => Console.IsOutputRedirected,
-                _ => Console.IsErrorRedirected
+                _ => Console.IsErrorRedirected,
             };
             return redirected ? 3u : 2u; // FILE_TYPE_PIPE / FILE_TYPE_CHAR
         }
@@ -209,13 +265,22 @@ public static partial class Kernel32
         M.Write8(ofs, 136);
         M.Write8(ofs + 1, 1);
         GetFullPathNameA(name, 128, ofs + 8, 0);
-        if ((style & OF_PARSE) != 0) return 0;
+        if ((style & OF_PARSE) != 0)
+        {
+            return 0;
+        }
+
         if ((style & OF_DELETE) != 0)
         {
-            if (DeleteFileA(name)) return 1;
+            if (DeleteFileA(name))
+            {
+                return 1;
+            }
+
             M.Write16(ofs + 2, (ushort)E.LastError);
             return 0xFFFFFFFF;
         }
+
         uint access = (style & 3) == OF_WRITE ? 0x40000000u : (style & 3) == OF_READWRITE ? 0xC0000000u : 0x80000000u;
         uint h = CreateFileA(name, access, 3, 0, (style & OF_CREATE) != 0 ? 2u : 3u, 0x80, 0);
         if (h == 0xFFFFFFFF)
@@ -223,7 +288,13 @@ public static partial class Kernel32
             M.Write16(ofs + 2, (ushort)E.LastError);
             return 0xFFFFFFFF; // HFILE_ERROR
         }
-        if ((style & OF_EXIST) != 0) { E.Handles.Close(h); return 1; }
+
+        if ((style & OF_EXIST) != 0)
+        {
+            E.Handles.Close(h);
+            return 1;
+        }
+
         return h;
     }
 
@@ -231,14 +302,22 @@ public static partial class Kernel32
     public static bool ReadFile(uint h, uint buf, uint n, uint pRead, uint overlapped)
     {
         if (pRead != 0)
+        {
             M.Write32(pRead, 0);
+        }
+
         var f = E.Handles.Get<FileObject>(h);
         if (f == null)
+        {
             return FailB(ERROR_INVALID_HANDLE);
+        }
+
         int got;
         var tmp = new byte[n];
         if (f.Console != null)
+        {
             got = E.Console.Read(tmp);
+        }
         else if (f.Stream != null)
         {
             try
@@ -251,10 +330,16 @@ public static partial class Kernel32
             }
         }
         else
+        {
             return FailB(ERROR_INVALID_HANDLE);
+        }
+
         M.Write(buf, tmp.AsSpan(0, got));
         if (pRead != 0)
+        {
             M.Write32(pRead, (uint)got);
+        }
+
         return true;
     }
 
@@ -263,7 +348,10 @@ public static partial class Kernel32
     {
         var s = E.Handles.Get<FileObject>(h)?.Stream;
         if (s == null)
+        {
             return FailB(ERROR_INVALID_HANDLE);
+        }
+
         s.SetLength(s.Position);
         return true;
     }
@@ -283,11 +371,20 @@ public static partial class Kernel32
     {
         var f = E.Handles.Get<FileObject>(h);
         if (f == null)
+        {
             return FailB(ERROR_INVALID_HANDLE);
+        }
+
         if (cls == 4 && M.Read8(info) != 0)
+        {
             f.DeleteOnClose = true; // FileDispositionInfo
+        }
+
         if (cls == 6 && f.Stream != null)
+        {
             f.Stream.SetLength((long)M.Read64(info)); // FileEndOfFileInfo
+        }
+
         return true;
     }
 
@@ -304,7 +401,10 @@ public static partial class Kernel32
         long off = pHigh != 0 ? ((long)(int)M.Read32(pHigh) << 32) | (uint)dist : dist;
         long pos = s.Seek(off, (SeekOrigin)method);
         if (pHigh != 0)
+        {
             M.Write32(pHigh, (uint)(pos >> 32));
+        }
+
         E.LastError = 0;
         return (uint)pos;
     }
@@ -314,10 +414,16 @@ public static partial class Kernel32
     {
         var s = E.Handles.Get<FileObject>(h)?.Stream;
         if (s == null)
+        {
             return FailB(ERROR_INVALID_HANDLE);
+        }
+
         long pos = s.Seek(dist, (SeekOrigin)method);
         if (pNew != 0)
+        {
             M.Write64(pNew, (ulong)pos);
+        }
+
         return true;
     }
 
@@ -326,11 +432,16 @@ public static partial class Kernel32
     {
         var f = E.Handles.Get<FileObject>(h);
         if (f == null)
+        {
             return FailB(ERROR_INVALID_HANDLE);
+        }
+
         try
         {
             if (w != 0)
+            {
                 File.SetLastWriteTimeUtc(f.HostPath, FromFileTime(M.Read64(w)));
+            }
         }
         catch
         {
@@ -350,10 +461,15 @@ public static partial class Kernel32
     {
         var f = E.Handles.Get<FileObject>(h);
         if (f == null)
+        {
             return FailB(ERROR_INVALID_HANDLE);
+        }
+
         var data = M.ReadBytes(buf, (int)n);
         if (f.Console is ConsoleKind k)
+        {
             E.Console.Write(k == ConsoleKind.Err, data);
+        }
         else if (f.Stream != null)
         {
             try
@@ -366,9 +482,15 @@ public static partial class Kernel32
             }
         }
         else
+        {
             return FailB(ERROR_INVALID_HANDLE);
+        }
+
         if (pWritten != 0)
+        {
             M.Write32(pWritten, n);
+        }
+
         return true;
     }
 }

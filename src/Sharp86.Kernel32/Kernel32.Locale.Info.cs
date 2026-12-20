@@ -4,16 +4,15 @@ using static Sharp86.Api.W;
 
 namespace Sharp86.Dlls;
 
-/// <summary>kernel32.dll: locale data and the configured locale.</summary>
+/// <content>kernel32.dll: locale data and the configured locale.</content>
 public static partial class Kernel32
 {
-    // ------------------------------------------------------------------ Locale (from --lang / the host, ANSI 1252)
-
-    /// <summary>The default locale (system, user and UI language are the same).</summary>
+    /// <summary>Gets the default locale (system, user and UI language are the same).</summary>
     public static LocaleData DefaultLocale => E.Options.Locale;
+
     public static uint DefaultLcid => E.Options.Locale.Lcid;
 
-    /// <summary>Locale and UI language of the (single) thread; SetThreadLocale/SetThreadUILanguage change them.</summary>
+    /// <summary>Gets or sets the locale and UI language of the (single) thread; SetThreadLocale/SetThreadUILanguage change them.</summary>
     public static uint ThreadLocale
     {
         get => E.State.TryGetValue("kernel32.threadlocale", out var v) ? (uint)v : DefaultLcid;
@@ -25,6 +24,8 @@ public static partial class Kernel32
         get => E.State.TryGetValue("kernel32.threaduilang", out var v) ? (uint)v : DefaultLcid;
         set => E.State["kernel32.threaduilang"] = value;
     }
+
+    // ------------------------------------------------------------------ Locale (from --lang / the host, ANSI 1252)
 
     /// <summary>The locale an LCID argument names (0, LOCALE_USER/SYSTEM_DEFAULT and unknown IDs: the default).</summary>
     public static LocaleData LocaleFor(uint lcid) =>
@@ -72,13 +73,13 @@ public static partial class Kernel32
         0x25 => l.ShortDate.Contains("dd") ? "1" : "0", // IDAYLZERO
         0x26 => l.ShortDate.Contains("MM") ? "1" : "0", // IMONLZERO
         0x27 => l.TimeFormat.StartsWith("HH") || l.TimeFormat.StartsWith("hh") ? "1" : "0", // ITLZERO
-        0x28 => l.TimeFormat.Contains("tt") ? "AM" : "",
-        0x29 => l.TimeFormat.Contains("tt") ? "PM" : "",
+        0x28 => l.TimeFormat.Contains("tt") ? "AM" : string.Empty,
+        0x29 => l.TimeFormat.Contains("tt") ? "PM" : string.Empty,
         >= 0x2A and <= 0x30 => l.DayNames[(type & 0xFF) - 0x2A],
         >= 0x31 and <= 0x37 => Abbrev(l.DayNames[(type & 0xFF) - 0x31], l),
         >= 0x38 and <= 0x43 => l.MonthNames[(type & 0xFF) - 0x38],
         >= 0x44 and <= 0x4F => Abbrev(l.MonthNames[(type & 0xFF) - 0x44], l),
-        0x50 => "",
+        0x50 => string.Empty,
         0x51 => "-",
         0x59 => l.LanguageCode, // SISO639LANGNAME
         0x5A => l.CountryIso, // SISO3166CTRYNAME
@@ -97,8 +98,6 @@ public static partial class Kernel32
         _ => null,
     };
 
-    static string Abbrev(string name, LocaleData l) => l.LanguageCode == "en" || name.Length <= 3 ? name[..Math.Min(3, name.Length)] : name[..3] + (l.LanguageCode == "de" ? "" : ".");
-
     public static int LocaleInfo(uint type, uint buf, int size, bool wide) => LocaleInfo(DefaultLocale, type, buf, size, wide);
 
     public static int LocaleInfo(LocaleData locale, uint type, uint buf, int size, bool wide)
@@ -110,17 +109,24 @@ public static partial class Kernel32
             return 0;
         } // ERROR_INVALID_FLAGS
 
-        if ((type & 0x20000000) != 0) // LOCALE_RETURN_NUMBER
+        if ((type & 0x20000000) != 0)
         {
+            // LOCALE_RETURN_NUMBER
             uint num = uint.TryParse(v, NumberStyles.HexNumber, null, out var hx) && (type & 0xFF) == 1 ? hx : uint.TryParse(v, out var n) ? n : 0;
             if (size == 0)
+            {
                 return wide ? 2 : 4;
+            }
+
             M.Write32(buf, num);
             return wide ? 2 : 4;
         }
 
         if (size == 0)
+        {
             return v.Length + 1;
+        }
+
         if (size < v.Length + 1)
         {
             E.LastError = ERROR_INSUFFICIENT_BUFFER;
@@ -128,9 +134,14 @@ public static partial class Kernel32
         }
 
         if (wide)
+        {
             M.WriteUtf16(buf, v);
+        }
         else
+        {
             E.WriteAnsiString(buf, v);
+        }
+
         return v.Length + 1;
     }
 
@@ -140,8 +151,16 @@ public static partial class Kernel32
     [Export]
     public static uint ConvertDefaultLocale(uint lcid)
     {
-        if (lcid is 0 or 0x400 or 0x800) return GetUserDefaultLCID();
-        if ((lcid & 0xFC00) == 0) return lcid | 0x400; // SUBLANG_NEUTRAL -> SUBLANG_DEFAULT
+        if (lcid is 0 or 0x400 or 0x800)
+        {
+            return GetUserDefaultLCID();
+        }
+
+        if ((lcid & 0xFC00) == 0)
+        {
+            return lcid | 0x400; // SUBLANG_NEUTRAL -> SUBLANG_DEFAULT
+        }
+
         return lcid;
     }
 
@@ -193,7 +212,10 @@ public static partial class Kernel32
     {
         string n = DefaultLocale.Name;
         if (size < n.Length + 1)
+        {
             return 0;
+        }
+
         M.WriteUtf16(buf, n);
         return n.Length + 1;
     }
@@ -212,9 +234,15 @@ public static partial class Kernel32
     {
         string n = LocaleFor(lcid).Name;
         if (buf == 0 || size == 0)
+        {
             return n.Length + 1;
+        }
+
         if (size < n.Length + 1)
+        {
             return 0;
+        }
+
         M.WriteUtf16(buf, n);
         return n.Length + 1;
     }
@@ -222,16 +250,29 @@ public static partial class Kernel32
     [Export]
     public static uint LocaleNameToLCID(uint name, uint flags)
     {
-        if (name == 0) return DefaultLcid; // LOCALE_NAME_USER_DEFAULT
+        if (name == 0)
+        {
+            return DefaultLcid; // LOCALE_NAME_USER_DEFAULT
+        }
+
         string n = M.ReadUtf16(name);
-        if (n == "") return 0x7F; // LOCALE_INVARIANT
-        if (n == "!x-sys-default-locale") return DefaultLcid;
+        if (n == string.Empty)
+        {
+            return 0x7F; // LOCALE_INVARIANT
+        }
+
+        if (n == "!x-sys-default-locale")
+        {
+            return DefaultLcid;
+        }
+
         var l = Locales.ByName(n);
-        if (l == null || !l.Name.Equals(n, StringComparison.OrdinalIgnoreCase) && !l.LanguageCode.Equals(n, StringComparison.OrdinalIgnoreCase))
+        if (l == null || (!l.Name.Equals(n, StringComparison.OrdinalIgnoreCase) && !l.LanguageCode.Equals(n, StringComparison.OrdinalIgnoreCase)))
         {
             E.LastError = 87;
             return 0;
         }
+
         return l.Lcid;
     }
 
@@ -239,7 +280,12 @@ public static partial class Kernel32
     public static bool SetThreadLocale(uint lcid)
     {
         var l = Locales.ByLcid(lcid);
-        if (l == null) { E.LastError = 87; return false; } // ERROR_INVALID_PARAMETER
+        if (l == null)
+        {
+            E.LastError = 87;
+            return false;
+        } // ERROR_INVALID_PARAMETER
+
         ThreadLocale = l.Lcid;
         return true;
     }
@@ -247,7 +293,15 @@ public static partial class Kernel32
     [Export]
     public static uint SetThreadUILanguage(uint lang)
     {
-        if (lang != 0 && Locales.ByLcid(lang) is { } l) ThreadUILanguage = l.Lcid;
+        if (lang != 0 && Locales.ByLcid(lang) is { } l)
+        {
+            ThreadUILanguage = l.Lcid;
+        }
+
         return ThreadUILanguage;
     }
+
+    // ------------------------------------------------------------------ private helpers
+
+    private static string Abbrev(string name, LocaleData l) => l.LanguageCode == "en" || name.Length <= 3 ? name[..Math.Min(3, name.Length)] : name[..3] + (l.LanguageCode == "de" ? string.Empty : ".");
 }

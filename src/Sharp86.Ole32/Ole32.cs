@@ -7,15 +7,25 @@ namespace Sharp86.Dlls;
 [Dll("ole32.dll")]
 public static partial class Ole32
 {
-    public const uint S_OK = 0, S_FALSE = 1, E_NOTIMPL = 0x80004001, E_NOINTERFACE = 0x80004002, E_POINTER = 0x80004003,
-        E_FAIL = 0x80004005, E_INVALIDARG = 0x80070057, E_OUTOFMEMORY = 0x8007000E, REGDB_E_CLASSNOTREG = 0x80040154, CO_E_CLASSSTRING = 0x800401F3;
-
-    public static Guid ReadGuid(uint p) => new(M.ReadBytes(p, 16));
-    public static void WriteGuid(uint p, Guid g) => M.Write(p, g.ToByteArray());
-    public static string GuidText(Guid g) => "{" + g.ToString("D").ToUpperInvariant() + "}";
+    public const uint S_OK = 0;
+    public const uint S_FALSE = 1;
+    public const uint E_NOTIMPL = 0x80004001;
+    public const uint E_NOINTERFACE = 0x80004002;
+    public const uint E_POINTER = 0x80004003;
+    public const uint E_FAIL = 0x80004005;
+    public const uint E_INVALIDARG = 0x80070057;
+    public const uint E_OUTOFMEMORY = 0x8007000E;
+    public const uint REGDB_E_CLASSNOTREG = 0x80040154;
+    public const uint CO_E_CLASSSTRING = 0x800401F3;
 
     /// <summary>True while COM is initialized (CoInitialize returns S_FALSE when called again).</summary>
     public static int InitCount;
+
+    public static Guid ReadGuid(uint p) => new(M.ReadBytes(p, 16));
+
+    public static void WriteGuid(uint p, Guid g) => M.Write(p, g.ToByteArray());
+
+    public static string GuidText(Guid g) => "{" + g.ToString("D").ToUpperInvariant() + "}";
 
     // ------------------------------------------------------------------ exported functions
 
@@ -23,7 +33,11 @@ public static partial class Ole32
     [Export]
     public static uint CLSIDFromString(uint text, uint clsid)
     {
-        if (!Guid.TryParse(U(text), out var g)) return CO_E_CLASSSTRING;
+        if (!Guid.TryParse(U(text), out var g))
+        {
+            return CO_E_CLASSSTRING;
+        }
+
         WriteGuid(clsid, g);
         return S_OK;
     }
@@ -40,24 +54,40 @@ public static partial class Ole32
     [Export]
     public static uint CoCreateInstance(uint clsid, uint outer, uint context, uint iid, uint ppv)
     {
-        if (ppv != 0) M.Write32(ppv, 0);
-        if (clsid != 0 && E.Options.Trace) E.Log($"[ole32] CoCreateInstance({GuidText(ReadGuid(clsid))}) -> REGDB_E_CLASSNOTREG");
+        if (ppv != 0)
+        {
+            M.Write32(ppv, 0);
+        }
+
+        if (clsid != 0 && E.Options.Trace)
+        {
+            E.Log($"[ole32] CoCreateInstance({GuidText(ReadGuid(clsid))}) -> REGDB_E_CLASSNOTREG");
+        }
+
         return REGDB_E_CLASSNOTREG;
     }
 
     /// <summary>Unloads COM DLLs that are no longer in use.</summary>
     [Export]
-    public static void CoFreeUnusedLibraries() { }
+    public static void CoFreeUnusedLibraries()
+    {
+    }
 
     /// <summary>Unloads COM DLLs that are no longer in use.</summary>
     [Export]
-    public static void CoFreeUnusedLibrariesEx(uint delay, uint reserved) { }
+    public static void CoFreeUnusedLibrariesEx(uint delay, uint reserved)
+    {
+    }
 
     /// <summary>Returns the class factory of a COM class (none are registered).</summary>
     [Export]
     public static uint CoGetClassObject(uint clsid, uint context, uint serverInfo, uint iid, uint ppv)
     {
-        if (ppv != 0) M.Write32(ppv, 0);
+        if (ppv != 0)
+        {
+            M.Write32(ppv, 0);
+        }
+
         return REGDB_E_CLASSNOTREG;
     }
 
@@ -77,7 +107,11 @@ public static partial class Ole32
     [Export]
     public static uint CoRegisterClassObject(uint clsid, uint unk, uint context, uint flags, uint pCookie)
     {
-        if (pCookie != 0) M.Write32(pCookie, 1);
+        if (pCookie != 0)
+        {
+            M.Write32(pCookie, 1);
+        }
+
         return S_OK;
     }
 
@@ -85,7 +119,11 @@ public static partial class Ole32
     [Export]
     public static uint CoRegisterMessageFilter(uint filter, uint ppOld)
     {
-        if (ppOld != 0) M.Write32(ppOld, 0);
+        if (ppOld != 0)
+        {
+            M.Write32(ppOld, 0);
+        }
+
         return S_OK;
     }
 
@@ -101,7 +139,10 @@ public static partial class Ole32
     [Export]
     public static void CoTaskMemFree(uint p)
     {
-        if (p != 0) E.ProcessHeap.Free(p);;
+        if (p != 0)
+        {
+            E.ProcessHeap.Free(p);
+        }
     }
 
     /// <summary>Resizes COM task memory.</summary>
@@ -112,7 +153,10 @@ public static partial class Ole32
     [Export]
     public static void CoUninitialize()
     {
-        if (InitCount > 0) InitCount--;;
+        if (InitCount > 0)
+        {
+            InitCount--;
+        }
     }
 
     /// <summary>Parses an IID string.</summary>
@@ -131,7 +175,11 @@ public static partial class Ole32
     [Export]
     public static uint OleGetClipboard(uint ppDataObject)
     {
-        if (ppDataObject != 0) M.Write32(ppDataObject, 0);
+        if (ppDataObject != 0)
+        {
+            M.Write32(ppDataObject, 0);
+        }
+
         return E_FAIL;
     }
 
@@ -151,7 +199,10 @@ public static partial class Ole32
     [Export]
     public static void OleUninitialize()
     {
-        if (InitCount > 0) InitCount--;;
+        if (InitCount > 0)
+        {
+            InitCount--;
+        }
     }
 
     /// <summary>Registers a window as drop target (there is no drag and drop headless).</summary>
@@ -175,7 +226,11 @@ public static partial class Ole32
     public static int StringFromGUID2(uint guid, uint buf, int max)
     {
         string s = GuidText(ReadGuid(guid));
-        if (max < s.Length + 1) return 0;
+        if (max < s.Length + 1)
+        {
+            return 0;
+        }
+
         M.WriteUtf16(buf, s);
         return s.Length + 1;
     }

@@ -2,7 +2,7 @@ using Sharp86.Runtime;
 
 namespace Sharp86.Dlls;
 
-/// <summary>winmm.dll: joysticks (none).</summary>
+/// <content>winmm.dll: joysticks (none).</content>
 public static partial class Winmm
 {
     /// <summary>Notifies the driver about a configuration change.</summary>

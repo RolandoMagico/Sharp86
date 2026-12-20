@@ -19,6 +19,7 @@ public static partial class Shell32
         0x28 => E.Paths.ToWin(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile)),
         _ => @"C:\users\public",
     };
+
     public static void EnsureExists(string win)
     {
         try
@@ -51,7 +52,9 @@ public static partial class Shell32
                 {
                     cur.Append('\\', n / 2);
                     if (n % 2 == 1)
+                    {
                         cur.Append('"');
+                    }
                     else
                     {
                         inQ = !inQ;
@@ -91,7 +94,10 @@ public static partial class Shell32
         }
 
         if (cur.Length > 0 || any)
+        {
             res.Add(cur.ToString());
+        }
+
         return res;
     }
 
@@ -103,7 +109,10 @@ public static partial class Shell32
         var args = SplitCommandLine(U(cmd));
         uint arr = E.ProcessHeap.Alloc((uint)(args.Count + 1) * 4, true);
         for (int i = 0; i < args.Count; i++)
-            M.Write32(arr + (uint)i * 4, E.AllocUtf16(args[i]));
+        {
+            M.Write32(arr + ((uint)i * 4), E.AllocUtf16(args[i]));
+        }
+
         M.Write32(pArgc, (uint)args.Count);
         return arr;
     }

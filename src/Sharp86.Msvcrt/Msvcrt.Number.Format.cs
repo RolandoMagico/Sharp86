@@ -4,13 +4,16 @@ using static Sharp86.Api.W;
 
 namespace Sharp86.Dlls;
 
-/// <summary>msvcrt.dll: converting numbers to strings.</summary>
+/// <content>msvcrt.dll: converting numbers to strings.</content>
 public static partial class Msvcrt
 {
     public static string ToRadix(ulong v, int radix)
     {
         if (v == 0)
+        {
             return "0";
+        }
+
         var sb = new StringBuilder();
         while (v > 0)
         {
@@ -36,7 +39,7 @@ public static partial class Msvcrt
         int dec;
         if (v == 0)
         {
-            s = new string ('0', Math.Max(digits, 1));
+            s = new string('0', Math.Max(digits, 1));
             dec = fixedMode ? 1 : 0;
         }
         else
@@ -45,10 +48,12 @@ public static partial class Msvcrt
             int nd = fixedMode ? Math.Max(exp + digits, 0) : Math.Max(digits, 1);
             string e = v.ToString("E" + Math.Max(nd - 1, 0), System.Globalization.CultureInfo.InvariantCulture);
             int ePos = e.IndexOf('E');
-            s = e[..ePos].Replace(".", "");
+            s = e[..ePos].Replace(".", string.Empty);
             dec = int.Parse(e[(ePos + 1)..]) + 1;
             if (nd == 0)
-                s = "";
+            {
+                s = string.Empty;
+            }
         }
 
         M.Write32(pDec, (uint)dec);
@@ -68,7 +73,7 @@ public static partial class Msvcrt
     [Export]
     public static uint _gcvt(double v, int digits, uint buf)
     {
-        E.WriteAnsiString(buf, CFormat.FormatDouble(Math.Abs(v), 'g', digits, false).Insert(0, v < 0 ? "-" : ""));
+        E.WriteAnsiString(buf, CFormat.FormatDouble(Math.Abs(v), 'g', digits, false).Insert(0, v < 0 ? "-" : string.Empty));
         return buf;
     }
 

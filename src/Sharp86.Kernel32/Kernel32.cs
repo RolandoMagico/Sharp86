@@ -22,7 +22,10 @@ public static partial class Kernel32
     public static int MulDiv(int a, int b, int c)
     {
         if (c == 0)
+        {
             return -1;
+        }
+
         long prod = (long)a * b;
         long half = Math.Abs((long)c) / 2;
         long r = ((prod < 0) ^ (c < 0)) ? (prod - (prod < 0 ? half : -half)) / c : (prod + (prod < 0 ? -half : half)) / c;

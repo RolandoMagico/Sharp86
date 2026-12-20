@@ -3,7 +3,7 @@ using static Sharp86.Api.W;
 
 namespace Sharp86.Dlls;
 
-/// <summary>msvcrt.dll: floating-point mathematics.</summary>
+/// <content>msvcrt.dll: floating-point mathematics.</content>
 public static partial class Msvcrt
 {
     [Export]
@@ -33,7 +33,8 @@ public static partial class Msvcrt
     [Export]
     public static double ceil(double x) => Math.Ceiling(x);
 
-    [Export("copysign"), Export("_copysign")]
+    [Export("copysign")]
+    [Export("_copysign")]
     public static double copysign(double x, double y) => Math.CopySign(x, y);
 
     [Export]
@@ -45,8 +46,8 @@ public static partial class Msvcrt
     [Export]
     public static double erf(double x)
     {
-        double t = 1 / (1 + 0.3275911 * Math.Abs(x));
-        double y = 1 - (((((1.061405429 * t - 1.453152027) * t) + 1.421413741) * t - 0.284496736) * t + 0.254829592) * t * Math.Exp(-x * x);
+        double t = 1 / (1 + (0.3275911 * Math.Abs(x)));
+        double y = 1 - (((((((((1.061405429 * t) - 1.453152027) * t) + 1.421413741) * t) - 0.284496736) * t) + 0.254829592) * t * Math.Exp(-x * x));
         return x >= 0 ? y : -y;
     }
 
@@ -97,24 +98,33 @@ public static partial class Msvcrt
         return Math.ScaleB(x, -e);
     }
 
-    [Export("hypot"), Export("_hypot")]
-    public static double hypot(double x, double y) => Math.Sqrt(x * x + y * y);
+    [Export("hypot")]
+    [Export("_hypot")]
+    public static double hypot(double x, double y) => Math.Sqrt((x * x) + (y * y));
 
-    [Export("ldexp"), Export("scalbn"), Export("_scalb")]
+    [Export("ldexp")]
+    [Export("scalbn")]
+    [Export("_scalb")]
     public static double ldexp(double x, int e) => Math.ScaleB(x, e);
 
     [Export]
     public static double lgamma(double x)
     {
         if (x < 0.5)
+        {
             return Math.Log(Math.PI / Math.Abs(Math.Sin(Math.PI * x))) - lgamma(1 - x);
+        }
+
         double[] g = [0.99999999999980993, 676.5203681218851, -1259.1392167224028, 771.32342877765313, -176.61502916214059, 12.507343278686905, -0.13857109526572012, 9.9843695780195716e-6, 1.5056327351493116e-7];
         x -= 1;
         double a = g[0];
         double t = x + 7.5;
         for (int i = 1; i < 9; i++)
+        {
             a += g[i] / (x + i);
-        return 0.5 * Math.Log(2 * Math.PI) + (x + 0.5) * Math.Log(t) - t + Math.Log(a);
+        }
+
+        return (0.5 * Math.Log(2 * Math.PI)) + ((x + 0.5) * Math.Log(t)) - t + Math.Log(a);
     }
 
     [Export]

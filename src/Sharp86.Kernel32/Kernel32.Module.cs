@@ -3,40 +3,62 @@ using static Sharp86.Api.W;
 
 namespace Sharp86.Dlls;
 
-/// <summary>kernel32.dll: DLLs and modules.</summary>
+/// <content>kernel32.dll: DLLs and modules.</content>
 public static partial class Kernel32
 {
     public static uint ModuleHandle(string? name)
     {
         if (name == null)
+        {
             return E.MainModule.Base;
+        }
+
         string file = Path.GetFileName(name.Replace('\\', '/'));
         if (!Path.HasExtension(file))
+        {
             file += ".dll";
+        }
+
         var m = E.Modules.FirstOrDefault(x => string.Equals(x.Name, file, StringComparison.OrdinalIgnoreCase));
         if (m != null)
+        {
             return m.Base;
+        }
+
         if (string.Equals(file, E.MainModule.Name, StringComparison.OrdinalIgnoreCase))
+        {
             return E.MainModule.Base;
+        }
+
         // System libraries are always loaded on Windows
         string n = ApiRegistry.NormalizeDll(file);
         if (n is "kernel32.dll" or "ntdll.dll" or "kernelbase.dll")
+        {
             return E.LoadModule(file)?.Base ?? 0;
+        }
+
         return Fail(ERROR_MOD_NOT_FOUND);
     }
 
     public static bool ModuleHandleEx(uint flags, uint name, uint ph, bool wide)
     {
         uint h;
-        if ((flags & 4) != 0) // GET_MODULE_HANDLE_EX_FLAG_FROM_ADDRESS
+        if ((flags & 4) != 0)
         {
+            // GET_MODULE_HANDLE_EX_FLAG_FROM_ADDRESS
             var m = E.Modules.FirstOrDefault(x => x.Image != null && name >= x.Base && name < x.Base + x.Image.SizeOfImage);
             h = m?.Base ?? (name >= ApiRegistry.ThunkBase ? E.Modules.FirstOrDefault(x => x.Image == null)?.Base ?? 0 : 0);
         }
         else
+        {
             h = ModuleHandle(name == 0 ? null : Utf16OrAnsi(name, wide));
+        }
+
         if (ph != 0)
+        {
             M.Write32(ph, h);
+        }
+
         return h != 0 || FailB(ERROR_MOD_NOT_FOUND);
     }
 
@@ -44,9 +66,15 @@ public static partial class Kernel32
     {
         var m = E.ModuleByHandle(hModule);
         if (m == null)
-            return "";
+        {
+            return string.Empty;
+        }
+
         if (m == E.MainModule)
+        {
             return E.ExeWinPath;
+        }
+
         return m.Image != null ? E.Paths.ToWin(m.HostPath) : @"C:\windows\system32\" + m.Name.ToLowerInvariant();
     }
 
@@ -56,7 +84,10 @@ public static partial class Kernel32
         if (m == null)
         {
             if (E.Options.Trace)
+            {
                 E.Log($"[load] LoadLibrary(\"{name}\") – not found");
+            }
+
             return Fail(ERROR_MOD_NOT_FOUND);
         }
 
@@ -74,9 +105,14 @@ public static partial class Kernel32
         }
 
         if (wide)
+        {
             M.WriteUtf16(buf, s);
+        }
         else
+        {
             E.WriteAnsiString(buf, s);
+        }
+
         M.Write32(pSize, (uint)s.Length + (countIncludesNul ? 1u : 0u));
         return true;
     }
@@ -96,7 +132,10 @@ public static partial class Kernel32
     public static uint GetModuleFileNameA(uint hModule, uint buf, uint size)
     {
         if (E.ModuleByHandle(hModule) == null)
+        {
             return Fail(ERROR_MOD_NOT_FOUND);
+        }
+
         return OutTruncA(ModulePath(hModule), buf, size);
     }
 
@@ -110,7 +149,10 @@ public static partial class Kernel32
     public static uint GetModuleFileNameW(uint hModule, uint buf, uint size)
     {
         if (E.ModuleByHandle(hModule) == null)
+        {
             return Fail(ERROR_MOD_NOT_FOUND);
+        }
+
         return OutTruncW(ModulePath(hModule), buf, size);
     }
 
@@ -131,7 +173,10 @@ public static partial class Kernel32
     {
         var m = E.ModuleByHandle(hModule);
         if (m == null)
+        {
             return Fail(ERROR_INVALID_HANDLE);
+        }
+
         uint addr;
         string what;
         if (name < 0x10000)
@@ -148,7 +193,10 @@ public static partial class Kernel32
         if (addr == 0)
         {
             if (E.Options.Trace)
+            {
                 E.Log($"[api] GetProcAddress({m.Name}, {what}) -> not implemented, returning NULL");
+            }
+
             return Fail(ERROR_PROC_NOT_FOUND);
         }
 

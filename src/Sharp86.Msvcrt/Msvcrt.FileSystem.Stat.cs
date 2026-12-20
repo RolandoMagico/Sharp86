@@ -3,9 +3,11 @@ using static Sharp86.Api.W;
 
 namespace Sharp86.Dlls;
 
-/// <summary>msvcrt.dll: file status and searching for files.</summary>
+/// <content>msvcrt.dll: file status and searching for files.</content>
 public static partial class Msvcrt
 {
+    public static readonly Dictionary<int, CrtFind> Finds = new();
+
     public // stat variants: 0=_stat32 (36 B) 1=_stat32i64 (48) 2=_stat64i32 (48) 3=_stat64 (56)
     static int StatCore(string? winPath, CrtFd? fd, uint buf, int kind)
     {
@@ -13,7 +15,7 @@ public static partial class Msvcrt
         bool isChar = false;
         if (winPath != null)
         {
-            string h = E.Paths.ToHost(winPath.TrimEnd('\\', '/')is { Length: > 0 } t && !t.EndsWith(':') ? t : winPath);
+            string h = E.Paths.ToHost(winPath.TrimEnd('\\', '/') is { Length: > 0 } t && !t.EndsWith(':') ? t : winPath);
             info = Directory.Exists(h) ? new DirectoryInfo(h) : new FileInfo(h);
             if (!info.Exists)
             {
@@ -24,9 +26,13 @@ public static partial class Msvcrt
         else if (fd != null)
         {
             if (fd.Console != null)
+            {
                 isChar = true;
+            }
             else if (!string.IsNullOrEmpty(fd.HostPath))
+            {
                 info = new FileInfo(fd.HostPath);
+            }
         }
         else
         {
@@ -36,7 +42,10 @@ public static partial class Msvcrt
 
         ushort mode = isChar ? (ushort)0x2000 : info is DirectoryInfo ? (ushort)(0x4000 | 0x1ED) : (ushort)(0x8000 | 0x1A4);
         if (info is FileInfo fi0 && (fi0.Extension.Equals(".exe", StringComparison.OrdinalIgnoreCase) || fi0.Extension.Equals(".bat", StringComparison.OrdinalIgnoreCase)))
+        {
             mode |= 0x49;
+        }
+
         long size = info is FileInfo fi ? (fi.Exists ? fi.Length : fd?.Stream?.Length ?? 0) : 0;
         long at = info != null ? new DateTimeOffset(info.LastAccessTimeUtc).ToUnixTimeSeconds() : 0;
         long mt = info != null ? new DateTimeOffset(info.LastWriteTimeUtc).ToUnixTimeSeconds() : 0;
@@ -45,7 +54,7 @@ public static partial class Msvcrt
         {
             0 => 36,
             3 => 56,
-            _ => 48
+            _ => 48,
         };
         M.Fill(buf, 0, (uint)total);
         M.Write32(buf, 2); // st_dev (C:)
@@ -83,19 +92,10 @@ public static partial class Msvcrt
         return 0;
     }
 
-    public // _findfirst/_findnext (io.h): _finddata32_t = attrib, time_create, time_access, time_write, size, name[260]
-    sealed class CrtFind
-    {
-        public required List<string> Entries;
-        public int Pos;
-        public required string Dir;
-    }
-
-    public static readonly Dictionary<int, CrtFind> Finds = new();
     public static int FindFirstCore(string spec, uint data, int kind)
     {
         string host = E.Paths.ToHost(spec);
-        string dir = Path.GetDirectoryName(host)is { Length: > 0 } d ? d : ".";
+        string dir = Path.GetDirectoryName(host) is { Length: > 0 } d ? d : ".";
         string pat = Path.GetFileName(host);
         if (!Directory.Exists(dir))
         {
@@ -114,7 +114,7 @@ public static partial class Msvcrt
         {
             MatchCasing = MatchCasing.CaseInsensitive,
             MatchType = MatchType.Win32,
-            AttributesToSkip = 0
+            AttributesToSkip = 0,
         };
         list.AddRange(Directory.EnumerateFileSystemEntries(dir, pat == "*.*" ? "*" : pat, opts).Select(x => Path.GetFileName(x)));
         if (list.Count == 0)
@@ -127,7 +127,7 @@ public static partial class Msvcrt
         Finds[h] = new CrtFind
         {
             Entries = list,
-            Dir = dir
+            Dir = dir,
         };
         FillCrtFind(Finds[h], data, kind);
         return h;
@@ -188,25 +188,30 @@ public static partial class Msvcrt
     [Export]
     public static int _findclose(int h) => Finds.Remove(h) ? 0 : -1;
 
-    [Export("_findfirst"), Export("_findfirst32")]
+    [Export("_findfirst")]
+    [Export("_findfirst32")]
     public static int _findfirst(uint spec, uint data) => FindFirstCore(A(spec), data, 0);
 
-    [Export("_findfirst64"), Export("_findfirsti64")]
+    [Export("_findfirst64")]
+    [Export("_findfirsti64")]
     public static int _findfirst64(uint spec, uint data) => FindFirstCore(A(spec), data, 2);
 
     [Export("_findfirst64i32")]
     public static int _findfirst64i32(uint spec, uint data) => FindFirstCore(A(spec), data, 1);
 
-    [Export("_findnext"), Export("_findnext32")]
+    [Export("_findnext")]
+    [Export("_findnext32")]
     public static int _findnext(int h, uint data) => FindNextCore(h, data, 0);
 
-    [Export("_findnext64"), Export("_findnexti64")]
+    [Export("_findnext64")]
+    [Export("_findnexti64")]
     public static int _findnext64(int h, uint data) => FindNextCore(h, data, 2);
 
     [Export("_findnext64i32")]
     public static int _findnext64i32(int h, uint data) => FindNextCore(h, data, 1);
 
-    [Export("_fstat"), Export("_fstat32")]
+    [Export("_fstat")]
+    [Export("_fstat32")]
     public static int _fstat(int fd, uint buf)
     {
         EnsureInit();
@@ -227,14 +232,16 @@ public static partial class Msvcrt
         return StatCore(null, Fds.GetValueOrDefault(fd), buf, 3);
     }
 
-    [Export("_fstat64i32"), Export("_fstati64")]
+    [Export("_fstat64i32")]
+    [Export("_fstati64")]
     public static int _fstat64i32(int fd, uint buf)
     {
         EnsureInit();
         return StatCore(null, Fds.GetValueOrDefault(fd), buf, 2);
     }
 
-    [Export("_stat"), Export("_stat32")]
+    [Export("_stat")]
+    [Export("_stat32")]
     public static int _stat(uint p, uint buf) => StatCore(A(p), null, buf, 0);
 
     [Export]
@@ -243,10 +250,12 @@ public static partial class Msvcrt
     [Export]
     public static int _stat64(uint p, uint buf) => StatCore(A(p), null, buf, 3);
 
-    [Export("_stat64i32"), Export("_stati64")]
+    [Export("_stat64i32")]
+    [Export("_stati64")]
     public static int _stat64i32(uint p, uint buf) => StatCore(A(p), null, buf, 2);
 
-    [Export("_wstat"), Export("_wstat32")]
+    [Export("_wstat")]
+    [Export("_wstat32")]
     public static int _wstat(uint p, uint buf) => StatCore(U(p), null, buf, 0);
 
     [Export]
@@ -254,4 +263,12 @@ public static partial class Msvcrt
 
     [Export]
     public static int _wstat64i32(uint p, uint buf) => StatCore(U(p), null, buf, 2);
+
+    public // _findfirst/_findnext (io.h): _finddata32_t = attrib, time_create, time_access, time_write, size, name[260]
+    sealed class CrtFind
+    {
+        public required List<string> Entries;
+        public int Pos;
+        public required string Dir;
+    }
 }

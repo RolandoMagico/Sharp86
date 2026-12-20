@@ -3,7 +3,7 @@ using static Sharp86.Api.W;
 
 namespace Sharp86.Dlls;
 
-/// <summary>kernel32.dll: version, computer, directories, processors and memory of the system.</summary>
+/// <content>kernel32.dll: version, computer, directories, processors and memory of the system.</content>
 public static partial class Kernel32
 {
     public static bool FillVersion(uint p, bool wide)
@@ -16,9 +16,14 @@ public static partial class Kernel32
         M.Write32(p + 16, 2);
         uint csd = p + 20;
         if (wide)
+        {
             M.Fill(csd, 0, 256);
+        }
         else
+        {
             M.Fill(csd, 0, 128);
+        }
+
         uint ext = csd + (wide ? 256u : 128u);
         if (size >= (wide ? 284u : 156u))
         {

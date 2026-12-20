@@ -3,22 +3,19 @@ using static Sharp86.Api.W;
 
 namespace Sharp86.Dlls;
 
-/// <summary>advapi32.dll: the registry (Reg* functions).</summary>
+/// <content>advapi32.dll: the registry (Reg* functions).</content>
 public static partial class Advapi32
 {
-    /// <summary>An open registry key handle.</summary>
-    public sealed class RegKey
-    {
-        public required string Path;
-    }
-
     // ------------------------------------------------------------------ exported functions
 
     [Export]
     public static uint RegCloseKey(uint h)
     {
         if (h < 0x80000000)
+        {
             E.Handles.Close(h);
+        }
+
         return 0;
     }
 
@@ -29,7 +26,10 @@ public static partial class Advapi32
     public static uint RegCreateKeyExA(uint h, uint sub, uint res, uint cls, uint opt, uint sam, uint sa, uint phk, uint disp)
     {
         if (disp != 0)
+        {
             M.Write32(disp, 1);
+        }
+
         return Open(h, A(sub), phk, true);
     }
 
@@ -37,7 +37,10 @@ public static partial class Advapi32
     public static uint RegCreateKeyExW(uint h, uint sub, uint res, uint cls, uint opt, uint sam, uint sa, uint phk, uint disp)
     {
         if (disp != 0)
+        {
             M.Write32(disp, 1);
+        }
+
         return Open(h, U(sub), phk, true);
     }
 
@@ -72,15 +75,35 @@ public static partial class Advapi32
     [Export]
     public static uint RegEnumKeyExA(uint hKey, uint index, uint buf, uint pLen, uint reserved, uint cls, uint pClsLen, uint lastWrite)
     {
-        if (pLen == 0) return ERROR_INVALID_PARAMETER;
+        if (pLen == 0)
+        {
+            return ERROR_INVALID_PARAMETER;
+        }
+
         uint r = EnumKey(hKey, index, buf, M.Read32(pLen), false, out int length);
-        if (r == 0 || r == ERROR_MORE_DATA) M.Write32(pLen, (uint)length);
+        if (r == 0 || r == ERROR_MORE_DATA)
+        {
+            M.Write32(pLen, (uint)length);
+        }
+
         if (r == 0)
         {
-            if (pClsLen != 0) M.Write32(pClsLen, 0);
-            if (cls != 0) M.Write8(cls, 0);
-            if (lastWrite != 0) M.Write64(lastWrite, ToFileTime(DateTime.UtcNow));
+            if (pClsLen != 0)
+            {
+                M.Write32(pClsLen, 0);
+            }
+
+            if (cls != 0)
+            {
+                M.Write8(cls, 0);
+            }
+
+            if (lastWrite != 0)
+            {
+                M.Write64(lastWrite, ToFileTime(DateTime.UtcNow));
+            }
         }
+
         return r;
     }
 
@@ -88,15 +111,35 @@ public static partial class Advapi32
     [Export]
     public static uint RegEnumKeyExW(uint hKey, uint index, uint buf, uint pLen, uint reserved, uint cls, uint pClsLen, uint lastWrite)
     {
-        if (pLen == 0) return ERROR_INVALID_PARAMETER;
+        if (pLen == 0)
+        {
+            return ERROR_INVALID_PARAMETER;
+        }
+
         uint r = EnumKey(hKey, index, buf, M.Read32(pLen), true, out int length);
-        if (r == 0 || r == ERROR_MORE_DATA) M.Write32(pLen, (uint)length);
+        if (r == 0 || r == ERROR_MORE_DATA)
+        {
+            M.Write32(pLen, (uint)length);
+        }
+
         if (r == 0)
         {
-            if (pClsLen != 0) M.Write32(pClsLen, 0);
-            if (cls != 0) M.Write16(cls, 0);
-            if (lastWrite != 0) M.Write64(lastWrite, ToFileTime(DateTime.UtcNow));
+            if (pClsLen != 0)
+            {
+                M.Write32(pClsLen, 0);
+            }
+
+            if (cls != 0)
+            {
+                M.Write16(cls, 0);
+            }
+
+            if (lastWrite != 0)
+            {
+                M.Write64(lastWrite, ToFileTime(DateTime.UtcNow));
+            }
         }
+
         return r;
     }
 
@@ -134,20 +177,14 @@ public static partial class Advapi32
     [Export]
     public static uint RegQueryInfoKeyA(uint h, uint c, uint pc, uint r, uint sk, uint msk, uint mc, uint v, uint mvn, uint mvd, uint sd, uint ft)
     {
-        foreach (var p in new[]
+        foreach (var p in new[] { sk, msk, mc, v, mvn, mvd, sd })
         {
-            sk,
-            msk,
-            mc,
-            v,
-            mvn,
-            mvd,
-            sd
+            if (p != 0)
+            {
+                M.Write32(p, 0);
+            }
         }
 
-        )
-            if (p != 0)
-                M.Write32(p, 0);
         return 0;
     }
 
@@ -165,25 +202,51 @@ public static partial class Advapi32
             uint r = Open(hKey, A(subKey), phk, false);
             key = M.Read32(phk);
             E.ProcessHeap.Free(phk);
-            if (r != 0) return r;
+            if (r != 0)
+            {
+                return r;
+            }
         }
+
         try
         {
             string? path = KeyPath(key);
-            if (path == null) return ERROR_INVALID_HANDLE;
-            if (Store.TryGetValue(path, out var vals) && vals.ContainsKey("")) return Query(key, "", 0, data, pSize, false);
+            if (path == null)
+            {
+                return ERROR_INVALID_HANDLE;
+            }
+
+            if (Store.TryGetValue(path, out var vals) && vals.ContainsKey(string.Empty))
+            {
+                return Query(key, string.Empty, 0, data, pSize, false);
+            }
+
             // a key without a default value returns an empty string
             uint need = 1u;
             if (pSize != 0)
             {
                 uint size = M.Read32(pSize);
                 M.Write32(pSize, need);
-                if (data != 0 && size < need) return ERROR_MORE_DATA;
+                if (data != 0 && size < need)
+                {
+                    return ERROR_MORE_DATA;
+                }
             }
-            if (data != 0) M.Write8(data, 0);
+
+            if (data != 0)
+            {
+                M.Write8(data, 0);
+            }
+
             return 0;
         }
-        finally { if (key != hKey) E.Handles.Close(key); }
+        finally
+        {
+            if (key != hKey)
+            {
+                E.Handles.Close(key);
+            }
+        }
     }
 
     [Export]
@@ -203,32 +266,62 @@ public static partial class Advapi32
             uint r = Open(hKey, U(subKey), phk, false);
             key = M.Read32(phk);
             E.ProcessHeap.Free(phk);
-            if (r != 0) return r;
+            if (r != 0)
+            {
+                return r;
+            }
         }
+
         try
         {
             string? path = KeyPath(key);
-            if (path == null) return ERROR_INVALID_HANDLE;
-            if (Store.TryGetValue(path, out var vals) && vals.ContainsKey("")) return Query(key, "", 0, data, pSize, true);
+            if (path == null)
+            {
+                return ERROR_INVALID_HANDLE;
+            }
+
+            if (Store.TryGetValue(path, out var vals) && vals.ContainsKey(string.Empty))
+            {
+                return Query(key, string.Empty, 0, data, pSize, true);
+            }
+
             // a key without a default value returns an empty string
             uint need = 2u;
             if (pSize != 0)
             {
                 uint size = M.Read32(pSize);
                 M.Write32(pSize, need);
-                if (data != 0 && size < need) return ERROR_MORE_DATA;
+                if (data != 0 && size < need)
+                {
+                    return ERROR_MORE_DATA;
+                }
             }
-            if (data != 0) M.Write16(data, 0);
+
+            if (data != 0)
+            {
+                M.Write16(data, 0);
+            }
+
             return 0;
         }
-        finally { if (key != hKey) E.Handles.Close(key); }
+        finally
+        {
+            if (key != hKey)
+            {
+                E.Handles.Close(key);
+            }
+        }
     }
 
     /// <summary>Sets the default (unnamed) string value of a key or subkey (Windows 3.1 API).</summary>
     [Export]
     public static uint RegSetValueA(uint hKey, uint subKey, uint type, uint data, uint size)
     {
-        if (type != 1) return ERROR_INVALID_PARAMETER; // REG_SZ only
+        if (type != 1)
+        {
+            return ERROR_INVALID_PARAMETER; // REG_SZ only
+        }
+
         uint key = hKey;
         if (subKey != 0 && A(subKey).Length > 0)
         {
@@ -236,14 +329,22 @@ public static partial class Advapi32
             uint r = Open(hKey, A(subKey), phk, true);
             key = M.Read32(phk);
             E.ProcessHeap.Free(phk);
-            if (r != 0) return r;
+            if (r != 0)
+            {
+                return r;
+            }
         }
+
         string text = A(data);
         uint tmp = E.ProcessHeap.Alloc((uint)text.Length + 1);
         E.WriteAnsiString(tmp, text);
-        uint result = Set(key, "", 1, tmp, (uint)(text.Length + 1) * 1u, false);
+        uint result = Set(key, string.Empty, 1, tmp, (uint)(text.Length + 1) * 1u, false);
         E.ProcessHeap.Free(tmp);
-        if (key != hKey) E.Handles.Close(key);
+        if (key != hKey)
+        {
+            E.Handles.Close(key);
+        }
+
         return result;
     }
 
@@ -257,7 +358,11 @@ public static partial class Advapi32
     [Export]
     public static uint RegSetValueW(uint hKey, uint subKey, uint type, uint data, uint size)
     {
-        if (type != 1) return ERROR_INVALID_PARAMETER; // REG_SZ only
+        if (type != 1)
+        {
+            return ERROR_INVALID_PARAMETER; // REG_SZ only
+        }
+
         uint key = hKey;
         if (subKey != 0 && U(subKey).Length > 0)
         {
@@ -265,14 +370,28 @@ public static partial class Advapi32
             uint r = Open(hKey, U(subKey), phk, true);
             key = M.Read32(phk);
             E.ProcessHeap.Free(phk);
-            if (r != 0) return r;
+            if (r != 0)
+            {
+                return r;
+            }
         }
+
         string text = U(data);
         uint tmp = E.AllocUtf16(text);
 
-        uint result = Set(key, "", 1, tmp, (uint)(text.Length + 1) * 2u, true);
+        uint result = Set(key, string.Empty, 1, tmp, (uint)(text.Length + 1) * 2u, true);
         E.ProcessHeap.Free(tmp);
-        if (key != hKey) E.Handles.Close(key);
+        if (key != hKey)
+        {
+            E.Handles.Close(key);
+        }
+
         return result;
+    }
+
+    /// <summary>An open registry key handle.</summary>
+    public sealed class RegKey
+    {
+        public required string Path;
     }
 }

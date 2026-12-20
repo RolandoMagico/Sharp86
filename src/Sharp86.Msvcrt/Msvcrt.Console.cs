@@ -3,7 +3,7 @@ using static Sharp86.Api.W;
 
 namespace Sharp86.Dlls;
 
-/// <summary>msvcrt.dll: console input and output.</summary>
+/// <content>msvcrt.dll: console input and output.</content>
 public static partial class Msvcrt
 {
     [Export]
@@ -41,7 +41,10 @@ public static partial class Msvcrt
     {
         int c = _getch();
         if (c > 0)
+        {
             putchar(c);
+        }
+
         return c;
     }
 

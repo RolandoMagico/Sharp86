@@ -5,117 +5,303 @@ using Sharp86.Core;
 
 namespace Sharp86.Cpu;
 
-/// <summary>A CPU exception raised by guest code (translated into a Windows SEH exception).</summary>
-public sealed class GuestException(uint code, string message, params uint[] info) : Exception(message)
-{
-    public uint Code { get; } = code;
-    public uint[] Info { get; } = info;
-
-    public const uint AccessViolation = 0xC0000005;
-    public const uint IllegalInstruction = 0xC000001D;
-    public const uint PrivilegedInstruction = 0xC0000096;
-    public const uint IntDivideByZero = 0xC0000094;
-    public const uint IntOverflow = 0xC0000095;
-    public const uint Breakpoint = 0x80000003;
-    public const uint StackOverflow = 0xC00000FD;
-}
-
 /// <summary>
 /// Interpreter for the 32-bit x86 instruction set (i686 + x87 + SSE/SSE2), protected mode, flat memory model.
 /// FS points to the TEB as on Windows.
 /// </summary>
 public sealed partial class X86Cpu
 {
-    public unsafe X86Cpu(Memory mem)
-    {
-        Mem = mem;
-        _mem = mem.Base;
-        mem.Unmapped += (_, _) => DropCodePage();
-    }
+    /// <summary>Index of EAX in <see cref="R"/>.</summary>
+    public const int EAX = 0;
 
-    public const int EAX = 0, ECX = 1, EDX = 2, EBX = 3, ESP = 4, EBP = 5, ESI = 6, EDI = 7;
+    /// <summary>Index of ECX in <see cref="R"/>.</summary>
+    public const int ECX = 1;
+
+    /// <summary>Index of EDX in <see cref="R"/>.</summary>
+    public const int EDX = 2;
+
+    /// <summary>Index of EBX in <see cref="R"/>.</summary>
+    public const int EBX = 3;
+
+    /// <summary>Index of ESP in <see cref="R"/>.</summary>
+    public const int ESP = 4;
+
+    /// <summary>Index of EBP in <see cref="R"/>.</summary>
+    public const int EBP = 5;
+
+    /// <summary>Index of ESI in <see cref="R"/>.</summary>
+    public const int ESI = 6;
+
+    /// <summary>Index of EDI in <see cref="R"/>.</summary>
+    public const int EDI = 7;
+
+    /// <summary>Names of the general registers in the order of their index.</summary>
     public static readonly string[] RegNames = ["EAX", "ECX", "EDX", "EBX", "ESP", "EBP", "ESI", "EDI"];
 
+    /// <summary>The eight general registers (index: <see cref="EAX"/> … <see cref="EDI"/>).</summary>
     public readonly uint[] R = new uint[8];
 
-    /// <summary>Register access without a bounds check (r is always 0..7).</summary>
-    [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    ref uint Reg(int r) => ref Unsafe.Add(ref MemoryMarshal.GetArrayDataReference(R), r);
+    /// <summary>The guest memory.</summary>
+    public readonly Memory Mem;
+
+    /// <summary>Instruction pointer: address of the next instruction.</summary>
     public uint Eip;
-    public bool DF, TF, IF = true, AC, ID;
+
+    /// <summary>Direction flag: string instructions run towards lower addresses.</summary>
+    public bool DF;
+
+    /// <summary>Trap flag (only stored, no single-step exceptions).</summary>
+    public bool TF;
+
+    /// <summary>Interrupt flag (only stored).</summary>
+    public bool IF = true;
+
+    /// <summary>Alignment check flag (only stored).</summary>
+    public bool AC;
+
+    /// <summary>ID flag: programs toggle it to find out whether CPUID exists.</summary>
+    public bool ID;
+
+    /// <summary>Base address of the FS segment (the TEB).</summary>
+    public uint FsBase;
+
+    /// <summary>Base address of the GS segment.</summary>
+    public uint GsBase;
+
+    /// <summary>Number of instructions executed so far.</summary>
+    public ulong InstructionCount;
+
+    /// <summary>Dynamic recompiler (null = interpret everything).</summary>
+    public Jit.BlockJit? Jit;
+
+    /// <summary>Set when a write hit a page with compiled code.</summary>
+    internal bool SmcHit;
 
     // ---- Lazy arithmetic flags ----
     // CF, PF, AF, ZF, SF and OF are computed only when they are read. An ALU operation records its operands and
-    // result; bits in _lazy say which flags still come from that record, the others are stored in _fv.
-    const uint FC = 0x1, FP = 0x4, FA = 0x10, FZ = 0x40, FS = 0x80, FO = 0x800;
-    const uint AllArith = FC | FP | FA | FZ | FS | FO;
-    const int LAdd = 0, LSub = 1, LLogic = 2;
-    uint _fv, _lazy;
-    int _lop;
-    uint _la, _lb, _lc, _lr, _lmask, _lsign;
+    // result; bits in lazy say which flags still come from that record, the others are stored in fv.
+    private const uint FC = 0x1;
+    private const uint FP = 0x4;
+    private const uint FA = 0x10;
+    private const uint FZ = 0x40;
+    private const uint FS = 0x80;
+    private const uint FO = 0x800;
+    private const uint AllArith = FC | FP | FA | FZ | FS | FO;
+    private const int LAdd = 0;
+    private const int LSub = 1;
+    private const int LLogic = 2;
 
-    public bool CF { get => (_lazy & FC) != 0 ? LazyCF() : (_fv & FC) != 0; set { _lazy &= ~FC; _fv = (_fv & ~FC) | (value ? FC : 0); } }
-    public bool PF { get => (_lazy & FP) != 0 ? Parity[_lr & 0xFF] : (_fv & FP) != 0; set { _lazy &= ~FP; _fv = (_fv & ~FP) | (value ? FP : 0); } }
-    public bool AF { get => (_lazy & FA) != 0 ? LazyAF() : (_fv & FA) != 0; set { _lazy &= ~FA; _fv = (_fv & ~FA) | (value ? FA : 0); } }
-    public bool ZF { get => (_lazy & FZ) != 0 ? _lr == 0 : (_fv & FZ) != 0; set { _lazy &= ~FZ; _fv = (_fv & ~FZ) | (value ? FZ : 0); } }
-    public bool SF { get => (_lazy & FS) != 0 ? (_lr & _lsign) != 0 : (_fv & FS) != 0; set { _lazy &= ~FS; _fv = (_fv & ~FS) | (value ? FS : 0); } }
-    public bool OF { get => (_lazy & FO) != 0 ? LazyOF() : (_fv & FO) != 0; set { _lazy &= ~FO; _fv = (_fv & ~FO) | (value ? FO : 0); } }
+    private static readonly bool[] Parity = BuildParity();
 
-    bool LazyCF() => _lop switch
-    {
-        LAdd => (ulong)_la + _lb + _lc > _lmask,
-        LSub => (ulong)_la < (ulong)_lb + _lc,
-        _ => false,
-    };
-    bool LazyOF() => _lop switch
-    {
-        LAdd => ((_la ^ _lr) & (_lb ^ _lr) & _lsign) != 0,
-        LSub => ((_la ^ _lb) & (_la ^ _lr) & _lsign) != 0,
-        _ => false,
-    };
-    bool LazyAF() => _lop != LLogic && ((_la ^ _lb ^ _lr) & 0x10) != 0;
+    private static readonly Stopwatch Clock = Stopwatch.StartNew();
 
-    /// <summary>Stores the lazily computed value of the given flags, so the record can be reused.</summary>
-    void Materialize(uint flags)
-    {
-        flags &= _lazy;
-        if (flags == 0) return;
-        uint v = 0;
-        if ((flags & FC) != 0 && LazyCF()) v |= FC;
-        if ((flags & FA) != 0 && LazyAF()) v |= FA;
-        if ((flags & FO) != 0 && LazyOF()) v |= FO;
-        if ((flags & FP) != 0 && Parity[_lr & 0xFF]) v |= FP;
-        if ((flags & FZ) != 0 && _lr == 0) v |= FZ;
-        if ((flags & FS) != 0 && (_lr & _lsign) != 0) v |= FS;
-        _fv = (_fv & ~flags) | v;
-        _lazy &= ~flags;
-    }
-    public uint FsBase, GsBase;
-    public readonly Memory Mem;
-    readonly unsafe byte* _mem; // Mem.Base: host address of guest address 0
-    public ulong InstructionCount;
-    /// <summary>Dynamic recompiler (null = interpret everything).</summary>
-    public Jit.BlockJit? Jit;
-    public uint InstrStart { get; internal set; }
+    private readonly unsafe byte* memBase; // Mem.Base: host address of guest address 0
+
+    private uint fv;
+    private uint lazy;
+    private int lop;
+    private uint la;
+    private uint lb;
+    private uint lc;
+    private uint lr;
+    private uint lmask;
+    private uint lsign;
 
     // Decoding state of the current instruction
-    uint _seg;          // segment base from prefix (only FS/GS != 0)
-    bool _opSize;       // 0x66
-    int _rep;           // 0, 0xF2, 0xF3
-    int _reg, _rm;
-    uint _ea;
-    bool _eIsReg;
+    private uint seg;          // segment base from prefix (only FS/GS != 0)
+    private bool opSize;       // 0x66
+    private int rep;           // 0, 0xF2, 0xF3
+    private int reg;
+    private int rm;
+    private uint ea;
+    private bool eIsReg;
 
-    static readonly bool[] Parity = BuildParity();
-    static bool[] BuildParity()
+    // Page of the code being executed: while EIP stays inside it, instructions are read directly from host memory.
+    private uint codePageBase = 1; // never equal to a page base = invalid
+
+    /// <summary>Initializes a new instance of the <see cref="X86Cpu"/> class that runs code from the given memory.</summary>
+    /// <param name="mem">The guest memory.</param>
+    public unsafe X86Cpu(Memory mem)
     {
-        var p = new bool[256];
-        for (int i = 0; i < 256; i++) p[i] = (System.Numerics.BitOperations.PopCount((uint)i) & 1) == 0;
-        return p;
+        this.Mem = mem;
+        this.memBase = mem.Base;
+        mem.Unmapped += (_, _) => this.DropCodePage();
     }
 
-    /// <summary>1 for the instruction prefix bytes.</summary>
-    static ReadOnlySpan<byte> IsPrefix =>
+    /// <summary>Gets or sets a value indicating whether the carry flag is set.</summary>
+    public bool CF
+    {
+        get
+        {
+            return (this.lazy & FC) != 0 ? this.LazyCF() : (this.fv & FC) != 0;
+        }
+
+        set
+        {
+            this.lazy &= ~FC;
+            this.fv = (this.fv & ~FC) | (value ? FC : 0);
+        }
+    }
+
+    /// <summary>Gets or sets a value indicating whether the parity flag is set (even number of one bits in the low byte).</summary>
+    public bool PF
+    {
+        get
+        {
+            return (this.lazy & FP) != 0 ? Parity[this.lr & 0xFF] : (this.fv & FP) != 0;
+        }
+
+        set
+        {
+            this.lazy &= ~FP;
+            this.fv = (this.fv & ~FP) | (value ? FP : 0);
+        }
+    }
+
+    /// <summary>Gets or sets a value indicating whether the auxiliary carry flag is set (carry out of bit 3).</summary>
+    public bool AF
+    {
+        get
+        {
+            return (this.lazy & FA) != 0 ? this.LazyAF() : (this.fv & FA) != 0;
+        }
+
+        set
+        {
+            this.lazy &= ~FA;
+            this.fv = (this.fv & ~FA) | (value ? FA : 0);
+        }
+    }
+
+    /// <summary>Gets or sets a value indicating whether the zero flag is set.</summary>
+    public bool ZF
+    {
+        get
+        {
+            return (this.lazy & FZ) != 0 ? this.lr == 0 : (this.fv & FZ) != 0;
+        }
+
+        set
+        {
+            this.lazy &= ~FZ;
+            this.fv = (this.fv & ~FZ) | (value ? FZ : 0);
+        }
+    }
+
+    /// <summary>Gets or sets a value indicating whether the sign flag is set.</summary>
+    public bool SF
+    {
+        get
+        {
+            return (this.lazy & FS) != 0 ? (this.lr & this.lsign) != 0 : (this.fv & FS) != 0;
+        }
+
+        set
+        {
+            this.lazy &= ~FS;
+            this.fv = (this.fv & ~FS) | (value ? FS : 0);
+        }
+    }
+
+    /// <summary>Gets or sets a value indicating whether the overflow flag is set.</summary>
+    public bool OF
+    {
+        get
+        {
+            return (this.lazy & FO) != 0 ? this.LazyOF() : (this.fv & FO) != 0;
+        }
+
+        set
+        {
+            this.lazy &= ~FO;
+            this.fv = (this.fv & ~FO) | (value ? FO : 0);
+        }
+    }
+
+    /// <summary>Gets the address of the instruction being executed (for exceptions).</summary>
+    public uint InstrStart { get; internal set; }
+
+    /// <summary>Gets or sets the complete EFLAGS register.</summary>
+    public uint Eflags
+    {
+        get
+        {
+            uint f = 2;
+            if (this.CF)
+            {
+                f |= 1;
+            }
+
+            if (this.PF)
+            {
+                f |= 4;
+            }
+
+            if (this.AF)
+            {
+                f |= 0x10;
+            }
+
+            if (this.ZF)
+            {
+                f |= 0x40;
+            }
+
+            if (this.SF)
+            {
+                f |= 0x80;
+            }
+
+            if (this.TF)
+            {
+                f |= 0x100;
+            }
+
+            if (this.IF)
+            {
+                f |= 0x200;
+            }
+
+            if (this.DF)
+            {
+                f |= 0x400;
+            }
+
+            if (this.OF)
+            {
+                f |= 0x800;
+            }
+
+            if (this.AC)
+            {
+                f |= 0x40000;
+            }
+
+            if (this.ID)
+            {
+                f |= 0x200000;
+            }
+
+            return f;
+        }
+
+        set
+        {
+            this.CF = (value & 1) != 0;
+            this.PF = (value & 4) != 0;
+            this.AF = (value & 0x10) != 0;
+            this.ZF = (value & 0x40) != 0;
+            this.SF = (value & 0x80) != 0;
+            this.TF = (value & 0x100) != 0;
+            this.DF = (value & 0x400) != 0;
+            this.OF = (value & 0x800) != 0;
+            this.AC = (value & 0x40000) != 0;
+            this.ID = (value & 0x200000) != 0;
+        }
+    }
+
+    /// <summary>Gets a table with 1 for the instruction prefix bytes.</summary>
+    private static ReadOnlySpan<byte> IsPrefix =>
     [
         0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
         0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 1, 0,
@@ -127,328 +313,766 @@ public sealed partial class X86Cpu
         0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
     ];
 
-    static readonly Stopwatch Clock = Stopwatch.StartNew();
-
-    public uint Eflags
-    {
-        get
-        {
-            uint f = 2;
-            if (CF) f |= 1; if (PF) f |= 4; if (AF) f |= 0x10; if (ZF) f |= 0x40; if (SF) f |= 0x80;
-            if (TF) f |= 0x100; if (IF) f |= 0x200; if (DF) f |= 0x400; if (OF) f |= 0x800;
-            if (AC) f |= 0x40000; if (ID) f |= 0x200000;
-            return f;
-        }
-        set
-        {
-            CF = (value & 1) != 0; PF = (value & 4) != 0; AF = (value & 0x10) != 0; ZF = (value & 0x40) != 0;
-            SF = (value & 0x80) != 0; TF = (value & 0x100) != 0; DF = (value & 0x400) != 0; OF = (value & 0x800) != 0;
-            AC = (value & 0x40000) != 0; ID = (value & 0x200000) != 0;
-        }
-    }
+    private int OS => this.opSize ? 2 : 4;
 
     // ------------------------------------------------------------------ Helpers
 
-    // Page of the code being executed: while EIP stays inside it, instructions are read directly from host memory.
-    uint _codePageBase = 1; // never equal to a page base = invalid
-
-    void DropCodePage() => _codePageBase = 1;
-
-    unsafe void LoadCodePage(uint eip)
+    /// <summary>Pushes a 32-bit value onto the stack.</summary>
+    /// <param name="v">The value.</param>
+    public void Push32(uint v)
     {
-        if (!Mem.IsMapped(eip)) Mem.Read8(eip); // raises MemoryFault
-        _codePageBase = eip & ~0xFFFu;
+        this.R[ESP] -= 4;
+        this.Mem.Write32(this.R[ESP], v);
     }
 
-    [MethodImpl(MethodImplOptions.AggressiveInlining)] unsafe byte Fetch8()
+    /// <summary>Pops a 32-bit value from the stack.</summary>
+    /// <returns>The value.</returns>
+    public uint Pop32()
     {
-        uint eip = Eip;
-        if ((eip & ~0xFFFu) != _codePageBase) LoadCodePage(eip);
-        Eip = eip + 1;
-        return _mem[eip];
+        uint v = this.Mem.Read32(this.R[ESP]);
+        this.R[ESP] += 4;
+        return v;
     }
 
-    [MethodImpl(MethodImplOptions.AggressiveInlining)] unsafe ushort Fetch16()
+    /// <summary>Reads a register with 1, 2 or 4 bytes; for one byte the indexes 4..7 are AH, CH, DH and BH.</summary>
+    /// <param name="r">Index of the register.</param>
+    /// <param name="size">Operand size in bytes (1, 2 or 4).</param>
+    /// <returns>The value, zero-extended to 32 bits.</returns>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    public uint GetReg(int r, int size) => size switch
     {
-        uint eip = Eip;
-        if ((eip & 0xFFF) <= 0xFFE && (eip & ~0xFFFu) == _codePageBase) { Eip = eip + 2; return *(ushort*)(_mem + eip); }
-        var v = Mem.Read16(eip); Eip = eip + 2; return v;
-    }
-
-    [MethodImpl(MethodImplOptions.AggressiveInlining)] unsafe uint Fetch32()
-    {
-        uint eip = Eip;
-        if ((eip & 0xFFF) <= 0xFFC && (eip & ~0xFFFu) == _codePageBase) { Eip = eip + 4; return *(uint*)(_mem + eip); }
-        var v = Mem.Read32(eip); Eip = eip + 4; return v;
-    }
-    [MethodImpl(MethodImplOptions.AggressiveInlining)] uint FetchImm(int size) => size == 1 ? Fetch8() : size == 2 ? Fetch16() : Fetch32();
-    int OS => _opSize ? 2 : 4;
-
-    [MethodImpl(MethodImplOptions.AggressiveInlining)] static uint Mask(int s) => s == 4 ? 0xFFFFFFFFu : s == 2 ? 0xFFFFu : 0xFFu;
-    [MethodImpl(MethodImplOptions.AggressiveInlining)] static uint Sign(int s) => s == 4 ? 0x80000000u : s == 2 ? 0x8000u : 0x80u;
-    static int SignExtend(uint v, int s) => s == 4 ? (int)v : s == 2 ? (short)v : (sbyte)v;
-
-    public void Push32(uint v) { R[ESP] -= 4; Mem.Write32(R[ESP], v); }
-    public uint Pop32() { uint v = Mem.Read32(R[ESP]); R[ESP] += 4; return v; }
-    void Push16(ushort v) { R[ESP] -= 2; Mem.Write16(R[ESP], v); }
-    ushort Pop16() { ushort v = Mem.Read16(R[ESP]); R[ESP] += 2; return v; }
-    void PushOS(uint v) { if (_opSize) Push16((ushort)v); else Push32(v); }
-    uint PopOS() => _opSize ? Pop16() : Pop32();
-
-    [MethodImpl(MethodImplOptions.AggressiveInlining)] public uint GetReg(int r, int size) => size switch
-    {
-        4 => Reg(r),
-        2 => Reg(r) & 0xFFFF,
-        _ => r < 4 ? Reg(r) & 0xFF : (Reg(r - 4) >> 8) & 0xFF,
+        4 => this.Reg(r),
+        2 => this.Reg(r) & 0xFFFF,
+        _ => r < 4 ? this.Reg(r) & 0xFF : (this.Reg(r - 4) >> 8) & 0xFF,
     };
 
-    [MethodImpl(MethodImplOptions.AggressiveInlining)] public void SetReg(int r, int size, uint v)
+    /// <summary>Writes a register with 1, 2 or 4 bytes and leaves its other bits unchanged (byte registers as in <see cref="GetReg"/>).</summary>
+    /// <param name="r">Index of the register.</param>
+    /// <param name="size">Operand size in bytes (1, 2 or 4).</param>
+    /// <param name="v">Value to write.</param>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    public void SetReg(int r, int size, uint v)
     {
         switch (size)
         {
-            case 4: Reg(r) = v; break;
-            case 2: Reg(r) = (Reg(r) & 0xFFFF0000) | (v & 0xFFFF); break;
+            case 4: this.Reg(r) = v; break;
+            case 2: this.Reg(r) = (this.Reg(r) & 0xFFFF0000) | (v & 0xFFFF); break;
             default:
-                if (r < 4) Reg(r) = (Reg(r) & 0xFFFFFF00) | (v & 0xFF);
-                else Reg(r - 4) = (Reg(r - 4) & 0xFFFF00FF) | ((v & 0xFF) << 8);
+                if (r < 4)
+                {
+                    this.Reg(r) = (this.Reg(r) & 0xFFFFFF00) | (v & 0xFF);
+                }
+                else
+                {
+                    this.Reg(r - 4) = (this.Reg(r - 4) & 0xFFFF00FF) | ((v & 0xFF) << 8);
+                }
+
                 break;
         }
     }
 
-    [MethodImpl(MethodImplOptions.AggressiveInlining)] uint ReadMem(uint a, int size) => size == 4 ? Mem.Read32(a) : size == 2 ? Mem.Read16(a) : Mem.Read8(a);
-    [MethodImpl(MethodImplOptions.AggressiveInlining)] void WriteMem(uint a, int size, uint v)
+    // ------------------------------------------------------------------ Flags & ALU
+
+    /// <summary>Formats the registers and flags as one line for error messages.</summary>
+    /// <returns>The registers and flags.</returns>
+    public override string ToString()
     {
-        if (size == 4) Mem.Write32(a, v); else if (size == 2) Mem.Write16(a, (ushort)v); else Mem.Write8(a, (byte)v);
+        var sb = new System.Text.StringBuilder();
+        for (int i = 0; i < 8; i++)
+        {
+            sb.Append($"{RegNames[i]}={this.R[i]:X8} ");
+        }
+
+        sb.Append($"EIP={this.Eip:X8} EFL={this.Eflags:X8}");
+        return sb.ToString();
     }
 
-    void DecodeModRM() => DecodeModRMInline();
-
-    /// <summary>Decodes ModRM/SIB/displacement into _reg, _rm, _eIsReg and _ea (inlined into the fast paths).</summary>
+    /// <summary>Executes exactly one instruction.</summary>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    void DecodeModRMInline()
+    public void Step()
     {
-        int b = Fetch8();
+        this.InstrStart = this.Eip;
+        this.seg = 0;
+        this.opSize = false;
+        this.rep = 0;
+        byte op;
+        while (true)
+        {
+            op = this.Fetch8();
+            if (IsPrefix[op] == 0)
+            {
+                break;
+            }
+
+            switch (op)
+            {
+                case 0x66: this.opSize = true; continue;
+                case 0xF2: case 0xF3: this.rep = op; continue;
+                case 0xF0: continue; // LOCK – irrelevant when single-threaded
+                case 0x64: this.seg = this.FsBase; continue;
+                case 0x65: this.seg = this.GsBase; continue;
+                case 0x26: case 0x2E: case 0x36: case 0x3E: continue;
+                case 0x67: throw this.Illegal("16-bit addressing");
+            }
+
+            break;
+        }
+
+        if (this.opSize || this.rep != 0 || !this.ExecuteFast(op))
+        {
+            this.Execute(op);
+        }
+    }
+
+    /// <summary>Runs at most <paramref name="count"/> instructions while EIP stays below <paramref name="limit"/>.</summary>
+    /// <param name="limit">Address at which to stop (the start of the API thunks).</param>
+    /// <param name="count">Maximum number of instructions.</param>
+    [MethodImpl(MethodImplOptions.NoInlining)] // keeps the hot loop out of the caller's (OSR) code
+    public void Run(uint limit, int count)
+    {
+        if (this.Jit != null)
+        {
+            this.Jit.Run(limit, count);
+            return;
+        }
+
+        int n = 0;
+        try
+        {
+            while (n < count && this.Eip < limit)
+            {
+                this.Step();
+                n++;
+            }
+        }
+        finally
+        {
+            this.InstructionCount += (ulong)n;
+        }
+    }
+
+    // ---- Helpers called by compiled blocks (Jit/BlockCompiler.cs) on their slow paths ----
+
+    /// <summary>Reads a byte for the instruction at <paramref name="at"/>.</summary>
+    /// <param name="a">Guest address.</param>
+    /// <param name="at">Address of the instruction.</param>
+    /// <returns>The value, zero-extended to 32 bits.</returns>
+    internal uint JitRead8(uint a, uint at)
+    {
+        this.InstrStart = this.Eip = at;
+        return this.Mem.Read8(a);
+    }
+
+    /// <summary>Reads a 16-bit value for the instruction at <paramref name="at"/>.</summary>
+    /// <param name="a">Guest address.</param>
+    /// <param name="at">Address of the instruction.</param>
+    /// <returns>The value, zero-extended to 32 bits.</returns>
+    internal uint JitRead16(uint a, uint at)
+    {
+        this.InstrStart = this.Eip = at;
+        return this.Mem.Read16(a);
+    }
+
+    /// <summary>Reads a 32-bit value for the instruction at <paramref name="at"/>.</summary>
+    /// <param name="a">Guest address.</param>
+    /// <param name="at">Address of the instruction.</param>
+    /// <returns>The value.</returns>
+    internal uint JitRead32(uint a, uint at)
+    {
+        this.InstrStart = this.Eip = at;
+        return this.Mem.Read32(a);
+    }
+
+    /// <summary>Writes a byte for the instruction at <paramref name="at"/>.</summary>
+    /// <param name="a">Guest address.</param>
+    /// <param name="v">Value to write.</param>
+    /// <param name="at">Address of the instruction.</param>
+    /// <returns>True if the write hit compiled code, so the block must be left.</returns>
+    internal bool JitWrite8(uint a, uint v, uint at)
+    {
+        this.InstrStart = this.Eip = at;
+        this.SmcHit = false;
+        this.Mem.Write8(a, (byte)v);
+        return this.SmcHit;
+    }
+
+    /// <summary>Writes a 16-bit value for the instruction at <paramref name="at"/>.</summary>
+    /// <param name="a">Guest address.</param>
+    /// <param name="v">Value to write.</param>
+    /// <param name="at">Address of the instruction.</param>
+    /// <returns>True if the write hit compiled code, so the block must be left.</returns>
+    internal bool JitWrite16(uint a, uint v, uint at)
+    {
+        this.InstrStart = this.Eip = at;
+        this.SmcHit = false;
+        this.Mem.Write16(a, (ushort)v);
+        return this.SmcHit;
+    }
+
+    /// <summary>Writes a 32-bit value for the instruction at <paramref name="at"/>.</summary>
+    /// <param name="a">Guest address.</param>
+    /// <param name="v">Value to write.</param>
+    /// <param name="at">Address of the instruction.</param>
+    /// <returns>True if the write hit compiled code, so the block must be left.</returns>
+    internal bool JitWrite32(uint a, uint v, uint at)
+    {
+        this.InstrStart = this.Eip = at;
+        this.SmcHit = false;
+        this.Mem.Write32(a, v);
+        return this.SmcHit;
+    }
+
+    /// <summary>Executes a shift or rotate instruction including its flags.</summary>
+    /// <param name="op">The operation as encoded in the reg field of the ModRM byte (0 = ROL … 7 = SAR).</param>
+    /// <param name="v">Value to shift.</param>
+    /// <param name="count">Number of bits.</param>
+    /// <param name="size">Operand size in bytes (1, 2 or 4).</param>
+    /// <returns>The result.</returns>
+    internal uint JitShift(int op, uint v, int count, int size) => this.Shift(op, v, count, size);
+
+    /// <summary>Multiplies two signed 32-bit values (IMUL) including the flags.</summary>
+    /// <param name="a">First factor.</param>
+    /// <param name="b">Second factor.</param>
+    /// <returns>The low 32 bits of the product.</returns>
+    internal uint JitIMul(uint a, uint b) => this.IMul2((int)a, (int)b, 4);
+
+    /// <summary>Executes INC including its flags.</summary>
+    /// <param name="v">The value.</param>
+    /// <param name="size">Operand size in bytes (1, 2 or 4).</param>
+    /// <returns>The result.</returns>
+    internal uint JitInc(uint v, int size) => this.Inc(v, size);
+
+    /// <summary>Executes DEC including its flags.</summary>
+    /// <param name="v">The value.</param>
+    /// <param name="size">Operand size in bytes (1, 2 or 4).</param>
+    /// <returns>The result.</returns>
+    internal uint JitDec(uint v, int size) => this.Dec(v, size);
+
+    /// <summary>Evaluates a condition code (the low four bits of Jcc, SETcc and CMOVcc).</summary>
+    /// <param name="cc">The condition code (0..15).</param>
+    /// <returns>True if the condition is met.</returns>
+    internal bool JitCond(int cc) => this.Cond(cc);
+
+    /// <summary>Copies one XMM register to another.</summary>
+    /// <param name="dst">Index of the target register.</param>
+    /// <param name="src">Index of the source register.</param>
+    internal void JitXmmMove(int dst, int src) => this.Xmm(src).CopyTo(this.Xmm(dst));
+
+    /// <summary>Loads an XMM register from memory.</summary>
+    /// <param name="a">Guest address.</param>
+    /// <param name="reg">Index of the XMM register.</param>
+    /// <param name="at">Address of the instruction.</param>
+    internal void JitXmmLoad(uint a, int reg, uint at)
+    {
+        this.InstrStart = this.Eip = at;
+        this.Mem.Read(a, this.Xmm(reg));
+    }
+
+    /// <summary>Stores an XMM register in memory.</summary>
+    /// <param name="a">Guest address.</param>
+    /// <param name="reg">Index of the XMM register.</param>
+    /// <param name="at">Address of the instruction.</param>
+    /// <returns>True if the write hit compiled code, so the block must be left.</returns>
+    internal bool JitXmmStore(uint a, int reg, uint at)
+    {
+        this.InstrStart = this.Eip = at;
+        this.SmcHit = false;
+        this.Mem.Write(a, this.Xmm(reg));
+        return this.SmcHit;
+    }
+
+    /// <summary>Reads the carry flag.</summary>
+    /// <returns>The flag as 0 or 1.</returns>
+    internal uint JitCarry() => this.CF ? 1u : 0u;
+
+    /// <summary>Executes the instruction at <paramref name="at"/> with the interpreter.</summary>
+    /// <param name="at">Address of the instruction.</param>
+    [MethodImpl(MethodImplOptions.AggressiveOptimization)] // called from compiled code: no slow warm-up phase
+    internal void JitStep(uint at)
+    {
+        this.Eip = at;
+        this.Step();
+    }
+
+    // ------------------------------------------------------------------ private helpers
+
+    private static bool[] BuildParity()
+    {
+        var p = new bool[256];
+        for (int i = 0; i < 256; i++)
+        {
+            p[i] = (System.Numerics.BitOperations.PopCount((uint)i) & 1) == 0;
+        }
+
+        return p;
+    }
+
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    private static uint Mask(int s) => s == 4 ? 0xFFFFFFFFu : s == 2 ? 0xFFFFu : 0xFFu;
+
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    private static uint Sign(int s) => s == 4 ? 0x80000000u : s == 2 ? 0x8000u : 0x80u;
+
+    private static int SignExtend(uint v, int s) => s == 4 ? (int)v : s == 2 ? (short)v : (sbyte)v;
+
+    /// <summary>Register access without a bounds check (r is always 0..7).</summary>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    private ref uint Reg(int r) => ref Unsafe.Add(ref MemoryMarshal.GetArrayDataReference(this.R), r);
+
+    private bool LazyCF() => this.lop switch
+    {
+        LAdd => (ulong)this.la + this.lb + this.lc > this.lmask,
+        LSub => (ulong)this.la < (ulong)this.lb + this.lc,
+        _ => false,
+    };
+
+    private bool LazyOF() => this.lop switch
+    {
+        LAdd => ((this.la ^ this.lr) & (this.lb ^ this.lr) & this.lsign) != 0,
+        LSub => ((this.la ^ this.lb) & (this.la ^ this.lr) & this.lsign) != 0,
+        _ => false,
+    };
+
+    private bool LazyAF() => this.lop != LLogic && ((this.la ^ this.lb ^ this.lr) & 0x10) != 0;
+
+    /// <summary>Stores the lazily computed value of the given flags, so the record can be reused.</summary>
+    private void Materialize(uint flags)
+    {
+        flags &= this.lazy;
+        if (flags == 0)
+        {
+            return;
+        }
+
+        uint v = 0;
+        if ((flags & FC) != 0 && this.LazyCF())
+        {
+            v |= FC;
+        }
+
+        if ((flags & FA) != 0 && this.LazyAF())
+        {
+            v |= FA;
+        }
+
+        if ((flags & FO) != 0 && this.LazyOF())
+        {
+            v |= FO;
+        }
+
+        if ((flags & FP) != 0 && Parity[this.lr & 0xFF])
+        {
+            v |= FP;
+        }
+
+        if ((flags & FZ) != 0 && this.lr == 0)
+        {
+            v |= FZ;
+        }
+
+        if ((flags & FS) != 0 && (this.lr & this.lsign) != 0)
+        {
+            v |= FS;
+        }
+
+        this.fv = (this.fv & ~flags) | v;
+        this.lazy &= ~flags;
+    }
+
+    private void DropCodePage() => this.codePageBase = 1;
+
+    private unsafe void LoadCodePage(uint eip)
+    {
+        if (!this.Mem.IsMapped(eip))
+        {
+            this.Mem.Read8(eip); // raises MemoryFault
+        }
+
+        this.codePageBase = eip & ~0xFFFu;
+    }
+
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    private unsafe byte Fetch8()
+    {
+        uint eip = this.Eip;
+        if ((eip & ~0xFFFu) != this.codePageBase)
+        {
+            this.LoadCodePage(eip);
+        }
+
+        this.Eip = eip + 1;
+        return this.memBase[eip];
+    }
+
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    private unsafe ushort Fetch16()
+    {
+        uint eip = this.Eip;
+        if ((eip & 0xFFF) <= 0xFFE && (eip & ~0xFFFu) == this.codePageBase)
+        {
+            this.Eip = eip + 2;
+            return *(ushort*)(this.memBase + eip);
+        }
+
+        var v = this.Mem.Read16(eip);
+        this.Eip = eip + 2;
+        return v;
+    }
+
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    private unsafe uint Fetch32()
+    {
+        uint eip = this.Eip;
+        if ((eip & 0xFFF) <= 0xFFC && (eip & ~0xFFFu) == this.codePageBase)
+        {
+            this.Eip = eip + 4;
+            return *(uint*)(this.memBase + eip);
+        }
+
+        var v = this.Mem.Read32(eip);
+        this.Eip = eip + 4;
+        return v;
+    }
+
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    private uint FetchImm(int size) => size == 1 ? this.Fetch8() : size == 2 ? this.Fetch16() : this.Fetch32();
+
+    private void Push16(ushort v)
+    {
+        this.R[ESP] -= 2;
+        this.Mem.Write16(this.R[ESP], v);
+    }
+
+    private ushort Pop16()
+    {
+        ushort v = this.Mem.Read16(this.R[ESP]);
+        this.R[ESP] += 2;
+        return v;
+    }
+
+    private void PushOS(uint v)
+    {
+        if (this.opSize)
+        {
+            this.Push16((ushort)v);
+        }
+        else
+        {
+            this.Push32(v);
+        }
+    }
+
+    private uint PopOS() => this.opSize ? this.Pop16() : this.Pop32();
+
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    private uint ReadMem(uint a, int size) => size == 4 ? this.Mem.Read32(a) : size == 2 ? this.Mem.Read16(a) : this.Mem.Read8(a);
+
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    private void WriteMem(uint a, int size, uint v)
+    {
+        if (size == 4)
+        {
+            this.Mem.Write32(a, v);
+        }
+        else if (size == 2)
+        {
+            this.Mem.Write16(a, (ushort)v);
+        }
+        else
+        {
+            this.Mem.Write8(a, (byte)v);
+        }
+    }
+
+    private void DecodeModRM() => this.DecodeModRMInline();
+
+    /// <summary>Decodes ModRM/SIB/displacement into reg, rm, eIsReg and ea (inlined into the fast paths).</summary>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    private void DecodeModRMInline()
+    {
+        int b = this.Fetch8();
         int mod = b >> 6, rm = b & 7;
-        _reg = (b >> 3) & 7; _rm = rm;
-        if (mod == 3) { _eIsReg = true; return; }
-        _eIsReg = false;
+        this.reg = (b >> 3) & 7;
+        this.rm = rm;
+        if (mod == 3)
+        {
+            this.eIsReg = true;
+            return;
+        }
+
+        this.eIsReg = false;
         uint a;
         if (rm == 4)
         {
-            int sib = Fetch8();
+            int sib = this.Fetch8();
             int idx = (sib >> 3) & 7, bas = sib & 7;
-            a = idx == 4 ? 0 : Reg(idx) << (sib >> 6);
-            if (bas == 5 && mod == 0) a += Fetch32(); else a += Reg(bas);
+            a = idx == 4 ? 0 : this.Reg(idx) << (sib >> 6);
+            if (bas == 5 && mod == 0)
+            {
+                a += this.Fetch32();
+            }
+            else
+            {
+                a += this.Reg(bas);
+            }
         }
-        else if (rm == 5 && mod == 0) { _ea = Fetch32() + _seg; return; }
-        else a = Reg(rm);
-        if (mod == 1) a += (uint)(sbyte)Fetch8();
-        else if (mod == 2) a += Fetch32();
-        _ea = a + _seg;
+        else if (rm == 5 && mod == 0)
+        {
+            this.ea = this.Fetch32() + this.seg;
+            return;
+        }
+        else
+        {
+            a = this.Reg(rm);
+        }
+
+        if (mod == 1)
+        {
+            a += (uint)(sbyte)this.Fetch8();
+        }
+        else if (mod == 2)
+        {
+            a += this.Fetch32();
+        }
+
+        this.ea = a + this.seg;
     }
 
-    [MethodImpl(MethodImplOptions.AggressiveInlining)] uint ReadE(int size) => _eIsReg ? GetReg(_rm, size) : ReadMem(_ea, size);
-    [MethodImpl(MethodImplOptions.AggressiveInlining)] void WriteE(int size, uint v) { if (_eIsReg) SetReg(_rm, size, v); else WriteMem(_ea, size, v); }
-    void RequireMem() { if (_eIsReg) throw Illegal(); }
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    private uint ReadE(int size) => this.eIsReg ? this.GetReg(this.rm, size) : this.ReadMem(this.ea, size);
 
-    GuestException Illegal(string? what = null)
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    private void WriteE(int size, uint v)
     {
-        Eip = InstrStart;
-        var bytes = new List<string>();
-        try { for (int i = 0; i < 8; i++) bytes.Add(Mem.Read8(InstrStart + (uint)i).ToString("X2")); } catch (MemoryFault) { }
-        return new GuestException(GuestException.IllegalInstruction,
-            $"Unsupported/invalid instruction at 0x{InstrStart:X8}: {string.Join(' ', bytes)}{(what != null ? " (" + what + ")" : "")}");
+        if (this.eIsReg)
+        {
+            this.SetReg(this.rm, size, v);
+        }
+        else
+        {
+            this.WriteMem(this.ea, size, v);
+        }
     }
 
-    // ------------------------------------------------------------------ Flags & ALU
+    private void RequireMem()
+    {
+        if (this.eIsReg)
+        {
+            throw this.Illegal();
+        }
+    }
+
+    private GuestException Illegal(string? what = null)
+    {
+        this.Eip = this.InstrStart;
+        var bytes = new List<string>();
+        try
+        {
+            for (int i = 0; i < 8; i++)
+            {
+                bytes.Add(this.Mem.Read8(this.InstrStart + (uint)i).ToString("X2"));
+            }
+        }
+        catch (MemoryFault) { }
+        return new GuestException(
+            GuestException.IllegalInstruction,
+            $"Unsupported/invalid instruction at 0x{this.InstrStart:X8}: {string.Join(' ', bytes)}{(what != null ? " (" + what + ")" : string.Empty)}");
+    }
 
     /// <summary>Sets ZF, SF and PF from a result (the other flags keep their values).</summary>
-    void SetSZP(uint res, int size)
+    private void SetSZP(uint res, int size)
     {
-        Materialize(FC | FA | FO);
-        _lr = res & Mask(size); _lsign = Sign(size);
-        _lazy |= FZ | FS | FP;
+        this.Materialize(FC | FA | FO);
+        this.lr = res & Mask(size);
+        this.lsign = Sign(size);
+        this.lazy |= FZ | FS | FP;
     }
 
-    [MethodImpl(MethodImplOptions.AggressiveInlining)] uint Add(uint a, uint b, uint c, int size)
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    private uint Add(uint a, uint b, uint c, int size)
     {
-        uint m = Mask(size); a &= m; b &= m;
+        uint m = Mask(size);
+        a &= m;
+        b &= m;
         uint res = (a + b + c) & m;
-        _lop = LAdd; _la = a; _lb = b; _lc = c; _lr = res; _lmask = m; _lsign = Sign(size); _lazy = AllArith;
+        this.lop = LAdd;
+        this.la = a;
+        this.lb = b;
+        this.lc = c;
+        this.lr = res;
+        this.lmask = m;
+        this.lsign = Sign(size);
+        this.lazy = AllArith;
         return res;
     }
 
-    [MethodImpl(MethodImplOptions.AggressiveInlining)] uint Sub(uint a, uint b, uint c, int size)
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    private uint Sub(uint a, uint b, uint c, int size)
     {
-        uint m = Mask(size); a &= m; b &= m;
+        uint m = Mask(size);
+        a &= m;
+        b &= m;
         uint res = (a - b - c) & m;
-        _lop = LSub; _la = a; _lb = b; _lc = c; _lr = res; _lmask = m; _lsign = Sign(size); _lazy = AllArith;
+        this.lop = LSub;
+        this.la = a;
+        this.lb = b;
+        this.lc = c;
+        this.lr = res;
+        this.lmask = m;
+        this.lsign = Sign(size);
+        this.lazy = AllArith;
         return res;
     }
 
-    [MethodImpl(MethodImplOptions.AggressiveInlining)] uint Logic(uint res, int size)
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    private uint Logic(uint res, int size)
     {
-        uint m = Mask(size); res &= m;
-        _lop = LLogic; _lr = res; _lmask = m; _lsign = Sign(size); _lazy = AllArith;
+        uint m = Mask(size);
+        res &= m;
+        this.lop = LLogic;
+        this.lr = res;
+        this.lmask = m;
+        this.lsign = Sign(size);
+        this.lazy = AllArith;
         return res;
     }
 
-    uint Alu(int op, uint a, uint b, int size) => op switch
+    private uint Alu(int op, uint a, uint b, int size) => op switch
     {
-        0 => Add(a, b, 0, size),
-        1 => Logic(a | b, size),
-        2 => Add(a, b, CF ? 1u : 0u, size),
-        3 => Sub(a, b, CF ? 1u : 0u, size),
-        4 => Logic(a & b, size),
-        5 => Sub(a, b, 0, size),
-        6 => Logic(a ^ b, size),
-        _ => Sub(a, b, 0, size), // CMP
+        0 => this.Add(a, b, 0, size),
+        1 => this.Logic(a | b, size),
+        2 => this.Add(a, b, this.CF ? 1u : 0u, size),
+        3 => this.Sub(a, b, this.CF ? 1u : 0u, size),
+        4 => this.Logic(a & b, size),
+        5 => this.Sub(a, b, 0, size),
+        6 => this.Logic(a ^ b, size),
+        _ => this.Sub(a, b, 0, size), // CMP
     };
 
-    uint Inc(uint v, int size) { bool c = CF; var r = Add(v, 1, 0, size); CF = c; return r; }
-    uint Dec(uint v, int size) { bool c = CF; var r = Sub(v, 1, 0, size); CF = c; return r; }
+    private uint Inc(uint v, int size)
+    {
+        bool c = this.CF;
+        var r = this.Add(v, 1, 0, size);
+        this.CF = c;
+        return r;
+    }
 
-    [MethodImpl(MethodImplOptions.AggressiveInlining)] bool Cond(int cc)
+    private uint Dec(uint v, int size)
+    {
+        bool c = this.CF;
+        var r = this.Sub(v, 1, 0, size);
+        this.CF = c;
+        return r;
+    }
+
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    private bool Cond(int cc)
     {
         bool r = (cc >> 1) switch
         {
-            0 => OF,
-            1 => CF,
-            2 => ZF,
-            3 => CF || ZF,
-            4 => SF,
-            5 => PF,
-            6 => SF != OF,
-            _ => ZF || SF != OF,
+            0 => this.OF,
+            1 => this.CF,
+            2 => this.ZF,
+            3 => this.CF || this.ZF,
+            4 => this.SF,
+            5 => this.PF,
+            6 => this.SF != this.OF,
+            _ => this.ZF || this.SF != this.OF,
         };
         return (cc & 1) != 0 ? !r : r;
     }
 
-    uint Shift(int op, uint v, int count, int size)
+    private uint Shift(int op, uint v, int count, int size)
     {
         count &= 0x1F;
         uint m = Mask(size), sb = Sign(size);
         int bits = size * 8;
         v &= m;
-        if (count == 0) return v;
+        if (count == 0)
+        {
+            return v;
+        }
+
         uint r;
         switch (op)
         {
             case 0: // ROL
-            {
-                int c = count % bits;
-                r = c == 0 ? v : ((v << c) | (v >> (bits - c))) & m;
-                CF = (r & 1) != 0; OF = ((r & sb) != 0) ^ CF;
-                return r;
-            }
+                {
+                    int c = count % bits;
+                    r = c == 0 ? v : ((v << c) | (v >> (bits - c))) & m;
+                    this.CF = (r & 1) != 0;
+                    this.OF = ((r & sb) != 0) ^ this.CF;
+                    return r;
+                }
+
             case 1: // ROR
-            {
-                int c = count % bits;
-                r = c == 0 ? v : ((v >> c) | (v << (bits - c))) & m;
-                CF = (r & sb) != 0; OF = ((r & sb) != 0) ^ ((r & (sb >> 1)) != 0);
-                return r;
-            }
+                {
+                    int c = count % bits;
+                    r = c == 0 ? v : ((v >> c) | (v << (bits - c))) & m;
+                    this.CF = (r & sb) != 0;
+                    this.OF = ((r & sb) != 0) ^ ((r & (sb >> 1)) != 0);
+                    return r;
+                }
+
             case 2: // RCL
-            {
-                int c = count % (bits + 1); r = v; bool cf = CF;
-                for (int i = 0; i < c; i++) { bool n = (r & sb) != 0; r = ((r << 1) | (cf ? 1u : 0u)) & m; cf = n; }
-                CF = cf; OF = ((r & sb) != 0) ^ CF;
-                return r;
-            }
+                {
+                    int c = count % (bits + 1);
+                    r = v;
+                    bool cf = this.CF;
+                    for (int i = 0; i < c; i++)
+                    {
+                        bool n = (r & sb) != 0;
+                        r = ((r << 1) | (cf ? 1u : 0u)) & m;
+                        cf = n;
+                    }
+
+                    this.CF = cf;
+                    this.OF = ((r & sb) != 0) ^ this.CF;
+                    return r;
+                }
+
             case 3: // RCR
-            {
-                int c = count % (bits + 1); r = v; bool cf = CF;
-                OF = ((r & sb) != 0) ^ cf;
-                for (int i = 0; i < c; i++) { bool n = (r & 1) != 0; r = (r >> 1) | (cf ? sb : 0); cf = n; }
-                CF = cf;
-                return r;
-            }
-            case 4: case 6: // SHL/SAL
+                {
+                    int c = count % (bits + 1);
+                    r = v;
+                    bool cf = this.CF;
+                    this.OF = ((r & sb) != 0) ^ cf;
+                    for (int i = 0; i < c; i++)
+                    {
+                        bool n = (r & 1) != 0;
+                        r = (r >> 1) | (cf ? sb : 0);
+                        cf = n;
+                    }
+
+                    this.CF = cf;
+                    return r;
+                }
+
+            case 4:
+            case 6: // SHL/SAL
                 r = count < bits ? (v << count) & m : 0;
-                CF = count <= bits && ((v >> (bits - count)) & 1) != 0;
-                OF = ((r & sb) != 0) ^ CF; AF = false;
-                SetSZP(r, size);
+                this.CF = count <= bits && ((v >> (bits - count)) & 1) != 0;
+                this.OF = ((r & sb) != 0) ^ this.CF;
+                this.AF = false;
+                this.SetSZP(r, size);
                 return r;
             case 5: // SHR
                 r = count < bits ? v >> count : 0;
-                CF = count <= bits && ((v >> (count - 1)) & 1) != 0;
-                OF = (v & sb) != 0; AF = false;
-                SetSZP(r, size);
+                this.CF = count <= bits && ((v >> (count - 1)) & 1) != 0;
+                this.OF = (v & sb) != 0;
+                this.AF = false;
+                this.SetSZP(r, size);
                 return r;
             default: // SAR
-            {
-                int sv = SignExtend(v, size);
-                r = (uint)(sv >> Math.Min(count, 31)) & m;
-                CF = ((sv >> Math.Min(count - 1, 31)) & 1) != 0;
-                OF = false; AF = false;
-                SetSZP(r, size);
-                return r;
-            }
+                {
+                    int sv = SignExtend(v, size);
+                    r = (uint)(sv >> Math.Min(count, 31)) & m;
+                    this.CF = ((sv >> Math.Min(count - 1, 31)) & 1) != 0;
+                    this.OF = false;
+                    this.AF = false;
+                    this.SetSZP(r, size);
+                    return r;
+                }
         }
     }
-
-    public override string ToString()
-    {
-        var sb = new System.Text.StringBuilder();
-        for (int i = 0; i < 8; i++) sb.Append($"{RegNames[i]}={R[i]:X8} ");
-        sb.Append($"EIP={Eip:X8} EFL={Eflags:X8}");
-        return sb.ToString();
-    }
-
-    /// <summary>Executes exactly one instruction.</summary>
-    [MethodImpl(MethodImplOptions.AggressiveInlining)] public void Step()
-    {
-        InstrStart = Eip;
-        _seg = 0; _opSize = false; _rep = 0;
-        byte op;
-        while (true)
-        {
-            op = Fetch8();
-            if (IsPrefix[op] == 0) break;
-            switch (op)
-            {
-                case 0x66: _opSize = true; continue;
-                case 0xF2: case 0xF3: _rep = op; continue;
-                case 0xF0: continue; // LOCK – irrelevant when single-threaded
-                case 0x64: _seg = FsBase; continue;
-                case 0x65: _seg = GsBase; continue;
-                case 0x26: case 0x2E: case 0x36: case 0x3E: continue;
-                case 0x67: throw Illegal("16-bit addressing");
-            }
-            break;
-        }
-        if (_opSize || _rep != 0 || !ExecuteFast(op)) Execute(op);
-    }
-
-    /// <summary>Runs at most <paramref name="count"/> instructions while EIP stays below <paramref name="limit"/>.</summary>
-    [MethodImpl(MethodImplOptions.NoInlining)] // keeps the hot loop out of the caller's (OSR) code
-    public void Run(uint limit, int count)
-    {
-        if (Jit != null) { Jit.Run(limit, count); return; }
-        int n = 0;
-        try { while (n < count && Eip < limit) { Step(); n++; } }
-        finally { InstructionCount += (ulong)n; }
-    }
-
-    // ---- Helpers called by compiled blocks (Jit/BlockCompiler.cs) on their slow paths ----
-
-    internal bool SmcHit; // set when a write hit a page with compiled code
-
-    internal uint JitRead8(uint a, uint at) { InstrStart = Eip = at; return Mem.Read8(a); }
-    internal uint JitRead16(uint a, uint at) { InstrStart = Eip = at; return Mem.Read16(a); }
-    internal uint JitRead32(uint a, uint at) { InstrStart = Eip = at; return Mem.Read32(a); }
-    internal bool JitWrite8(uint a, uint v, uint at) { InstrStart = Eip = at; SmcHit = false; Mem.Write8(a, (byte)v); return SmcHit; }
-    internal bool JitWrite16(uint a, uint v, uint at) { InstrStart = Eip = at; SmcHit = false; Mem.Write16(a, (ushort)v); return SmcHit; }
-    internal bool JitWrite32(uint a, uint v, uint at) { InstrStart = Eip = at; SmcHit = false; Mem.Write32(a, v); return SmcHit; }
-    internal uint JitShift(int op, uint v, int count, int size) => Shift(op, v, count, size);
-    internal uint JitIMul(uint a, uint b) => IMul2((int)a, (int)b, 4);
-    internal uint JitInc(uint v, int size) => Inc(v, size);
-    internal uint JitDec(uint v, int size) => Dec(v, size);
-    internal bool JitCond(int cc) => Cond(cc);
-    internal void JitXmmMove(int dst, int src) => Xmm(src).CopyTo(Xmm(dst));
-    internal void JitXmmLoad(uint a, int reg, uint at) { InstrStart = Eip = at; Mem.Read(a, Xmm(reg)); }
-    internal bool JitXmmStore(uint a, int reg, uint at) { InstrStart = Eip = at; SmcHit = false; Mem.Write(a, Xmm(reg)); return SmcHit; }
-    internal uint JitCarry() => CF ? 1u : 0u;
-    [MethodImpl(MethodImplOptions.AggressiveOptimization)] // called from compiled code: no slow warm-up phase
-    internal void JitStep(uint at) { Eip = at; Step(); }
 }

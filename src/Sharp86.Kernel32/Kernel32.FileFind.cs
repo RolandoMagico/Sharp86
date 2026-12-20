@@ -3,16 +3,19 @@ using static Sharp86.Api.W;
 
 namespace Sharp86.Dlls;
 
-/// <summary>kernel32.dll: searching for files.</summary>
+/// <content>kernel32.dll: searching for files.</content>
 public static partial class Kernel32
 {
     public static uint FindFirst(string winPattern, uint data, bool wide)
     {
         string host = E.Paths.ToHost(winPattern);
-        string dir = Path.GetDirectoryName(host)is { Length: > 0 } d ? d : ".";
+        string dir = Path.GetDirectoryName(host) is { Length: > 0 } d ? d : ".";
         string pat = Path.GetFileName(host);
         if (!Directory.Exists(dir))
+        {
             return FailHandle(ERROR_PATH_NOT_FOUND);
+        }
+
         var entries = new List<string>();
         if (pat is "*" or "*.*")
         {
@@ -24,7 +27,7 @@ public static partial class Kernel32
         {
             MatchCasing = MatchCasing.CaseInsensitive,
             MatchType = MatchType.Win32,
-            AttributesToSkip = 0
+            AttributesToSkip = 0,
         };
         try
         {
@@ -37,11 +40,14 @@ public static partial class Kernel32
 
         var en = entries.GetEnumerator();
         if (!en.MoveNext())
+        {
             return FailHandle(ERROR_FILE_NOT_FOUND);
+        }
+
         var fo = new FindObject
         {
             Entries = en,
-            Dir = dir
+            Dir = dir,
         };
         FillFindData(fo, data, wide);
         return E.Handles.Add(fo);
@@ -51,9 +57,15 @@ public static partial class Kernel32
     {
         var fo = E.Handles.Get<FindObject>(h);
         if (fo == null)
+        {
             return FailB(ERROR_INVALID_HANDLE);
+        }
+
         if (!fo.Entries.MoveNext())
+        {
             return FailB(ERROR_NO_MORE_FILES);
+        }
+
         FillFindData(fo, data, wide);
         return true;
     }
@@ -72,9 +84,13 @@ public static partial class Kernel32
         M.Write32(d + 28, (uint)(len >> 32));
         M.Write32(d + 32, (uint)len);
         if (wide)
+        {
             M.WriteUtf16(d + 44, name.Length > 259 ? name[..259] : name);
+        }
         else
+        {
             E.WriteAnsiString(d + 44, name.Length > 259 ? name[..259] : name);
+        }
     }
 
     // ------------------------------------------------------------------ exported functions

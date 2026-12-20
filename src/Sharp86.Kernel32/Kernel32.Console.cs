@@ -3,7 +3,7 @@ using static Sharp86.Api.W;
 
 namespace Sharp86.Dlls;
 
-/// <summary>kernel32.dll: the console.</summary>
+/// <content>kernel32.dll: the console.</content>
 public static partial class Kernel32
 {
     [Export]
@@ -16,7 +16,10 @@ public static partial class Kernel32
     public static bool FillConsoleOutputAttribute(uint h, uint attr, uint len, uint coord, uint pWritten)
     {
         if (pWritten != 0)
+        {
             M.Write32(pWritten, len);
+        }
+
         return true;
     }
 
@@ -24,9 +27,15 @@ public static partial class Kernel32
     public static bool FillConsoleOutputCharacterA(uint h, uint ch, uint len, uint coord, uint pWritten)
     {
         if (coord == 0 && len >= 80 * 20 && (byte)ch == ' ' && !Console.IsOutputRedirected)
+        {
             E.Console.WriteText(false, "\u001b[2J\u001b[H");
+        }
+
         if (pWritten != 0)
+        {
             M.Write32(pWritten, len);
+        }
+
         return true;
     }
 
@@ -58,7 +67,10 @@ public static partial class Kernel32
     {
         var f = E.Handles.Get<FileObject>(h);
         if (f?.Console == null)
+        {
             return FailB(ERROR_INVALID_HANDLE);
+        }
+
         M.Write32(p, f.Console == ConsoleKind.In ? 0x1F7u : 0x7u);
         return true;
     }
@@ -143,7 +155,10 @@ public static partial class Kernel32
         int got = E.Console.Read(tmp);
         M.Write(buf, tmp.AsSpan(0, got));
         if (pRead != 0)
+        {
             M.Write32(pRead, (uint)got);
+        }
+
         return true;
     }
 
@@ -169,7 +184,10 @@ public static partial class Kernel32
         string s = ConsoleIO.Enc(E.Console.InputCodePage).GetString(tmp, 0, got);
         M.WriteUtf16(buf, s, false);
         if (pRead != 0)
+        {
             M.Write32(pRead, (uint)s.Length);
+        }
+
         return true;
     }
 
@@ -191,7 +209,10 @@ public static partial class Kernel32
     {
         int x = (short)(coord & 0xFFFF), y = (short)(coord >> 16);
         if (!Console.IsOutputRedirected)
+        {
             E.Console.WriteText(false, $"\u001b[{y + 1};{x + 1}H");
+        }
+
         return true;
     }
 
@@ -222,7 +243,10 @@ public static partial class Kernel32
     public static bool SetConsoleTitleA(uint p)
     {
         if (!Console.IsOutputRedirected)
+        {
             E.Console.WriteText(false, $"\u001b]0;{A(p)}\u0007");
+        }
+
         return true;
     }
 
@@ -230,7 +254,10 @@ public static partial class Kernel32
     public static bool SetConsoleTitleW(uint p)
     {
         if (!Console.IsOutputRedirected)
+        {
             E.Console.WriteText(false, $"\u001b]0;{U(p)}\u0007");
+        }
+
         return true;
     }
 
@@ -243,7 +270,10 @@ public static partial class Kernel32
         var f = E.Handles.Get<FileObject>(h);
         E.Console.Write(f?.Console == ConsoleKind.Err, M.ReadBytes(buf, (int)n));
         if (pWritten != 0)
+        {
             M.Write32(pWritten, n);
+        }
+
         return true;
     }
 
@@ -251,7 +281,10 @@ public static partial class Kernel32
     public static bool WriteConsoleOutputCharacterA(uint h, uint s, uint n, uint coord, uint pW)
     {
         if (pW != 0)
+        {
             M.Write32(pW, n);
+        }
+
         return true;
     }
 
@@ -259,7 +292,10 @@ public static partial class Kernel32
     public static bool WriteConsoleOutputCharacterW(uint h, uint s, uint n, uint coord, uint pW)
     {
         if (pW != 0)
+        {
             M.Write32(pW, n);
+        }
+
         return true;
     }
 
@@ -269,7 +305,10 @@ public static partial class Kernel32
         var f = E.Handles.Get<FileObject>(h);
         E.Console.WriteText(f?.Console == ConsoleKind.Err, M.ReadUtf16(buf, (int)n));
         if (pWritten != 0)
+        {
             M.Write32(pWritten, n);
+        }
+
         return true;
     }
 }

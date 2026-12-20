@@ -4,26 +4,31 @@ using static Sharp86.Api.W;
 
 namespace Sharp86.Dlls;
 
-/// <summary>user32.dll: cursors and icons.</summary>
+/// <content>user32.dll: cursors and icons.</content>
 public static partial class User32
 {
-    /// <summary>An icon or cursor handle (the image itself is not needed headless).</summary>
-    public sealed class IconObject { public bool Cursor; public string Name = ""; }
-
-    static readonly Dictionary<(bool, uint), uint> _stockIcons = new();
+    private static readonly Dictionary<(bool, uint), uint> StockIcons = new();
 
     /// <summary>LoadIcon/LoadCursor: predefined IDI_*/IDC_* (hInst 0) or a group resource of the module.</summary>
     public static uint LoadIconCore(uint hInst, uint name, bool wide, bool cursor)
     {
         if (hInst == 0 && (name >> 16) == 0)
         {
-            if (!_stockIcons.TryGetValue((cursor, name), out uint h) || E.Handles.Get(h) is not IconObject)
-                _stockIcons[(cursor, name)] = h = E.Handles.Add(new IconObject { Cursor = cursor, Name = "#" + name });
+            if (!StockIcons.TryGetValue((cursor, name), out uint h) || E.Handles.Get(h) is not IconObject)
+            {
+                StockIcons[(cursor, name)] = h = E.Handles.Add(new IconObject { Cursor = cursor, Name = "#" + name });
+            }
+
             return h;
         }
+
         var id = Res.Id(name, wide);
         ushort type = cursor ? PeResources.RT_GROUP_CURSOR : PeResources.RT_GROUP_ICON;
-        if (Res.Find(hInst, ResId.FromId(type), id) == 0) return Fail(ERROR_RESOURCE_NAME_NOT_FOUND);
+        if (Res.Find(hInst, ResId.FromId(type), id) == 0)
+        {
+            return Fail(ERROR_RESOURCE_NAME_NOT_FOUND);
+        }
+
         return E.Handles.Add(new IconObject { Cursor = cursor, Name = id.ToString() });
     }
 
@@ -89,7 +94,11 @@ public static partial class User32
     [Export]
     public static bool GetCursorPos(uint pt)
     {
-        if (pt == 0) return false;
+        if (pt == 0)
+        {
+            return false;
+        }
+
         PumpInput();
         M.Write32(pt, (uint)Ui.CursorX);
         M.Write32(pt + 4, (uint)Ui.CursorY);
@@ -158,7 +167,12 @@ public static partial class User32
         PumpInput(); // movements that happened before belong to the old position
         Ui.CursorX = Math.Clamp(x, 0, ScreenWidth - 1);
         Ui.CursorY = Math.Clamp(y, 0, ScreenHeight - 1);
-        if (Ui.CursorShow < 0 && !Ui.CursorWarped) { Ui.CursorWarped = true; UpdateMouseMode(); }
+        if (Ui.CursorShow < 0 && !Ui.CursorWarped)
+        {
+            Ui.CursorWarped = true;
+            UpdateMouseMode();
+        }
+
         return true;
     }
 
@@ -169,5 +183,12 @@ public static partial class User32
         int n = Ui.CursorShow += show ? 1 : -1;
         UpdateMouseMode();
         return n;
+    }
+
+    /// <summary>An icon or cursor handle (the image itself is not needed headless).</summary>
+    public sealed class IconObject
+    {
+        public bool Cursor;
+        public string Name = string.Empty;
     }
 }

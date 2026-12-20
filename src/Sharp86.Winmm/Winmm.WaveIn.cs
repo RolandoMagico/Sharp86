@@ -2,7 +2,7 @@ using Sharp86.Runtime;
 
 namespace Sharp86.Dlls;
 
-/// <summary>winmm.dll: wave input (no devices).</summary>
+/// <content>winmm.dll: wave input (no devices).</content>
 public static partial class Winmm
 {
     /// <summary>Stub: no recording device can be open.</summary>

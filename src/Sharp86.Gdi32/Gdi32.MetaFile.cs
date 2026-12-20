@@ -3,14 +3,18 @@ using static Sharp86.Api.W;
 
 namespace Sharp86.Dlls;
 
-/// <summary>gdi32.dll: metafiles.</summary>
+/// <content>gdi32.dll: metafiles.</content>
 public static partial class Gdi32
 {
     [Export]
     public static uint CloseEnhMetaFile(uint hdc)
     {
         var dc = GetDc(hdc);
-        if (dc == null || !dc.IsEnhMeta) return 0;
+        if (dc == null || !dc.IsEnhMeta)
+        {
+            return 0;
+        }
+
         var bounds = dc.MetaBounds;
         E.Handles.Close(hdc);
         var emf = new GdiEnhMetaFile { Bounds = bounds, Data = new byte[88] };
@@ -22,7 +26,11 @@ public static partial class Gdi32
     public static uint CloseMetaFile(uint hdc)
     {
         var dc = GetDc(hdc);
-        if (dc == null || !dc.IsMeta) return 0;
+        if (dc == null || !dc.IsMeta)
+        {
+            return 0;
+        }
+
         E.Handles.Close(hdc);
         var mf = new GdiMetaFile { Data = new byte[18] };
         mf.Handle = E.Handles.Add(mf);
@@ -86,14 +94,22 @@ public static partial class Gdi32
     public static bool DeleteMetaFile(uint hmf) => E.Handles.Get<GdiMetaFile>(hmf) != null && E.Handles.Close(hmf);
 
     [Export]
-public static bool GdiComment(uint hdc, uint cbSize, uint lpData) => GetDc(hdc) != null;
+    public static bool GdiComment(uint hdc, uint cbSize, uint lpData) => GetDc(hdc) != null;
 
     [Export]
     public static uint GetEnhMetaFileBits(uint hemf, uint nSize, uint lpData)
     {
         var emf = E.Handles.Get<GdiEnhMetaFile>(hemf);
-        if (emf == null) return 0;
-        if (lpData == 0) return (uint)emf.Data.Length;
+        if (emf == null)
+        {
+            return 0;
+        }
+
+        if (lpData == 0)
+        {
+            return (uint)emf.Data.Length;
+        }
+
         int n = Math.Min((int)nSize, emf.Data.Length);
         M.Write(lpData, emf.Data.AsSpan(0, n));
         return (uint)n;
@@ -103,9 +119,21 @@ public static bool GdiComment(uint hdc, uint cbSize, uint lpData) => GetDc(hdc) 
     public static uint GetEnhMetaFileHeader(uint hemf, uint nSize, uint lpEmh)
     {
         var emf = E.Handles.Get<GdiEnhMetaFile>(hemf);
-        if (emf == null) return 0;
-        if (lpEmh == 0) return 88;
-        if (nSize < 88) return 0;
+        if (emf == null)
+        {
+            return 0;
+        }
+
+        if (lpEmh == 0)
+        {
+            return 88;
+        }
+
+        if (nSize < 88)
+        {
+            return 0;
+        }
+
         M.Fill(lpEmh, 0, 88);
         M.Write32(lpEmh + 0, 1);  // EMR_HEADER
         M.Write32(lpEmh + 4, 88); // nSize
@@ -121,8 +149,16 @@ public static bool GdiComment(uint hdc, uint cbSize, uint lpData) => GetDc(hdc) 
     public static uint GetMetaFileBitsEx(uint hmf, uint cbBuffer, uint lpData)
     {
         var mf = E.Handles.Get<GdiMetaFile>(hmf);
-        if (mf == null) return 0;
-        if (lpData == 0) return (uint)mf.Data.Length;
+        if (mf == null)
+        {
+            return 0;
+        }
+
+        if (lpData == 0)
+        {
+            return (uint)mf.Data.Length;
+        }
+
         int n = Math.Min((int)cbBuffer, mf.Data.Length);
         M.Write(lpData, mf.Data.AsSpan(0, n));
         return (uint)n;
@@ -132,8 +168,16 @@ public static bool GdiComment(uint hdc, uint cbSize, uint lpData) => GetDc(hdc) 
     public static uint GetWinMetaFileBits(uint hemf, uint cbData16, uint pData16, int iMapMode, uint hdcRef)
     {
         var emf = E.Handles.Get<GdiEnhMetaFile>(hemf);
-        if (emf == null) return 0;
-        if (pData16 == 0) return (uint)emf.Data.Length;
+        if (emf == null)
+        {
+            return 0;
+        }
+
+        if (pData16 == 0)
+        {
+            return (uint)emf.Data.Length;
+        }
+
         int n = Math.Min((int)cbData16, emf.Data.Length);
         M.Write(pData16, emf.Data.AsSpan(0, n));
         return (uint)n;
@@ -148,7 +192,11 @@ public static bool GdiComment(uint hdc, uint cbSize, uint lpData) => GetDc(hdc) 
     [Export]
     public static uint SetEnhMetaFileBits(uint nSize, uint pb)
     {
-        if (pb == 0 || nSize == 0) return 0;
+        if (pb == 0 || nSize == 0)
+        {
+            return 0;
+        }
+
         var emf = new GdiEnhMetaFile { Data = M.ReadBytes(pb, (int)nSize) };
         emf.Handle = E.Handles.Add(emf);
         return emf.Handle;
@@ -157,7 +205,11 @@ public static bool GdiComment(uint hdc, uint cbSize, uint lpData) => GetDc(hdc) 
     [Export]
     public static uint SetMetaFileBitsEx(uint cbBuffer, uint lpData)
     {
-        if (lpData == 0 || cbBuffer == 0) return 0;
+        if (lpData == 0 || cbBuffer == 0)
+        {
+            return 0;
+        }
+
         var mf = new GdiMetaFile { Data = M.ReadBytes(lpData, (int)cbBuffer) };
         mf.Handle = E.Handles.Add(mf);
         return mf.Handle;
@@ -166,7 +218,11 @@ public static bool GdiComment(uint hdc, uint cbSize, uint lpData) => GetDc(hdc) 
     [Export]
     public static uint SetWinMetaFileBits(uint nSize, uint lpMeta16Data, uint hdcRef, uint lpMFP)
     {
-        if (lpMeta16Data == 0 || nSize == 0) return 0;
+        if (lpMeta16Data == 0 || nSize == 0)
+        {
+            return 0;
+        }
+
         var emf = new GdiEnhMetaFile { Data = M.ReadBytes(lpMeta16Data, (int)nSize) };
         emf.Handle = E.Handles.Add(emf);
         return emf.Handle;

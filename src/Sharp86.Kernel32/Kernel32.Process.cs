@@ -4,7 +4,7 @@ using static Sharp86.Api.W;
 
 namespace Sharp86.Dlls;
 
-/// <summary>kernel32.dll: processes and job objects.</summary>
+/// <content>kernel32.dll: processes and job objects.</content>
 public static partial class Kernel32
 {
     [Export]
@@ -82,7 +82,10 @@ public static partial class Kernel32
     public static bool IsWow64Process(uint h, uint p)
     {
         if (p != 0)
+        {
             M.Write32(p, 0);
+        }
+
         return true;
     }
 
@@ -101,9 +104,15 @@ public static partial class Kernel32
     public static bool QueryInformationJobObject(uint job, uint cls, uint info, uint len, uint ret)
     {
         if (info != 0)
+        {
             M.Fill(info, 0, len);
+        }
+
         if (ret != 0)
+        {
             M.Write32(ret, len);
+        }
+
         return true;
     }
 
@@ -123,7 +132,10 @@ public static partial class Kernel32
     public static bool TerminateProcess(uint hProcess, uint code)
     {
         if (hProcess == 0xFFFFFFFF)
+        {
             throw new ProcessExitException((int)code);
+        }
+
         return FailB(ERROR_ACCESS_DENIED);
     }
 

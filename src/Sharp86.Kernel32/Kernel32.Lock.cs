@@ -3,7 +3,7 @@ using static Sharp86.Api.W;
 
 namespace Sharp86.Dlls;
 
-/// <summary>kernel32.dll: critical sections, SRW locks, condition variables, one-time initialization and interlocked operations.</summary>
+/// <content>kernel32.dll: critical sections, SRW locks, condition variables, one-time initialization and interlocked operations.</content>
 public static partial class Kernel32
 {
     [Export]
@@ -77,10 +77,16 @@ public static partial class Kernel32
     public static bool InitOnceExecuteOnce(uint once, uint fn, uint param, uint ctx)
     {
         if (M.Read32(once) == 2)
+        {
             return true;
+        }
+
         uint ok = E.CallGuest(fn, once, param, ctx);
         if (ok != 0)
+        {
             M.Write32(once, 2);
+        }
+
         return ok != 0;
     }
 
@@ -92,7 +98,10 @@ public static partial class Kernel32
     {
         uint o = M.Read32(p);
         if (o == comp)
+        {
             M.Write32(p, exch);
+        }
+
         return o;
     }
 
@@ -141,7 +150,10 @@ public static partial class Kernel32
     {
         uint first = M.Read32(head);
         if (first == 0)
+        {
             return 0;
+        }
+
         M.Write32(head, M.Read32(first));
         M.Write16(head + 4, (ushort)(M.Read16(head + 4) - 1));
         return first;
@@ -162,10 +174,15 @@ public static partial class Kernel32
     {
         uint n = M.Read32(cs + 8);
         if (n > 0)
+        {
             n--;
+        }
+
         M.Write32(cs + 8, n);
         if (n == 0)
+        {
             M.Write32(cs + 12, 0);
+        }
     }
 
     [Export]

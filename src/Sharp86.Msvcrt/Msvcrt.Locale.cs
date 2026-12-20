@@ -3,7 +3,7 @@ using static Sharp86.Api.W;
 
 namespace Sharp86.Dlls;
 
-/// <summary>msvcrt.dll: locales and code pages.</summary>
+/// <content>msvcrt.dll: locales and code pages.</content>
 public static partial class Msvcrt
 {
     [Export]
@@ -15,7 +15,10 @@ public static partial class Msvcrt
         uint b = StaticBuf("locale", 32);
         E.WriteAnsiString(b, "C");
         if (locale == 0)
+        {
             return b;
+        }
+
         string l = A(locale);
         return l is "" or "C" or "POSIX" || l.StartsWith("English", StringComparison.OrdinalIgnoreCase) || l.StartsWith("en", StringComparison.OrdinalIgnoreCase) || l == ".1252" || l == ".ACP" || l == ".OCP" ? b : 0;
     }
@@ -54,10 +57,12 @@ public static partial class Msvcrt
     [Export]
     public static uint __lconv_init() => 0;
 
-    [Export, DataExport]
+    [Export]
+    [DataExport]
     public static uint __lc_codepage(ApiCall c) => D(O_lccodepage);
 
-    [Export, DataExport]
+    [Export]
+    [DataExport]
     public static uint __mb_cur_max(ApiCall c) => D(O_mbcurmax);
 
     [Export]

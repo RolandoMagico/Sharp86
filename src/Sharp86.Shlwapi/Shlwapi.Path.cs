@@ -3,17 +3,21 @@ using static Sharp86.Api.W;
 
 namespace Sharp86.Dlls;
 
-/// <summary>shlwapi.dll: path functions.</summary>
+/// <content>shlwapi.dll: path functions.</content>
 public static partial class Shlwapi
 {
     public static string Combine(string a, string b) => b.Length > 1 && (b[1] == ':' || b.StartsWith("\\\\")) ? b : a.Length == 0 ? b : b.Length == 0 ? a : a.TrimEnd('\\') + "\\" + b.TrimStart('\\');
+
     public static string Normalize(string p)
     {
         var parts = new List<string>();
         foreach (var seg in p.Split('\\'))
         {
             if (seg == ".")
+            {
                 continue;
+            }
+
             if (seg == ".." && parts.Count > 1)
             {
                 parts.RemoveAt(parts.Count - 1);
@@ -30,9 +34,15 @@ public static partial class Shlwapi
     {
         int i = p.LastIndexOf('\\');
         if (i < 0)
-            return "";
+        {
+            return string.Empty;
+        }
+
         if (i == 2 && p[1] == ':')
+        {
             return p[..3];
+        }
+
         return p[..i];
     }
 
@@ -43,7 +53,10 @@ public static partial class Shlwapi
     {
         string s = A(p);
         if (!s.EndsWith('\\'))
+        {
             s += "\\";
+        }
+
         E.WriteAnsiString(p, s);
         return p + (uint)s.Length;
     }
@@ -53,9 +66,12 @@ public static partial class Shlwapi
     {
         string s = U(p);
         if (!s.EndsWith('\\'))
+        {
             s += "\\";
+        }
+
         M.WriteUtf16(p, s);
-        return p + (uint)s.Length * 2;
+        return p + ((uint)s.Length * 2);
     }
 
     [Export]
@@ -127,7 +143,7 @@ public static partial class Shlwapi
     {
         string s = U(p);
         int d = s.LastIndexOf('.');
-        return p + (uint)(d > s.LastIndexOf('\\') ? d : s.Length) * 2;
+        return p + ((uint)(d > s.LastIndexOf('\\') ? d : s.Length) * 2);
     }
 
     [Export]
@@ -141,7 +157,7 @@ public static partial class Shlwapi
     public static uint PathFindFileNameW(uint p)
     {
         string s = U(p);
-        return p + (uint)(s.LastIndexOfAny(['\\', '/']) + 1) * 2;
+        return p + ((uint)(s.LastIndexOfAny(['\\', '/']) + 1) * 2);
     }
 
     [Export]
@@ -180,11 +196,23 @@ public static partial class Shlwapi
         foreach (var s in A(spec).Split(';'))
         {
             string pattern = s.Trim();
-            if (pattern.Length == 0) continue;
-            if (pattern == "*.*" || pattern == "*") return true;
+            if (pattern.Length == 0)
+            {
+                continue;
+            }
+
+            if (pattern == "*.*" || pattern == "*")
+            {
+                return true;
+            }
+
             var re = "^" + System.Text.RegularExpressions.Regex.Escape(pattern).Replace("\\*", ".*").Replace("\\?", ".") + "$";
-            if (System.Text.RegularExpressions.Regex.IsMatch(name, re, System.Text.RegularExpressions.RegexOptions.IgnoreCase)) return true;
+            if (System.Text.RegularExpressions.Regex.IsMatch(name, re, System.Text.RegularExpressions.RegexOptions.IgnoreCase))
+            {
+                return true;
+            }
         }
+
         return false;
     }
 
@@ -196,11 +224,23 @@ public static partial class Shlwapi
         foreach (var s in U(spec).Split(';'))
         {
             string pattern = s.Trim();
-            if (pattern.Length == 0) continue;
-            if (pattern == "*.*" || pattern == "*") return true;
+            if (pattern.Length == 0)
+            {
+                continue;
+            }
+
+            if (pattern == "*.*" || pattern == "*")
+            {
+                return true;
+            }
+
             var re = "^" + System.Text.RegularExpressions.Regex.Escape(pattern).Replace("\\*", ".*").Replace("\\?", ".") + "$";
-            if (System.Text.RegularExpressions.Regex.IsMatch(name, re, System.Text.RegularExpressions.RegexOptions.IgnoreCase)) return true;
+            if (System.Text.RegularExpressions.Regex.IsMatch(name, re, System.Text.RegularExpressions.RegexOptions.IgnoreCase))
+            {
+                return true;
+            }
         }
+
         return false;
     }
 
@@ -209,7 +249,9 @@ public static partial class Shlwapi
     {
         string s = U(p);
         if (s.Contains(' '))
+        {
             M.WriteUtf16(p, "\"" + s + "\"");
+        }
     }
 
     [Export]
@@ -218,7 +260,9 @@ public static partial class Shlwapi
         string s = A(p);
         int d = s.LastIndexOf('.');
         if (d > s.LastIndexOf('\\'))
+        {
             E.WriteAnsiString(p, s[..d]);
+        }
     }
 
     [Export]
@@ -227,7 +271,9 @@ public static partial class Shlwapi
         string s = U(p);
         int d = s.LastIndexOf('.');
         if (d > s.LastIndexOf('\\'))
+        {
             M.WriteUtf16(p, s[..d]);
+        }
     }
 
     [Export]
@@ -280,9 +326,20 @@ public static partial class Shlwapi
             int b = a < 0 ? -1 : p.IndexOf('\\', a + 1);
             root = b < 0 ? p : p[..b];
         }
-        else if (p.Length >= 2 && p[1] == ':') root = p.Length >= 3 && p[2] == '\\' ? p[..3] : p[..2];
-        else if (p.StartsWith('\\')) root = "\\";
-        else { E.WriteAnsiString(path, ""); return false; }
+        else if (p.Length >= 2 && p[1] == ':')
+        {
+            root = p.Length >= 3 && p[2] == '\\' ? p[..3] : p[..2];
+        }
+        else if (p.StartsWith('\\'))
+        {
+            root = "\\";
+        }
+        else
+        {
+            E.WriteAnsiString(path, string.Empty);
+            return false;
+        }
+
         E.WriteAnsiString(path, root);
         return true;
     }
@@ -299,9 +356,20 @@ public static partial class Shlwapi
             int b = a < 0 ? -1 : p.IndexOf('\\', a + 1);
             root = b < 0 ? p : p[..b];
         }
-        else if (p.Length >= 2 && p[1] == ':') root = p.Length >= 3 && p[2] == '\\' ? p[..3] : p[..2];
-        else if (p.StartsWith('\\')) root = "\\";
-        else { M.WriteUtf16(path, ""); return false; }
+        else if (p.Length >= 2 && p[1] == ':')
+        {
+            root = p.Length >= 3 && p[2] == '\\' ? p[..3] : p[..2];
+        }
+        else if (p.StartsWith('\\'))
+        {
+            root = "\\";
+        }
+        else
+        {
+            M.WriteUtf16(path, string.Empty);
+            return false;
+        }
+
         M.WriteUtf16(path, root);
         return true;
     }
@@ -311,6 +379,8 @@ public static partial class Shlwapi
     {
         string s = U(p);
         if (s.Length > 1 && s[0] == '"' && s[^1] == '"')
+        {
             M.WriteUtf16(p, s[1..^1]);
+        }
     }
 }

@@ -3,10 +3,16 @@ using static Sharp86.Api.W;
 
 namespace Sharp86.Dlls;
 
-/// <summary>kernel32.dll: events, mutexes, semaphores and waiting.</summary>
+/// <content>kernel32.dll: events, mutexes, semaphores and waiting.</content>
 public static partial class Kernel32
 {
+    public const uint WAIT_OBJECT_0 = 0;
+    public const uint WAIT_TIMEOUT = 0x102;
+    public const uint WAIT_FAILED = 0xFFFFFFFF;
+    public const uint INFINITE = 0xFFFFFFFF;
+
     public static readonly Dictionary<string, uint> Named = new(StringComparer.Ordinal);
+
     public static uint NamedObject(string? name, Func<object> create)
     {
         if (name != null && Named.TryGetValue(name, out var h))
@@ -17,34 +23,49 @@ public static partial class Kernel32
 
         h = E.Handles.Add(create());
         if (name != null)
+        {
             Named[name] = h;
+        }
+
         E.LastError = 0;
         return h;
     }
 
     public static uint FindNamed(string name) => Named.TryGetValue(name, out var h) ? h : Fail(ERROR_FILE_NOT_FOUND);
-    public const uint WAIT_OBJECT_0 = 0, WAIT_TIMEOUT = 0x102, WAIT_FAILED = 0xFFFFFFFF, INFINITE = 0xFFFFFFFF;
+
     public static bool TryAcquire(uint h)
     {
         switch (E.Handles.Get(h))
         {
             case EventObject e:
                 if (!e.Signaled)
+                {
                     return false;
+                }
+
                 if (!e.ManualReset)
+                {
                     e.Signaled = false;
+                }
+
                 return true;
             case MutexObject m:
                 m.Count++;
                 return true; // single-threaded: the owner is always the current thread
             case SemaphoreObject s:
                 if (s.Count <= 0)
+                {
                     return false;
+                }
+
                 s.Count--;
                 return true;
             case ThreadObject t:
                 if (!t.Finished && t.Id != 0 && E.State.ContainsKey("suspended:" + h))
+                {
                     RunSuspendedThread(h);
+                }
+
                 return true;
             case ProcessObject:
                 return true;
@@ -105,10 +126,13 @@ public static partial class Kernel32
     [Export]
     public static bool ReleaseMutex(uint h)
     {
-        if (E.Handles.Get(h)is MutexObject m)
+        if (E.Handles.Get(h) is MutexObject m)
         {
             if (m.Count > 0)
+            {
                 m.Count--;
+            }
+
             return true;
         }
 
@@ -118,10 +142,16 @@ public static partial class Kernel32
     [Export]
     public static bool ReleaseSemaphore(uint h, int n, uint pPrev)
     {
-        if (E.Handles.Get(h)is not SemaphoreObject s)
+        if (E.Handles.Get(h) is not SemaphoreObject s)
+        {
             return FailB(ERROR_INVALID_HANDLE);
+        }
+
         if (pPrev != 0)
+        {
             M.Write32(pPrev, (uint)s.Count);
+        }
+
         s.Count = Math.Min(s.Max, s.Count + n);
         return true;
     }
@@ -129,7 +159,7 @@ public static partial class Kernel32
     [Export]
     public static bool ResetEvent(uint h)
     {
-        if (E.Handles.Get(h)is EventObject e)
+        if (E.Handles.Get(h) is EventObject e)
         {
             e.Signaled = false;
             return true;
@@ -141,7 +171,7 @@ public static partial class Kernel32
     [Export]
     public static bool SetEvent(uint h)
     {
-        if (E.Handles.Get(h)is EventObject e)
+        if (E.Handles.Get(h) is EventObject e)
         {
             e.Signaled = true;
             return true;
@@ -160,30 +190,55 @@ public static partial class Kernel32
     [Export]
     public static uint WaitForMultipleObjects(uint n, uint handles, bool waitAll, uint ms)
     {
-        var hs = Enumerable.Range(0, (int)n).Select(i => M.Read32(handles + (uint)i * 4)).ToArray();
+        var hs = Enumerable.Range(0, (int)n).Select(i => M.Read32(handles + ((uint)i * 4))).ToArray();
         if (waitAll)
         {
             foreach (var h in hs)
+            {
                 if (!TryAcquire(h))
                 {
                     if (ms == 0)
+                    {
                         return WAIT_TIMEOUT;
+                    }
+
                     return WaitForSingleObject(h, ms) == WAIT_TIMEOUT ? WAIT_TIMEOUT : WAIT_OBJECT_0;
                 }
+            }
 
             return WAIT_OBJECT_0;
         }
 
         for (int i = 0; i < hs.Length; i++)
+        {
             if (TryAcquire(hs[i]))
+            {
                 return WAIT_OBJECT_0 + (uint)i;
+            }
+        }
+
         if (E.Async.Active)
         {
             // Asynchronous callbacks (timers, audio) may signal one of the objects while we wait
             int hit = -1;
-            E.Async.WaitUntil(() => { for (int i = 0; i < hs.Length; i++) if (TryAcquire(hs[i])) { hit = i; return true; } return false; }, ms);
+            E.Async.WaitUntil(
+                () =>
+                {
+                    for (int i = 0; i < hs.Length; i++)
+                    {
+                        if (TryAcquire(hs[i]))
+                        {
+                            hit = i;
+                            return true;
+                        }
+                    }
+
+                    return false;
+                },
+                ms);
             return hit >= 0 ? WAIT_OBJECT_0 + (uint)hit : WAIT_TIMEOUT;
         }
+
         if (ms == INFINITE)
         {
             E.Log("sharp86: WaitForMultipleObjects(INFINITE) – deadlock.");
@@ -201,12 +256,21 @@ public static partial class Kernel32
     public static uint WaitForSingleObject(uint h, uint ms)
     {
         if (TryAcquire(h))
+        {
             return WAIT_OBJECT_0;
+        }
+
         if (E.Handles.Get(h) == null)
+        {
             return Fail(ERROR_INVALID_HANDLE) | WAIT_FAILED;
+        }
+
         // Asynchronous callbacks (timers, audio) may signal the object while we wait
         if (E.Async.Active)
+        {
             return E.Async.WaitUntil(() => TryAcquire(h), ms) ? WAIT_OBJECT_0 : WAIT_TIMEOUT;
+        }
+
         if (ms == INFINITE)
         {
             E.Log($"sharp86: WaitForSingleObject(0x{h:X}, INFINITE) would wait forever (deadlock in the single-threaded emulator).");

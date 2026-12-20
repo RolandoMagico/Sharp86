@@ -3,30 +3,48 @@ using static Sharp86.Api.W;
 
 namespace Sharp86.Dlls;
 
-/// <summary>kernel32.dll: copying, moving, deleting and attributes of files and directories.</summary>
+/// <content>kernel32.dll: copying, moving, deleting and attributes of files and directories.</content>
 public static partial class Kernel32
 {
     public static bool DiskFree(uint avail, uint total, uint free)
     {
         var d = new DriveInfo(E.Paths.CDrive);
         if (avail != 0)
+        {
             M.Write64(avail, (ulong)d.AvailableFreeSpace);
+        }
+
         if (total != 0)
+        {
             M.Write64(total, (ulong)d.TotalSize);
+        }
+
         if (free != 0)
+        {
             M.Write64(free, (ulong)d.TotalFreeSpace);
+        }
+
         return true;
     }
 
     public static uint Attributes(FileSystemInfo i)
     {
         if (i is DirectoryInfo)
+        {
             return 0x10;
+        }
+
         uint a = 0x20;
         if (i is FileInfo fi && fi.IsReadOnly)
+        {
             a |= 1;
+        }
+
         if (i.Name.StartsWith('.'))
+        {
             a |= 2;
+        }
+
         return a;
     }
 
@@ -34,7 +52,10 @@ public static partial class Kernel32
     {
         string h = E.Paths.ToHost(w);
         if (!File.Exists(h))
+        {
             return FailB(ERROR_FILE_NOT_FOUND);
+        }
+
         try
         {
             File.Delete(h);
@@ -59,9 +80,14 @@ public static partial class Kernel32
 
             string t = E.Paths.ToHost(to);
             if (Directory.Exists(f))
+            {
                 Directory.Move(f, t);
+            }
             else
+            {
                 File.Move(f, t, (flags & 1) != 0);
+            }
+
             return true;
         }
         catch (Exception ex)
@@ -87,9 +113,15 @@ public static partial class Kernel32
     {
         string h = E.Paths.ToHost(w);
         if (Directory.Exists(h) || File.Exists(h))
+        {
             return FailB(ERROR_ALREADY_EXISTS);
+        }
+
         if (!Directory.Exists(Path.GetDirectoryName(h.TrimEnd('/')) ?? "/"))
+        {
             return FailB(ERROR_PATH_NOT_FOUND);
+        }
+
         try
         {
             Directory.CreateDirectory(h);
@@ -105,9 +137,15 @@ public static partial class Kernel32
     {
         string h = E.Paths.ToHost(w);
         if (!Directory.Exists(h))
+        {
             return FailB(ERROR_PATH_NOT_FOUND);
+        }
+
         if (Directory.EnumerateFileSystemEntries(h).Any())
+        {
             return FailB(ERROR_DIR_NOT_EMPTY);
+        }
+
         try
         {
             Directory.Delete(h);
@@ -123,9 +161,15 @@ public static partial class Kernel32
     {
         string h = E.Paths.ToHost(w);
         if (Directory.Exists(h))
+        {
             return 0x10;
+        }
+
         if (File.Exists(h))
+        {
             return Attributes(new FileInfo(h));
+        }
+
         E.LastError = ERROR_FILE_NOT_FOUND;
         return 0xFFFFFFFF;
     }
@@ -135,7 +179,10 @@ public static partial class Kernel32
         string h = E.Paths.ToHost(w);
         FileSystemInfo info = Directory.Exists(h) ? new DirectoryInfo(h) : new FileInfo(h);
         if (!info.Exists)
+        {
             return FailB(ERROR_FILE_NOT_FOUND);
+        }
+
         M.Write32(d, Attributes(info));
         M.Write64(d + 4, ToFileTime(info.CreationTimeUtc));
         M.Write64(d + 12, ToFileTime(info.LastAccessTimeUtc));
@@ -174,7 +221,10 @@ public static partial class Kernel32
     {
         var fi = new FileInfo(E.Paths.ToHost(A(p)));
         if (high != 0)
+        {
             M.Write32(high, 0);
+        }
+
         return fi.Exists ? (uint)fi.Length : 0xFFFFFFFF;
     }
 
@@ -220,15 +270,30 @@ public static partial class Kernel32
     public static bool GetVolumeInformationA(uint root, uint name, uint nameSize, uint serial, uint maxLen, uint flags, uint fsName, uint fsSize)
     {
         if (name != 0)
+        {
             OutA("MACOS", name, nameSize);
+        }
+
         if (serial != 0)
+        {
             M.Write32(serial, 0x1234ABCD);
+        }
+
         if (maxLen != 0)
+        {
             M.Write32(maxLen, 255);
+        }
+
         if (flags != 0)
+        {
             M.Write32(flags, 0x3);
+        }
+
         if (fsName != 0)
+        {
             OutA("NTFS", fsName, fsSize);
+        }
+
         return true;
     }
 
@@ -236,15 +301,30 @@ public static partial class Kernel32
     public static bool GetVolumeInformationW(uint root, uint name, uint nameSize, uint serial, uint maxLen, uint flags, uint fsName, uint fsSize)
     {
         if (name != 0)
+        {
             OutW("MACOS", name, nameSize);
+        }
+
         if (serial != 0)
+        {
             M.Write32(serial, 0x1234ABCD);
+        }
+
         if (maxLen != 0)
+        {
             M.Write32(maxLen, 255);
+        }
+
         if (flags != 0)
+        {
             M.Write32(flags, 0x3);
+        }
+
         if (fsName != 0)
+        {
             OutW("NTFS", fsName, fsSize);
+        }
+
         return true;
     }
 

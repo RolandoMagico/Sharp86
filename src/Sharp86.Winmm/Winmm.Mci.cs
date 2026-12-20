@@ -3,7 +3,7 @@ using static Sharp86.Api.W;
 
 namespace Sharp86.Dlls;
 
-/// <summary>winmm.dll: the media control interface.</summary>
+/// <content>winmm.dll: the media control interface.</content>
 public static partial class Winmm
 {
     /// <summary>Executes an MCI command string. Stub: no MCI devices are installed.</summary>
@@ -52,7 +52,11 @@ public static partial class Winmm
     {
         string cmd = A(command).Trim();
         Trace($"mciSendString(\"{cmd}\")");
-        if (ret != 0 && retLen > 0) M.Write8(ret, 0);
+        if (ret != 0 && retLen > 0)
+        {
+            M.Write8(ret, 0);
+        }
+
         // Closing/stopping always "works"; opening a device fails because none is installed
         string verb = cmd.Split(' ', 2)[0].ToLowerInvariant();
         return verb is "close" or "stop" or "pause" ? MMSYSERR_NOERROR : MCIERR_DEVICE_NOT_INSTALLED;
@@ -64,7 +68,11 @@ public static partial class Winmm
     {
         string cmd = U(command).Trim();
         Trace($"mciSendString(\"{cmd}\")");
-        if (ret != 0 && retLen > 0) M.Write16(ret, 0);
+        if (ret != 0 && retLen > 0)
+        {
+            M.Write16(ret, 0);
+        }
+
         // Closing/stopping always "works"; opening a device fails because none is installed
         string verb = cmd.Split(' ', 2)[0].ToLowerInvariant();
         return verb is "close" or "stop" or "pause" ? MMSYSERR_NOERROR : MCIERR_DEVICE_NOT_INSTALLED;

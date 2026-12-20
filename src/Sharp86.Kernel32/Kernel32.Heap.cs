@@ -4,10 +4,11 @@ using static Sharp86.Api.W;
 
 namespace Sharp86.Dlls;
 
-/// <summary>kernel32.dll: process heaps and Global/Local memory.</summary>
+/// <content>kernel32.dll: process heaps and Global/Local memory.</content>
 public static partial class Kernel32
 {
     public static Heap HeapOf(uint h) => E.Heaps.TryGetValue(h, out var heap) ? heap : E.ProcessHeap;
+
     public static Heap? OwnerHeap(uint p) => E.Heaps.Values.FirstOrDefault(x => x.Owns(p));
 
     // ------------------------------------------------------------------ exported functions
@@ -20,7 +21,10 @@ public static partial class Kernel32
     {
         var hs = E.Heaps.Keys.ToList();
         for (int i = 0; i < Math.Min(n, hs.Count); i++)
-            M.Write32(p + (uint)i * 4, hs[i]);
+        {
+            M.Write32(p + ((uint)i * 4), hs[i]);
+        }
+
         return (uint)hs.Count;
     }
 
@@ -53,7 +57,10 @@ public static partial class Kernel32
     {
         uint p = HeapOf(h).Alloc(size, (flags & 8) != 0);
         if (p == 0)
+        {
             E.LastError = ERROR_NOT_ENOUGH_MEMORY;
+        }
+
         return p;
     }
 
@@ -79,15 +86,27 @@ public static partial class Kernel32
     public static bool HeapFree(uint h, uint flags, uint p)
     {
         if (p == 0)
+        {
             return true;
+        }
+
         var heap = HeapOf(h);
         if (heap.Free(p))
+        {
             return true;
+        }
+
         var owner = OwnerHeap(p);
         if (owner != null)
+        {
             return owner.Free(p);
+        }
+
         if (E.Options.Trace)
+        {
             E.Log($"[heap] HeapFree: unknown pointer 0x{p:X8}");
+        }
+
         return FailB(ERROR_INVALID_PARAMETER);
     }
 
@@ -98,7 +117,10 @@ public static partial class Kernel32
     public static bool HeapQueryInformation(uint h, uint cls, uint info, uint len, uint ret)
     {
         if (info != 0)
+        {
             M.Write32(info, 2);
+        }
+
         return true;
     }
 
@@ -107,7 +129,10 @@ public static partial class Kernel32
     {
         var heap = OwnerHeap(p) ?? HeapOf(h);
         if ((flags & 0x10) != 0 && heap.Size(p) < size)
+        {
             return Fail(ERROR_NOT_ENOUGH_MEMORY); // REALLOC_IN_PLACE_ONLY
+        }
+
         return heap.ReAlloc(p, size, (flags & 8) != 0);
     }
 

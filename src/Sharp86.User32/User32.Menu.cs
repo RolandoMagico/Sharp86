@@ -3,26 +3,20 @@ using static Sharp86.Api.W;
 
 namespace Sharp86.Dlls;
 
-/// <summary>user32.dll: menus.</summary>
+/// <content>user32.dll: menus.</content>
 public static partial class User32
 {
-    public const uint MF_BYCOMMAND = 0, MF_BYPOSITION = 0x400, MF_SEPARATOR = 0x800, MF_GRAYED = 0x1, MF_DISABLED = 0x2,
-        MF_CHECKED = 0x8, MF_POPUP = 0x10, MF_STRING = 0, MF_END = 0x80, MF_OWNERDRAW = 0x100, MF_BITMAP = 0x4;
-
-    public sealed class MenuItem
-    {
-        public uint Flags, Id;
-        public string Text = "";
-        public MenuObject? Sub;
-        public bool Separator => (Flags & MF_SEPARATOR) != 0;
-    }
-
-    public sealed class MenuObject
-    {
-        public uint Handle;
-        public readonly List<MenuItem> Items = [];
-        public bool Popup;
-    }
+    public const uint MF_BYCOMMAND = 0;
+    public const uint MF_BYPOSITION = 0x400;
+    public const uint MF_SEPARATOR = 0x800;
+    public const uint MF_GRAYED = 0x1;
+    public const uint MF_DISABLED = 0x2;
+    public const uint MF_CHECKED = 0x8;
+    public const uint MF_POPUP = 0x10;
+    public const uint MF_STRING = 0;
+    public const uint MF_END = 0x80;
+    public const uint MF_OWNERDRAW = 0x100;
+    public const uint MF_BITMAP = 0x4;
 
     public static MenuObject? Menu(uint h) => E.Handles.Get(h) as MenuObject;
 
@@ -40,13 +34,20 @@ public static partial class User32
     public static bool CheckMenuRadioItem(uint menu, uint first, uint last, uint check, uint flags)
     {
         var m = Menu(menu);
-        if (m == null) return false;
+        if (m == null)
+        {
+            return false;
+        }
+
         for (uint i = first; i <= last; i++)
+        {
             if (FindItem(m, i, flags) is { } at)
             {
-                var it = at.menu.Items[at.index];
+                var it = at.Menu.Items[at.Index];
                 it.Flags = i == check ? it.Flags | MF_CHECKED : it.Flags & ~MF_CHECKED;
             }
+        }
+
         return true;
     }
 
@@ -91,10 +92,18 @@ public static partial class User32
     public static uint GetSystemMenu(uint hwnd, bool revert)
     {
         var w = Win(hwnd);
-        if (w == null || revert) return 0;
-        if (w.Props.TryGetValue("sharp86.sysmenu", out uint h)) return h;
+        if (w == null || revert)
+        {
+            return 0;
+        }
+
+        if (w.Props.TryGetValue("sharp86.sysmenu", out uint h))
+        {
+            return h;
+        }
+
         var m = NewMenu(true);
-        foreach (var (id, text) in new[] { (0xF120u, "&Restore"), (0xF010u, "&Move"), (0xF000u, "&Size"), (0xF020u, "Mi&nimize"), (0xF030u, "Ma&ximize"), (0u, ""), (0xF060u, "&Close\tAlt+F4") })
+        foreach (var (id, text) in new[] { (0xF120u, "&Restore"), (0xF010u, "&Move"), (0xF000u, "&Size"), (0xF020u, "Mi&nimize"), (0xF030u, "Ma&ximize"), (0u, string.Empty), (0xF060u, "&Close\tAlt+F4") })
             m.Items.Add(new MenuItem { Id = id, Text = text, Flags = id == 0 ? MF_SEPARATOR : 0 });
         w.Props["sharp86.sysmenu"] = m.Handle;
         return m.Handle;
@@ -113,7 +122,11 @@ public static partial class User32
     public static bool SetMenu(uint hwnd, uint menu)
     {
         var w = Win(hwnd);
-        if (w == null || w.IsChildWindow) return FailB(ERROR_INVALID_WINDOW_HANDLE);
+        if (w == null || w.IsChildWindow)
+        {
+            return FailB(ERROR_INVALID_WINDOW_HANDLE);
+        }
+
         w.Menu = menu;
         EnsureSurface(w);
         Send(w, WM_SIZE, 0, (uint)(w.ClientWidth & 0xFFFF) | ((uint)w.ClientHeight << 16));
@@ -131,4 +144,23 @@ public static partial class User32
     /// <summary>Shows a context menu and waits for a choice (no input headless: nothing is chosen).</summary>
     [Export]
     public static int TrackPopupMenuEx(uint menu, uint flags, int x, int y, uint hwnd, uint parms) => 0;
+
+    public sealed class MenuItem
+    {
+        public uint Flags;
+        public uint Id;
+        public string Text = string.Empty;
+        public MenuObject? Sub;
+
+        public bool Separator => (this.Flags & MF_SEPARATOR) != 0;
+    }
+
+    public sealed class MenuObject
+    {
+        public readonly List<MenuItem> Items = [];
+
+        public uint Handle;
+
+        public bool Popup;
+    }
 }

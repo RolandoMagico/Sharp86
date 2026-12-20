@@ -3,10 +3,11 @@ using static Sharp86.Api.W;
 
 namespace Sharp86.Dlls;
 
-/// <summary>msvcrt.dll: character classification.</summary>
+/// <content>msvcrt.dll: character classification.</content>
 public static partial class Msvcrt
 {
     public static int ToLowerC(int c) => c >= 'A' && c <= 'Z' ? c + 32 : c;
+
     public static int ToUpperC(int c) => c >= 'a' && c <= 'z' ? c - 32 : c;
 
     // ------------------------------------------------------------------ ctype (char)
@@ -16,21 +17,45 @@ public static partial class Msvcrt
     {
         ushort f = 0;
         if (c >= 'A' && c <= 'Z')
+        {
             f |= 0x1 | 0x100;
+        }
+
         if (c >= 'a' && c <= 'z')
+        {
             f |= 0x2 | 0x100;
+        }
+
         if (c >= '0' && c <= '9')
+        {
             f |= 0x4;
+        }
+
         if (c is ' ' or (>= 9 and <= 13))
+        {
             f |= 0x8;
+        }
+
         if (c is ' ' or '\t')
+        {
             f |= 0x40;
-        if (c is> 32 and < 127 && !char.IsAsciiLetterOrDigit((char)c))
+        }
+
+        if (c is > 32 and < 127 && !char.IsAsciiLetterOrDigit((char)c))
+        {
             f |= 0x10;
+        }
+
         if (c < 32 || c == 127)
+        {
             f |= 0x20;
+        }
+
         if (char.IsAsciiHexDigit((char)c) && c < 128)
+        {
             f |= 0x80;
+        }
+
         return f;
     }
 
@@ -78,7 +103,8 @@ public static partial class Msvcrt
     [Export]
     public static int toupper(int c) => ToUpperC(c);
 
-    [Export, DataExport]
+    [Export]
+    [DataExport]
     public static uint _ctype(ApiCall c) => D(O_ctype);
 
     [Export]
@@ -99,10 +125,12 @@ public static partial class Msvcrt
     [Export]
     public static int _ismbcspace(uint c) => isspace((int)c);
 
-    [Export, DataExport]
+    [Export]
+    [DataExport]
     public static uint _pctype(ApiCall c) => D(O_pctype);
 
-    [Export, DataExport]
+    [Export]
+    [DataExport]
     public static uint _pwctype(ApiCall c) => D(O_pwctype);
 
     [Export]
@@ -117,7 +145,8 @@ public static partial class Msvcrt
     [Export("_toupper_l")]
     public static int _toupper_l(int c, uint l) => ToUpperC(c);
 
-    [Export("__isascii"), Export("isascii")]
+    [Export("__isascii")]
+    [Export("isascii")]
     public static int __isascii(int c) => (uint)c < 128 ? 1 : 0;
 
     [Export("__iscsym")]
@@ -138,6 +167,7 @@ public static partial class Msvcrt
     [Export]
     public static uint __p__pwctype() => D(O_pwctype);
 
-    [Export("__toascii"), Export("toascii")]
+    [Export("__toascii")]
+    [Export("toascii")]
     public static int __toascii(int c) => c & 0x7F;
 }

@@ -4,29 +4,28 @@ using static Sharp86.Api.W;
 
 namespace Sharp86.Dlls;
 
-/// <summary>kernel32.dll: threads, fibers-local and thread-local storage, sleeping.</summary>
+/// <content>kernel32.dll: threads, fibers-local and thread-local storage, sleeping.</content>
 public static partial class Kernel32
 {
     public const uint TlsSlots = 0xE10;
     public static readonly bool[] TlsUsed = new bool[64];
     public static readonly List<uint> Fls = [];
-    // ------------------------------------------------------------------ Threads (sequential)
-    public sealed class ThreadExit(uint code) : Exception
-    {
-        public uint Code { get; } = code;
-    }
 
-    public static int _threadDepth;
-    public static uint _nextThreadId = 0x3000;
+    public static int ThreadDepth;
+    public static uint NextThreadId = 0x3000;
+
     public static uint StartThread(uint start, uint param, uint flags, uint pId, bool stdcall)
     {
         var t = new ThreadObject
         {
-            Id = _nextThreadId += 4
+            Id = NextThreadId += 4,
         };
         uint h = E.Handles.Add(t);
         if (pId != 0)
+        {
             M.Write32(pId, t.Id);
+        }
+
         E.State["thread:" + h] = (start, param);
         if ((flags & 4) != 0)
         {
@@ -47,13 +46,16 @@ public static partial class Kernel32
     public static void RunThread(uint h)
     {
         var t = (ThreadObject)E.Handles.Get(h)!;
-        var(start, param) = ((uint, uint))E.State["thread:" + h];
+        var (start, param) = ((uint, uint))E.State["thread:" + h];
         if (E.Options.Trace)
+        {
             E.Log($"[thread] thread 0x{t.Id:X} is executed sequentially (start 0x{start:X8})");
+        }
+
         uint stack = E.Space.Allocate(0, 0x40000, true, 0x04, AddressSpace.MEM_PRIVATE, "thread-stack");
         var saved = (uint[])CPU.R.Clone();
         uint savedEip = CPU.Eip;
-        _threadDepth++;
+        ThreadDepth++;
         try
         {
             t.ExitCode = E.CallGuestOnStack(start, stack + 0x40000 - 16, param);
@@ -64,7 +66,7 @@ public static partial class Kernel32
         }
         finally
         {
-            _threadDepth--;
+            ThreadDepth--;
             Array.Copy(saved, CPU.R, 8);
             CPU.Eip = savedEip;
             t.Finished = true;
@@ -82,8 +84,11 @@ public static partial class Kernel32
     [Export]
     public static void ExitThread(uint code)
     {
-        if (_threadDepth > 0)
+        if (ThreadDepth > 0)
+        {
             throw new ThreadExit(code);
+        }
+
         throw new ProcessExitException((int)code);
     }
 
@@ -108,7 +113,10 @@ public static partial class Kernel32
     public static bool FlsSetValue(uint i, uint v)
     {
         if (i >= Fls.Count)
+        {
             return FailB(ERROR_INVALID_PARAMETER);
+        }
+
         Fls[(int)i] = v;
         return true;
     }
@@ -122,7 +130,7 @@ public static partial class Kernel32
     [Export]
     public static bool GetExitCodeThread(uint h, uint p)
     {
-        if (E.Handles.Get(h)is not ThreadObject t)
+        if (E.Handles.Get(h) is not ThreadObject t)
         {
             M.Write32(p, 259);
             return h == 0xFFFFFFFE;
@@ -135,7 +143,7 @@ public static partial class Kernel32
     [Export]
     public static uint GetThreadDescription(uint h, uint p)
     {
-        M.Write32(p, E.AllocUtf16(""));
+        M.Write32(p, E.AllocUtf16(string.Empty));
         return 0;
     }
 
@@ -180,7 +188,10 @@ public static partial class Kernel32
     public static bool SetThreadErrorMode(uint mode, uint old)
     {
         if (old != 0)
+        {
             M.Write32(old, 0);
+        }
+
         return true;
     }
 
@@ -193,12 +204,9 @@ public static partial class Kernel32
     [Export]
     public static bool SetThreadPriorityBoost(uint h, bool b) => true;
 
+    // Delivers multimedia timer and audio callbacks while sleeping
     [Export]
-    public static void Sleep(uint ms)
-    {
-        // Delivers multimedia timer and audio callbacks while sleeping
-        E.Async.Sleep(ms);
-    }
+    public static void Sleep(uint ms) => E.Async.Sleep(ms);
 
     [Export]
     public static uint SleepEx(uint ms, bool alertable)
@@ -220,12 +228,14 @@ public static partial class Kernel32
     public static uint TlsAlloc()
     {
         for (uint i = 0; i < 64; i++)
+        {
             if (!TlsUsed[i])
             {
                 TlsUsed[i] = true;
-                M.Write32(E.TebAddr + TlsSlots + i * 4, 0);
+                M.Write32(E.TebAddr + TlsSlots + (i * 4), 0);
                 return i;
             }
+        }
 
         return 0xFFFFFFFF;
     }
@@ -234,7 +244,10 @@ public static partial class Kernel32
     public static bool TlsFree(uint i)
     {
         if (i < 64)
+        {
             TlsUsed[i] = false;
+        }
+
         return i < 64;
     }
 
@@ -242,17 +255,29 @@ public static partial class Kernel32
     public static uint TlsGetValue(uint i)
     {
         if (i >= 64)
+        {
             return Fail(ERROR_INVALID_PARAMETER);
+        }
+
         E.LastError = 0;
-        return M.Read32(E.TebAddr + TlsSlots + i * 4);
+        return M.Read32(E.TebAddr + TlsSlots + (i * 4));
     }
 
     [Export]
     public static bool TlsSetValue(uint i, uint v)
     {
         if (i >= 64)
+        {
             return FailB(ERROR_INVALID_PARAMETER);
-        M.Write32(E.TebAddr + TlsSlots + i * 4, v);
+        }
+
+        M.Write32(E.TebAddr + TlsSlots + (i * 4), v);
         return true;
+    }
+
+    // ------------------------------------------------------------------ Threads (sequential)
+    public sealed class ThreadExit(uint code) : Exception
+    {
+        public uint Code { get; } = code;
     }
 }

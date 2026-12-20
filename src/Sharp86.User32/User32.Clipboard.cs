@@ -3,15 +3,19 @@ using static Sharp86.Api.W;
 
 namespace Sharp86.Dlls;
 
-/// <summary>user32.dll: the clipboard.</summary>
+/// <content>user32.dll: the clipboard.</content>
 public static partial class User32
 {
-    /// <summary>The clipboard of the process: format → global memory handle.</summary>
+    /// <summary>Gets the clipboard of the process: format → global memory handle.</summary>
     public static Dictionary<uint, uint> Clipboard
     {
         get
         {
-            if (!E.State.TryGetValue("user32.clipboard", out var c)) E.State["user32.clipboard"] = c = new Dictionary<uint, uint>();
+            if (!E.State.TryGetValue("user32.clipboard", out var c))
+            {
+                E.State["user32.clipboard"] = c = new Dictionary<uint, uint>();
+            }
+
             return (Dictionary<uint, uint>)c;
         }
     }
@@ -19,7 +23,11 @@ public static partial class User32
     public static uint RegisteredClipboardFormat(string name)
     {
         var ui = Ui;
-        if (!ui.RegisteredMessages.TryGetValue("clipboard:" + name, out uint id)) ui.RegisteredMessages["clipboard:" + name] = id = ui.NextMessage++;
+        if (!ui.RegisteredMessages.TryGetValue("clipboard:" + name, out uint id))
+        {
+            ui.RegisteredMessages["clipboard:" + name] = id = ui.NextMessage++;
+        }
+
         return id;
     }
 

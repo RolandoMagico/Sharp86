@@ -4,45 +4,68 @@ using static Sharp86.Api.W;
 
 namespace Sharp86.Dlls;
 
-/// <summary>user32.dll: characters, string resources and wsprintf.</summary>
+/// <content>user32.dll: characters, string resources and wsprintf.</content>
 public static partial class User32
 {
     /// <summary>LoadString: strings are stored in blocks of 16 (RT_STRING, name = id / 16 + 1).</summary>
     public static string? LoadStringCore(uint hInst, uint id)
     {
         var (data, size) = Res.LoadAny(hInst, ResId.FromId(PeResources.RT_STRING), ResId.FromId((ushort)((id >> 4) + 1)));
-        if (data == 0) return null;
+        if (data == 0)
+        {
+            return null;
+        }
+
         uint p = data;
         for (uint i = 0; i < 16 && p < data + size; i++)
         {
             ushort len = M.Read16(p);
-            if (i == (id & 15)) return len == 0 ? null : M.ReadUtf16(p + 2, len);
-            p += 2 + (uint)len * 2;
+            if (i == (id & 15))
+            {
+                return len == 0 ? null : M.ReadUtf16(p + 2, len);
+            }
+
+            p += 2 + ((uint)len * 2);
         }
+
         return null;
     }
 
     /// <summary>Address of the counted string in the resource (for LoadStringW with cchBufferMax 0).</summary>
-    public static (uint ptr, int len) LoadStringPointer(uint hInst, uint id)
+    public static (uint Ptr, int Len) LoadStringPointer(uint hInst, uint id)
     {
         var (data, size) = Res.LoadAny(hInst, ResId.FromId(PeResources.RT_STRING), ResId.FromId((ushort)((id >> 4) + 1)));
-        if (data == 0) return (0, 0);
+        if (data == 0)
+        {
+            return (0, 0);
+        }
+
         uint p = data;
         for (uint i = 0; i < 16 && p < data + size; i++)
         {
             ushort len = M.Read16(p);
-            if (i == (id & 15)) return (p + 2, len);
-            p += 2 + (uint)len * 2;
+            if (i == (id & 15))
+            {
+                return (p + 2, len);
+            }
+
+            p += 2 + ((uint)len * 2);
         }
+
         return (0, 0);
     }
 
     public static int WsOut(uint buf, string s, bool wide)
     {
         if (s.Length > 1023)
+        {
             s = s[..1023];
+        }
+
         if (wide)
+        {
             M.WriteUtf16(buf, s);
+        }
         else
         {
             M.Write(buf, Latin1.GetBytes(s));
@@ -58,7 +81,10 @@ public static partial class User32
     public static uint CharLowerA(uint p)
     {
         if (p < 0x10000)
+        {
             return (uint)char.ToLowerInvariant((char)p);
+        }
+
         E.WriteAnsiString(p, A(p).ToLowerInvariant());
         return p;
     }
@@ -75,7 +101,10 @@ public static partial class User32
     public static uint CharLowerW(uint p)
     {
         if (p < 0x10000)
+        {
             return (uint)char.ToLowerInvariant((char)p);
+        }
+
         M.WriteUtf16(p, U(p).ToLowerInvariant());
         return p;
     }
@@ -111,7 +140,10 @@ public static partial class User32
     public static uint CharUpperA(uint p)
     {
         if (p < 0x10000)
+        {
             return (uint)char.ToUpperInvariant((char)p);
+        }
+
         E.WriteAnsiString(p, A(p).ToUpperInvariant());
         return p;
     }
@@ -128,7 +160,10 @@ public static partial class User32
     public static uint CharUpperW(uint p)
     {
         if (p < 0x10000)
+        {
             return (uint)char.ToUpperInvariant((char)p);
+        }
+
         M.WriteUtf16(p, U(p).ToUpperInvariant());
         return p;
     }
@@ -156,8 +191,17 @@ public static partial class User32
     public static int LoadStringA(uint hInstance, uint id, uint buf, int max)
     {
         string? s = LoadStringCore(hInstance, id);
-        if (buf == 0 || max <= 0) return 0;
-        if (s == null) { M.Write8(buf, 0); return 0; }
+        if (buf == 0 || max <= 0)
+        {
+            return 0;
+        }
+
+        if (s == null)
+        {
+            M.Write8(buf, 0);
+            return 0;
+        }
+
         return WriteText(buf, s, (uint)max, false);
     }
 
@@ -169,12 +213,26 @@ public static partial class User32
         {
             // returns a read-only pointer to the string inside the resource
             var (p, len) = LoadStringPointer(hInstance, id);
-            if (buf != 0) M.Write32(buf, p);
+            if (buf != 0)
+            {
+                M.Write32(buf, p);
+            }
+
             return len;
         }
+
         string? s = LoadStringCore(hInstance, id);
-        if (buf == 0 || max < 0) return 0;
-        if (s == null) { M.Write16(buf, 0); return 0; }
+        if (buf == 0 || max < 0)
+        {
+            return 0;
+        }
+
+        if (s == null)
+        {
+            M.Write16(buf, 0);
+            return 0;
+        }
+
         return WriteText(buf, s, (uint)max, true);
     }
 
@@ -192,10 +250,12 @@ public static partial class User32
         return true;
     }
 
-    [Export, Cdecl]
+    [Export]
+    [Cdecl]
     public static int wsprintfA(ApiCall c, uint buf, uint fmt) => WsOut(buf, CFormat.Printf(M, M.ReadAnsi(fmt), c.Args(2), false), false);
 
-    [Export, Cdecl]
+    [Export]
+    [Cdecl]
     public static int wsprintfW(ApiCall c, uint buf, uint fmt) => WsOut(buf, CFormat.Printf(M, U(fmt), c.Args(2), true), true);
 
     [Export]

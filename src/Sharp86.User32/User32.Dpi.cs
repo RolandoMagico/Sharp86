@@ -2,7 +2,7 @@ using Sharp86.Runtime;
 
 namespace Sharp86.Dlls;
 
-/// <summary>user32.dll: DPI awareness.</summary>
+/// <content>user32.dll: DPI awareness.</content>
 public static partial class User32
 {
     /// <summary>AdjustWindowRectEx for a DPI (always 96).</summary>

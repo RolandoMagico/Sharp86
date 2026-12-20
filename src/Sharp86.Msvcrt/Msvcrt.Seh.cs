@@ -4,12 +4,13 @@ using static Sharp86.Api.W;
 
 namespace Sharp86.Dlls;
 
-/// <summary>msvcrt.dll: structured exception handling and setjmp.</summary>
+/// <content>msvcrt.dll: structured exception handling and setjmp.</content>
 public static partial class Msvcrt
 {
     public const uint EXCEPTION_UNWINDING = 2 | 4;
-    public const int ContinueExecution = 0, ContinueSearch = 1;
-    public sealed record ScopeInfo(uint Records, uint Topmost);
+    public const int ContinueExecution = 0;
+    public const int ContinueSearch = 1;
+
     public static int ExceptHandlerCore(uint rec, uint frame, uint ctx, ScopeInfo scope, ApiCall c)
     {
         uint framePtr = frame + 16;
@@ -23,18 +24,23 @@ public static partial class Msvcrt
             uint level = M.Read32(frame + 12);
             while (level != scope.Topmost)
             {
-                uint entry = scope.Records + level * 12;
+                uint entry = scope.Records + (level * 12);
                 uint enclosing = M.Read32(entry), filter = M.Read32(entry + 4), handler = M.Read32(entry + 8);
                 if (filter != 0)
                 {
                     int result = (int)CallWithFrame(filter, framePtr);
                     if (result < 0)
-                        return ContinueExecution; // EXCEPTION_CONTINUE_EXECUTION
-                    if (result > 0) // EXCEPTION_EXECUTE_HANDLER
                     {
+                        return ContinueExecution; // EXCEPTION_CONTINUE_EXECUTION
+                    }
+
+                    if (result > 0)
+                    {
+                        // EXCEPTION_EXECUTE_HANDLER
                         E.Unwind(frame, rec);
                         LocalUnwind(frame, level, scope.Records, framePtr);
                         M.Write32(frame + 12, enclosing);
+
                         // Jump into the __except block; it reloads ESP itself from [ebp-18h]
                         CPU.R[X86Cpu.EBP] = framePtr;
                         CPU.R[X86Cpu.ESP] = M.Read32(frame - 8);
@@ -68,20 +74,24 @@ public static partial class Msvcrt
         }
     }
 
-    public 
     /// <summary>Runs the __finally blocks down to the target level.</summary>
-    static void LocalUnwind(uint frame, uint targetLevel, uint records, uint framePtr)
+    public static void LocalUnwind(uint frame, uint targetLevel, uint records, uint framePtr)
     {
         int guard = 0;
         while (guard++ < 1000)
         {
             uint level = M.Read32(frame + 12);
             if (level == targetLevel || level == 0xFFFFFFFF || level == 0xFFFFFFFE)
+            {
                 break;
-            uint entry = records + level * 12;
+            }
+
+            uint entry = records + (level * 12);
             M.Write32(frame + 12, M.Read32(entry));
             if (M.Read32(entry + 4) == 0)
+            {
                 CallWithFrame(M.Read32(entry + 8), framePtr); // __finally
+            }
         }
     }
 
@@ -98,7 +108,10 @@ public static partial class Msvcrt
         CPU.Eip = M.Read32(buf + 20);
         uint reg = M.Read32(buf + 24);
         if (reg != 0)
+        {
             M.Write32(E.TebAddr, reg);
+        }
+
         CPU.R[X86Cpu.EAX] = val == 0 ? 1u : (uint)val;
         c.ControlTransferred = true;
     }
@@ -148,7 +161,9 @@ public static partial class Msvcrt
     [Export]
     public static int _seh_filter_exe(uint code, uint ptrs) => 0;
 
-    [Export("_setjmp"), Export("_setjmp3"), Export("setjmp")]
+    [Export("_setjmp")]
+    [Export("_setjmp3")]
+    [Export("setjmp")]
     public static int _setjmp(ApiCall c, uint buf)
     {
         M.Write32(buf, CPU.R[X86Cpu.EBP]);
@@ -166,4 +181,6 @@ public static partial class Msvcrt
 
     [Export]
     public static int _XcptFilter(uint code, uint ptrs) => 0;
+
+    public sealed record ScopeInfo(uint Records, uint Topmost);
 }

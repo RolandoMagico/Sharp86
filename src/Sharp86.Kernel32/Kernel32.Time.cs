@@ -4,7 +4,7 @@ using static Sharp86.Api.W;
 
 namespace Sharp86.Dlls;
 
-/// <summary>kernel32.dll: clocks, dates and time zones.</summary>
+/// <content>kernel32.dll: clocks, dates and time zones.</content>
 public static partial class Kernel32
 {
     public static readonly Stopwatch Uptime = Stopwatch.StartNew();
@@ -17,7 +17,7 @@ public static partial class Kernel32
     {
         < 0 => -1,
         > 0 => 1,
-        _ => 0
+        _ => 0,
     };
 
     [Export]

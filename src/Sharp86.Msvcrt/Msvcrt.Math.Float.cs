@@ -3,7 +3,7 @@ using static Sharp86.Api.W;
 
 namespace Sharp86.Dlls;
 
-/// <summary>msvcrt.dll: single-precision functions and classification.</summary>
+/// <content>msvcrt.dll: single-precision functions and classification.</content>
 public static partial class Msvcrt
 {
     [Export]
@@ -86,18 +86,31 @@ public static partial class Msvcrt
     public static int _fpclass(double x)
     {
         if (double.IsNaN(x))
+        {
             return 2;
+        }
+
         bool neg = double.IsNegative(x);
         if (double.IsInfinity(x))
+        {
             return neg ? 4 : 0x200;
+        }
+
         if (x == 0)
+        {
             return neg ? 0x20 : 0x40;
+        }
+
         if (double.IsSubnormal(x))
+        {
             return neg ? 0x10 : 0x80;
+        }
+
         return neg ? 8 : 0x100;
     }
 
-    [Export, DataExport]
+    [Export]
+    [DataExport]
     public static uint _HUGE(ApiCall c) => D(O_huge);
 
     [Export]

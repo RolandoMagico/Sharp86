@@ -2,14 +2,18 @@ using Sharp86.Runtime;
 
 namespace Sharp86.Dlls;
 
-/// <summary>user32.dll: rectangles.</summary>
+/// <content>user32.dll: rectangles.</content>
 public static partial class User32
 {
     /// <summary>Copies a rectangle.</summary>
     [Export]
     public static bool CopyRect(uint dst, uint src)
     {
-        if (dst == 0 || src == 0) return false;
+        if (dst == 0 || src == 0)
+        {
+            return false;
+        }
+
         Gdi32.WriteRect(dst, Gdi32.ReadRect(src));
         return true;
     }
@@ -22,7 +26,11 @@ public static partial class User32
     [Export]
     public static bool InflateRect(uint rect, int dx, int dy)
     {
-        if (rect == 0) return false;
+        if (rect == 0)
+        {
+            return false;
+        }
+
         var r = Gdi32.ReadRect(rect);
         Gdi32.WriteRect(rect, new(r.Left - dx, r.Top - dy, r.Right + dx, r.Bottom + dy));
         return true;
@@ -33,7 +41,12 @@ public static partial class User32
     public static bool IntersectRect(uint dst, uint a, uint b)
     {
         var r = Gdi32.ReadRect(a).Intersect(Gdi32.ReadRect(b));
-        if (r.IsEmpty) { Gdi32.WriteRect(dst, default); return false; }
+        if (r.IsEmpty)
+        {
+            Gdi32.WriteRect(dst, default);
+            return false;
+        }
+
         Gdi32.WriteRect(dst, r);
         return true;
     }
@@ -46,7 +59,11 @@ public static partial class User32
     [Export]
     public static bool OffsetRect(uint rect, int dx, int dy)
     {
-        if (rect == 0) return false;
+        if (rect == 0)
+        {
+            return false;
+        }
+
         Gdi32.WriteRect(rect, Gdi32.ReadRect(rect).Offset(dx, dy));
         return true;
     }
@@ -59,7 +76,11 @@ public static partial class User32
     [Export]
     public static bool SetRect(uint rect, int left, int top, int right, int bottom)
     {
-        if (rect == 0) return false;
+        if (rect == 0)
+        {
+            return false;
+        }
+
         Gdi32.WriteRect(rect, new(left, top, right, bottom));
         return true;
     }
@@ -68,7 +89,11 @@ public static partial class User32
     [Export]
     public static bool SetRectEmpty(uint rect)
     {
-        if (rect == 0) return false;
+        if (rect == 0)
+        {
+            return false;
+        }
+
         Gdi32.WriteRect(rect, default);
         return true;
     }
@@ -82,9 +107,30 @@ public static partial class User32
         var i = ra.Intersect(rb);
         if (!i.IsEmpty)
         {
-            if (i.Top == ra.Top && i.Bottom == ra.Bottom) { if (i.Left == ra.Left) ra = ra with { Left = i.Right }; else if (i.Right == ra.Right) ra = ra with { Right = i.Left }; }
-            else if (i.Left == ra.Left && i.Right == ra.Right) { if (i.Top == ra.Top) ra = ra with { Top = i.Bottom }; else if (i.Bottom == ra.Bottom) ra = ra with { Bottom = i.Top }; }
+            if (i.Top == ra.Top && i.Bottom == ra.Bottom)
+            {
+                if (i.Left == ra.Left)
+                {
+                    ra = ra with { Left = i.Right };
+                }
+                else if (i.Right == ra.Right)
+                {
+                    ra = ra with { Right = i.Left };
+                }
+            }
+            else if (i.Left == ra.Left && i.Right == ra.Right)
+            {
+                if (i.Top == ra.Top)
+                {
+                    ra = ra with { Top = i.Bottom };
+                }
+                else if (i.Bottom == ra.Bottom)
+                {
+                    ra = ra with { Bottom = i.Top };
+                }
+            }
         }
+
         Gdi32.WriteRect(dst, ra.IsEmpty ? default : ra);
         return !ra.IsEmpty;
     }
@@ -95,7 +141,15 @@ public static partial class User32
     {
         var ra = Gdi32.ReadRect(a);
         var rb = Gdi32.ReadRect(b);
-        if (ra.IsEmpty) ra = rb; else if (!rb.IsEmpty) ra = new(Math.Min(ra.Left, rb.Left), Math.Min(ra.Top, rb.Top), Math.Max(ra.Right, rb.Right), Math.Max(ra.Bottom, rb.Bottom));
+        if (ra.IsEmpty)
+        {
+            ra = rb;
+        }
+        else if (!rb.IsEmpty)
+        {
+            ra = new(Math.Min(ra.Left, rb.Left), Math.Min(ra.Top, rb.Top), Math.Max(ra.Right, rb.Right), Math.Max(ra.Bottom, rb.Bottom));
+        }
+
         Gdi32.WriteRect(dst, ra.IsEmpty ? default : ra);
         return !ra.IsEmpty;
     }

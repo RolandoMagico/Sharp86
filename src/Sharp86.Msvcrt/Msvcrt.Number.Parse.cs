@@ -3,7 +3,7 @@ using static Sharp86.Api.W;
 
 namespace Sharp86.Dlls;
 
-/// <summary>msvcrt.dll: converting strings to numbers.</summary>
+/// <content>msvcrt.dll: converting strings to numbers.</content>
 public static partial class Msvcrt
 {
     public static long ParseInteger(string s, int radix, out int consumed, bool unsignedResult, out bool overflow)
@@ -11,7 +11,10 @@ public static partial class Msvcrt
         int i = 0;
         overflow = false;
         while (i < s.Length && char.IsWhiteSpace(s[i]))
+        {
             i++;
+        }
+
         bool neg = false;
         if (i < s.Length && (s[i] == '+' || s[i] == '-'))
         {
@@ -25,17 +28,26 @@ public static partial class Msvcrt
             i += 2;
         }
         else if (radix == 0)
+        {
             radix = i < s.Length && s[i] == '0' ? 8 : 10;
+        }
+
         int start = i;
         ulong v = 0;
         while (i < s.Length)
         {
             int d = char.IsAsciiDigit(s[i]) ? s[i] - '0' : char.IsAsciiLetter(s[i]) ? char.ToLowerInvariant(s[i]) - 'a' + 10 : 99;
             if (d >= radix)
+            {
                 break;
-            ulong nv = unchecked(v * (ulong)radix + (ulong)d);
+            }
+
+            ulong nv = unchecked((v * (ulong)radix) + (ulong)d);
             if (nv / (ulong)radix != v && !overflow)
+            {
                 overflow = true;
+            }
+
             v = nv;
             i++;
         }
@@ -45,16 +57,19 @@ public static partial class Msvcrt
     }
 
     public static string AnsiAt(uint p, int max = 512) => M.ReadAnsi(p, max);
+
     public static void EndPtr(uint pEnd, uint s, int consumed, int charSize)
     {
         if (pEnd != 0)
+        {
             M.Write32(pEnd, s + (uint)(consumed * charSize));
+        }
     }
 
     // ------------------------------------------------------------------ exported functions
 
     [Export]
-    public static double atof(uint s) => CFormat.ParseDoublePrefix(AnsiAt(s)).value;
+    public static double atof(uint s) => CFormat.ParseDoublePrefix(AnsiAt(s)).Value;
 
     [Export]
     public static int atoi(uint s) => (int)ParseInteger(AnsiAt(s), 10, out _, false, out _);
@@ -65,7 +80,7 @@ public static partial class Msvcrt
     [Export]
     public static double strtod(uint s, uint pEnd)
     {
-        var(v, n) = CFormat.ParseDoublePrefix(AnsiAt(s));
+        var (v, n) = CFormat.ParseDoublePrefix(AnsiAt(s));
         EndPtr(pEnd, s, n, 1);
         return v;
     }
@@ -107,7 +122,7 @@ public static partial class Msvcrt
     [Export]
     public static double wcstod(uint s, uint pEnd)
     {
-        var(v, n) = CFormat.ParseDoublePrefix(U(s));
+        var (v, n) = CFormat.ParseDoublePrefix(U(s));
         EndPtr(pEnd, s, n, 2);
         return v;
     }
@@ -148,13 +163,16 @@ public static partial class Msvcrt
     [Export]
     public static double _atof_l(uint s, uint l) => atof(s);
 
-    [Export("_atoi64"), Export("atoll")]
+    [Export("_atoi64")]
+    [Export("atoll")]
     public static long _atoi64(uint s) => ParseInteger(AnsiAt(s), 10, out _, false, out _);
 
     [Export]
     public static double _strtod_l(uint s, uint pEnd, uint loc) => strtod(s, pEnd);
 
-    [Export("_strtoi64"), Export("strtoll"), Export("strtoimax")]
+    [Export("_strtoi64")]
+    [Export("strtoll")]
+    [Export("strtoimax")]
     public static long _strtoi64(uint s, uint pEnd, int radix)
     {
         long v = ParseInteger(AnsiAt(s), radix, out int n, false, out _);
@@ -162,7 +180,9 @@ public static partial class Msvcrt
         return v;
     }
 
-    [Export("_strtoui64"), Export("strtoull"), Export("strtoumax")]
+    [Export("_strtoui64")]
+    [Export("strtoull")]
+    [Export("strtoumax")]
     public static ulong _strtoui64(uint s, uint pEnd, int radix)
     {
         long v = ParseInteger(AnsiAt(s), radix, out int n, true, out _);
@@ -170,7 +190,8 @@ public static partial class Msvcrt
         return (ulong)v;
     }
 
-    [Export("_wcstoi64"), Export("wcstoll")]
+    [Export("_wcstoi64")]
+    [Export("wcstoll")]
     public static long _wcstoi64(uint s, uint pEnd, int radix)
     {
         long v = ParseInteger(U(s), radix, out int n, false, out _);
@@ -178,7 +199,8 @@ public static partial class Msvcrt
         return v;
     }
 
-    [Export("_wcstoui64"), Export("wcstoull")]
+    [Export("_wcstoui64")]
+    [Export("wcstoull")]
     public static ulong _wcstoui64(uint s, uint pEnd, int radix)
     {
         long v = ParseInteger(U(s), radix, out int n, true, out _);
@@ -187,12 +209,13 @@ public static partial class Msvcrt
     }
 
     [Export]
-    public static double _wtof(uint s) => CFormat.ParseDoublePrefix(U(s)).value;
+    public static double _wtof(uint s) => CFormat.ParseDoublePrefix(U(s)).Value;
 
     [Export]
     public static int _wtoi(uint s) => (int)ParseInteger(U(s), 10, out _, false, out _);
 
-    [Export("_wtoi64"), Export("_wtoll")]
+    [Export("_wtoi64")]
+    [Export("_wtoll")]
     public static long _wtoi64(uint s) => ParseInteger(U(s), 10, out _, false, out _);
 
     [Export]

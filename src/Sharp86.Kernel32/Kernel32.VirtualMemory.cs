@@ -4,7 +4,7 @@ using static Sharp86.Api.W;
 
 namespace Sharp86.Dlls;
 
-/// <summary>kernel32.dll: virtual memory and memory access checks.</summary>
+/// <content>kernel32.dll: virtual memory and memory access checks.</content>
 public static partial class Kernel32
 {
     [Export]
@@ -17,7 +17,7 @@ public static partial class Kernel32
     public static bool IsBadCodePtr(uint p) => !M.IsMapped(p) && p < ApiRegistry.ThunkBase;
 
     [Export]
-    public static bool IsBadReadPtr(uint p, uint n) => p == 0 && n > 0 || !M.IsRangeMapped(p, n);
+    public static bool IsBadReadPtr(uint p, uint n) => (p == 0 && n > 0) || !M.IsRangeMapped(p, n);
 
     [Export]
     public static bool IsBadStringPtrA(uint p, uint max) => p == 0 || !M.IsMapped(p);
@@ -33,7 +33,10 @@ public static partial class Kernel32
     {
         M.Copy(dst, src, n);
         if (pRead != 0)
+        {
             M.Write32(pRead, n);
+        }
+
         return true;
     }
 
@@ -52,23 +55,35 @@ public static partial class Kernel32
     {
         const uint MEM_COMMIT = 0x1000;
         if (size == 0)
+        {
             return Fail(ERROR_INVALID_PARAMETER);
+        }
+
         if (addr != 0)
         {
             var region = E.Space.Find(addr);
             if (region != null)
             {
                 if ((type & MEM_COMMIT) == 0)
+                {
                     return Fail(ERROR_INVALID_PARAMETER);
+                }
+
                 E.Space.Commit(addr, size);
                 return addr & ~(Memory.PageSize - 1);
             }
 
             uint b = E.Space.Allocate(addr & ~(AddressSpace.Granularity - 1), size + (addr & (AddressSpace.Granularity - 1)), false, protect);
             if (b == 0)
+            {
                 return Fail(487); // ERROR_INVALID_ADDRESS
+            }
+
             if ((type & MEM_COMMIT) != 0)
+            {
                 E.Space.Commit(addr, size);
+            }
+
             return addr & ~(Memory.PageSize - 1);
         }
 
@@ -83,7 +98,10 @@ public static partial class Kernel32
     public static bool VirtualFree(uint addr, uint size, uint type)
     {
         if ((type & 0x8000) != 0)
+        {
             return E.Space.Release(addr) || FailB(487); // MEM_RELEASE
+        }
+
         if ((type & 0x4000) != 0)
         {
             E.Space.Decommit(addr, size);
@@ -101,9 +119,15 @@ public static partial class Kernel32
     {
         var r = E.Space.Find(addr);
         if (pOld != 0)
+        {
             M.Write32(pOld, r?.Protect ?? 0x40);
+        }
+
         if (r != null)
+        {
             r.Protect = prot;
+        }
+
         return true;
     }
 
@@ -114,7 +138,10 @@ public static partial class Kernel32
     public static uint VirtualQuery(uint addr, uint mbi, uint len)
     {
         if (len < 28)
+        {
             return Fail(ERROR_INSUFFICIENT_BUFFER);
+        }
+
         uint page = addr & ~(Memory.PageSize - 1);
         var r = E.Space.Find(addr);
         M.Fill(mbi, 0, 28);
@@ -132,7 +159,10 @@ public static partial class Kernel32
         bool committed = M.IsMapped(page);
         uint end = page;
         while (end < r.End && M.IsMapped(end) == committed)
+        {
             end += Memory.PageSize;
+        }
+
         M.Write32(mbi + 4, r.Base);
         M.Write32(mbi + 8, r.AllocProtect);
         M.Write32(mbi + 12, end - page);
@@ -153,7 +183,10 @@ public static partial class Kernel32
     {
         M.Copy(dst, src, n);
         if (pWritten != 0)
+        {
             M.Write32(pWritten, n);
+        }
+
         return true;
     }
 }

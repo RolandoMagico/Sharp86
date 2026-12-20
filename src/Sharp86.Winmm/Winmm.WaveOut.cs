@@ -5,41 +5,16 @@ using static Sharp86.Api.W;
 
 namespace Sharp86.Dlls;
 
-/// <summary>winmm.dll: wave output.</summary>
+/// <content>winmm.dll: wave output.</content>
 public static partial class Winmm
 {
-    /// <summary>An open waveOut device: forwards PCM blocks to a host stream and reports finished blocks.</summary>
-    public sealed class WaveOutDevice(IAudioStream stream, uint flags, uint callback, uint instance) : IAsyncSource
-    {
-        public uint Handle;
-        public IAudioStream Stream { get; } = stream;
-        public uint Flags { get; } = flags;
-        public uint Callback { get; } = callback;
-        public uint Instance { get; } = instance;
-        public readonly Queue<(uint header, long end)> Pending = new();
-
-        public bool HasDueWork => Pending.Count > 0 && Pending.Peek().end <= Stream.PlayedBytes;
-
-        public void Poll()
-        {
-            long played = Stream.PlayedBytes;
-            while (Pending.Count > 0 && Pending.Peek().end <= played) Complete(Pending.Dequeue().header);
-        }
-
-        /// <summary>Marks a header as done and sends WOM_DONE.</summary>
-        public void Complete(uint header)
-        {
-            M.Write32(header + 16, (M.Read32(header + 16) & ~WHDR_INQUEUE) | WHDR_DONE);
-            Notify(Flags, Callback, Handle, WOM_DONE, Instance, header, 0);
-        }
-    }
+    public static (float, float) MasterVolume = (1, 1);
 
     public static WaveOutDevice? WaveOut(uint h) => E.Handles.Get<WaveOutDevice>(h);
 
-    public static (float, float) MasterVolume = (1, 1);
+    public static uint EncodeVolume((float L, float R) v) => (uint)(v.L * 0xFFFF) | ((uint)(v.R * 0xFFFF) << 16);
 
-    public static uint EncodeVolume((float l, float r) v) => (uint)(v.l * 0xFFFF) | (uint)(v.r * 0xFFFF) << 16;
-    public static (float, float) DecodeVolume(uint v) => ((v & 0xFFFF) / 65535f, (v >> 16) / 65535f);
+    public static (float Left, float Right) DecodeVolume(uint v) => ((v & 0xFFFF) / 65535f, (v >> 16) / 65535f);
 
     /// <summary>Writes an MMTIME structure for a byte position.</summary>
     public static void WriteTime(uint pmmt, long bytes, AudioFormat fmt)
@@ -82,8 +57,16 @@ public static partial class Winmm
     public static uint waveOutClose(uint h)
     {
         var dev = WaveOut(h);
-        if (dev == null) return MMSYSERR_INVALHANDLE;
-        if (dev.Pending.Count > 0) return WAVERR_STILLPLAYING;
+        if (dev == null)
+        {
+            return MMSYSERR_INVALHANDLE;
+        }
+
+        if (dev.Pending.Count > 0)
+        {
+            return WAVERR_STILLPLAYING;
+        }
+
         E.Async.Unregister(dev);
         dev.Stream.Dispose();
         Notify(dev.Flags, dev.Callback, h, WOM_CLOSE, dev.Instance, 0, 0);
@@ -95,7 +78,11 @@ public static partial class Winmm
     [Export]
     public static uint waveOutGetDevCapsA(uint id, uint caps, uint size)
     {
-        if (id != 0 && id != WAVE_MAPPER && WaveOut(id) == null) return MMSYSERR_BADDEVICEID;
+        if (id != 0 && id != WAVE_MAPPER && WaveOut(id) == null)
+        {
+            return MMSYSERR_BADDEVICEID;
+        }
+
         WriteWaveOutCaps(caps, size, false);
         return MMSYSERR_NOERROR;
     }
@@ -104,7 +91,11 @@ public static partial class Winmm
     [Export]
     public static uint waveOutGetDevCapsW(uint id, uint caps, uint size)
     {
-        if (id != 0 && id != WAVE_MAPPER && WaveOut(id) == null) return MMSYSERR_BADDEVICEID;
+        if (id != 0 && id != WAVE_MAPPER && WaveOut(id) == null)
+        {
+            return MMSYSERR_BADDEVICEID;
+        }
+
         WriteWaveOutCaps(caps, size, true);
         return MMSYSERR_NOERROR;
     }
@@ -121,8 +112,16 @@ public static partial class Winmm
     [Export]
     public static uint waveOutGetID(uint h, uint pId)
     {
-        if (WaveOut(h) == null) return MMSYSERR_INVALHANDLE;
-        if (pId != 0) M.Write32(pId, 0);
+        if (WaveOut(h) == null)
+        {
+            return MMSYSERR_INVALHANDLE;
+        }
+
+        if (pId != 0)
+        {
+            M.Write32(pId, 0);
+        }
+
         return MMSYSERR_NOERROR;
     }
 
@@ -143,8 +142,16 @@ public static partial class Winmm
     public static uint waveOutGetPosition(uint h, uint pmmt, uint size)
     {
         var dev = WaveOut(h);
-        if (dev == null) return MMSYSERR_INVALHANDLE;
-        if (pmmt == 0 || size < 8) return MMSYSERR_INVALPARAM;
+        if (dev == null)
+        {
+            return MMSYSERR_INVALHANDLE;
+        }
+
+        if (pmmt == 0 || size < 8)
+        {
+            return MMSYSERR_INVALPARAM;
+        }
+
         WriteTime(pmmt, dev.Stream.PlayedBytes, dev.Stream.Format);
         return MMSYSERR_NOERROR;
     }
@@ -153,7 +160,11 @@ public static partial class Winmm
     [Export]
     public static uint waveOutGetVolume(uint h, uint pVolume)
     {
-        if (pVolume == 0) return MMSYSERR_INVALPARAM;
+        if (pVolume == 0)
+        {
+            return MMSYSERR_INVALPARAM;
+        }
+
         var dev = WaveOut(h);
         M.Write32(pVolume, EncodeVolume(dev?.Stream.Volume ?? MasterVolume));
         return MMSYSERR_NOERROR;
@@ -167,16 +178,36 @@ public static partial class Winmm
     [Export]
     public static uint waveOutOpen(uint phwo, uint id, uint pwfx, uint callback, uint instance, uint flags)
     {
-        if (!Audio.HasOutputDevice || (id != 0 && id != WAVE_MAPPER)) return MMSYSERR_BADDEVICEID;
+        if (!Audio.HasOutputDevice || (id != 0 && id != WAVE_MAPPER))
+        {
+            return MMSYSERR_BADDEVICEID;
+        }
+
         var format = ReadFormat(pwfx);
-        if (format == null) return WAVERR_BADFORMAT;
-        if ((flags & WAVE_FORMAT_QUERY) != 0) return MMSYSERR_NOERROR;
+        if (format == null)
+        {
+            return WAVERR_BADFORMAT;
+        }
+
+        if ((flags & WAVE_FORMAT_QUERY) != 0)
+        {
+            return MMSYSERR_NOERROR;
+        }
+
         var stream = Audio.OpenStream(format.Value);
-        if (stream == null) return WAVERR_BADFORMAT;
+        if (stream == null)
+        {
+            return WAVERR_BADFORMAT;
+        }
+
         stream.Volume = MasterVolume;
         var dev = new WaveOutDevice(stream, flags, callback, instance);
         dev.Handle = E.Handles.Add(dev);
-        if (phwo != 0) M.Write32(phwo, dev.Handle);
+        if (phwo != 0)
+        {
+            M.Write32(phwo, dev.Handle);
+        }
+
         E.Async.Register(dev);
         Trace($"waveOutOpen: {format.Value} -> handle 0x{dev.Handle:X} ({E.Host.Name})");
         Notify(flags, callback, dev.Handle, WOM_OPEN, instance, 0, 0);
@@ -188,7 +219,11 @@ public static partial class Winmm
     public static uint waveOutPause(uint h)
     {
         var dev = WaveOut(h);
-        if (dev == null) return MMSYSERR_INVALHANDLE;
+        if (dev == null)
+        {
+            return MMSYSERR_INVALHANDLE;
+        }
+
         dev.Stream.Pause();
         return MMSYSERR_NOERROR;
     }
@@ -197,8 +232,16 @@ public static partial class Winmm
     [Export]
     public static uint waveOutPrepareHeader(uint h, uint hdr, uint size)
     {
-        if (WaveOut(h) == null) return MMSYSERR_INVALHANDLE;
-        if (hdr == 0 || size < 32) return MMSYSERR_INVALPARAM;
+        if (WaveOut(h) == null)
+        {
+            return MMSYSERR_INVALHANDLE;
+        }
+
+        if (hdr == 0 || size < 32)
+        {
+            return MMSYSERR_INVALPARAM;
+        }
+
         M.Write32(hdr + 16, (M.Read32(hdr + 16) & ~WHDR_DONE) | WHDR_PREPARED);
         return MMSYSERR_NOERROR;
     }
@@ -208,9 +251,17 @@ public static partial class Winmm
     public static uint waveOutReset(uint h)
     {
         var dev = WaveOut(h);
-        if (dev == null) return MMSYSERR_INVALHANDLE;
+        if (dev == null)
+        {
+            return MMSYSERR_INVALHANDLE;
+        }
+
         dev.Stream.Reset();
-        while (dev.Pending.Count > 0) dev.Complete(dev.Pending.Dequeue().header);
+        while (dev.Pending.Count > 0)
+        {
+            dev.Complete(dev.Pending.Dequeue().Header);
+        }
+
         return MMSYSERR_NOERROR;
     }
 
@@ -219,7 +270,11 @@ public static partial class Winmm
     public static uint waveOutRestart(uint h)
     {
         var dev = WaveOut(h);
-        if (dev == null) return MMSYSERR_INVALHANDLE;
+        if (dev == null)
+        {
+            return MMSYSERR_INVALHANDLE;
+        }
+
         dev.Stream.Resume();
         return MMSYSERR_NOERROR;
     }
@@ -238,7 +293,15 @@ public static partial class Winmm
     {
         var v = DecodeVolume(volume);
         var dev = WaveOut(h);
-        if (dev != null) dev.Stream.Volume = v; else MasterVolume = v;
+        if (dev != null)
+        {
+            dev.Stream.Volume = v;
+        }
+        else
+        {
+            MasterVolume = v;
+        }
+
         return MMSYSERR_NOERROR;
     }
 
@@ -246,9 +309,17 @@ public static partial class Winmm
     [Export]
     public static uint waveOutUnprepareHeader(uint h, uint hdr, uint size)
     {
-        if (WaveOut(h) == null) return MMSYSERR_INVALHANDLE;
+        if (WaveOut(h) == null)
+        {
+            return MMSYSERR_INVALHANDLE;
+        }
+
         uint flags = M.Read32(hdr + 16);
-        if ((flags & WHDR_INQUEUE) != 0) return WAVERR_STILLPLAYING;
+        if ((flags & WHDR_INQUEUE) != 0)
+        {
+            return WAVERR_STILLPLAYING;
+        }
+
         M.Write32(hdr + 16, flags & ~WHDR_PREPARED);
         return MMSYSERR_NOERROR;
     }
@@ -258,16 +329,67 @@ public static partial class Winmm
     public static uint waveOutWrite(uint h, uint hdr, uint size)
     {
         var dev = WaveOut(h);
-        if (dev == null) return MMSYSERR_INVALHANDLE;
+        if (dev == null)
+        {
+            return MMSYSERR_INVALHANDLE;
+        }
+
         uint flags = M.Read32(hdr + 16);
-        if ((flags & WHDR_PREPARED) == 0) return WAVERR_UNPREPARED;
-        if ((flags & WHDR_INQUEUE) != 0) return WAVERR_STILLPLAYING;
+        if ((flags & WHDR_PREPARED) == 0)
+        {
+            return WAVERR_UNPREPARED;
+        }
+
+        if ((flags & WHDR_INQUEUE) != 0)
+        {
+            return WAVERR_STILLPLAYING;
+        }
+
         var data = M.ReadBytes(M.Read32(hdr), (int)M.Read32(hdr + 4));
+
         // A single block with BEGINLOOP|ENDLOOP is repeated dwLoops times
         uint loops = (flags & (WHDR_BEGINLOOP | WHDR_ENDLOOP)) == (WHDR_BEGINLOOP | WHDR_ENDLOOP) ? Math.Clamp(M.Read32(hdr + 20), 1u, 1000u) : 1u;
-        for (uint i = 0; i < loops; i++) dev.Stream.Submit(data);
+        for (uint i = 0; i < loops; i++)
+        {
+            dev.Stream.Submit(data);
+        }
+
         M.Write32(hdr + 16, (flags & ~WHDR_DONE) | WHDR_INQUEUE);
         dev.Pending.Enqueue((hdr, dev.Stream.SubmittedBytes));
         return MMSYSERR_NOERROR;
+    }
+
+    /// <summary>An open waveOut device: forwards PCM blocks to a host stream and reports finished blocks.</summary>
+    public sealed class WaveOutDevice(IAudioStream stream, uint flags, uint callback, uint instance) : IAsyncSource
+    {
+        public readonly Queue<(uint Header, long End)> Pending = new();
+
+        public uint Handle;
+
+        public IAudioStream Stream { get; } = stream;
+
+        public uint Flags { get; } = flags;
+
+        public uint Callback { get; } = callback;
+
+        public uint Instance { get; } = instance;
+
+        public bool HasDueWork => this.Pending.Count > 0 && this.Pending.Peek().End <= this.Stream.PlayedBytes;
+
+        public void Poll()
+        {
+            long played = this.Stream.PlayedBytes;
+            while (this.Pending.Count > 0 && this.Pending.Peek().End <= played)
+            {
+                this.Complete(this.Pending.Dequeue().Header);
+            }
+        }
+
+        /// <summary>Marks a header as done and sends WOM_DONE.</summary>
+        public void Complete(uint header)
+        {
+            M.Write32(header + 16, (M.Read32(header + 16) & ~WHDR_INQUEUE) | WHDR_DONE);
+            Notify(this.Flags, this.Callback, this.Handle, WOM_DONE, this.Instance, header, 0);
+        }
     }
 }

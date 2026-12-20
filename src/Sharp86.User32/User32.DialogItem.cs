@@ -3,7 +3,7 @@ using static Sharp86.Api.W;
 
 namespace Sharp86.Dlls;
 
-/// <summary>user32.dll: controls in dialogs.</summary>
+/// <content>user32.dll: controls in dialogs.</content>
 public static partial class User32
 {
     /// <summary>Sets the check state of a button control.</summary>
@@ -15,9 +15,16 @@ public static partial class User32
     public static bool CheckRadioButton(uint hDlg, int first, int last, int check)
     {
         var d = Win(hDlg);
-        if (d == null) return false;
+        if (d == null)
+        {
+            return false;
+        }
+
         foreach (var c in d.Children.Where(c => (int)c.Id >= first && (int)c.Id <= last))
+        {
             Send(c, BM_SETCHECK, (int)c.Id == check ? 1u : 0u, 0);
+        }
+
         return true;
     }
 
@@ -39,10 +46,23 @@ public static partial class User32
         if (c != null)
         {
             string t = c.Text.Trim();
-            if (signed && int.TryParse(t, out int i)) { v = (uint)i; ok = true; }
-            else if (!signed && uint.TryParse(t, out uint u)) { v = u; ok = true; }
+            if (signed && int.TryParse(t, out int i))
+            {
+                v = (uint)i;
+                ok = true;
+            }
+            else if (!signed && uint.TryParse(t, out uint u))
+            {
+                v = u;
+                ok = true;
+            }
         }
-        if (pTranslated != 0) M.Write32(pTranslated, ok ? 1u : 0u);
+
+        if (pTranslated != 0)
+        {
+            M.Write32(pTranslated, ok ? 1u : 0u);
+        }
+
         return v;
     }
 
@@ -59,7 +79,11 @@ public static partial class User32
     public static uint GetNextDlgGroupItem(uint hDlg, uint ctl, bool previous)
     {
         var d = Win(hDlg);
-        if (d == null || d.Children.Count == 0) return 0;
+        if (d == null || d.Children.Count == 0)
+        {
+            return 0;
+        }
+
         int i = d.Children.FindIndex(c => c.Handle == ctl);
         int n = i < 0 ? 0 : (i + (previous ? d.Children.Count - 1 : 1)) % d.Children.Count;
         return d.Children[n].Handle;
@@ -70,9 +94,17 @@ public static partial class User32
     public static uint GetNextDlgTabItem(uint hDlg, uint ctl, bool previous)
     {
         var d = Win(hDlg);
-        if (d == null) return 0;
+        if (d == null)
+        {
+            return 0;
+        }
+
         var tabs = d.Children.Where(c => (c.Style & 0x10000) != 0 && c.Visible && (c.Style & WS_DISABLED) == 0).ToList();
-        if (tabs.Count == 0) return 0;
+        if (tabs.Count == 0)
+        {
+            return 0;
+        }
+
         int i = tabs.FindIndex(c => c.Handle == ctl);
         int n = i < 0 ? (previous ? tabs.Count - 1 : 0) : (i + (previous ? tabs.Count - 1 : 1)) % tabs.Count;
         return tabs[n].Handle;
@@ -95,7 +127,11 @@ public static partial class User32
     public static bool SetDlgItemInt(uint hDlg, int id, uint value, bool signed)
     {
         var c = Win(hDlg)?.Children.FirstOrDefault(c => (int)c.Id == id);
-        if (c == null) return FailB(1421);
+        if (c == null)
+        {
+            return FailB(1421);
+        }
+
         uint p = AllocText(signed ? ((int)value).ToString() : value.ToString(), false);
         Send(c, WM_SETTEXT, 0, p, false);
         E.ProcessHeap.Free(p);

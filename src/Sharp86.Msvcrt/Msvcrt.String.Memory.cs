@@ -3,15 +3,20 @@ using static Sharp86.Api.W;
 
 namespace Sharp86.Dlls;
 
-/// <summary>msvcrt.dll: memory blocks.</summary>
+/// <content>msvcrt.dll: memory blocks.</content>
 public static partial class Msvcrt
 {
     [Export]
     public static uint memchr(uint p, int c, uint n)
     {
         for (uint i = 0; i < n; i++)
+        {
             if (M.Read8(p + i) == (byte)c)
+            {
                 return p + i;
+            }
+        }
+
         return 0;
     }
 
@@ -22,7 +27,9 @@ public static partial class Msvcrt
         {
             int x = M.Read8(a + i), y = M.Read8(b + i);
             if (x != y)
+            {
                 return x - y;
+            }
         }
 
         return 0;
@@ -59,7 +66,10 @@ public static partial class Msvcrt
     public static int memmove_s(uint d, uint size, uint s, uint n)
     {
         if (n > size)
+        {
             return 34;
+        }
+
         M.Copy(d, s, n);
         return 0;
     }
@@ -79,7 +89,9 @@ public static partial class Msvcrt
             byte b = M.Read8(s + i);
             M.Write8(d + i, b);
             if (b == (byte)c)
+            {
                 return d + i + 1;
+            }
         }
 
         return 0;
@@ -92,7 +104,9 @@ public static partial class Msvcrt
         {
             int x = ToLowerC(M.Read8(a + i)), y = ToLowerC(M.Read8(b + i));
             if (x != y)
+            {
                 return x - y;
+            }
         }
 
         return 0;

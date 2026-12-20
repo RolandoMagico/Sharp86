@@ -8,9 +8,24 @@
     <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
     <InvariantGlobalization>true</InvariantGlobalization>
     <NoWarn>$(NoWarn);CS8981;IDE1006</NoWarn>
+    <!-- StyleCop needs the documentation file for its XML comment rules; CS1591 only repeats SA1600 -->
+    <GenerateDocumentationFile>true</GenerateDocumentationFile>
+    <NoWarn>$(NoWarn);CS1591</NoWarn>
+    <!-- SA1633: no file headers. SA1300, SA1310: names follow the Windows API (strlen, WM_PAINT).
+         SA1401: public fields are allowed (data holders, CPU registers).
+         SA1512: a blank line follows the comment lines that divide a file into sections -->
+    <NoWarn>$(NoWarn);SA1633;SA1300;SA1310;SA1401;SA1512</NoWarn>
+    <!-- SA1600, SA1611, SA1615: only the core, the host and the program are documented completely. The DLL projects contain functions and
+         constants of the Windows API, which Microsoft documents -->
+    <NoWarn Condition="'$(MSBuildProjectName)' != 'Sharp86' And '$(MSBuildProjectName)' != 'Sharp86.Core' And '$(MSBuildProjectName)' != 'Sharp86.Host.MonoGame'">$(NoWarn);SA1600;SA1611;SA1615</NoWarn>
     <Authors>Sharp86</Authors>
   </PropertyGroup>
   <ItemGroup>
     <Using Include="Sharp86.Api" />
+  </ItemGroup>
+  <!-- Code style: StyleCop.Analyzers with one settings file for all projects -->
+  <ItemGroup>
+    <PackageReference Include="StyleCop.Analyzers" Version="1.3.180" PrivateAssets="all" />
+    <AdditionalFiles Include="$(MSBuildThisFileDirectory)stylecop.json" Link="stylecop.json" />
   </ItemGroup>
 </Project>

@@ -3,25 +3,32 @@ using static Sharp86.Api.W;
 
 namespace Sharp86.Dlls;
 
-/// <summary>user32.dll: monitors and display modes.</summary>
+/// <content>user32.dll: monitors and display modes.</content>
 public static partial class User32
 {
-    /// <summary>The current display mode (changed by ChangeDisplaySettings and DirectDraw's SetDisplayMode).</summary>
-    public static int ScreenWidth = 1920, ScreenHeight = 1080, ScreenBpp = 32;
+    public static readonly int[] DisplayDepths = [8, 16, 32];
 
-    /// <summary>Size of the (virtual) monitor: its native mode, the largest one offered.</summary>
+    /// <summary>The current display mode (changed by ChangeDisplaySettings and DirectDraw's SetDisplayMode).</summary>
+    public static int ScreenWidth = 1920;
+    public static int ScreenHeight = 1080;
+    public static int ScreenBpp = 32;
+
+    private static readonly (int W, int H)[] StandardSizes = [
+        (320, 200), (320, 240), (640, 400), (640, 480), (800, 600), (1024, 768),
+        (1152, 864), (1280, 720), (1280, 800), (1280, 1024), (1366, 768), (1440, 900), (1600, 900), (1680, 1050), (1920, 1080),
+        (1920, 1200), (2560, 1080), (2560, 1440), (2560, 1600), (3440, 1440), (3840, 2160),
+    ];
+
+    /// <summary>Called before a screenshot is taken, so that e.g. DirectDraw can copy its primary surface into the window.</summary>
+    public static event Action? BeforeScreenshot;
+
+    /// <summary>Gets the width of the (virtual) monitor: its native mode, the largest one offered.</summary>
     public static int DesktopWidth { get; private set; } = 1920;
+
     public static int DesktopHeight { get; private set; } = 1080;
 
-    static readonly (int w, int h)[] StandardSizes = [(320, 200), (320, 240), (640, 400), (640, 480), (800, 600), (1024, 768),
-        (1152, 864), (1280, 720), (1280, 800), (1280, 1024), (1366, 768), (1440, 900), (1600, 900), (1680, 1050), (1920, 1080),
-        (1920, 1200), (2560, 1080), (2560, 1440), (2560, 1600), (3440, 1440), (3840, 2160)];
-
-    /// <summary>The display modes the (virtual) monitor offers, each with 8, 16 and 32 bits per pixel.</summary>
-    public static (int w, int h)[] DisplaySizes { get; private set; } = BuildSizes(1920, 1080);
-
-    static (int w, int h)[] BuildSizes(int w, int h) =>
-        StandardSizes.Where(s => s.w <= w && s.h <= h).Append((w, h)).Distinct().OrderBy(s => s.w).ThenBy(s => s.h).ToArray();
+    /// <summary>Gets the display modes the (virtual) monitor offers, each with 8, 16 and 32 bits per pixel.</summary>
+    public static (int W, int H)[] DisplaySizes { get; private set; } = BuildSizes(1920, 1080);
 
     /// <summary>
     /// Sets the size of the virtual monitor (--screen or the size of the Mac's display): the desktop starts in this
@@ -33,10 +40,9 @@ public static partial class User32
         DesktopHeight = ScreenHeight = h;
         DisplaySizes = BuildSizes(w, h);
     }
-    public static readonly int[] DisplayDepths = [8, 16, 32];
 
-    public static IEnumerable<(int w, int h, int bpp)> DisplayModes() =>
-        from bpp in DisplayDepths from s in DisplaySizes select (s.w, s.h, bpp);
+    public static IEnumerable<(int W, int H, int Bpp)> DisplayModes() =>
+        from bpp in DisplayDepths from s in DisplaySizes select (s.W, s.H, bpp);
 
     /// <summary>
     /// Modes a program may set: the listed ones and also the standard sizes above the native size (a setting saved on
@@ -48,14 +54,21 @@ public static partial class User32
     /// <summary>Changes the display mode; top-level windows are told with WM_DISPLAYCHANGE.</summary>
     public static void SetScreenMode(int w, int h, int bpp)
     {
-        if (w == ScreenWidth && h == ScreenHeight && bpp == ScreenBpp) return;
-        ScreenWidth = w; ScreenHeight = h; ScreenBpp = bpp;
+        if (w == ScreenWidth && h == ScreenHeight && bpp == ScreenBpp)
+        {
+            return;
+        }
+
+        ScreenWidth = w;
+        ScreenHeight = h;
+        ScreenBpp = bpp;
         Trace($"display mode {w}x{h}x{bpp}");
-        foreach (var t in Ui.TopLevel.ToArray()) Send(t, 0x7E /* WM_DISPLAYCHANGE */, (uint)bpp, (uint)(w & 0xFFFF) | ((uint)h << 16));
+        foreach (var t in Ui.TopLevel.ToArray())
+        {
+            Send(t, 0x7E /* WM_DISPLAYCHANGE */, (uint)bpp, (uint)(w & 0xFFFF) | ((uint)h << 16));
+        }
     }
 
-    /// <summary>Called before a screenshot is taken, so that e.g. DirectDraw can copy its primary surface into the window.</summary>
-    public static event Action? BeforeScreenshot;
     public static void RaiseBeforeScreenshot() => BeforeScreenshot?.Invoke();
 
     /// <summary>Fills a DEVMODE with a display mode (default: the current one), 60 Hz.</summary>
@@ -65,7 +78,11 @@ public static partial class User32
     {
         uint name = wide ? 64u : 32u;
         ushort size = M.Read16(dm + name + 4);
-        if (size == 0) size = (ushort)(wide ? 220 : 156);
+        if (size == 0)
+        {
+            size = (ushort)(wide ? 220 : 156);
+        }
+
         M.Fill(dm, 0, size);
         WriteText(dm, "Sharp86 Display", 32, wide);
         M.Write16(dm + name, 0x0401);                // dmSpecVersion
@@ -83,14 +100,27 @@ public static partial class User32
     [Export]
     public static int ChangeDisplaySettingsA(uint devMode, uint flags)
     {
-        if (devMode == 0) { SetScreenMode(1920, 1080, 32); return 0; }
+        if (devMode == 0)
+        {
+            SetScreenMode(1920, 1080, 32);
+            return 0;
+        }
+
         uint nameSize = 32u;
         uint fields = M.Read32(devMode + nameSize + 8);
         int width = (fields & 0x80000) != 0 ? (int)M.Read32(devMode + nameSize + 76) : ScreenWidth;
         int height = (fields & 0x100000) != 0 ? (int)M.Read32(devMode + nameSize + 80) : ScreenHeight;
         int bpp = (fields & 0x40000) != 0 ? (int)M.Read32(devMode + nameSize + 72) : ScreenBpp;
-        if (!IsSupportedMode(width, height, bpp)) return -2; // DISP_CHANGE_BADMODE
-        if ((flags & 0x2) == 0) SetScreenMode(width, height, bpp); // CDS_TEST only checks
+        if (!IsSupportedMode(width, height, bpp))
+        {
+            return -2; // DISP_CHANGE_BADMODE
+        }
+
+        if ((flags & 0x2) == 0)
+        {
+            SetScreenMode(width, height, bpp); // CDS_TEST only checks
+        }
+
         return 0;
     }
 
@@ -98,14 +128,27 @@ public static partial class User32
     [Export]
     public static int ChangeDisplaySettingsExA(uint device, uint devMode, uint hwnd, uint flags, uint param)
     {
-        if (devMode == 0) { SetScreenMode(1920, 1080, 32); return 0; }
+        if (devMode == 0)
+        {
+            SetScreenMode(1920, 1080, 32);
+            return 0;
+        }
+
         uint nameSize = 32u;
         uint fields = M.Read32(devMode + nameSize + 8);
         int width = (fields & 0x80000) != 0 ? (int)M.Read32(devMode + nameSize + 76) : ScreenWidth;
         int height = (fields & 0x100000) != 0 ? (int)M.Read32(devMode + nameSize + 80) : ScreenHeight;
         int bpp = (fields & 0x40000) != 0 ? (int)M.Read32(devMode + nameSize + 72) : ScreenBpp;
-        if (!IsSupportedMode(width, height, bpp)) return -2; // DISP_CHANGE_BADMODE
-        if ((flags & 0x2) == 0) SetScreenMode(width, height, bpp); // CDS_TEST only checks
+        if (!IsSupportedMode(width, height, bpp))
+        {
+            return -2; // DISP_CHANGE_BADMODE
+        }
+
+        if ((flags & 0x2) == 0)
+        {
+            SetScreenMode(width, height, bpp); // CDS_TEST only checks
+        }
+
         return 0;
     }
 
@@ -113,14 +156,27 @@ public static partial class User32
     [Export]
     public static int ChangeDisplaySettingsExW(uint device, uint devMode, uint hwnd, uint flags, uint param)
     {
-        if (devMode == 0) { SetScreenMode(1920, 1080, 32); return 0; }
+        if (devMode == 0)
+        {
+            SetScreenMode(1920, 1080, 32);
+            return 0;
+        }
+
         uint nameSize = 64u;
         uint fields = M.Read32(devMode + nameSize + 8);
         int width = (fields & 0x80000) != 0 ? (int)M.Read32(devMode + nameSize + 76) : ScreenWidth;
         int height = (fields & 0x100000) != 0 ? (int)M.Read32(devMode + nameSize + 80) : ScreenHeight;
         int bpp = (fields & 0x40000) != 0 ? (int)M.Read32(devMode + nameSize + 72) : ScreenBpp;
-        if (!IsSupportedMode(width, height, bpp)) return -2; // DISP_CHANGE_BADMODE
-        if ((flags & 0x2) == 0) SetScreenMode(width, height, bpp); // CDS_TEST only checks
+        if (!IsSupportedMode(width, height, bpp))
+        {
+            return -2; // DISP_CHANGE_BADMODE
+        }
+
+        if ((flags & 0x2) == 0)
+        {
+            SetScreenMode(width, height, bpp); // CDS_TEST only checks
+        }
+
         return 0;
     }
 
@@ -128,14 +184,27 @@ public static partial class User32
     [Export]
     public static int ChangeDisplaySettingsW(uint devMode, uint flags)
     {
-        if (devMode == 0) { SetScreenMode(1920, 1080, 32); return 0; }
+        if (devMode == 0)
+        {
+            SetScreenMode(1920, 1080, 32);
+            return 0;
+        }
+
         uint nameSize = 64u;
         uint fields = M.Read32(devMode + nameSize + 8);
         int width = (fields & 0x80000) != 0 ? (int)M.Read32(devMode + nameSize + 76) : ScreenWidth;
         int height = (fields & 0x100000) != 0 ? (int)M.Read32(devMode + nameSize + 80) : ScreenHeight;
         int bpp = (fields & 0x40000) != 0 ? (int)M.Read32(devMode + nameSize + 72) : ScreenBpp;
-        if (!IsSupportedMode(width, height, bpp)) return -2; // DISP_CHANGE_BADMODE
-        if ((flags & 0x2) == 0) SetScreenMode(width, height, bpp); // CDS_TEST only checks
+        if (!IsSupportedMode(width, height, bpp))
+        {
+            return -2; // DISP_CHANGE_BADMODE
+        }
+
+        if ((flags & 0x2) == 0)
+        {
+            SetScreenMode(width, height, bpp); // CDS_TEST only checks
+        }
+
         return 0;
     }
 
@@ -143,12 +212,16 @@ public static partial class User32
     [Export]
     public static bool EnumDisplayDevicesA(uint device, uint index, uint dd, uint flags)
     {
-        if (index > 0) return false;
+        if (index > 0)
+        {
+            return false;
+        }
+
         // DISPLAY_DEVICE: cb, DeviceName[32], DeviceString[128], StateFlags, DeviceID[128], DeviceKey[128]
         uint cs = false ? 2u : 1u;
         WriteText(dd + 4, @"\\.\DISPLAY1", 32, false);
-        WriteText(dd + 4 + 32 * cs, "Sharp86 Display", 128, false);
-        M.Write32(dd + 4 + 160 * cs, 0x5); // ATTACHED_TO_DESKTOP | PRIMARY_DEVICE
+        WriteText(dd + 4 + (32 * cs), "Sharp86 Display", 128, false);
+        M.Write32(dd + 4 + (160 * cs), 0x5); // ATTACHED_TO_DESKTOP | PRIMARY_DEVICE
         return true;
     }
 
@@ -156,12 +229,16 @@ public static partial class User32
     [Export]
     public static bool EnumDisplayDevicesW(uint device, uint index, uint dd, uint flags)
     {
-        if (index > 0) return false;
+        if (index > 0)
+        {
+            return false;
+        }
+
         // DISPLAY_DEVICE: cb, DeviceName[32], DeviceString[128], StateFlags, DeviceID[128], DeviceKey[128]
         uint cs = true ? 2u : 1u;
         WriteText(dd + 4, @"\\.\DISPLAY1", 32, true);
-        WriteText(dd + 4 + 32 * cs, "Sharp86 Display", 128, true);
-        M.Write32(dd + 4 + 160 * cs, 0x5); // ATTACHED_TO_DESKTOP | PRIMARY_DEVICE
+        WriteText(dd + 4 + (32 * cs), "Sharp86 Display", 128, true);
+        M.Write32(dd + 4 + (160 * cs), 0x5); // ATTACHED_TO_DESKTOP | PRIMARY_DEVICE
         return true;
     }
 
@@ -180,9 +257,18 @@ public static partial class User32
     [Export]
     public static bool EnumDisplaySettingsA(uint device, uint mode, uint devMode)
     {
-        if (mode is 0xFFFFFFFF or 0xFFFFFFFE) { WriteDevMode(devMode, false); return true; }
+        if (mode is 0xFFFFFFFF or 0xFFFFFFFE)
+        {
+            WriteDevMode(devMode, false);
+            return true;
+        }
+
         var modes = DisplayModes().ToList();
-        if (mode >= modes.Count) return false;
+        if (mode >= modes.Count)
+        {
+            return false;
+        }
+
         var (width, height, bpp) = modes[(int)mode];
         WriteDevMode(devMode, false, width, height, bpp);
         return true;
@@ -200,9 +286,18 @@ public static partial class User32
     [Export]
     public static bool EnumDisplaySettingsW(uint device, uint mode, uint devMode)
     {
-        if (mode is 0xFFFFFFFF or 0xFFFFFFFE) { WriteDevMode(devMode, true); return true; }
+        if (mode is 0xFFFFFFFF or 0xFFFFFFFE)
+        {
+            WriteDevMode(devMode, true);
+            return true;
+        }
+
         var modes = DisplayModes().ToList();
-        if (mode >= modes.Count) return false;
+        if (mode >= modes.Count)
+        {
+            return false;
+        }
+
         var (width, height, bpp) = modes[(int)mode];
         WriteDevMode(devMode, true, width, height, bpp);
         return true;
@@ -217,7 +312,11 @@ public static partial class User32
         Gdi32.WriteRect(info + 4, new(0, 0, 1920, 1080));
         Gdi32.WriteRect(info + 20, new(0, 0, 1920, 1040));
         M.Write32(info + 36, 1); // MONITORINFOF_PRIMARY
-        if (size >= (false ? 104u : 72u)) WriteText(info + 40, @"\\.\DISPLAY1", 32, false);
+        if (size >= (false ? 104u : 72u))
+        {
+            WriteText(info + 40, @"\\.\DISPLAY1", 32, false);
+        }
+
         return true;
     }
 
@@ -230,7 +329,11 @@ public static partial class User32
         Gdi32.WriteRect(info + 4, new(0, 0, 1920, 1080));
         Gdi32.WriteRect(info + 20, new(0, 0, 1920, 1040));
         M.Write32(info + 36, 1); // MONITORINFOF_PRIMARY
-        if (size >= (true ? 104u : 72u)) WriteText(info + 40, @"\\.\DISPLAY1", 32, true);
+        if (size >= (true ? 104u : 72u))
+        {
+            WriteText(info + 40, @"\\.\DISPLAY1", 32, true);
+        }
+
         return true;
     }
 
@@ -245,4 +348,9 @@ public static partial class User32
     /// <summary>Returns the monitor of a window (there is one monitor).</summary>
     [Export]
     public static uint MonitorFromWindow(uint hwnd, uint flags) => MonitorHandle;
+
+    // ------------------------------------------------------------------ private helpers
+
+    private static (int W, int H)[] BuildSizes(int w, int h) =>
+        StandardSizes.Where(s => s.W <= w && s.H <= h).Append((W: w, H: h)).Distinct().OrderBy(s => s.W).ThenBy(s => s.H).ToArray();
 }

@@ -8,118 +8,12 @@ namespace Sharp86.Host;
 /// </summary>
 public interface IHost
 {
-    /// <summary>Human-readable name of the backend (shown with --trace).</summary>
+    /// <summary>Gets the human-readable name of the backend (shown with --trace).</summary>
     string Name { get; }
 
+    /// <summary>Gets the sound output.</summary>
     IHostAudio Audio { get; }
 
+    /// <summary>Gets the display and the input devices.</summary>
     IHostDisplay Display { get; }
-}
-
-/// <summary>Kind of an input event coming from the host window.</summary>
-public enum InputKind { KeyDown, KeyUp, Char, MouseMove, MouseDown, MouseUp, Wheel, Close }
-
-/// <summary>
-/// An input event. Keys use Windows virtual-key codes (<paramref name="Code"/>); mouse events carry the position in
-/// pixels of the last presented frame (<paramref name="X"/>, <paramref name="Y"/>), the button (0 left, 1 right,
-/// 2 middle) or the wheel delta (120 per notch) in <paramref name="Code"/>. <paramref name="DX"/>/<paramref name="DY"/>
-/// are the movement since the last event in frame pixels (used in relative mouse mode).
-/// </summary>
-public readonly record struct InputEvent(InputKind Kind, int Code = 0, int X = 0, int Y = 0, char Char = '\0', int DX = 0, int DY = 0);
-
-/// <summary>
-/// Display and input. The emulator presents frames (32-bit 0xAARRGGBB, top-down; the alpha byte is ignored) from its own thread; the host shows
-/// the latest one and queues input events, which the emulator turns into window messages.
-/// </summary>
-public interface IHostDisplay
-{
-    /// <summary>True if frames can be shown and input can arrive (false for headless runs).</summary>
-    bool Available { get; }
-
-    /// <summary>Shows a frame. The host copies the pixels; it may skip frames.</summary>
-    void Present(ReadOnlySpan<uint> argb, int width, int height, string title);
-
-    /// <summary>True if input events are waiting.</summary>
-    bool HasInput { get; }
-
-    bool TryGetInput(out InputEvent e);
-
-    /// <summary>
-    /// Fullscreen request of the program (DirectDraw exclusive mode). The host may ignore it (window mode chosen by
-    /// the user).
-    /// </summary>
-    void SetFullscreen(bool fullscreen) { }
-
-    /// <summary>Size of the host's display (used as the native resolution of the virtual monitor), if known.</summary>
-    (int Width, int Height)? DesktopSize => null;
-
-    /// <summary>
-    /// Relative mouse mode: the program hides the cursor and re-centers it with SetCursorPos after every move (games
-    /// steering with the mouse). The host then hides its cursor, keeps it inside the window and reports movements
-    /// (<see cref="InputEvent.DX"/>, <see cref="InputEvent.DY"/>) instead of positions.
-    /// </summary>
-    void SetRelativeMouse(bool relative) { }
-}
-
-/// <summary>Display of headless runs: frames are dropped, there is no input.</summary>
-public sealed class NullDisplay : IHostDisplay
-{
-    public static readonly NullDisplay Instance = new();
-    public bool Available => false;
-    public void Present(ReadOnlySpan<uint> argb, int width, int height, string title) { }
-    public bool HasInput => false;
-    public bool TryGetInput(out InputEvent e) { e = default; return false; }
-}
-
-/// <summary>PCM format of an audio stream (integer PCM, or 32-bit IEEE float).</summary>
-public readonly record struct AudioFormat(int SampleRate, int Channels, int BitsPerSample, bool IsFloat = false)
-{
-    public int BlockAlign => Channels * BitsPerSample / 8;
-    public int BytesPerSecond => SampleRate * BlockAlign;
-    public override string ToString() => $"{SampleRate} Hz, {BitsPerSample} bit{(IsFloat ? " float" : "")}, {Channels} ch";
-}
-
-public interface IHostAudio
-{
-    /// <summary>True if the backend offers a wave output device.</summary>
-    bool HasOutputDevice { get; }
-
-    /// <summary>Opens a streaming output (used by waveOut*, later DirectSound). Null if the format is not supported.</summary>
-    IAudioStream? OpenStream(AudioFormat format);
-
-    /// <summary>Plays a complete RIFF/WAVE image (PlaySound). Returns false if it cannot be played.</summary>
-    bool PlayWave(byte[] wav, bool loop, bool wait);
-
-    /// <summary>Plays a Windows system sound alias such as "SystemAsterisk" (PlaySound with SND_ALIAS).</summary>
-    bool PlaySystemSound(string alias, bool wait);
-
-    /// <summary>Stops the sound started with PlayWave/PlaySystemSound.</summary>
-    void StopSound();
-}
-
-/// <summary>
-/// A PCM stream. The emulator submits blocks and polls <see cref="PlayedBytes"/> to find out which
-/// blocks the device has consumed (this drives WOM_DONE notifications and waveOutGetPosition).
-/// </summary>
-public interface IAudioStream : IDisposable
-{
-    AudioFormat Format { get; }
-
-    /// <summary>Queues PCM data for playback.</summary>
-    void Submit(ReadOnlySpan<byte> pcm);
-
-    /// <summary>Total number of bytes submitted so far.</summary>
-    long SubmittedBytes { get; }
-
-    /// <summary>Number of bytes the device has consumed so far (never more than <see cref="SubmittedBytes"/>).</summary>
-    long PlayedBytes { get; }
-
-    void Pause();
-    void Resume();
-
-    /// <summary>Discards everything still queued; PlayedBytes jumps to SubmittedBytes.</summary>
-    void Reset();
-
-    /// <summary>Volume 0.0 … 1.0 per channel (left, right).</summary>
-    (float Left, float Right) Volume { get; set; }
 }
