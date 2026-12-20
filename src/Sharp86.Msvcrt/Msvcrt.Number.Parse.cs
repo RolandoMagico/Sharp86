@@ -60,10 +60,7 @@ public static partial class Msvcrt
 
     public static void EndPtr(uint pEnd, uint s, int consumed, int charSize)
     {
-        if (pEnd != 0)
-        {
-            M.Write32(pEnd, s + (uint)(consumed * charSize));
-        }
+        M.WriteOptional32(pEnd, s + (uint)(consumed * charSize));
     }
 
     // ------------------------------------------------------------------ exported functions

@@ -39,10 +39,7 @@ public static partial class Msvcrt
             M.WriteUtf16(dst, s[..cnt]);
         }
 
-        if (pRet != 0)
-        {
-            M.Write32(pRet, (uint)cnt + 1);
-        }
+        M.WriteOptional32(pRet, (uint)cnt + 1);
 
         return 0;
     }
@@ -56,10 +53,7 @@ public static partial class Msvcrt
         }
 
         byte b = M.Read8(s);
-        if (pwc != 0)
-        {
-            M.Write16(pwc, Emulator.Ansi.GetString([b])[0]);
-        }
+        M.WriteOptional16(pwc, Emulator.Ansi.GetString([b])[0]);
 
         return b == 0 ? 0 : 1;
     }
@@ -97,10 +91,7 @@ public static partial class Msvcrt
             M.Write8(dst + (uint)cnt, 0);
         }
 
-        if (pRet != 0)
-        {
-            M.Write32(pRet, (uint)cnt + 1);
-        }
+        M.WriteOptional32(pRet, (uint)cnt + 1);
 
         return 0;
     }
@@ -121,10 +112,7 @@ public static partial class Msvcrt
     public static int wctomb_s(uint pRet, uint s, uint size, uint wc)
     {
         int r = wctomb(s, wc);
-        if (pRet != 0)
-        {
-            M.Write32(pRet, (uint)r);
-        }
+        M.WriteOptional32(pRet, (uint)r);
 
         return 0;
     }

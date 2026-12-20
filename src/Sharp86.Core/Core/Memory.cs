@@ -274,6 +274,39 @@ public sealed unsafe class Memory : IDisposable
         this.Write32(a + 4, (uint)(v >> 32));
     }
 
+    /// <summary>Writes a 16-bit value, unless the address is 0 (optional output parameter).</summary>
+    /// <param name="a">Guest address, or 0.</param>
+    /// <param name="v">Value to write.</param>
+    public void WriteOptional16(uint a, ushort v)
+    {
+        if (a != 0)
+        {
+            this.Write16(a, v);
+        }
+    }
+
+    /// <summary>Writes a 32-bit value, unless the address is 0 (optional output parameter).</summary>
+    /// <param name="a">Guest address, or 0.</param>
+    /// <param name="v">Value to write.</param>
+    public void WriteOptional32(uint a, uint v)
+    {
+        if (a != 0)
+        {
+            this.Write32(a, v);
+        }
+    }
+
+    /// <summary>Writes a 64-bit value, unless the address is 0 (optional output parameter).</summary>
+    /// <param name="a">Guest address, or 0.</param>
+    /// <param name="v">Value to write.</param>
+    public void WriteOptional64(uint a, ulong v)
+    {
+        if (a != 0)
+        {
+            this.Write64(a, v);
+        }
+    }
+
     /// <summary>Copies guest memory into <paramref name="dst"/>.</summary>
     /// <param name="a">Guest address.</param>
     /// <param name="dst">Receives the data; its length is the number of bytes to read.</param>

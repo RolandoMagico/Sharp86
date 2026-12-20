@@ -338,10 +338,7 @@ public static partial class Kernel32
             used = e2.GetString(bytes) != s;
         }
 
-        if (usedDef != 0)
-        {
-            M.Write32(usedDef, used ? 1u : 0u);
-        }
+        M.WriteOptional32(usedDef, used ? 1u : 0u);
 
         if (dstLen == 0)
         {

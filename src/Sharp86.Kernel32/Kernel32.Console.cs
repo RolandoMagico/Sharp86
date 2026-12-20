@@ -15,10 +15,7 @@ public static partial class Kernel32
     [Export]
     public static bool FillConsoleOutputAttribute(uint h, uint attr, uint len, uint coord, uint pWritten)
     {
-        if (pWritten != 0)
-        {
-            M.Write32(pWritten, len);
-        }
+        M.WriteOptional32(pWritten, len);
 
         return true;
     }
@@ -32,10 +29,7 @@ public static partial class Kernel32
             E.Console.WriteText(false, "\u001b[2J\u001b[H");
         }
 
-        if (pWritten != 0)
-        {
-            M.Write32(pWritten, len);
-        }
+        M.WriteOptional32(pWritten, len);
 
         return true;
     }
@@ -144,10 +138,7 @@ public static partial class Kernel32
         var tmp = new byte[n];
         int got = E.Console.Read(tmp);
         M.Write(buf, tmp.AsSpan(0, got));
-        if (pRead != 0)
-        {
-            M.Write32(pRead, (uint)got);
-        }
+        M.WriteOptional32(pRead, (uint)got);
 
         return true;
     }
@@ -167,10 +158,7 @@ public static partial class Kernel32
         int got = E.Console.Read(tmp);
         string s = ConsoleIO.Enc(E.Console.InputCodePage).GetString(tmp, 0, got);
         M.WriteUtf16(buf, s, false);
-        if (pRead != 0)
-        {
-            M.Write32(pRead, (uint)s.Length);
-        }
+        M.WriteOptional32(pRead, (uint)s.Length);
 
         return true;
     }
@@ -243,10 +231,7 @@ public static partial class Kernel32
     {
         var f = E.Handles.Get<FileObject>(h);
         E.Console.Write(f?.Console == ConsoleKind.Err, M.ReadBytes(buf, (int)n));
-        if (pWritten != 0)
-        {
-            M.Write32(pWritten, n);
-        }
+        M.WriteOptional32(pWritten, n);
 
         return true;
     }
@@ -255,10 +240,7 @@ public static partial class Kernel32
     [ExportAnsiAndWide]
     public static bool WriteConsoleOutputCharacter(uint h, uint s, uint n, uint coord, uint pW)
     {
-        if (pW != 0)
-        {
-            M.Write32(pW, n);
-        }
+        M.WriteOptional32(pW, n);
 
         return true;
     }
@@ -268,10 +250,7 @@ public static partial class Kernel32
     {
         var f = E.Handles.Get<FileObject>(h);
         E.Console.WriteText(f?.Console == ConsoleKind.Err, M.ReadUtf16(buf, (int)n));
-        if (pWritten != 0)
-        {
-            M.Write32(pWritten, n);
-        }
+        M.WriteOptional32(pWritten, n);
 
         return true;
     }

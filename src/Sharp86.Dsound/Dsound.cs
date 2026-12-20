@@ -113,10 +113,7 @@ public static partial class Dsound
     [Ordinal(6)]
     public static uint DirectSoundCaptureCreate(uint guid, uint ppDsc, uint outer)
     {
-        if (ppDsc != 0)
-        {
-            M.Write32(ppDsc, 0);
-        }
+        M.WriteOptional32(ppDsc, 0);
 
         return DSERR_NODRIVER;
     }
@@ -126,10 +123,7 @@ public static partial class Dsound
     [Ordinal(12)]
     public static uint DirectSoundCaptureCreate8(uint guid, uint ppDsc, uint outer)
     {
-        if (ppDsc != 0)
-        {
-            M.Write32(ppDsc, 0);
-        }
+        M.WriteOptional32(ppDsc, 0);
 
         return DSERR_NODRIVER;
     }
@@ -171,10 +165,7 @@ public static partial class Dsound
     {
         foreach (var p in new[] { ppFullDuplex, ppCapture, ppRender })
         {
-            if (p != 0)
-            {
-                M.Write32(p, 0);
-            }
+            M.WriteOptional32(p, 0);
         }
 
         return DSERR_NODRIVER;
@@ -190,10 +181,7 @@ public static partial class Dsound
     [Ordinal(5)]
     public static uint DllGetClassObject(uint clsid, uint iid, uint ppv)
     {
-        if (ppv != 0)
-        {
-            M.Write32(ppv, 0);
-        }
+        M.WriteOptional32(ppv, 0);
 
         return CLASS_E_CLASSNOTAVAILABLE;
     }

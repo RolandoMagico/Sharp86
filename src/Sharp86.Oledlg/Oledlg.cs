@@ -12,10 +12,7 @@ public static partial class Oledlg
     [Ordinal(1)]
     public static bool OleUIAddVerbMenuA(uint obj, uint shortType, uint menu, uint pos, uint verbMin, uint verbMax, bool addConvert, uint idConvert, uint pMenu)
     {
-        if (pMenu != 0)
-        {
-            M.Write32(pMenu, 0);
-        }
+        M.WriteOptional32(pMenu, 0);
 
         return false;
     }

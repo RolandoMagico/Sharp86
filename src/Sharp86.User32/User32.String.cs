@@ -164,10 +164,7 @@ public static partial class User32
         {
             // returns a read-only pointer to the string inside the resource
             var (p, len) = LoadStringPointer(hInstance, id);
-            if (buf != 0)
-            {
-                M.Write32(buf, p);
-            }
+            M.WriteOptional32(buf, p);
 
             return len;
         }

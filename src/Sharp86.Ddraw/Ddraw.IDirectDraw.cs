@@ -104,10 +104,7 @@ public static partial class Ddraw
     [ComMethod("IDirectDraw7", "DuplicateSurface")]
     public static uint IDirectDraw_DuplicateSurface(uint self, uint src, uint ppDup)
     {
-        if (ppDup != 0)
-        {
-            M.Write32(ppDup, 0);
-        }
+        M.WriteOptional32(ppDup, 0);
 
         return DDERR_UNSUPPORTED;
     }
@@ -194,15 +191,8 @@ public static partial class Ddraw
     [ComMethod("IDirectDraw7", "GetAvailableVidMem")]
     public static uint IDirectDraw_GetAvailableVidMem(uint self, uint caps, uint pTotal, uint pFree)
     {
-        if (pTotal != 0)
-        {
-            M.Write32(pTotal, 256u << 20);
-        }
-
-        if (pFree != 0)
-        {
-            M.Write32(pFree, 200u << 20);
-        }
+        M.WriteOptional32(pTotal, 256u << 20);
+        M.WriteOptional32(pFree, 200u << 20);
 
         return DD_OK;
     }
@@ -274,10 +264,7 @@ public static partial class Ddraw
     [ComMethod("IDirectDraw7", "GetFourCCCodes")]
     public static uint IDirectDraw_GetFourCCCodes(uint self, uint pCount, uint codes)
     {
-        if (pCount != 0)
-        {
-            M.Write32(pCount, 0);
-        }
+        M.WriteOptional32(pCount, 0);
 
         return DD_OK;
     }
@@ -312,10 +299,7 @@ public static partial class Ddraw
     [ComMethod("IDirectDraw7", "GetMonitorFrequency")]
     public static uint IDirectDraw_GetMonitorFrequency(uint self, uint pFreq)
     {
-        if (pFreq != 0)
-        {
-            M.Write32(pFreq, 60);
-        }
+        M.WriteOptional32(pFreq, 60);
 
         return DD_OK;
     }
@@ -327,10 +311,7 @@ public static partial class Ddraw
     [ComMethod("IDirectDraw7", "GetScanLine")]
     public static uint IDirectDraw_GetScanLine(uint self, uint pLine)
     {
-        if (pLine != 0)
-        {
-            M.Write32(pLine, (uint)((Environment.TickCount64 % 17) * User32.ScreenHeight / 17));
-        }
+        M.WriteOptional32(pLine, (uint)((Environment.TickCount64 % 17) * User32.ScreenHeight / 17));
 
         return DD_OK;
     }
@@ -340,10 +321,7 @@ public static partial class Ddraw
     [ComMethod("IDirectDraw7", "GetSurfaceFromDC")]
     public static uint IDirectDraw_GetSurfaceFromDC(uint self, uint hdc, uint ppSurface)
     {
-        if (ppSurface != 0)
-        {
-            M.Write32(ppSurface, 0);
-        }
+        M.WriteOptional32(ppSurface, 0);
 
         return DDERR_NOTFOUND;
     }
@@ -355,10 +333,7 @@ public static partial class Ddraw
     [ComMethod("IDirectDraw7", "GetVerticalBlankStatus")]
     public static uint IDirectDraw_GetVerticalBlankStatus(uint self, uint pIsInVB)
     {
-        if (pIsInVB != 0)
-        {
-            M.Write32(pIsInVB, Environment.TickCount64 % 17 == 0 ? 1u : 0u);
-        }
+        M.WriteOptional32(pIsInVB, Environment.TickCount64 % 17 == 0 ? 1u : 0u);
 
         return DD_OK;
     }

@@ -69,10 +69,7 @@ public static partial class Ddraw
     [ComMethod("IDirectDrawClipper", "GetHWnd")]
     public static uint IDirectDrawClipper_GetHWnd(uint self, uint pHwnd)
     {
-        if (pHwnd != 0)
-        {
-            M.Write32(pHwnd, Clip(self)?.Hwnd ?? 0);
-        }
+        M.WriteOptional32(pHwnd, Clip(self)?.Hwnd ?? 0);
 
         return DD_OK;
     }
@@ -85,10 +82,7 @@ public static partial class Ddraw
     [ComMethod("IDirectDrawClipper", "IsClipListChanged")]
     public static uint IDirectDrawClipper_IsClipListChanged(uint self, uint pChanged)
     {
-        if (pChanged != 0)
-        {
-            M.Write32(pChanged, 0);
-        }
+        M.WriteOptional32(pChanged, 0);
 
         return DD_OK;
     }

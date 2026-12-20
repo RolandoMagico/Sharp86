@@ -35,10 +35,7 @@ public static partial class Ddraw
         var s = Surf(self);
         if (s?.Clipper == null)
         {
-            if (ppClipper != 0)
-            {
-                M.Write32(ppClipper, 0);
-            }
+            M.WriteOptional32(ppClipper, 0);
 
             return DDERR_NOCLIPPERATTACHED;
         }
@@ -83,10 +80,7 @@ public static partial class Ddraw
     [ComMethod("IDirectDrawSurface7", "GetLOD")]
     public static uint IDirectDrawSurface_GetLOD(uint self, uint pLod)
     {
-        if (pLod != 0)
-        {
-            M.Write32(pLod, 0);
-        }
+        M.WriteOptional32(pLod, 0);
 
         return DD_OK;
     }
@@ -102,10 +96,7 @@ public static partial class Ddraw
         var s = Surf(self);
         if (s?.Palette == null)
         {
-            if (ppPalette != 0)
-            {
-                M.Write32(ppPalette, 0);
-            }
+            M.WriteOptional32(ppPalette, 0);
 
             return DDERR_NOPALETTEATTACHED;
         }
@@ -119,10 +110,7 @@ public static partial class Ddraw
     [ComMethod("IDirectDrawSurface7", "GetPriority")]
     public static uint IDirectDrawSurface_GetPriority(uint self, uint pPriority)
     {
-        if (pPriority != 0)
-        {
-            M.Write32(pPriority, 0);
-        }
+        M.WriteOptional32(pPriority, 0);
 
         return DD_OK;
     }
@@ -137,10 +125,7 @@ public static partial class Ddraw
     [ComMethod("IDirectDrawSurface7", "GetUniquenessValue")]
     public static uint IDirectDrawSurface_GetUniquenessValue(uint self, uint pValue)
     {
-        if (pValue != 0)
-        {
-            M.Write32(pValue, Surf(self)?.Uniqueness ?? 0);
-        }
+        M.WriteOptional32(pValue, Surf(self)?.Uniqueness ?? 0);
 
         return DD_OK;
     }

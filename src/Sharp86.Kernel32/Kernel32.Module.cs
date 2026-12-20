@@ -54,10 +54,7 @@ public static partial class Kernel32
             h = ModuleHandle(name == 0 ? null : Utf16OrAnsi(name, wide));
         }
 
-        if (ph != 0)
-        {
-            M.Write32(ph, h);
-        }
+        M.WriteOptional32(ph, h);
 
         return h != 0 || FailB(ERROR_MOD_NOT_FOUND);
     }

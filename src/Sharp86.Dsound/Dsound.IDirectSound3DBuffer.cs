@@ -38,15 +38,8 @@ public static partial class Dsound
             return DSERR_INVALIDPARAM;
         }
 
-        if (pInside != 0)
-        {
-            M.Write32(pInside, b.InsideCone);
-        }
-
-        if (pOutside != 0)
-        {
-            M.Write32(pOutside, b.OutsideCone);
-        }
+        M.WriteOptional32(pInside, b.InsideCone);
+        M.WriteOptional32(pOutside, b.OutsideCone);
 
         return DS_OK;
     }

@@ -30,10 +30,7 @@ public static partial class Kernel32
     public static bool ReadProcessMemory(uint h, uint src, uint dst, uint n, uint pRead)
     {
         M.Copy(dst, src, n);
-        if (pRead != 0)
-        {
-            M.Write32(pRead, n);
-        }
+        M.WriteOptional32(pRead, n);
 
         return true;
     }
@@ -116,10 +113,7 @@ public static partial class Kernel32
     public static bool VirtualProtect(uint addr, uint size, uint prot, uint pOld)
     {
         var r = E.Space.Find(addr);
-        if (pOld != 0)
-        {
-            M.Write32(pOld, r?.Protect ?? 0x40);
-        }
+        M.WriteOptional32(pOld, r?.Protect ?? 0x40);
 
         if (r != null)
         {
@@ -180,10 +174,7 @@ public static partial class Kernel32
     public static bool WriteProcessMemory(uint h, uint dst, uint src, uint n, uint pWritten)
     {
         M.Copy(dst, src, n);
-        if (pWritten != 0)
-        {
-            M.Write32(pWritten, n);
-        }
+        M.WriteOptional32(pWritten, n);
 
         return true;
     }

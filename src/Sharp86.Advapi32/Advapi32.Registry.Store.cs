@@ -293,10 +293,7 @@ public static partial class Advapi32
             bytes = Emulator.Ansi.GetBytes(System.Text.Encoding.Unicode.GetString(bytes));
         }
 
-        if (pType != 0)
-        {
-            M.Write32(pType, v.Type);
-        }
+        M.WriteOptional32(pType, v.Type);
 
         if (pSize == 0)
         {

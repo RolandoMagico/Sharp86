@@ -66,10 +66,7 @@ public static partial class Msvcrt
     {
         if (!E.Environment.TryGetValue(A(name), out var v))
         {
-            if (pLen != 0)
-            {
-                M.Write32(pLen, 0);
-            }
+            M.WriteOptional32(pLen, 0);
 
             if (buf != 0 && size > 0)
             {
@@ -79,10 +76,7 @@ public static partial class Msvcrt
             return 0;
         }
 
-        if (pLen != 0)
-        {
-            M.Write32(pLen, (uint)v.Length + 1);
-        }
+        M.WriteOptional32(pLen, (uint)v.Length + 1);
 
         if (buf == 0 || size == 0)
         {
@@ -104,19 +98,13 @@ public static partial class Msvcrt
         if (!E.Environment.TryGetValue(A(name), out var v))
         {
             M.Write32(pBuf, 0);
-            if (pLen != 0)
-            {
-                M.Write32(pLen, 0);
-            }
+            M.WriteOptional32(pLen, 0);
 
             return 0;
         }
 
         M.Write32(pBuf, Kernel32.AllocAnsiCp(v));
-        if (pLen != 0)
-        {
-            M.Write32(pLen, (uint)v.Length + 1);
-        }
+        M.WriteOptional32(pLen, (uint)v.Length + 1);
 
         return 0;
     }

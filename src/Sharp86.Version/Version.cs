@@ -193,10 +193,7 @@ public static partial class Version
     [ExportAnsiAndWide]
     public static uint GetFileVersionInfoSize(uint file, uint pHandle, bool wide)
     {
-        if (pHandle != 0)
-        {
-            M.Write32(pHandle, 0);
-        }
+        M.WriteOptional32(pHandle, 0);
 
         var res = ReadVersionResource(Utf16OrAnsi(file, wide));
         if (res == null)
@@ -229,10 +226,7 @@ public static partial class Version
         }
 
         M.Write32(ppBuffer, value);
-        if (pLength != 0)
-        {
-            M.Write32(pLength, r.Value.Length);
-        }
+        M.WriteOptional32(pLength, r.Value.Length);
 
         return r.Value.Length > 0 || !r.Value.Text;
     }

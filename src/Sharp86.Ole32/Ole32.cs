@@ -54,10 +54,7 @@ public static partial class Ole32
     [Export]
     public static uint CoCreateInstance(uint clsid, uint outer, uint context, uint iid, uint ppv)
     {
-        if (ppv != 0)
-        {
-            M.Write32(ppv, 0);
-        }
+        M.WriteOptional32(ppv, 0);
 
         if (clsid != 0 && E.Options.Trace)
         {
@@ -83,10 +80,7 @@ public static partial class Ole32
     [Export]
     public static uint CoGetClassObject(uint clsid, uint context, uint serverInfo, uint iid, uint ppv)
     {
-        if (ppv != 0)
-        {
-            M.Write32(ppv, 0);
-        }
+        M.WriteOptional32(ppv, 0);
 
         return REGDB_E_CLASSNOTREG;
     }
@@ -107,10 +101,7 @@ public static partial class Ole32
     [Export]
     public static uint CoRegisterClassObject(uint clsid, uint unk, uint context, uint flags, uint pCookie)
     {
-        if (pCookie != 0)
-        {
-            M.Write32(pCookie, 1);
-        }
+        M.WriteOptional32(pCookie, 1);
 
         return S_OK;
     }
@@ -119,10 +110,7 @@ public static partial class Ole32
     [Export]
     public static uint CoRegisterMessageFilter(uint filter, uint ppOld)
     {
-        if (ppOld != 0)
-        {
-            M.Write32(ppOld, 0);
-        }
+        M.WriteOptional32(ppOld, 0);
 
         return S_OK;
     }
@@ -175,10 +163,7 @@ public static partial class Ole32
     [Export]
     public static uint OleGetClipboard(uint ppDataObject)
     {
-        if (ppDataObject != 0)
-        {
-            M.Write32(ppDataObject, 0);
-        }
+        M.WriteOptional32(ppDataObject, 0);
 
         return E_FAIL;
     }

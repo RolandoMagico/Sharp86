@@ -135,10 +135,7 @@ public static partial class Kernel32
             return FailB(ERROR_INVALID_HANDLE);
         }
 
-        if (pPrev != 0)
-        {
-            M.Write32(pPrev, (uint)s.Count);
-        }
+        M.WriteOptional32(pPrev, (uint)s.Count);
 
         s.Count = Math.Min(s.Max, s.Count + n);
         return true;

@@ -73,10 +73,7 @@ public static partial class Gdi32
         int stride = DibStrideBytes(info.Width, info.BitCount);
         uint size = (uint)Math.Max(4, stride * info.Height);
         uint bitsPtr = E.Space.Allocate(0, size, true, 0x04, AddressSpace.MEM_PRIVATE, "dibsection");
-        if (ppvBits != 0)
-        {
-            M.Write32(ppvBits, bitsPtr);
-        }
+        M.WriteOptional32(ppvBits, bitsPtr);
 
         var bmp = new GdiBitmap
         {

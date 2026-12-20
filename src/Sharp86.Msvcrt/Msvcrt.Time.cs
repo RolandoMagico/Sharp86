@@ -231,10 +231,7 @@ public static partial class Msvcrt
     public static int time(uint p)
     {
         int t = (int)Now();
-        if (p != 0)
-        {
-            M.Write32(p, (uint)t);
-        }
+        M.WriteOptional32(p, (uint)t);
 
         return t;
     }
@@ -397,10 +394,7 @@ public static partial class Msvcrt
     public static long _time64(uint p)
     {
         long t = Now();
-        if (p != 0)
-        {
-            M.Write64(p, (ulong)t);
-        }
+        M.WriteOptional64(p, (ulong)t);
 
         return t;
     }

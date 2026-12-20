@@ -269,10 +269,7 @@ public static partial class Gdi32
             return false;
         }
 
-        if (pOldLimit != 0)
-        {
-            M.Write32(pOldLimit, BitConverter.SingleToUInt32Bits(dc.S.MiterLimit));
-        }
+        M.WriteOptional32(pOldLimit, BitConverter.SingleToUInt32Bits(dc.S.MiterLimit));
 
         dc.S.MiterLimit = limit;
         return true;

@@ -103,10 +103,7 @@ public static partial class Gdi32
     [Export]
     public static uint AddFontMemResourceEx(uint pFileView, uint cjSize, uint pvResrved, uint pNumFonts)
     {
-        if (pNumFonts != 0)
-        {
-            M.Write32(pNumFonts, 1);
-        }
+        M.WriteOptional32(pNumFonts, 1);
 
         return 0x30001;
     }

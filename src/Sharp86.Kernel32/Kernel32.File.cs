@@ -173,10 +173,7 @@ public static partial class Kernel32
         }
 
         long len = s.Length;
-        if (pHigh != 0)
-        {
-            M.Write32(pHigh, (uint)(len >> 32));
-        }
+        M.WriteOptional32(pHigh, (uint)(len >> 32));
 
         E.LastError = 0;
         return (uint)len;
@@ -205,20 +202,9 @@ public static partial class Kernel32
         }
 
         var info = new FileInfo(f.HostPath);
-        if (c != 0)
-        {
-            M.Write64(c, ToFileTime(info.CreationTimeUtc));
-        }
-
-        if (a != 0)
-        {
-            M.Write64(a, ToFileTime(info.LastAccessTimeUtc));
-        }
-
-        if (w != 0)
-        {
-            M.Write64(w, ToFileTime(info.LastWriteTimeUtc));
-        }
+        M.WriteOptional64(c, ToFileTime(info.CreationTimeUtc));
+        M.WriteOptional64(a, ToFileTime(info.LastAccessTimeUtc));
+        M.WriteOptional64(w, ToFileTime(info.LastWriteTimeUtc));
 
         return true;
     }
@@ -299,10 +285,7 @@ public static partial class Kernel32
     [Export]
     public static bool ReadFile(uint h, uint buf, uint n, uint pRead, uint overlapped)
     {
-        if (pRead != 0)
-        {
-            M.Write32(pRead, 0);
-        }
+        M.WriteOptional32(pRead, 0);
 
         var f = E.Handles.Get<FileObject>(h);
         if (f == null)
@@ -333,10 +316,7 @@ public static partial class Kernel32
         }
 
         M.Write(buf, tmp.AsSpan(0, got));
-        if (pRead != 0)
-        {
-            M.Write32(pRead, (uint)got);
-        }
+        M.WriteOptional32(pRead, (uint)got);
 
         return true;
     }
@@ -398,10 +378,7 @@ public static partial class Kernel32
 
         long off = pHigh != 0 ? ((long)(int)M.Read32(pHigh) << 32) | (uint)dist : dist;
         long pos = s.Seek(off, (SeekOrigin)method);
-        if (pHigh != 0)
-        {
-            M.Write32(pHigh, (uint)(pos >> 32));
-        }
+        M.WriteOptional32(pHigh, (uint)(pos >> 32));
 
         E.LastError = 0;
         return (uint)pos;
@@ -417,10 +394,7 @@ public static partial class Kernel32
         }
 
         long pos = s.Seek(dist, (SeekOrigin)method);
-        if (pNew != 0)
-        {
-            M.Write64(pNew, (ulong)pos);
-        }
+        M.WriteOptional64(pNew, (ulong)pos);
 
         return true;
     }
@@ -484,10 +458,7 @@ public static partial class Kernel32
             return FailB(ERROR_INVALID_HANDLE);
         }
 
-        if (pWritten != 0)
-        {
-            M.Write32(pWritten, n);
-        }
+        M.WriteOptional32(pWritten, n);
 
         return true;
     }

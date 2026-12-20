@@ -14,10 +14,7 @@ public static partial class Dsound
     [ComMethod("IDirectSoundBuffer8", "GetObjectInPath")]
     public static uint IDirectSoundBuffer8_GetObjectInPath(uint self, uint guid, uint index, uint iid, uint ppObject)
     {
-        if (ppObject != 0)
-        {
-            M.Write32(ppObject, 0);
-        }
+        M.WriteOptional32(ppObject, 0);
 
         return DSERR_UNSUPPORTED;
     }
@@ -55,15 +52,8 @@ public static partial class Dsound
             return DSERR_INVALIDPARAM;
         }
 
-        if (pPlay != 0)
-        {
-            M.Write32(pPlay, b.PlayCursor);
-        }
-
-        if (pWrite != 0)
-        {
-            M.Write32(pWrite, b.WriteCursor);
-        }
+        M.WriteOptional32(pPlay, b.PlayCursor);
+        M.WriteOptional32(pWrite, b.WriteCursor);
 
         return DS_OK;
     }
@@ -96,10 +86,7 @@ public static partial class Dsound
         }
 
         WriteFormat(pwfx, b.Format);
-        if (pWritten != 0)
-        {
-            M.Write32(pWritten, Math.Min(size, 18u));
-        }
+        M.WriteOptional32(pWritten, Math.Min(size, 18u));
 
         return DS_OK;
     }
@@ -221,15 +208,8 @@ public static partial class Dsound
         uint len1 = Math.Min(bytes, b.Size - offset);
         M.Write32(ppPtr1, b.Memory + offset);
         M.Write32(pLen1, len1);
-        if (ppPtr2 != 0)
-        {
-            M.Write32(ppPtr2, len1 < bytes ? b.Memory : 0);
-        }
-
-        if (pLen2 != 0)
-        {
-            M.Write32(pLen2, bytes - len1);
-        }
+        M.WriteOptional32(ppPtr2, len1 < bytes ? b.Memory : 0);
+        M.WriteOptional32(pLen2, bytes - len1);
 
         return DS_OK;
     }

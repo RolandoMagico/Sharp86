@@ -52,15 +52,8 @@ public static partial class Comctl32
             return false;
         }
 
-        if (pcx != 0)
-        {
-            M.Write32(pcx, (uint)l.Cx);
-        }
-
-        if (pcy != 0)
-        {
-            M.Write32(pcy, (uint)l.Cy);
-        }
+        M.WriteOptional32(pcx, (uint)l.Cx);
+        M.WriteOptional32(pcy, (uint)l.Cy);
 
         return true;
     }

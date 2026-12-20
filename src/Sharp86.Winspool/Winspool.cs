@@ -19,15 +19,8 @@ public static partial class Winspool
     [ExportAnsiAndWide]
     public static bool EnumPrinters(uint flags, uint name, uint level, uint buf, uint size, uint pNeeded, uint pReturned)
     {
-        if (pNeeded != 0)
-        {
-            M.Write32(pNeeded, 0);
-        }
-
-        if (pReturned != 0)
-        {
-            M.Write32(pReturned, 0);
-        }
+        M.WriteOptional32(pNeeded, 0);
+        M.WriteOptional32(pReturned, 0);
 
         return true;
     }
@@ -40,10 +33,7 @@ public static partial class Winspool
     [ExportAnsiAndWide]
     public static bool OpenPrinter(uint name, uint phPrinter, uint defaults)
     {
-        if (phPrinter != 0)
-        {
-            M.Write32(phPrinter, 0);
-        }
+        M.WriteOptional32(phPrinter, 0);
 
         return FailB(1801); // ERROR_INVALID_PRINTER_NAME
     }

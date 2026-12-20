@@ -9,20 +9,9 @@ public static partial class Kernel32
     public static bool DiskFree(uint avail, uint total, uint free)
     {
         var d = new DriveInfo(E.Paths.CDrive);
-        if (avail != 0)
-        {
-            M.Write64(avail, (ulong)d.AvailableFreeSpace);
-        }
-
-        if (total != 0)
-        {
-            M.Write64(total, (ulong)d.TotalSize);
-        }
-
-        if (free != 0)
-        {
-            M.Write64(free, (ulong)d.TotalFreeSpace);
-        }
+        M.WriteOptional64(avail, (ulong)d.AvailableFreeSpace);
+        M.WriteOptional64(total, (ulong)d.TotalSize);
+        M.WriteOptional64(free, (ulong)d.TotalFreeSpace);
 
         return true;
     }
@@ -214,10 +203,7 @@ public static partial class Kernel32
     public static uint GetCompressedFileSizeA(uint p, uint high)
     {
         var fi = new FileInfo(E.Paths.ToHost(A(p)));
-        if (high != 0)
-        {
-            M.Write32(high, 0);
-        }
+        M.WriteOptional32(high, 0);
 
         return fi.Exists ? (uint)fi.Length : 0xFFFFFFFF;
     }
@@ -261,20 +247,9 @@ public static partial class Kernel32
             Out("MACOS", name, nameSize, wide);
         }
 
-        if (serial != 0)
-        {
-            M.Write32(serial, 0x1234ABCD);
-        }
-
-        if (maxLen != 0)
-        {
-            M.Write32(maxLen, 255);
-        }
-
-        if (flags != 0)
-        {
-            M.Write32(flags, 0x3);
-        }
+        M.WriteOptional32(serial, 0x1234ABCD);
+        M.WriteOptional32(maxLen, 255);
+        M.WriteOptional32(flags, 0x3);
 
         if (fsName != 0)
         {

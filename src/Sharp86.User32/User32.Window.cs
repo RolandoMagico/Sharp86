@@ -273,10 +273,7 @@ public static partial class User32
             return Fail(ERROR_INVALID_WINDOW_HANDLE);
         }
 
-        if (pProcessId != 0)
-        {
-            M.Write32(pProcessId, E.ProcessId);
-        }
+        M.WriteOptional32(pProcessId, E.ProcessId);
 
         return E.ThreadId;
     }

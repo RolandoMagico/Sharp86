@@ -69,10 +69,7 @@ public static partial class Ws2_32
         // No sockets can ever become ready: clear the sets and wait for the timeout.
         foreach (var set in new[] { readFds, writeFds, exceptFds })
         {
-            if (set != 0)
-            {
-                M.Write32(set, 0);
-            }
+            M.WriteOptional32(set, 0);
         }
 
         if (timeout != 0)

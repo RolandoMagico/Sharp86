@@ -106,10 +106,7 @@ public static partial class Wsock32
     [Ordinal(1130)]
     public static int NPLoadNameSpaces(uint version, uint buffer, uint bufferLength)
     {
-        if (bufferLength != 0)
-        {
-            M.Write32(bufferLength, 0);
-        }
+        M.WriteOptional32(bufferLength, 0);
 
         return 0;
     }

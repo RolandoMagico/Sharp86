@@ -96,10 +96,7 @@ public static partial class Wininet
     [Export]
     public static bool InternetReadFile(uint handle, uint buf, uint size, uint pRead)
     {
-        if (pRead != 0)
-        {
-            M.Write32(pRead, 0);
-        }
+        M.WriteOptional32(pRead, 0);
 
         return FailB(ERROR_INTERNET_INCORRECT_HANDLE_TYPE);
     }

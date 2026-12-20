@@ -760,10 +760,7 @@ public sealed class Emulator
         uint array = this.ProcessHeap.Alloc(64 * 4, true);
         this.Mem.Write32(array, block);
         this.Mem.Write32(this.TebAddr + 0x2C, array);
-        if (indexAddr != 0)
-        {
-            this.Mem.Write32(indexAddr, 0);
-        }
+        this.Mem.WriteOptional32(indexAddr, 0);
     }
 
     private IEnumerable<uint> TlsCallbacks(PeImage image)

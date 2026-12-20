@@ -39,10 +39,7 @@ public static partial class Wsock32
     {
         foreach (var p in new[] { localAddr, localAddrLen, remoteAddr, remoteAddrLen })
         {
-            if (p != 0)
-            {
-                M.Write32(p, 0);
-            }
+            M.WriteOptional32(p, 0);
         }
     }
 

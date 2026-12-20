@@ -10,10 +10,7 @@ public static partial class Ddraw
     [ComMethod("IDirectDrawPalette", "GetCaps")]
     public static uint IDirectDrawPalette_GetCaps(uint self, uint pCaps)
     {
-        if (pCaps != 0)
-        {
-            M.Write32(pCaps, Pal(self)?.Caps ?? 0);
-        }
+        M.WriteOptional32(pCaps, Pal(self)?.Caps ?? 0);
 
         return DD_OK;
     }

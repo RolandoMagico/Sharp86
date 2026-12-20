@@ -21,10 +21,7 @@ public static partial class Kernel32
             Id = NextThreadId += 4,
         };
         uint h = E.Handles.Add(t);
-        if (pId != 0)
-        {
-            M.Write32(pId, t.Id);
-        }
+        M.WriteOptional32(pId, t.Id);
 
         E.State["thread:" + h] = (start, param);
         if ((flags & 4) != 0)
@@ -187,10 +184,7 @@ public static partial class Kernel32
     [Export]
     public static bool SetThreadErrorMode(uint mode, uint old)
     {
-        if (old != 0)
-        {
-            M.Write32(old, 0);
-        }
+        M.WriteOptional32(old, 0);
 
         return true;
     }

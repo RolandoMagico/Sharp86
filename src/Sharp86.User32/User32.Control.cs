@@ -231,15 +231,8 @@ public static partial class User32
                     case WM_GETDLGCODE:
                         return 0x80 | 0x4 | 0x1; // DLGC_HASSETSEL | DLGC_WANTCHARS | DLGC_WANTARROWS
                     case EM_GETSEL:
-                        if (wp != 0)
-                        {
-                            M.Write32(wp, d.SelStart);
-                        }
-
-                        if (lp != 0)
-                        {
-                            M.Write32(lp, d.SelEnd);
-                        }
+                        M.WriteOptional32(wp, d.SelStart);
+                        M.WriteOptional32(lp, d.SelEnd);
 
                         return (d.SelStart & 0xFFFF) | (d.SelEnd << 16);
                     case EM_SETSEL:

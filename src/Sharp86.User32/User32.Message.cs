@@ -177,10 +177,7 @@ public static partial class User32
     public static uint SendMessageTimeout(uint hwnd, uint msg, uint wp, uint lp, uint flags, uint timeout, uint pResult, bool wide)
     {
         uint r = SendTo(hwnd, msg, wp, lp, wide);
-        if (pResult != 0)
-        {
-            M.Write32(pResult, r);
-        }
+        M.WriteOptional32(pResult, r);
 
         return 1;
     }

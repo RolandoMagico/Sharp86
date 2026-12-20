@@ -70,20 +70,9 @@ public static partial class Shlwapi
             }
         }
 
-        if (pHue != 0)
-        {
-            M.Write16(pHue, (ushort)h);
-        }
-
-        if (pLum != 0)
-        {
-            M.Write16(pLum, (ushort)l);
-        }
-
-        if (pSat != 0)
-        {
-            M.Write16(pSat, (ushort)s);
-        }
+        M.WriteOptional16(pHue, (ushort)h);
+        M.WriteOptional16(pLum, (ushort)l);
+        M.WriteOptional16(pSat, (ushort)s);
     }
 
     /// <summary>StrChrA, StrChrW: returns a pointer to the first occurrence of a character.</summary>

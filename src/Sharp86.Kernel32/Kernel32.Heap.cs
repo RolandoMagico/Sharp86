@@ -116,10 +116,7 @@ public static partial class Kernel32
     [Export]
     public static bool HeapQueryInformation(uint h, uint cls, uint info, uint len, uint ret)
     {
-        if (info != 0)
-        {
-            M.Write32(info, 2);
-        }
+        M.WriteOptional32(info, 2);
 
         return true;
     }

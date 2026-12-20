@@ -73,10 +73,7 @@ public static partial class Kernel32
     [Export]
     public static bool IsWow64Process(uint h, uint p)
     {
-        if (p != 0)
-        {
-            M.Write32(p, 0);
-        }
+        M.WriteOptional32(p, 0);
 
         return true;
     }
@@ -100,10 +97,7 @@ public static partial class Kernel32
             M.Fill(info, 0, len);
         }
 
-        if (ret != 0)
-        {
-            M.Write32(ret, len);
-        }
+        M.WriteOptional32(ret, len);
 
         return true;
     }

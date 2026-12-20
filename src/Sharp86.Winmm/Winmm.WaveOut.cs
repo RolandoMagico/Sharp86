@@ -100,10 +100,7 @@ public static partial class Winmm
             return MMSYSERR_INVALHANDLE;
         }
 
-        if (pId != 0)
-        {
-            M.Write32(pId, 0);
-        }
+        M.WriteOptional32(pId, 0);
 
         return MMSYSERR_NOERROR;
     }
@@ -186,10 +183,7 @@ public static partial class Winmm
         stream.Volume = MasterVolume;
         var dev = new WaveOutDevice(stream, flags, callback, instance);
         dev.Handle = E.Handles.Add(dev);
-        if (phwo != 0)
-        {
-            M.Write32(phwo, dev.Handle);
-        }
+        M.WriteOptional32(phwo, dev.Handle);
 
         E.Async.Register(dev);
         Trace($"waveOutOpen: {format.Value} -> handle 0x{dev.Handle:X} ({E.Host.Name})");

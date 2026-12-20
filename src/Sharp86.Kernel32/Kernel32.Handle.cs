@@ -41,10 +41,7 @@ public static partial class Kernel32
     [Export]
     public static bool DuplicateHandle(uint sp, uint src, uint dp, uint pDst, uint access, bool inherit, uint options)
     {
-        if (pDst != 0)
-        {
-            M.Write32(pDst, src);
-        }
+        M.WriteOptional32(pDst, src);
 
         return true;
     }
@@ -52,10 +49,7 @@ public static partial class Kernel32
     [Export]
     public static bool GetHandleInformation(uint h, uint p)
     {
-        if (p != 0)
-        {
-            M.Write32(p, 0);
-        }
+        M.WriteOptional32(p, 0);
 
         return true;
     }

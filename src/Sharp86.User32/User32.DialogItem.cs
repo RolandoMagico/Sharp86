@@ -58,10 +58,7 @@ public static partial class User32
             }
         }
 
-        if (pTranslated != 0)
-        {
-            M.Write32(pTranslated, ok ? 1u : 0u);
-        }
+        M.WriteOptional32(pTranslated, ok ? 1u : 0u);
 
         return v;
     }

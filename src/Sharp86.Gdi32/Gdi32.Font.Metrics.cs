@@ -56,10 +56,7 @@ public static partial class Gdi32
             }
         }
 
-        if (lpnFit != 0)
-        {
-            M.Write32(lpnFit, (uint)fit);
-        }
+        M.WriteOptional32(lpnFit, (uint)fit);
 
         WriteSize(psz, s.Length * adv, dc.S.Font.PixelHeight);
         return true;

@@ -27,10 +27,7 @@ public static partial class Advapi32
     [ExportAnsiAndWide]
     public static uint RegCreateKeyEx(uint h, uint sub, uint res, uint cls, uint opt, uint sam, uint sa, uint phk, uint disp, bool wide)
     {
-        if (disp != 0)
-        {
-            M.Write32(disp, 1);
-        }
+        M.WriteOptional32(disp, 1);
 
         return Open(h, Utf16OrAnsi(sub, wide), phk, true);
     }
@@ -68,20 +65,14 @@ public static partial class Advapi32
 
         if (r == 0)
         {
-            if (pClsLen != 0)
-            {
-                M.Write32(pClsLen, 0);
-            }
+            M.WriteOptional32(pClsLen, 0);
 
             if (cls != 0)
             {
                 WriteString(cls, string.Empty, wide);
             }
 
-            if (lastWrite != 0)
-            {
-                M.Write64(lastWrite, ToFileTime(DateTime.UtcNow));
-            }
+            M.WriteOptional64(lastWrite, ToFileTime(DateTime.UtcNow));
         }
 
         return r;
@@ -112,10 +103,7 @@ public static partial class Advapi32
     {
         foreach (var p in new[] { sk, msk, mc, v, mvn, mvd, sd })
         {
-            if (p != 0)
-            {
-                M.Write32(p, 0);
-            }
+            M.WriteOptional32(p, 0);
         }
 
         return 0;
