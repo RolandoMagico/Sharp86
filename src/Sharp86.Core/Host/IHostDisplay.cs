@@ -22,6 +22,14 @@ public interface IHostDisplay
     /// <param name="title">Title for the window.</param>
     void Present(ReadOnlySpan<uint> argb, int width, int height, string title);
 
+    /// <summary>Sets the icon of the window; called before the first frame, and only if the program has an icon.</summary>
+    /// <param name="argb">The pixels (0xAARRGGBB, alpha 0 = transparent), row by row from the top.</param>
+    /// <param name="width">Width in pixels.</param>
+    /// <param name="height">Height in pixels.</param>
+    void SetIcon(uint[] argb, int width, int height)
+    {
+    }
+
     /// <summary>Takes the oldest waiting input event.</summary>
     /// <param name="e">Receives the event.</param>
     /// <returns>False if no event is waiting.</returns>

@@ -3,8 +3,8 @@ using System.Runtime.InteropServices;
 namespace Sharp86.Host.MonoGame;
 
 /// <summary>
-/// Asks SDL (the library MonoGame's DesktopGL backend is built on) for the size of the main display, before MonoGame
-/// creates its window. Must run on the main thread (macOS).
+/// Direct calls to SDL (the library MonoGame's DesktopGL backend is built on) for what MonoGame does not offer: the size
+/// of the main display before the window exists, and the icon of the window. Must run on the main thread (macOS).
 /// </summary>
 internal static unsafe class SdlDisplay
 {
@@ -38,6 +38,29 @@ internal static unsafe class SdlDisplay
         {
             // no SDL or no display: keep the default size
             return null;
+        }
+    }
+
+    /// <summary>Sets the icon of a window (on macOS: the icon in the Dock).</summary>
+    /// <param name="window">The SDL window.</param>
+    /// <param name="argb">The pixels (0xAARRGGBB), row by row from the top.</param>
+    /// <param name="width">Width in pixels.</param>
+    /// <param name="height">Height in pixels.</param>
+    public static void SetWindowIcon(nint window, uint[] argb, int width, int height)
+    {
+        if (!TryLoadSdl(out nint lib))
+        {
+            return;
+        }
+
+        var create = (delegate* unmanaged<uint*, int, int, int, int, uint, uint, uint, uint, nint>)NativeLibrary.GetExport(lib, "SDL_CreateRGBSurfaceFrom");
+        var setIcon = (delegate* unmanaged<nint, nint, void>)NativeLibrary.GetExport(lib, "SDL_SetWindowIcon");
+        var free = (delegate* unmanaged<nint, void>)NativeLibrary.GetExport(lib, "SDL_FreeSurface");
+        fixed (uint* pixels = argb)
+        {
+            nint surface = create(pixels, width, height, 32, width * 4, 0x00FF0000, 0x0000FF00, 0x000000FF, 0xFF000000);
+            setIcon(window, surface); // copies the pixels
+            free(surface);
         }
     }
 

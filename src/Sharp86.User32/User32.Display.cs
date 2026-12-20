@@ -12,6 +12,7 @@ public static partial class User32
     private static uint canvasDc;
 
     private static long lastPresent;
+    private static bool iconSet;        // the icon of the EXE was passed to the host
     private static int frameX;
     private static int frameY;
 
@@ -117,6 +118,15 @@ public static partial class User32
         var (bmp, x, y, title) = frame.Value;
         frameX = x;
         frameY = y;
+        if (!iconSet)
+        {
+            iconSet = true;
+            if (ProgramIcon() is var (pixels, width, height))
+            {
+                display.SetIcon(pixels, width, height);
+            }
+        }
+
         display.Present(bmp.Pixels, bmp.Width, bmp.Height, title);
         bool fullscreen = MainWindow()?.ExclusiveFullscreen == true;
         if (fullscreen != User32.fullscreen)

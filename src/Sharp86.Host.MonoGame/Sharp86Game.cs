@@ -67,7 +67,14 @@ internal sealed class Sharp86Game : Game
     }
 
     /// <inheritdoc/>
-    protected override void LoadContent() => this.batch = new SpriteBatch(this.GraphicsDevice);
+    protected override void LoadContent()
+    {
+        this.batch = new SpriteBatch(this.GraphicsDevice);
+        if (this.display.Icon is var (pixels, width, height))
+        {
+            SdlDisplay.SetWindowIcon(this.Window.Handle, pixels, width, height);
+        }
+    }
 
     /// <inheritdoc/>
     protected override void Update(GameTime gameTime)

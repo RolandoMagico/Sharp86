@@ -12,7 +12,11 @@ public static partial class Gdi32
             return null;
         }
 
-        var pal = ReadDibPalette(dc, pbmi, info, DIB_RGB_COLORS);
+        return DecodeDibBits(info, ReadDibPalette(dc, pbmi, info, DIB_RGB_COLORS), pBits);
+    }
+
+    public static uint[] DecodeDibBits(in DibHeaderInfo info, uint[]? pal, uint pBits)
+    {
         int w = info.Width, h = info.Height;
         var pixels = new uint[w * h];
 

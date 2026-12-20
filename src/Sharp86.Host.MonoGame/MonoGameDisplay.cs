@@ -33,6 +33,9 @@ public sealed class MonoGameDisplay : IHostDisplay
     /// <summary>Gets or initializes the size of the display the window will open on (queried from SDL before the window exists).</summary>
     public (int Width, int Height)? DesktopSize { get; init; }
 
+    /// <summary>Gets the icon for the window (0xAARRGGBB), or null if the program has none.</summary>
+    public (uint[] Pixels, int Width, int Height)? Icon { get; private set; }
+
     /// <inheritdoc/>
     public bool HasInput => !this.input.IsEmpty;
 
@@ -85,6 +88,9 @@ public sealed class MonoGameDisplay : IHostDisplay
             return true;
         }
     }
+
+    /// <inheritdoc/>
+    public void SetIcon(uint[] argb, int width, int height) => this.Icon = (argb, width, height);
 
     /// <inheritdoc/>
     public void SetFullscreen(bool fullscreen) => this.WantFullscreen = fullscreen;

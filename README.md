@@ -191,6 +191,9 @@ events become `WM_KEYDOWN`/`WM_CHAR`/`WM_LBUTTONDOWN`/`WM_MOUSEMOVE`/`WM_MOUSEWH
 `GetKeyState` and `GetCursorPos`; buttons, edit fields and list boxes react to clicks and typing, dialogs to
 Enter/Escape/Tab, and accelerators work. Closing the window sends `WM_CLOSE` (the program is ended 5 s later if it
 ignores it). Sound streams (waveOut, DirectSound) and `PlaySound` play through MonoGame/OpenAL.
+**Icon:** the window gets the icon of the EXE – the largest bitmap of its first icon group, as in Windows Explorer. On
+macOS it appears in the Dock and the app switcher while the program runs. Without an icon in the EXE, the default
+icon stays; later changes by the program (`WM_SETICON`) are not followed.
 **Virtual monitor:** its native resolution is the size of the Mac's display (asked from SDL before the window opens)
 or `--screen`. Display mode lists (`EnumDisplayModes`, `EnumDisplaySettings`) offer the standard sizes up to it plus the
 native size, so a game's resolution option can pick the native resolution (as on Windows or under Wine); standard

@@ -32,6 +32,29 @@ public static partial class User32
         return E.Handles.Add(new IconObject { Cursor = cursor, Name = id.ToString() });
     }
 
+    /// <summary>
+    /// Reads the icon Windows Explorer shows for the EXE: its first icon group, and from it the largest image with the
+    /// most colors. Images in PNG format are skipped (a program with one also has smaller bitmaps).
+    /// </summary>
+    /// <returns>The pixels (0xAARRGGBB, from the top) and the size, or null if the EXE has no usable icon.</returns>
+    public static (uint[] Pixels, int Width, int Height)? ProgramIcon()
+    {
+        var group = ResId.FromId(PeResources.RT_GROUP_ICON);
+        var names = PeResources.Names(M, E.MainModule.Base, group);
+        if (names.Count == 0)
+        {
+            return null;
+        }
+
+        // GRPICONDIR: reserved, type, count; entries of 14 bytes with the ID of the RT_ICON resource at the end
+        uint dir = Res.Load(0, group, names[0]).Data;
+        var best = Enumerable.Range(0, M.Read16(dir + 4))
+            .Select(i => DecodeIcon(M.Read16(dir + 6 + ((uint)i * 14) + 12)))
+            .Where(icon => icon != null)
+            .MaxBy(icon => (icon!.Value.Width, icon.Value.BitCount));
+        return best is var (pixels, width, height, _) ? (pixels, width, height) : null;
+    }
+
     // ------------------------------------------------------------------ exported functions
 
     /// <summary>Confines the cursor to a rectangle.</summary>
@@ -171,6 +194,37 @@ public static partial class User32
         int n = Ui.CursorShow += show ? 1 : -1;
         UpdateMouseMode();
         return n;
+    }
+
+    /// <summary>Decodes an RT_ICON resource: a DIB of double height, the colors followed by the transparency mask (1 = transparent).</summary>
+    private static (uint[] Pixels, int Width, int Height, int BitCount)? DecodeIcon(ushort id)
+    {
+        var (dib, size) = Res.Load(0, ResId.FromId(PeResources.RT_ICON), ResId.FromId(id));
+        if (size < 40 || M.Read32(dib) != 40 || !Gdi32.ReadDibHeader(dib, out var info) || info.Width > 256 || info.Height > 512)
+        {
+            return null;
+        }
+
+        info.Height /= 2;
+        var palette = Gdi32.ReadDibPalette(null, dib, info, Gdi32.DIB_RGB_COLORS);
+        int stride = Gdi32.DibStrideBytes(info.Width, info.BitCount), maskStride = Gdi32.DibStrideBytes(info.Width, 1);
+        uint colors = (uint)(info.HeaderSize + ((palette?.Length ?? 0) * 4)), mask = colors + (uint)(stride * info.Height);
+        if (mask + (maskStride * info.Height) > size)
+        {
+            return null;
+        }
+
+        var pixels = Gdi32.DecodeDibBits(info, palette, dib + colors);
+        for (int i = 0; i < pixels.Length; i++)
+        {
+            int x = i % info.Width, row = info.Height - 1 - (i / info.Width);
+            uint alpha = info.BitCount == 32
+                ? M.Read8(dib + colors + (uint)((row * stride) + (x * 4) + 3))
+                : ((M.Read8(dib + mask + (uint)((row * maskStride) + (x / 8))) << (x % 8)) & 0x80) != 0 ? 0u : 255u;
+            pixels[i] = (pixels[i] & 0xFFFFFF) | (alpha << 24);
+        }
+
+        return (pixels, info.Width, info.Height, info.BitCount);
     }
 
     /// <summary>An icon or cursor handle (the image itself is not needed headless).</summary>
