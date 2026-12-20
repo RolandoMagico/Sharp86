@@ -86,25 +86,17 @@ public static partial class Shlwapi
         }
     }
 
-    [Export]
-    public static uint StrChrA(uint s, uint c)
+    /// <summary>StrChrA, StrChrW: returns a pointer to the first occurrence of a character.</summary>
+    [ExportAnsiAndWide]
+    public static uint StrChr(uint s, uint c, bool wide)
     {
-        int i = A(s).IndexOf((char)c);
-        return i < 0 ? 0 : s + (uint)i;
+        int i = Utf16OrAnsi(s, wide).IndexOf((char)c);
+        return i < 0 ? 0 : s + ((uint)i * CharSize(wide));
     }
 
-    [Export]
-    public static uint StrChrW(uint s, uint c)
-    {
-        int i = U(s).IndexOf((char)c);
-        return i < 0 ? 0 : s + ((uint)i * 2);
-    }
-
-    [Export]
-    public static int StrCmpIA(uint a, uint b) => Math.Sign(string.Compare(A(a), A(b), StringComparison.OrdinalIgnoreCase));
-
-    [Export]
-    public static int StrCmpIW(uint a, uint b) => Math.Sign(string.Compare(U(a), U(b), StringComparison.OrdinalIgnoreCase));
+    /// <summary>StrCmpIA, StrCmpIW: compares two strings, ignoring case.</summary>
+    [ExportAnsiAndWide]
+    public static int StrCmpI(uint a, uint b, bool wide) => Math.Sign(string.Compare(Utf16OrAnsi(a, wide), Utf16OrAnsi(b, wide), StringComparison.OrdinalIgnoreCase));
 
     [Export]
     public static int StrCmpNIW(uint a, uint b, int n) => Math.Sign(string.Compare(M.ReadUtf16(a, n), M.ReadUtf16(b, n), StringComparison.OrdinalIgnoreCase));
@@ -112,11 +104,9 @@ public static partial class Shlwapi
     [Export]
     public static int StrCmpW(uint a, uint b) => Math.Sign(string.CompareOrdinal(U(a), U(b)));
 
-    [Export]
-    public static uint StrDupA(uint s) => Kernel32.AllocAnsiCp(A(s));
-
-    [Export]
-    public static uint StrDupW(uint s) => E.AllocUtf16(U(s));
+    /// <summary>StrDupA, StrDupW: copies a string to new memory.</summary>
+    [ExportAnsiAndWide]
+    public static uint StrDup(uint s, bool wide) => wide ? E.AllocUtf16(U(s)) : Kernel32.AllocAnsiCp(A(s));
 
     [Export]
     public static uint StrRChrW(uint s, uint end, uint c)
@@ -125,37 +115,23 @@ public static partial class Shlwapi
         return i < 0 ? 0 : s + ((uint)i * 2);
     }
 
-    [Export]
-    public static uint StrStrA(uint h, uint n)
+    /// <summary>StrStrA, StrStrW: returns a pointer to the first occurrence of a string.</summary>
+    [ExportAnsiAndWide]
+    public static uint StrStr(uint h, uint n, bool wide)
     {
-        int i = A(h).IndexOf(A(n), StringComparison.Ordinal);
-        return i < 0 ? 0 : h + (uint)i;
+        int i = Utf16OrAnsi(h, wide).IndexOf(Utf16OrAnsi(n, wide), StringComparison.Ordinal);
+        return i < 0 ? 0 : h + ((uint)i * CharSize(wide));
     }
 
-    [Export]
-    public static uint StrStrIA(uint h, uint n)
+    /// <summary>StrStrIA, StrStrIW: returns a pointer to the first occurrence of a string, ignoring case.</summary>
+    [ExportAnsiAndWide]
+    public static uint StrStrI(uint h, uint n, bool wide)
     {
-        int i = A(h).IndexOf(A(n), StringComparison.OrdinalIgnoreCase);
-        return i < 0 ? 0 : h + (uint)i;
+        int i = Utf16OrAnsi(h, wide).IndexOf(Utf16OrAnsi(n, wide), StringComparison.OrdinalIgnoreCase);
+        return i < 0 ? 0 : h + ((uint)i * CharSize(wide));
     }
 
-    [Export]
-    public static uint StrStrIW(uint h, uint n)
-    {
-        int i = U(h).IndexOf(U(n), StringComparison.OrdinalIgnoreCase);
-        return i < 0 ? 0 : h + ((uint)i * 2);
-    }
-
-    [Export]
-    public static uint StrStrW(uint h, uint n)
-    {
-        int i = U(h).IndexOf(U(n), StringComparison.Ordinal);
-        return i < 0 ? 0 : h + ((uint)i * 2);
-    }
-
-    [Export]
-    public static int StrToIntA(uint s) => int.TryParse(new string(A(s).TakeWhile(c => char.IsDigit(c) || c == '-').ToArray()), out var v) ? v : 0;
-
-    [Export]
-    public static int StrToIntW(uint s) => int.TryParse(new string(U(s).TakeWhile(c => char.IsDigit(c) || c == '-').ToArray()), out var v) ? v : 0;
+    /// <summary>StrToIntA, StrToIntW: converts a string to a number.</summary>
+    [ExportAnsiAndWide]
+    public static int StrToInt(uint s, bool wide) => int.TryParse(new string(Utf16OrAnsi(s, wide).TakeWhile(c => char.IsDigit(c) || c == '-').ToArray()), out var v) ? v : 0;
 }

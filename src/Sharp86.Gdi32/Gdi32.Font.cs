@@ -111,17 +111,13 @@ public static partial class Gdi32
         return 0x30001;
     }
 
-    [Export]
-    public static int AddFontResourceA(uint pFileName) => 1;
+    /// <summary>AddFontResourceA, AddFontResourceW: adds a font file.</summary>
+    [ExportAnsiAndWide]
+    public static int AddFontResource(uint pFileName) => 1;
 
-    [Export]
-    public static int AddFontResourceExA(uint name, uint fl, uint res) => 1;
-
-    [Export]
-    public static int AddFontResourceExW(uint name, uint fl, uint res) => 1;
-
-    [Export]
-    public static int AddFontResourceW(uint pFileName) => 1;
+    /// <summary>AddFontResourceExA, AddFontResourceExW: adds a font file.</summary>
+    [ExportAnsiAndWide]
+    public static int AddFontResourceEx(uint name, uint fl, uint res) => 1;
 
     [Export]
     public static uint CreateFontA(
@@ -161,38 +157,16 @@ public static partial class Gdi32
         return font.Handle;
     }
 
-    [Export]
-    public static uint CreateFontIndirectA(uint pLogFont)
+    /// <summary>CreateFontIndirectA, CreateFontIndirectW: creates a font from a LOGFONT.</summary>
+    [ExportAnsiAndWide]
+    public static uint CreateFontIndirect(uint pLogFont, bool wide)
     {
         if (pLogFont == 0)
         {
             return 0;
         }
 
-        var font = ReadLogFont(pLogFont, wide: false);
-        if (font.Weight == 0)
-        {
-            font.Weight = 400;
-        }
-
-        if (string.IsNullOrEmpty(font.FaceName))
-        {
-            font.FaceName = "System";
-        }
-
-        font.Handle = E.Handles.Add(font);
-        return font.Handle;
-    }
-
-    [Export]
-    public static uint CreateFontIndirectW(uint pLogFont)
-    {
-        if (pLogFont == 0)
-        {
-            return 0;
-        }
-
-        var font = ReadLogFont(pLogFont, wide: true);
+        var font = ReadLogFont(pLogFont, wide: wide);
         if (font.Weight == 0)
         {
             font.Weight = 400;
@@ -245,29 +219,20 @@ public static partial class Gdi32
         return font.Handle;
     }
 
-    [Export]
-    public static int EnumFontFamiliesA(uint hdc, uint pFamily, uint lpProc, uint lParam) =>
-        EnumImpl(hdc, pFamily != 0 ? A(pFamily) : string.Empty, lpProc, lParam, wide: false);
+    /// <summary>EnumFontFamiliesA, EnumFontFamiliesW: enumerates the font families.</summary>
+    [ExportAnsiAndWide]
+    public static int EnumFontFamilies(uint hdc, uint pFamily, uint lpProc, uint lParam, bool wide) =>
+        EnumImpl(hdc, pFamily != 0 ? Utf16OrAnsi(pFamily, wide) : string.Empty, lpProc, lParam, wide: wide);
 
-    [Export]
-    public static int EnumFontFamiliesExA(uint hdc, uint lpLogfont, uint lpProc, uint lParam, uint dwFlags) =>
-        EnumImpl(hdc, lpLogfont != 0 ? A(lpLogfont + 28) : string.Empty, lpProc, lParam, wide: false);
+    /// <summary>EnumFontFamiliesExA, EnumFontFamiliesExW: enumerates the font families.</summary>
+    [ExportAnsiAndWide]
+    public static int EnumFontFamiliesEx(uint hdc, uint lpLogfont, uint lpProc, uint lParam, uint dwFlags, bool wide) =>
+        EnumImpl(hdc, lpLogfont != 0 ? Utf16OrAnsi(lpLogfont + 28, wide) : string.Empty, lpProc, lParam, wide: wide);
 
-    [Export]
-    public static int EnumFontFamiliesExW(uint hdc, uint lpLogfont, uint lpProc, uint lParam, uint dwFlags) =>
-        EnumImpl(hdc, lpLogfont != 0 ? U(lpLogfont + 28) : string.Empty, lpProc, lParam, wide: true);
-
-    [Export]
-    public static int EnumFontFamiliesW(uint hdc, uint pFamily, uint lpProc, uint lParam) =>
-        EnumImpl(hdc, pFamily != 0 ? U(pFamily) : string.Empty, lpProc, lParam, wide: true);
-
-    [Export]
-    public static int EnumFontsA(uint hdc, uint pFaceName, uint lpProc, uint lParam) =>
-        EnumImpl(hdc, pFaceName != 0 ? A(pFaceName) : string.Empty, lpProc, lParam, wide: false);
-
-    [Export]
-    public static int EnumFontsW(uint hdc, uint pFaceName, uint lpProc, uint lParam) =>
-        EnumImpl(hdc, pFaceName != 0 ? U(pFaceName) : string.Empty, lpProc, lParam, wide: true);
+    /// <summary>EnumFontsA, EnumFontsW: enumerates the fonts.</summary>
+    [ExportAnsiAndWide]
+    public static int EnumFonts(uint hdc, uint pFaceName, uint lpProc, uint lParam, bool wide) =>
+        EnumImpl(hdc, pFaceName != 0 ? Utf16OrAnsi(pFaceName, wide) : string.Empty, lpProc, lParam, wide: wide);
 
     [Export]
     public static uint GetFontData(uint hdc, uint dwTable, uint dwOffset, uint pvBuffer, uint cjBuffer) => 0xFFFFFFFF;
@@ -275,17 +240,13 @@ public static partial class Gdi32
     [Export]
     public static bool RemoveFontMemResourceEx(uint h) => true;
 
-    [Export]
-    public static bool RemoveFontResourceA(uint pFileName) => true;
+    /// <summary>RemoveFontResourceA, RemoveFontResourceW: removes a font file.</summary>
+    [ExportAnsiAndWide]
+    public static bool RemoveFontResource(uint pFileName) => true;
 
-    [Export]
-    public static bool RemoveFontResourceExA(uint name, uint fl, uint res) => true;
-
-    [Export]
-    public static bool RemoveFontResourceExW(uint name, uint fl, uint res) => true;
-
-    [Export]
-    public static bool RemoveFontResourceW(uint pFileName) => true;
+    /// <summary>RemoveFontResourceExA, RemoveFontResourceExW: removes a font file.</summary>
+    [ExportAnsiAndWide]
+    public static bool RemoveFontResourceEx(uint name, uint fl, uint res) => true;
 
     [Export]
     public static uint SetMapperFlags(uint hdc, uint flags) => 0;

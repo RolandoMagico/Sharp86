@@ -195,26 +195,20 @@ public static partial class Kernel32
 
     // ------------------------------------------------------------------ exported functions
 
-    [Export]
-    public static bool CopyFileA(uint a, uint b, bool failIfExists) => CopyCore(A(a), A(b), failIfExists);
+    /// <summary>CopyFileA, CopyFileW: copies a file.</summary>
+    [ExportAnsiAndWide]
+    public static bool CopyFile(uint a, uint b, bool failIfExists, bool wide) => CopyCore(Utf16OrAnsi(a, wide), Utf16OrAnsi(b, wide), failIfExists);
+
+    /// <summary>CreateDirectoryA, CreateDirectoryW: creates a directory.</summary>
+    [ExportAnsiAndWide]
+    public static bool CreateDirectory(uint p, uint sa, bool wide) => CreateDirCore(Utf16OrAnsi(p, wide));
 
     [Export]
-    public static bool CopyFileW(uint a, uint b, bool failIfExists) => CopyCore(U(a), U(b), failIfExists);
+    public static bool CreateHardLinkA(uint a, uint b, uint sa) => CopyFile(b, a, true, false);
 
-    [Export]
-    public static bool CreateDirectoryA(uint p, uint sa) => CreateDirCore(A(p));
-
-    [Export]
-    public static bool CreateDirectoryW(uint p, uint sa) => CreateDirCore(U(p));
-
-    [Export]
-    public static bool CreateHardLinkA(uint a, uint b, uint sa) => CopyFileA(b, a, true);
-
-    [Export]
-    public static bool DeleteFileA(uint p) => DeleteFileCore(A(p));
-
-    [Export]
-    public static bool DeleteFileW(uint p) => DeleteFileCore(U(p));
+    /// <summary>DeleteFileA, DeleteFileW: deletes a file.</summary>
+    [ExportAnsiAndWide]
+    public static bool DeleteFile(uint p, bool wide) => DeleteFileCore(Utf16OrAnsi(p, wide));
 
     [Export]
     public static uint GetCompressedFileSizeA(uint p, uint high)
@@ -239,39 +233,32 @@ public static partial class Kernel32
         return true;
     }
 
-    [Export]
-    public static bool GetDiskFreeSpaceExA(uint path, uint avail, uint total, uint free) => DiskFree(avail, total, free);
+    /// <summary>GetDiskFreeSpaceExA, GetDiskFreeSpaceExW: returns the free and total space of a drive.</summary>
+    [ExportAnsiAndWide]
+    public static bool GetDiskFreeSpaceEx(uint path, uint avail, uint total, uint free) => DiskFree(avail, total, free);
 
-    [Export]
-    public static bool GetDiskFreeSpaceExW(uint path, uint avail, uint total, uint free) => DiskFree(avail, total, free);
+    /// <summary>GetDriveTypeA, GetDriveTypeW: returns the type of a drive.</summary>
+    [ExportAnsiAndWide]
+    public static uint GetDriveType(uint root) => 3;
 
-    [Export]
-    public static uint GetDriveTypeA(uint root) => 3;
+    /// <summary>GetFileAttributesA, GetFileAttributesW: returns the attributes of a file.</summary>
+    [ExportAnsiAndWide]
+    public static uint GetFileAttributes(uint p, bool wide) => AttrCore(Utf16OrAnsi(p, wide));
 
-    [Export]
-    public static uint GetDriveTypeW(uint root) => 3;
-
-    [Export]
-    public static uint GetFileAttributesA(uint p) => AttrCore(A(p));
-
-    [Export]
-    public static bool GetFileAttributesExA(uint p, uint level, uint data) => AttrExCore(A(p), data);
-
-    [Export]
-    public static bool GetFileAttributesExW(uint p, uint level, uint data) => AttrExCore(U(p), data);
-
-    [Export]
-    public static uint GetFileAttributesW(uint p) => AttrCore(U(p));
+    /// <summary>GetFileAttributesExA, GetFileAttributesExW: returns attributes, times and size of a file.</summary>
+    [ExportAnsiAndWide]
+    public static bool GetFileAttributesEx(uint p, uint level, uint data, bool wide) => AttrExCore(Utf16OrAnsi(p, wide), data);
 
     [Export]
     public static uint GetLogicalDrives() => (1u << 2) | (1u << 25);
 
-    [Export]
-    public static bool GetVolumeInformationA(uint root, uint name, uint nameSize, uint serial, uint maxLen, uint flags, uint fsName, uint fsSize)
+    /// <summary>GetVolumeInformationA, GetVolumeInformationW: returns name, serial number and file system of a volume.</summary>
+    [ExportAnsiAndWide]
+    public static bool GetVolumeInformation(uint root, uint name, uint nameSize, uint serial, uint maxLen, uint flags, uint fsName, uint fsSize, bool wide)
     {
         if (name != 0)
         {
-            OutA("MACOS", name, nameSize);
+            Out("MACOS", name, nameSize, wide);
         }
 
         if (serial != 0)
@@ -291,64 +278,25 @@ public static partial class Kernel32
 
         if (fsName != 0)
         {
-            OutA("NTFS", fsName, fsSize);
+            Out("NTFS", fsName, fsSize, wide);
         }
 
         return true;
     }
 
-    [Export]
-    public static bool GetVolumeInformationW(uint root, uint name, uint nameSize, uint serial, uint maxLen, uint flags, uint fsName, uint fsSize)
-    {
-        if (name != 0)
-        {
-            OutW("MACOS", name, nameSize);
-        }
+    /// <summary>MoveFileA, MoveFileW: moves or renames a file.</summary>
+    [ExportAnsiAndWide]
+    public static bool MoveFile(uint a, uint b, bool wide) => MoveCore(Utf16OrAnsi(a, wide), Utf16OrAnsi(b, wide), 0);
 
-        if (serial != 0)
-        {
-            M.Write32(serial, 0x1234ABCD);
-        }
+    /// <summary>MoveFileExA, MoveFileExW: moves or renames a file.</summary>
+    [ExportAnsiAndWide]
+    public static bool MoveFileEx(uint a, uint b, uint flags, bool wide) => MoveCore(Utf16OrAnsi(a, wide), b == 0 ? null : Utf16OrAnsi(b, wide), flags);
 
-        if (maxLen != 0)
-        {
-            M.Write32(maxLen, 255);
-        }
+    /// <summary>RemoveDirectoryA, RemoveDirectoryW: deletes an empty directory.</summary>
+    [ExportAnsiAndWide]
+    public static bool RemoveDirectory(uint p, bool wide) => RemoveDirCore(Utf16OrAnsi(p, wide));
 
-        if (flags != 0)
-        {
-            M.Write32(flags, 0x3);
-        }
-
-        if (fsName != 0)
-        {
-            OutW("NTFS", fsName, fsSize);
-        }
-
-        return true;
-    }
-
-    [Export]
-    public static bool MoveFileA(uint a, uint b) => MoveCore(A(a), A(b), 0);
-
-    [Export]
-    public static bool MoveFileExA(uint a, uint b, uint flags) => MoveCore(A(a), b == 0 ? null : A(b), flags);
-
-    [Export]
-    public static bool MoveFileExW(uint a, uint b, uint flags) => MoveCore(U(a), b == 0 ? null : U(b), flags);
-
-    [Export]
-    public static bool MoveFileW(uint a, uint b) => MoveCore(U(a), U(b), 0);
-
-    [Export]
-    public static bool RemoveDirectoryA(uint p) => RemoveDirCore(A(p));
-
-    [Export]
-    public static bool RemoveDirectoryW(uint p) => RemoveDirCore(U(p));
-
-    [Export]
-    public static bool SetFileAttributesA(uint p, uint attr) => true;
-
-    [Export]
-    public static bool SetFileAttributesW(uint p, uint attr) => true;
+    /// <summary>SetFileAttributesA, SetFileAttributesW: sets the attributes of a file.</summary>
+    [ExportAnsiAndWide]
+    public static bool SetFileAttributes(uint p, uint attr) => true;
 }

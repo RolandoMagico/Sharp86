@@ -117,41 +117,25 @@ public static partial class Shell32
         return arr;
     }
 
-    [Export]
-    public static uint ShellExecuteA(uint hwnd, uint op, uint file, uint parms, uint dir, int show)
+    /// <summary>ShellExecuteA, ShellExecuteW: opens a file or starts a program. Not supported: fails.</summary>
+    [ExportAnsiAndWide]
+    public static uint ShellExecute(uint hwnd, uint op, uint file, uint parms, uint dir, int show, bool wide)
     {
-        E.Log($"sharp86: ShellExecute(\"{A(file)}\") is not supported.");
+        E.Log($"sharp86: ShellExecute(\"{Utf16OrAnsi(file, wide)}\") is not supported.");
         return 2;
     }
 
-    [Export]
-    public static uint ShellExecuteW(uint hwnd, uint op, uint file, uint parms, uint dir, int show)
-    {
-        E.Log($"sharp86: ShellExecute(\"{U(file)}\") is not supported.");
-        return 2;
-    }
-
-    [Export]
-    public static uint SHGetFolderPathA(uint hwnd, uint csidl, uint token, uint flags, uint path)
+    /// <summary>SHGetFolderPathA, SHGetFolderPathW: returns the path of a special folder.</summary>
+    [ExportAnsiAndWide]
+    public static uint SHGetFolderPath(uint hwnd, uint csidl, uint token, uint flags, uint path, bool wide)
     {
         string f = FolderFor(csidl);
         EnsureExists(f);
-        E.WriteAnsiString(path, f);
+        WriteString(path, f, wide);
         return 0;
     }
 
-    [Export]
-    public static uint SHGetFolderPathW(uint hwnd, uint csidl, uint token, uint flags, uint path)
-    {
-        string f = FolderFor(csidl);
-        EnsureExists(f);
-        M.WriteUtf16(path, f);
-        return 0;
-    }
-
-    [Export]
-    public static bool SHGetSpecialFolderPathA(uint hwnd, uint path, uint csidl, bool create) => SHGetFolderPathA(hwnd, csidl, 0, 0, path) == 0;
-
-    [Export]
-    public static bool SHGetSpecialFolderPathW(uint hwnd, uint path, uint csidl, bool create) => SHGetFolderPathW(hwnd, csidl, 0, 0, path) == 0;
+    /// <summary>SHGetSpecialFolderPathA, SHGetSpecialFolderPathW: returns the path of a special folder.</summary>
+    [ExportAnsiAndWide]
+    public static bool SHGetSpecialFolderPath(uint hwnd, uint path, uint csidl, bool create, bool wide) => SHGetFolderPath(hwnd, csidl, 0, 0, path, wide) == 0;
 }

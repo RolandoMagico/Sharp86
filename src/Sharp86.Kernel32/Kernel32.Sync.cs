@@ -78,47 +78,35 @@ public static partial class Kernel32
 
     // ------------------------------------------------------------------ exported functions
 
-    [Export]
-    public static uint CreateEventA(uint sa, bool manual, bool initial, uint name) => NamedObject(name == 0 ? null : A(name), () => new EventObject { ManualReset = manual, Signaled = initial });
+    /// <summary>CreateEventA, CreateEventW: creates or opens an event.</summary>
+    [ExportAnsiAndWide]
+    public static uint CreateEvent(uint sa, bool manual, bool initial, uint name, bool wide) => NamedObject(name == 0 ? null : Utf16OrAnsi(name, wide), () => new EventObject { ManualReset = manual, Signaled = initial });
 
-    [Export]
-    public static uint CreateEventExA(uint sa, uint name, uint flags, uint access) => NamedObject(name == 0 ? null : A(name), () => new EventObject { ManualReset = (flags & 1) != 0, Signaled = (flags & 2) != 0 });
+    /// <summary>CreateEventExA, CreateEventExW: creates or opens an event.</summary>
+    [ExportAnsiAndWide]
+    public static uint CreateEventEx(uint sa, uint name, uint flags, uint access, bool wide) => NamedObject(name == 0 ? null : Utf16OrAnsi(name, wide), () => new EventObject { ManualReset = (flags & 1) != 0, Signaled = (flags & 2) != 0 });
 
-    [Export]
-    public static uint CreateEventExW(uint sa, uint name, uint flags, uint access) => NamedObject(name == 0 ? null : U(name), () => new EventObject { ManualReset = (flags & 1) != 0, Signaled = (flags & 2) != 0 });
-
-    [Export]
-    public static uint CreateEventW(uint sa, bool manual, bool initial, uint name) => NamedObject(name == 0 ? null : U(name), () => new EventObject { ManualReset = manual, Signaled = initial });
-
-    [Export]
-    public static uint CreateMutexA(uint sa, bool owner, uint name) => NamedObject(name == 0 ? null : A(name), () => new MutexObject { Count = owner ? 1 : 0 });
+    /// <summary>CreateMutexA, CreateMutexW: creates or opens a mutex.</summary>
+    [ExportAnsiAndWide]
+    public static uint CreateMutex(uint sa, bool owner, uint name, bool wide) => NamedObject(name == 0 ? null : Utf16OrAnsi(name, wide), () => new MutexObject { Count = owner ? 1 : 0 });
 
     [Export]
     public static uint CreateMutexExW(uint sa, uint name, uint flags, uint access) => NamedObject(name == 0 ? null : U(name), () => new MutexObject { Count = (flags & 1) != 0 ? 1 : 0 });
 
-    [Export]
-    public static uint CreateMutexW(uint sa, bool owner, uint name) => NamedObject(name == 0 ? null : U(name), () => new MutexObject { Count = owner ? 1 : 0 });
-
-    [Export]
-    public static uint CreateSemaphoreA(uint sa, int init, int max, uint name) => NamedObject(name == 0 ? null : A(name), () => new SemaphoreObject { Count = init, Max = max });
+    /// <summary>CreateSemaphoreA, CreateSemaphoreW: creates or opens a semaphore.</summary>
+    [ExportAnsiAndWide]
+    public static uint CreateSemaphore(uint sa, int init, int max, uint name, bool wide) => NamedObject(name == 0 ? null : Utf16OrAnsi(name, wide), () => new SemaphoreObject { Count = init, Max = max });
 
     [Export]
     public static uint CreateSemaphoreExW(uint sa, int init, int max, uint name, uint flags, uint access) => NamedObject(name == 0 ? null : U(name), () => new SemaphoreObject { Count = init, Max = max });
 
-    [Export]
-    public static uint CreateSemaphoreW(uint sa, int init, int max, uint name) => NamedObject(name == 0 ? null : U(name), () => new SemaphoreObject { Count = init, Max = max });
+    /// <summary>OpenEventA, OpenEventW: opens an event.</summary>
+    [ExportAnsiAndWide]
+    public static uint OpenEvent(uint access, bool inherit, uint name, bool wide) => FindNamed(Utf16OrAnsi(name, wide));
 
-    [Export]
-    public static uint OpenEventA(uint access, bool inherit, uint name) => FindNamed(A(name));
-
-    [Export]
-    public static uint OpenEventW(uint access, bool inherit, uint name) => FindNamed(U(name));
-
-    [Export]
-    public static uint OpenMutexA(uint access, bool inherit, uint name) => FindNamed(A(name));
-
-    [Export]
-    public static uint OpenMutexW(uint access, bool inherit, uint name) => FindNamed(U(name));
+    /// <summary>OpenMutexA, OpenMutexW: opens a mutex.</summary>
+    [ExportAnsiAndWide]
+    public static uint OpenMutex(uint access, bool inherit, uint name, bool wide) => FindNamed(Utf16OrAnsi(name, wide));
 
     [Export]
     public static bool PulseEvent(uint h) => ResetEvent(h);

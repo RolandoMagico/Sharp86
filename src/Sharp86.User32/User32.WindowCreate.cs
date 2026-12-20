@@ -343,13 +343,9 @@ public static partial class User32
         return true;
     }
 
-    /// <summary>Creates a window: sends WM_NCCREATE, WM_CREATE, WM_SIZE and WM_MOVE, and shows it if WS_VISIBLE is set. The window is not displayed on the Mac; it draws into an off-screen bitmap.</summary>
-    [Export]
-    public static uint CreateWindowExA(uint exStyle, uint className, uint windowName, uint style, int x, int y, int width, int height, uint parent, uint menu, uint hInstance, uint param) => CreateWindowCore(exStyle, className, windowName, style, x, y, width, height, parent, menu, hInstance, param, false);
-
-    /// <summary>Creates a window: sends WM_NCCREATE, WM_CREATE, WM_SIZE and WM_MOVE, and shows it if WS_VISIBLE is set. The window is not displayed on the Mac; it draws into an off-screen bitmap.</summary>
-    [Export]
-    public static uint CreateWindowExW(uint exStyle, uint className, uint windowName, uint style, int x, int y, int width, int height, uint parent, uint menu, uint hInstance, uint param) => CreateWindowCore(exStyle, className, windowName, style, x, y, width, height, parent, menu, hInstance, param, true);
+    /// <summary>CreateWindowExA, CreateWindowExW: creates a window: sends WM_NCCREATE, WM_CREATE, WM_SIZE and WM_MOVE, and shows it if WS_VISIBLE is set. The window is not displayed on the Mac; it draws into an off-screen bitmap.</summary>
+    [ExportAnsiAndWide]
+    public static uint CreateWindowEx(uint exStyle, uint className, uint windowName, uint style, int x, int y, int width, int height, uint parent, uint menu, uint hInstance, uint param, bool wide) => CreateWindowCore(exStyle, className, windowName, style, x, y, width, height, parent, menu, hInstance, param, wide);
 
     /// <summary>Destroys a window, its children and owned windows (WM_DESTROY, WM_NCDESTROY).</summary>
     [Export]

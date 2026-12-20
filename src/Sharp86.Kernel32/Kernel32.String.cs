@@ -118,17 +118,16 @@ public static partial class Kernel32
 
     // ------------------------------------------------------------------ exported functions
 
-    [Export]
-    public static int CompareStringA(uint lcid, uint flags, uint a, int na, uint b, int nb) => Cmp3(ReadA(a, na), ReadA(b, nb), flags);
+    /// <summary>CompareStringA, CompareStringW: compares two strings.</summary>
+    [ExportAnsiAndWide]
+    public static int CompareString(uint lcid, uint flags, uint a, int na, uint b, int nb, bool wide) =>
+        wide ? Cmp3(ReadW(a, na), ReadW(b, nb), flags) : Cmp3(ReadA(a, na), ReadA(b, nb), flags);
 
     [Export]
     public static int CompareStringEx(uint name, uint flags, uint a, int na, uint b, int nb, uint ver, uint res, uint param) => Cmp3(ReadW(a, na), ReadW(b, nb), flags);
 
     [Export]
     public static int CompareStringOrdinal(uint a, int na, uint b, int nb, bool ignoreCase) => Cmp3(ReadW(a, na), ReadW(b, nb), ignoreCase ? 1u : 0u);
-
-    [Export]
-    public static int CompareStringW(uint lcid, uint flags, uint a, int na, uint b, int nb) => Cmp3(ReadW(a, na), ReadW(b, nb), flags);
 
     [Export]
     public static uint GetACP() => 1252;
@@ -142,17 +141,9 @@ public static partial class Kernel32
         return true;
     }
 
-    [Export]
-    public static bool GetCPInfoExA(uint cp, uint flags, uint p)
-    {
-        GetCPInfo(cp, p);
-        M.Write16(p + 20, '?');
-        M.Write32(p + 24, cp == 0 ? 1252 : cp);
-        return true;
-    }
-
-    [Export]
-    public static bool GetCPInfoExW(uint cp, uint flags, uint p)
+    /// <summary>GetCPInfoExA, GetCPInfoExW: returns information about a code page.</summary>
+    [ExportAnsiAndWide]
+    public static bool GetCPInfoEx(uint cp, uint flags, uint p)
     {
         GetCPInfo(cp, p);
         M.Write16(p + 20, '?');
@@ -175,11 +166,9 @@ public static partial class Kernel32
         return true;
     }
 
-    [Export]
-    public static bool GetStringTypeExA(uint lcid, uint type, uint src, int len, uint dst) => GetStringTypeA(lcid, type, src, len, dst);
-
-    [Export]
-    public static bool GetStringTypeExW(uint lcid, uint type, uint src, int len, uint dst) => GetStringTypeW(type, src, len, dst);
+    /// <summary>GetStringTypeExA, GetStringTypeExW: returns the character types of a string.</summary>
+    [ExportAnsiAndWide]
+    public static bool GetStringTypeEx(uint lcid, uint type, uint src, int len, uint dst, bool wide) => wide ? GetStringTypeW(type, src, len, dst) : GetStringTypeA(lcid, type, src, len, dst);
 
     [Export]
     public static bool GetStringTypeW(uint type, uint src, int len, uint dst)
@@ -242,17 +231,13 @@ public static partial class Kernel32
         return d;
     }
 
-    [Export]
-    public static int lstrcmpA(uint a, uint b) => Math.Sign(string.CompareOrdinal(A(a), A(b)));
+    /// <summary>lstrcmpA, lstrcmpW: compares two strings.</summary>
+    [ExportAnsiAndWide]
+    public static int lstrcmp(uint a, uint b, bool wide) => Math.Sign(string.CompareOrdinal(Utf16OrAnsi(a, wide), Utf16OrAnsi(b, wide)));
 
-    [Export]
-    public static int lstrcmpiA(uint a, uint b) => Math.Sign(string.Compare(A(a), A(b), StringComparison.OrdinalIgnoreCase));
-
-    [Export]
-    public static int lstrcmpiW(uint a, uint b) => Math.Sign(string.Compare(U(a), U(b), StringComparison.OrdinalIgnoreCase));
-
-    [Export]
-    public static int lstrcmpW(uint a, uint b) => Math.Sign(string.CompareOrdinal(U(a), U(b)));
+    /// <summary>lstrcmpiA, lstrcmpiW: compares two strings, ignoring case.</summary>
+    [ExportAnsiAndWide]
+    public static int lstrcmpi(uint a, uint b, bool wide) => Math.Sign(string.Compare(Utf16OrAnsi(a, wide), Utf16OrAnsi(b, wide), StringComparison.OrdinalIgnoreCase));
 
     [Export]
     public static uint lstrcpyA(uint d, uint s)
@@ -300,12 +285,9 @@ public static partial class Kernel32
         return d;
     }
 
-    // lstr*
-    [Export]
-    public static int lstrlenA(uint p) => p == 0 ? 0 : M.StrLen(p);
-
-    [Export]
-    public static int lstrlenW(uint p) => p == 0 ? 0 : M.WcsLen(p);
+    /// <summary>lstrlenA, lstrlenW: returns the length of a string.</summary>
+    [ExportAnsiAndWide]
+    public static int lstrlen(uint p, bool wide) => p == 0 ? 0 : wide ? M.WcsLen(p) : M.StrLen(p);
 
     [Export]
     public static int MultiByteToWideChar(uint cp, uint flags, uint src, int srcLen, uint dst, int dstLen)

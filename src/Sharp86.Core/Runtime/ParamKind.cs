@@ -6,6 +6,9 @@ public enum ParamKind
     /// <summary>The <see cref="ApiCall"/> itself; takes nothing from the stack.</summary>
     Call,
 
+    /// <summary>Tells the W version from the A version (<see cref="ExportAnsiAndWideAttribute"/>); takes nothing from the stack.</summary>
+    Wide,
+
     /// <summary>Unsigned 32-bit integer or pointer.</summary>
     U32,
 

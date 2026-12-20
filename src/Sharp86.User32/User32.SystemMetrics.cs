@@ -245,13 +245,9 @@ public static partial class User32
         return true;
     }
 
-    /// <summary>Opens a desktop (there is only the input desktop).</summary>
-    [Export]
-    public static uint OpenDesktopA(uint name, uint flags, bool inherit, uint access) => DesktopObjectHandle;
-
-    /// <summary>Opens a desktop (there is only the input desktop).</summary>
-    [Export]
-    public static uint OpenDesktopW(uint name, uint flags, bool inherit, uint access) => DesktopObjectHandle;
+    /// <summary>OpenDesktopA, OpenDesktopW: opens a desktop (there is only the input desktop).</summary>
+    [ExportAnsiAndWide]
+    public static uint OpenDesktop(uint name, uint flags, bool inherit, uint access) => DesktopObjectHandle;
 
     /// <summary>Opens the desktop that receives user input.</summary>
     [Export]
@@ -261,11 +257,7 @@ public static partial class User32
     [Export]
     public static bool SwitchDesktop(uint desktop) => true;
 
-    /// <summary>Reads or changes system-wide settings (work area, non-client metrics, …).</summary>
-    [Export]
-    public static bool SystemParametersInfoA(uint action, uint param, uint pv, uint winIni) => SystemParametersCore(action, param, pv, false);
-
-    /// <summary>Reads or changes system-wide settings (work area, non-client metrics, …).</summary>
-    [Export]
-    public static bool SystemParametersInfoW(uint action, uint param, uint pv, uint winIni) => SystemParametersCore(action, param, pv, true);
+    /// <summary>SystemParametersInfoA, SystemParametersInfoW: reads or changes system-wide settings (work area, non-client metrics, …).</summary>
+    [ExportAnsiAndWide]
+    public static bool SystemParametersInfo(uint action, uint param, uint pv, uint winIni, bool wide) => SystemParametersCore(action, param, pv, wide);
 }

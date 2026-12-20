@@ -165,14 +165,12 @@ public static partial class Gdi32
         };
     }
 
-    [Export]
-    public static int GetObjectA(uint h, int c, uint pv) => GetObjectImpl(h, c, pv, wide: false);
+    /// <summary>GetObjectA, GetObjectW: returns the description of a GDI object.</summary>
+    [ExportAnsiAndWide]
+    public static int GetObject(uint h, int c, uint pv, bool wide) => GetObjectImpl(h, c, pv, wide: wide);
 
     [Export]
     public static uint GetObjectType(uint h) => GetObj(h)?.ObjectType ?? 0;
-
-    [Export]
-    public static int GetObjectW(uint h, int c, uint pv) => GetObjectImpl(h, c, pv, wide: true);
 
     [Export]
     public static uint GetStockObject(int i) => (uint)i < (uint)State.Stock.Length ? State.Stock[i] : 0;

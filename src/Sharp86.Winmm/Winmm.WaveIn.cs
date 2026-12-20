@@ -13,21 +13,13 @@ public static partial class Winmm
     [Export]
     public static uint waveInClose(uint h) => MMSYSERR_INVALHANDLE;
 
-    /// <summary>Stub: there is no recording device.</summary>
-    [Export]
-    public static uint waveInGetDevCapsA(uint id, uint caps, uint size) => MMSYSERR_BADDEVICEID;
+    /// <summary>waveInGetDevCapsA, waveInGetDevCapsW: stub: there is no recording device.</summary>
+    [ExportAnsiAndWide]
+    public static uint waveInGetDevCaps(uint id, uint caps, uint size) => MMSYSERR_BADDEVICEID;
 
-    /// <summary>Stub: there is no recording device.</summary>
-    [Export]
-    public static uint waveInGetDevCapsW(uint id, uint caps, uint size) => MMSYSERR_BADDEVICEID;
-
-    /// <summary>Returns the description of a waveIn error code.</summary>
-    [Export]
-    public static uint waveInGetErrorTextA(uint error, uint text, uint size) => ErrorTextOut(error, text, size, false);
-
-    /// <summary>Returns the description of a waveIn error code.</summary>
-    [Export]
-    public static uint waveInGetErrorTextW(uint error, uint text, uint size) => ErrorTextOut(error, text, size, true);
+    /// <summary>waveInGetErrorTextA, waveInGetErrorTextW: returns the description of a waveIn error code.</summary>
+    [ExportAnsiAndWide]
+    public static uint waveInGetErrorText(uint error, uint text, uint size, bool wide) => ErrorTextOut(error, text, size, wide);
 
     /// <summary>Stub: no recording device can be open.</summary>
     [Export]

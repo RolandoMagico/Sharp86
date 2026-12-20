@@ -176,13 +176,9 @@ public static partial class Kernel32
 
     // ------------------------------------------------------------------ exported functions
 
-    /// <summary>Creates a file mapping (of a file, or shared memory for INVALID_HANDLE_VALUE).</summary>
-    [Export]
-    public static uint CreateFileMappingA(uint hFile, uint sa, uint protect, uint sizeHigh, uint sizeLow, uint name) => CreateFileMappingCore(hFile, protect, sizeHigh, sizeLow, name == 0 ? null : false ? U(name) : A(name));
-
-    /// <summary>Creates a file mapping (of a file, or shared memory for INVALID_HANDLE_VALUE).</summary>
-    [Export]
-    public static uint CreateFileMappingW(uint hFile, uint sa, uint protect, uint sizeHigh, uint sizeLow, uint name) => CreateFileMappingCore(hFile, protect, sizeHigh, sizeLow, name == 0 ? null : true ? U(name) : A(name));
+    /// <summary>CreateFileMappingA, CreateFileMappingW: creates a file mapping (of a file, or shared memory for INVALID_HANDLE_VALUE).</summary>
+    [ExportAnsiAndWide]
+    public static uint CreateFileMapping(uint hFile, uint sa, uint protect, uint sizeHigh, uint sizeLow, uint name, bool wide) => CreateFileMappingCore(hFile, protect, sizeHigh, sizeLow, name == 0 ? null : wide ? U(name) : A(name));
 
     /// <summary>Writes the changes of a mapped view back to the file.</summary>
     [Export]
@@ -206,13 +202,9 @@ public static partial class Kernel32
     [Export]
     public static uint MapViewOfFileEx(uint hMapping, uint access, uint offsetHigh, uint offsetLow, uint size, uint baseAddress) => MapViewCore(hMapping, access, offsetLow, size);
 
-    /// <summary>Opens a named file mapping.</summary>
-    [Export]
-    public static uint OpenFileMappingA(uint access, bool inherit, uint name) => OpenFileMappingCore(false ? U(name) : A(name));
-
-    /// <summary>Opens a named file mapping.</summary>
-    [Export]
-    public static uint OpenFileMappingW(uint access, bool inherit, uint name) => OpenFileMappingCore(true ? U(name) : A(name));
+    /// <summary>OpenFileMappingA, OpenFileMappingW: opens a named file mapping.</summary>
+    [ExportAnsiAndWide]
+    public static uint OpenFileMapping(uint access, bool inherit, uint name, bool wide) => OpenFileMappingCore(wide ? U(name) : A(name));
 
     /// <summary>Unmaps a view; changes of a writable view are written back to the file.</summary>
     [Export]

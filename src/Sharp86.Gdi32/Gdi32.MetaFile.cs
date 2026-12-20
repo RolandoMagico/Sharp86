@@ -37,14 +37,15 @@ public static partial class Gdi32
         return mf.Handle;
     }
 
-    [Export]
-    public static uint CreateEnhMetaFileA(uint hdc, uint lpFilename, uint lprc, uint lpDesc)
+    /// <summary>CreateEnhMetaFileA, CreateEnhMetaFileW: creates a device context that records an enhanced metafile.</summary>
+    [ExportAnsiAndWide]
+    public static uint CreateEnhMetaFile(uint hdc, uint lpFilename, uint lprc, uint lpDesc, bool wide)
     {
         var bmp = new GdiBitmap { Width = ScreenWidth, Height = ScreenHeight, Planes = 1, BitsPerPixel = 32 };
         var dc = new GdiDc
         {
             IsEnhMeta = true,
-            MetaFilePath = lpFilename != 0 ? A(lpFilename) : null,
+            MetaFilePath = lpFilename != 0 ? Utf16OrAnsi(lpFilename, wide) : null,
             MetaBounds = lprc != 0 ? ReadRect(lprc) : new(0, 0, ScreenWidth * 100, ScreenHeight * 100),
         };
         State.InitDcDefaults(dc, bmp);
@@ -52,36 +53,12 @@ public static partial class Gdi32
         return dc.Handle;
     }
 
-    [Export]
-    public static uint CreateEnhMetaFileW(uint hdc, uint lpFilename, uint lprc, uint lpDesc)
+    /// <summary>CreateMetaFileA, CreateMetaFileW: creates a device context that records a metafile.</summary>
+    [ExportAnsiAndWide]
+    public static uint CreateMetaFile(uint pszFile, bool wide)
     {
         var bmp = new GdiBitmap { Width = ScreenWidth, Height = ScreenHeight, Planes = 1, BitsPerPixel = 32 };
-        var dc = new GdiDc
-        {
-            IsEnhMeta = true,
-            MetaFilePath = lpFilename != 0 ? U(lpFilename) : null,
-            MetaBounds = lprc != 0 ? ReadRect(lprc) : new(0, 0, ScreenWidth * 100, ScreenHeight * 100),
-        };
-        State.InitDcDefaults(dc, bmp);
-        dc.Handle = E.Handles.Add(dc);
-        return dc.Handle;
-    }
-
-    [Export]
-    public static uint CreateMetaFileA(uint pszFile)
-    {
-        var bmp = new GdiBitmap { Width = ScreenWidth, Height = ScreenHeight, Planes = 1, BitsPerPixel = 32 };
-        var dc = new GdiDc { IsMeta = true, MetaFilePath = pszFile != 0 ? A(pszFile) : null };
-        State.InitDcDefaults(dc, bmp);
-        dc.Handle = E.Handles.Add(dc);
-        return dc.Handle;
-    }
-
-    [Export]
-    public static uint CreateMetaFileW(uint pszFile)
-    {
-        var bmp = new GdiBitmap { Width = ScreenWidth, Height = ScreenHeight, Planes = 1, BitsPerPixel = 32 };
-        var dc = new GdiDc { IsMeta = true, MetaFilePath = pszFile != 0 ? U(pszFile) : null };
+        var dc = new GdiDc { IsMeta = true, MetaFilePath = pszFile != 0 ? Utf16OrAnsi(pszFile, wide) : null };
         State.InitDcDefaults(dc, bmp);
         dc.Handle = E.Handles.Add(dc);
         return dc.Handle;

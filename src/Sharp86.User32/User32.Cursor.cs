@@ -119,29 +119,17 @@ public static partial class User32
     [Export]
     public static bool GetPhysicalCursorPos(uint pt) => GetCursorPos(pt);
 
-    /// <summary>Loads a cursor (IDC_* or a resource).</summary>
-    [Export]
-    public static uint LoadCursorA(uint hInstance, uint name) => LoadIconCore(hInstance, name, false, cursor: true);
+    /// <summary>LoadCursorA, LoadCursorW: loads a cursor (IDC_* or a resource).</summary>
+    [ExportAnsiAndWide]
+    public static uint LoadCursor(uint hInstance, uint name, bool wide) => LoadIconCore(hInstance, name, wide, cursor: true);
 
-    /// <summary>Loads a cursor from a .cur/.ani file.</summary>
-    [Export]
-    public static uint LoadCursorFromFileA(uint fileName) => E.Handles.Add(new IconObject { Cursor = true, Name = ReadText(fileName, false) });
+    /// <summary>LoadCursorFromFileA, LoadCursorFromFileW: loads a cursor from a .cur/.ani file.</summary>
+    [ExportAnsiAndWide]
+    public static uint LoadCursorFromFile(uint fileName, bool wide) => E.Handles.Add(new IconObject { Cursor = true, Name = ReadText(fileName, wide) });
 
-    /// <summary>Loads a cursor from a .cur/.ani file.</summary>
-    [Export]
-    public static uint LoadCursorFromFileW(uint fileName) => E.Handles.Add(new IconObject { Cursor = true, Name = ReadText(fileName, true) });
-
-    /// <summary>Loads a cursor (IDC_* or a resource).</summary>
-    [Export]
-    public static uint LoadCursorW(uint hInstance, uint name) => LoadIconCore(hInstance, name, true, cursor: true);
-
-    /// <summary>Loads an icon (IDI_* or a resource). Icons are handles without an image headless.</summary>
-    [Export]
-    public static uint LoadIconA(uint hInstance, uint name) => LoadIconCore(hInstance, name, false, cursor: false);
-
-    /// <summary>Loads an icon (IDI_* or a resource). Icons are handles without an image headless.</summary>
-    [Export]
-    public static uint LoadIconW(uint hInstance, uint name) => LoadIconCore(hInstance, name, true, cursor: false);
+    /// <summary>LoadIconA, LoadIconW: loads an icon (IDI_* or a resource). Icons are handles without an image headless.</summary>
+    [ExportAnsiAndWide]
+    public static uint LoadIcon(uint hInstance, uint name, bool wide) => LoadIconCore(hInstance, name, wide, cursor: false);
 
     /// <summary>Picks the best icon from an icon directory (the first entry).</summary>
     [Export]

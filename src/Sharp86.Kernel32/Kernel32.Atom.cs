@@ -59,23 +59,19 @@ public static partial class Kernel32
 
     // ------------------------------------------------------------------ exported functions
 
-    /// <summary>Adds a string to the local atom table.</summary>
-    [Export]
-    public static uint AddAtomA(uint name) => AddAtomCore(name, false, false);
-
-    /// <summary>Adds a string to the local atom table.</summary>
-    [Export]
-    public static uint AddAtomW(uint name) => AddAtomCore(name, true, false);
+    /// <summary>AddAtomA, AddAtomW: adds a string to the local atom table.</summary>
+    [ExportAnsiAndWide]
+    public static uint AddAtom(uint name, bool wide) => AddAtomCore(name, wide, false);
 
     /// <summary>Decrements the reference count of an atom (returns 0 on success).</summary>
     [Export]
     public static uint DeleteAtom(uint atom) => Atoms(false).Delete((ushort)atom) ? 0u : atom;
 
-    /// <summary>Looks up a string in the local atom table.</summary>
-    [Export]
-    public static uint FindAtomA(uint name)
+    /// <summary>FindAtomA, FindAtomW: looks up a string in the local atom table.</summary>
+    [ExportAnsiAndWide]
+    public static uint FindAtom(uint name, bool wide)
     {
-        var atom = Atoms(false).Find(AtomArg(name, false));
+        var atom = Atoms(false).Find(AtomArg(name, wide));
         if (atom == 0)
         {
             E.LastError = ERROR_FILE_NOT_FOUND;
@@ -84,44 +80,23 @@ public static partial class Kernel32
         return atom;
     }
 
-    /// <summary>Looks up a string in the local atom table.</summary>
-    [Export]
-    public static uint FindAtomW(uint name)
-    {
-        var atom = Atoms(false).Find(AtomArg(name, true));
-        if (atom == 0)
-        {
-            E.LastError = ERROR_FILE_NOT_FOUND;
-        }
+    /// <summary>GetAtomNameA, GetAtomNameW: returns the string of an atom.</summary>
+    [ExportAnsiAndWide]
+    public static uint GetAtomName(uint atom, uint buf, int size, bool wide) => GetAtomNameCore(atom, buf, size, wide, false);
 
-        return atom;
-    }
-
-    /// <summary>Returns the string of an atom.</summary>
-    [Export]
-    public static uint GetAtomNameA(uint atom, uint buf, int size) => GetAtomNameCore(atom, buf, size, false, false);
-
-    /// <summary>Returns the string of an atom.</summary>
-    [Export]
-    public static uint GetAtomNameW(uint atom, uint buf, int size) => GetAtomNameCore(atom, buf, size, true, false);
-
-    /// <summary>Adds a string to the global atom table (reference counted).</summary>
-    [Export]
-    public static uint GlobalAddAtomA(uint name) => AddAtomCore(name, false, true);
-
-    /// <summary>Adds a string to the global atom table (reference counted).</summary>
-    [Export]
-    public static uint GlobalAddAtomW(uint name) => AddAtomCore(name, true, true);
+    /// <summary>GlobalAddAtomA, GlobalAddAtomW: adds a string to the global atom table (reference counted).</summary>
+    [ExportAnsiAndWide]
+    public static uint GlobalAddAtom(uint name, bool wide) => AddAtomCore(name, wide, true);
 
     /// <summary>Decrements the reference count of an atom (returns 0 on success).</summary>
     [Export]
     public static uint GlobalDeleteAtom(uint atom) => Atoms(true).Delete((ushort)atom) ? 0u : atom;
 
-    /// <summary>Looks up a string in the global atom table.</summary>
-    [Export]
-    public static uint GlobalFindAtomA(uint name)
+    /// <summary>GlobalFindAtomA, GlobalFindAtomW: looks up a string in the global atom table.</summary>
+    [ExportAnsiAndWide]
+    public static uint GlobalFindAtom(uint name, bool wide)
     {
-        var atom = Atoms(true).Find(AtomArg(name, false));
+        var atom = Atoms(true).Find(AtomArg(name, wide));
         if (atom == 0)
         {
             E.LastError = ERROR_FILE_NOT_FOUND;
@@ -130,26 +105,9 @@ public static partial class Kernel32
         return atom;
     }
 
-    /// <summary>Looks up a string in the global atom table.</summary>
-    [Export]
-    public static uint GlobalFindAtomW(uint name)
-    {
-        var atom = Atoms(true).Find(AtomArg(name, true));
-        if (atom == 0)
-        {
-            E.LastError = ERROR_FILE_NOT_FOUND;
-        }
-
-        return atom;
-    }
-
-    /// <summary>Returns the string of an atom.</summary>
-    [Export]
-    public static uint GlobalGetAtomNameA(uint atom, uint buf, int size) => GetAtomNameCore(atom, buf, size, false, true);
-
-    /// <summary>Returns the string of an atom.</summary>
-    [Export]
-    public static uint GlobalGetAtomNameW(uint atom, uint buf, int size) => GetAtomNameCore(atom, buf, size, true, true);
+    /// <summary>GlobalGetAtomNameA, GlobalGetAtomNameW: returns the string of an atom.</summary>
+    [ExportAnsiAndWide]
+    public static uint GlobalGetAtomName(uint atom, uint buf, int size, bool wide) => GetAtomNameCore(atom, buf, size, wide, true);
 
     /// <summary>Initializes the local atom table.</summary>
     [Export]

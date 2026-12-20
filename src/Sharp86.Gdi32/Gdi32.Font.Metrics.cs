@@ -133,8 +133,9 @@ public static partial class Gdi32
         return true;
     }
 
-    [Export]
-    public static bool GetCharABCWidthsA(uint hdc, uint first, uint last, uint pAbc)
+    /// <summary>GetCharABCWidthsA, GetCharABCWidthsW: returns the A, B and C widths of characters.</summary>
+    [ExportAnsiAndWide]
+    public static bool GetCharABCWidths(uint hdc, uint first, uint last, uint pAbc)
     {
         var dc = GetDc(hdc);
         if (dc == null || pAbc == 0 || last < first)
@@ -154,8 +155,9 @@ public static partial class Gdi32
         return true;
     }
 
-    [Export]
-    public static bool GetCharABCWidthsFloatA(uint hdc, uint first, uint last, uint pAbcf)
+    /// <summary>GetCharABCWidthsFloatA, GetCharABCWidthsFloatW: returns the A, B and C widths of characters as floats.</summary>
+    [ExportAnsiAndWide]
+    public static bool GetCharABCWidthsFloat(uint hdc, uint first, uint last, uint pAbcf)
     {
         var dc = GetDc(hdc);
         if (dc == null || pAbcf == 0 || last < first)
@@ -176,14 +178,9 @@ public static partial class Gdi32
         return true;
     }
 
-    [Export]
-    public static bool GetCharABCWidthsFloatW(uint hdc, uint first, uint last, uint pAbcf) => GetCharABCWidthsFloatA(hdc, first, last, pAbcf);
-
-    [Export]
-    public static bool GetCharABCWidthsW(uint hdc, uint first, uint last, uint pAbc) => GetCharABCWidthsA(hdc, first, last, pAbc);
-
-    [Export]
-    public static bool GetCharWidth32A(uint hdc, uint first, uint last, uint pBuffer)
+    /// <summary>GetCharWidth32A, GetCharWidth32W: returns the widths of characters.</summary>
+    [ExportAnsiAndWide]
+    public static bool GetCharWidth32(uint hdc, uint first, uint last, uint pBuffer)
     {
         var dc = GetDc(hdc);
         if (dc == null || pBuffer == 0 || last < first)
@@ -200,20 +197,16 @@ public static partial class Gdi32
         return true;
     }
 
-    [Export]
-    public static bool GetCharWidth32W(uint hdc, uint first, uint last, uint pBuffer) => GetCharWidth32A(hdc, first, last, pBuffer);
-
-    [Export]
-    public static bool GetCharWidthA(uint hdc, uint first, uint last, uint pBuffer) => GetCharWidth32A(hdc, first, last, pBuffer);
-
-    [Export]
-    public static bool GetCharWidthW(uint hdc, uint first, uint last, uint pBuffer) => GetCharWidth32A(hdc, first, last, pBuffer);
+    /// <summary>GetCharWidthA, GetCharWidthW: returns the widths of characters.</summary>
+    [ExportAnsiAndWide]
+    public static bool GetCharWidth(uint hdc, uint first, uint last, uint pBuffer) => GetCharWidth32(hdc, first, last, pBuffer);
 
     [Export]
     public static uint GetFontLanguageInfo(uint hdc) => 0;
 
-    [Export]
-    public static uint GetGlyphOutlineA(uint hdc, uint uChar, uint format, uint lpgm, uint cjBuffer, uint pvBuffer, uint lpmat2)
+    /// <summary>GetGlyphOutlineA, GetGlyphOutlineW: returns the metrics or the bitmap of a character.</summary>
+    [ExportAnsiAndWide]
+    public static uint GetGlyphOutline(uint hdc, uint uChar, uint format, uint lpgm, uint cjBuffer, uint pvBuffer, uint lpmat2)
     {
         const uint GDI_ERROR = 0xFFFFFFFF;
         var dc = GetDc(hdc);
@@ -268,21 +261,13 @@ public static partial class Gdi32
         return need;
     }
 
-    [Export]
-    public static uint GetGlyphOutlineW(uint hdc, uint uChar, uint format, uint lpgm, uint cjBuffer, uint pvBuffer, uint lpmat2) =>
-        GetGlyphOutlineA(hdc, uChar, format, lpgm, cjBuffer, pvBuffer, lpmat2);
+    /// <summary>GetKerningPairsA, GetKerningPairsW: returns the kerning pairs of the font.</summary>
+    [ExportAnsiAndWide]
+    public static uint GetKerningPairs(uint hdc, uint nPairs, uint lpKernPair) => 0;
 
-    [Export]
-    public static uint GetKerningPairsA(uint hdc, uint nPairs, uint lpKernPair) => 0;
-
-    [Export]
-    public static uint GetKerningPairsW(uint hdc, uint nPairs, uint lpKernPair) => 0;
-
-    [Export]
-    public static uint GetOutlineTextMetricsA(uint hdc, uint cbData, uint potm) => GetOtmImpl(hdc, cbData, potm, wide: false);
-
-    [Export]
-    public static uint GetOutlineTextMetricsW(uint hdc, uint cbData, uint potm) => GetOtmImpl(hdc, cbData, potm, wide: true);
+    /// <summary>GetOutlineTextMetricsA, GetOutlineTextMetricsW: returns the metrics of an outline font.</summary>
+    [ExportAnsiAndWide]
+    public static uint GetOutlineTextMetrics(uint hdc, uint cbData, uint potm, bool wide) => GetOtmImpl(hdc, cbData, potm, wide: wide);
 
     [Export]
     public static int GetTextCharset(uint hdc) => GetDc(hdc)?.S.Font.CharSet ?? 0;
@@ -305,16 +290,14 @@ public static partial class Gdi32
         return dc.S.Font.CharSet;
     }
 
-    [Export]
-    public static bool GetTextExtentExPointA(uint hdc, uint pStr, int cchString, int nMaxExtent, uint lpnFit, uint alpDx, uint psz) =>
-        GetExImpl(hdc, pStr, cchString, nMaxExtent, lpnFit, alpDx, psz, wide: false);
+    /// <summary>GetTextExtentExPointA, GetTextExtentExPointW: returns the size of a text and how many characters fit into a width.</summary>
+    [ExportAnsiAndWide]
+    public static bool GetTextExtentExPoint(uint hdc, uint pStr, int cchString, int nMaxExtent, uint lpnFit, uint alpDx, uint psz, bool wide) =>
+        GetExImpl(hdc, pStr, cchString, nMaxExtent, lpnFit, alpDx, psz, wide: wide);
 
-    [Export]
-    public static bool GetTextExtentExPointW(uint hdc, uint pStr, int cchString, int nMaxExtent, uint lpnFit, uint alpDx, uint psz) =>
-        GetExImpl(hdc, pStr, cchString, nMaxExtent, lpnFit, alpDx, psz, wide: true);
-
-    [Export]
-    public static bool GetTextExtentPoint32A(uint hdc, uint pStr, int c, uint psz)
+    /// <summary>GetTextExtentPoint32A, GetTextExtentPoint32W: returns the size of a text.</summary>
+    [ExportAnsiAndWide]
+    public static bool GetTextExtentPoint32(uint hdc, uint pStr, int c, uint psz, bool wide)
     {
         var dc = GetDc(hdc);
         if (dc == null || psz == 0)
@@ -322,33 +305,18 @@ public static partial class Gdi32
             return false;
         }
 
-        var (cx, cy) = MeasureText(dc, ReadText(pStr, c, wide: false));
+        var (cx, cy) = MeasureText(dc, ReadText(pStr, c, wide: wide));
         WriteSize(psz, cx, cy);
         return true;
     }
 
-    [Export]
-    public static bool GetTextExtentPoint32W(uint hdc, uint pStr, int c, uint psz)
-    {
-        var dc = GetDc(hdc);
-        if (dc == null || psz == 0)
-        {
-            return false;
-        }
+    /// <summary>GetTextExtentPointA, GetTextExtentPointW: returns the size of a text.</summary>
+    [ExportAnsiAndWide]
+    public static bool GetTextExtentPoint(uint hdc, uint pStr, int c, uint psz, bool wide) => GetTextExtentPoint32(hdc, pStr, c, psz, wide);
 
-        var (cx, cy) = MeasureText(dc, ReadText(pStr, c, wide: true));
-        WriteSize(psz, cx, cy);
-        return true;
-    }
-
-    [Export]
-    public static bool GetTextExtentPointA(uint hdc, uint pStr, int c, uint psz) => GetTextExtentPoint32A(hdc, pStr, c, psz);
-
-    [Export]
-    public static bool GetTextExtentPointW(uint hdc, uint pStr, int c, uint psz) => GetTextExtentPoint32W(hdc, pStr, c, psz);
-
-    [Export]
-    public static int GetTextFaceA(uint hdc, int c, uint pName)
+    /// <summary>GetTextFaceA, GetTextFaceW: returns the name of the font.</summary>
+    [ExportAnsiAndWide]
+    public static int GetTextFace(uint hdc, int c, uint pName, bool wide)
     {
         var dc = GetDc(hdc);
         if (dc == null)
@@ -362,29 +330,12 @@ public static partial class Gdi32
             return name.Length + 1;
         }
 
-        return (int)OutTruncA(name, pName, (uint)Math.Max(0, c)) + 1;
+        return (int)OutTrunc(name, pName, (uint)Math.Max(0, c), wide) + 1;
     }
 
-    [Export]
-    public static int GetTextFaceW(uint hdc, int c, uint pName)
-    {
-        var dc = GetDc(hdc);
-        if (dc == null)
-        {
-            return 0;
-        }
-
-        string name = dc.S.Font.FaceName;
-        if (pName == 0)
-        {
-            return name.Length + 1;
-        }
-
-        return (int)OutTruncW(name, pName, (uint)Math.Max(0, c)) + 1;
-    }
-
-    [Export]
-    public static bool GetTextMetricsA(uint hdc, uint ptm)
+    /// <summary>GetTextMetricsA, GetTextMetricsW: returns the metrics of the font.</summary>
+    [ExportAnsiAndWide]
+    public static bool GetTextMetrics(uint hdc, uint ptm, bool wide)
     {
         var dc = GetDc(hdc);
         if (dc == null || ptm == 0)
@@ -392,20 +343,7 @@ public static partial class Gdi32
             return false;
         }
 
-        WriteTextMetrics(dc, ptm, wide: false);
-        return true;
-    }
-
-    [Export]
-    public static bool GetTextMetricsW(uint hdc, uint ptm)
-    {
-        var dc = GetDc(hdc);
-        if (dc == null || ptm == 0)
-        {
-            return false;
-        }
-
-        WriteTextMetrics(dc, ptm, wide: true);
+        WriteTextMetrics(dc, ptm, wide: wide);
         return true;
     }
 

@@ -104,79 +104,50 @@ public static partial class Kernel32
 
     // ------------------------------------------------------------------ exported functions
 
-    [Export]
-    public static uint GetCurrentDirectoryA(uint size, uint buf) => OutA(E.Paths.ToWin(Directory.GetCurrentDirectory()), buf, size);
+    /// <summary>GetCurrentDirectoryA, GetCurrentDirectoryW: returns the current directory.</summary>
+    [ExportAnsiAndWide]
+    public static uint GetCurrentDirectory(uint size, uint buf, bool wide) => Out(E.Paths.ToWin(Directory.GetCurrentDirectory()), buf, size, wide);
 
-    [Export]
-    public static uint GetCurrentDirectoryW(uint size, uint buf) => OutW(E.Paths.ToWin(Directory.GetCurrentDirectory()), buf, size);
+    /// <summary>GetFinalPathNameByHandleA, GetFinalPathNameByHandleW: returns the path of an open file.</summary>
+    [ExportAnsiAndWide]
+    public static uint GetFinalPathNameByHandle(uint h, uint buf, uint size, uint flags, bool wide) => FinalPath(h, buf, size, wide);
 
-    [Export]
-    public static uint GetFinalPathNameByHandleA(uint h, uint buf, uint size, uint flags) => FinalPath(h, buf, size, false);
-
-    [Export]
-    public static uint GetFinalPathNameByHandleW(uint h, uint buf, uint size, uint flags) => FinalPath(h, buf, size, true);
-
-    [Export]
-    public static uint GetFullPathNameA(uint name, uint size, uint buf, uint filePart)
+    /// <summary>GetFullPathNameA, GetFullPathNameW: returns the absolute path of a file.</summary>
+    [ExportAnsiAndWide]
+    public static uint GetFullPathName(uint name, uint size, uint buf, uint filePart, bool wide)
     {
-        string full = FullWinPath(A(name));
-        uint r = OutA(full, buf, size);
+        string full = FullWinPath(Utf16OrAnsi(name, wide));
+        uint r = Out(full, buf, size, wide);
         if (filePart != 0 && r < size)
         {
             int idx = full.LastIndexOf('\\');
-            M.Write32(filePart, idx >= 0 && idx < full.Length - 1 ? buf + (uint)Emulator.Ansi.GetByteCount(full[..(idx + 1)]) : 0);
+            M.Write32(filePart, idx >= 0 && idx < full.Length - 1 ? buf + ((uint)(idx + 1) * CharSize(wide)) : 0);
         }
 
         return r;
     }
 
-    [Export]
-    public static uint GetFullPathNameW(uint name, uint size, uint buf, uint filePart)
-    {
-        string full = FullWinPath(U(name));
-        uint r = OutW(full, buf, size);
-        if (filePart != 0 && r < size)
-        {
-            int idx = full.LastIndexOf('\\');
-            M.Write32(filePart, idx >= 0 && idx < full.Length - 1 ? buf + ((uint)(idx + 1) * 2) : 0);
-        }
+    /// <summary>GetLongPathNameA, GetLongPathNameW: returns the long form of a path.</summary>
+    [ExportAnsiAndWide]
+    public static uint GetLongPathName(uint src, uint dst, uint size, bool wide) => Out(Utf16OrAnsi(src, wide), dst, size, wide);
 
-        return r;
-    }
+    /// <summary>GetShortPathNameA, GetShortPathNameW: returns the short form of a path.</summary>
+    [ExportAnsiAndWide]
+    public static uint GetShortPathName(uint src, uint dst, uint size, bool wide) => Out(Utf16OrAnsi(src, wide), dst, size, wide);
 
-    [Export]
-    public static uint GetLongPathNameA(uint src, uint dst, uint size) => OutA(A(src), dst, size);
+    /// <summary>GetTempFileNameA, GetTempFileNameW: creates a name for a temporary file.</summary>
+    [ExportAnsiAndWide]
+    public static uint GetTempFileName(uint path, uint prefix, uint unique, uint buf, bool wide) => TempName(Utf16OrAnsi(path, wide), Utf16OrAnsi(prefix, wide), unique, buf, wide);
 
-    [Export]
-    public static uint GetLongPathNameW(uint src, uint dst, uint size) => OutW(U(src), dst, size);
+    /// <summary>GetTempPathA, GetTempPathW: returns the directory for temporary files.</summary>
+    [ExportAnsiAndWide]
+    public static uint GetTempPath(uint size, uint buf, bool wide) => Out(@"C:\windows\temp\", buf, size, wide);
 
-    [Export]
-    public static uint GetShortPathNameA(uint src, uint dst, uint size) => OutA(A(src), dst, size);
+    /// <summary>SearchPathA, SearchPathW: searches a file in a list of directories.</summary>
+    [ExportAnsiAndWide]
+    public static uint SearchPath(uint path, uint file, uint ext, uint size, uint buf, uint filePart, bool wide) => SearchCore(path == 0 ? null : Utf16OrAnsi(path, wide), Utf16OrAnsi(file, wide), ext == 0 ? null : Utf16OrAnsi(ext, wide), size, buf, filePart, wide);
 
-    [Export]
-    public static uint GetShortPathNameW(uint src, uint dst, uint size) => OutW(U(src), dst, size);
-
-    [Export]
-    public static uint GetTempFileNameA(uint path, uint prefix, uint unique, uint buf) => TempName(A(path), A(prefix), unique, buf, false);
-
-    [Export]
-    public static uint GetTempFileNameW(uint path, uint prefix, uint unique, uint buf) => TempName(U(path), U(prefix), unique, buf, true);
-
-    [Export]
-    public static uint GetTempPathA(uint size, uint buf) => OutA(@"C:\windows\temp\", buf, size);
-
-    [Export]
-    public static uint GetTempPathW(uint size, uint buf) => OutW(@"C:\windows\temp\", buf, size);
-
-    [Export]
-    public static uint SearchPathA(uint path, uint file, uint ext, uint size, uint buf, uint filePart) => SearchCore(path == 0 ? null : A(path), A(file), ext == 0 ? null : A(ext), size, buf, filePart, false);
-
-    [Export]
-    public static uint SearchPathW(uint path, uint file, uint ext, uint size, uint buf, uint filePart) => SearchCore(path == 0 ? null : U(path), U(file), ext == 0 ? null : U(ext), size, buf, filePart, true);
-
-    [Export]
-    public static bool SetCurrentDirectoryA(uint p) => SetCwd(A(p));
-
-    [Export]
-    public static bool SetCurrentDirectoryW(uint p) => SetCwd(U(p));
+    /// <summary>SetCurrentDirectoryA, SetCurrentDirectoryW: changes the current directory.</summary>
+    [ExportAnsiAndWide]
+    public static bool SetCurrentDirectory(uint p, bool wide) => SetCwd(Utf16OrAnsi(p, wide));
 }

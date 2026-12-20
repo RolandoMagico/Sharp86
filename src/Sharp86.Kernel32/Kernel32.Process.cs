@@ -10,23 +10,15 @@ public static partial class Kernel32
     [Export]
     public static bool AssignProcessToJobObject(uint job, uint proc) => true;
 
-    [Export]
-    public static uint CreateJobObjectA(uint sa, uint name) => E.Handles.Add(new EventObject());
+    /// <summary>CreateJobObjectA, CreateJobObjectW: creates a job object.</summary>
+    [ExportAnsiAndWide]
+    public static uint CreateJobObject(uint sa, uint name) => E.Handles.Add(new EventObject());
 
-    [Export]
-    public static uint CreateJobObjectW(uint sa, uint name) => E.Handles.Add(new EventObject());
-
-    [Export]
-    public static bool CreateProcessA(uint app, uint cmd, uint pa, uint ta, bool inherit, uint flags, uint env, uint dir, uint si, uint pi)
+    /// <summary>CreateProcessA, CreateProcessW: starts a program. Not supported: fails.</summary>
+    [ExportAnsiAndWide]
+    public static bool CreateProcess(uint app, uint cmd, uint pa, uint ta, bool inherit, uint flags, uint env, uint dir, uint si, uint pi, bool wide)
     {
-        E.Log($"sharp86: CreateProcess(\"{A(app)}\", \"{A(cmd)}\") is not supported.");
-        return FailB(ERROR_NOT_SUPPORTED);
-    }
-
-    [Export]
-    public static bool CreateProcessW(uint app, uint cmd, uint pa, uint ta, bool inherit, uint flags, uint env, uint dir, uint si, uint pi)
-    {
-        E.Log($"sharp86: CreateProcess(\"{U(app)}\", \"{U(cmd)}\") is not supported.");
+        E.Log($"sharp86: CreateProcess(\"{Utf16OrAnsi(app, wide)}\", \"{Utf16OrAnsi(cmd, wide)}\") is not supported.");
         return FailB(ERROR_NOT_SUPPORTED);
     }
 

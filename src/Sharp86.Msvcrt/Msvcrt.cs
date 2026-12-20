@@ -30,8 +30,8 @@ public static partial class Msvcrt
         M.Write32(Data + O_argv, StringArray(Argv, false));
         M.Write32(Data + O_wargv, StringArray(Argv, true));
         RebuildEnviron();
-        M.Write32(Data + O_acmdln, Kernel32.GetCommandLineA());
-        M.Write32(Data + O_wcmdln, Kernel32.GetCommandLineW());
+        M.Write32(Data + O_acmdln, Kernel32.GetCommandLine(false));
+        M.Write32(Data + O_wcmdln, Kernel32.GetCommandLine(true));
         M.Write32(Data + O_pgmptr, Kernel32.AllocAnsiCp(E.ExeWinPath));
         M.Write32(Data + O_wpgmptr, E.AllocUtf16(E.ExeWinPath));
         M.Write32(Data + O_mbcurmax, 1);

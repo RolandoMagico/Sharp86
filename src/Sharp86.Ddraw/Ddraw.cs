@@ -235,17 +235,17 @@ public static partial class Ddraw
         return CreateDirectDraw(guid, ppDD, outer, "IDirectDraw7");
     }
 
-    /// <summary>Enumerates the DirectDraw devices: the primary display driver (GUID NULL).</summary>
-    [Export]
-    public static uint DirectDrawEnumerateA(uint callback, uint context)
+    /// <summary>DirectDrawEnumerateA, DirectDrawEnumerateW: enumerates the DirectDraw devices: the primary display driver (GUID NULL).</summary>
+    [ExportAnsiAndWide]
+    public static uint DirectDrawEnumerate(uint callback, uint context, bool wide)
     {
         if (callback == 0)
         {
             return DDERR_INVALIDPARAMS;
         }
 
-        uint desc = User32.AllocText("Primary Display Driver", false);
-        uint name = User32.AllocText("display", false);
+        uint desc = User32.AllocText("Primary Display Driver", wide);
+        uint name = User32.AllocText("display", wide);
         try
         {
             E.CallGuest(callback, 0, desc, name, context);
@@ -259,68 +259,20 @@ public static partial class Ddraw
         return DD_OK;
     }
 
-    /// <summary>Enumerates the DirectDraw devices: the primary display driver (GUID NULL).</summary>
-    [Export]
-    public static uint DirectDrawEnumerateExA(uint callback, uint context, uint flags)
+    /// <summary>DirectDrawEnumerateExA, DirectDrawEnumerateExW: enumerates the DirectDraw devices: the primary display driver (GUID NULL).</summary>
+    [ExportAnsiAndWide]
+    public static uint DirectDrawEnumerateEx(uint callback, uint context, uint flags, bool wide)
     {
         if (callback == 0)
         {
             return DDERR_INVALIDPARAMS;
         }
 
-        uint desc = User32.AllocText("Primary Display Driver", false);
-        uint name = User32.AllocText("display", false);
+        uint desc = User32.AllocText("Primary Display Driver", wide);
+        uint name = User32.AllocText("display", wide);
         try
         {
             E.CallGuest(callback, 0, desc, name, context, 0);
-        }
-        finally
-        {
-            E.ProcessHeap.Free(desc);
-            E.ProcessHeap.Free(name);
-        }
-
-        return DD_OK;
-    }
-
-    /// <summary>Enumerates the DirectDraw devices: the primary display driver (GUID NULL).</summary>
-    [Export]
-    public static uint DirectDrawEnumerateExW(uint callback, uint context, uint flags)
-    {
-        if (callback == 0)
-        {
-            return DDERR_INVALIDPARAMS;
-        }
-
-        uint desc = E.AllocUtf16("Primary Display Driver");
-        uint name = E.AllocUtf16("display");
-        try
-        {
-            E.CallGuest(callback, 0, desc, name, context, 0);
-        }
-        finally
-        {
-            E.ProcessHeap.Free(desc);
-            E.ProcessHeap.Free(name);
-        }
-
-        return DD_OK;
-    }
-
-    /// <summary>Enumerates the DirectDraw devices: the primary display driver (GUID NULL).</summary>
-    [Export]
-    public static uint DirectDrawEnumerateW(uint callback, uint context)
-    {
-        if (callback == 0)
-        {
-            return DDERR_INVALIDPARAMS;
-        }
-
-        uint desc = E.AllocUtf16("Primary Display Driver");
-        uint name = E.AllocUtf16("display");
-        try
-        {
-            E.CallGuest(callback, 0, desc, name, context);
         }
         finally
         {

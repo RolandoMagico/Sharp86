@@ -22,15 +22,9 @@ public static partial class Advapi32
         return true;
     }
 
-    [Export]
-    public static bool CryptAcquireContextA(uint ph, uint c, uint p, uint t, uint f)
-    {
-        M.Write32(ph, 0x5000);
-        return true;
-    }
-
-    [Export]
-    public static bool CryptAcquireContextW(uint ph, uint c, uint p, uint t, uint f)
+    /// <summary>CryptAcquireContextA, CryptAcquireContextW: returns a handle of a cryptographic provider.</summary>
+    [ExportAnsiAndWide]
+    public static bool CryptAcquireContext(uint ph, uint c, uint p, uint t, uint f)
     {
         M.Write32(ph, 0x5000);
         return true;
@@ -48,11 +42,9 @@ public static partial class Advapi32
     [Export]
     public static bool GetTokenInformation(uint h, uint cls, uint info, uint len, uint ret) => FailB(ERROR_INVALID_HANDLE);
 
-    [Export]
-    public static bool GetUserNameA(uint buf, uint pSize) => Kernel32.NameOut(Environment.UserName, buf, pSize, false, true);
-
-    [Export]
-    public static bool GetUserNameW(uint buf, uint pSize) => Kernel32.NameOut(Environment.UserName, buf, pSize, true, true);
+    /// <summary>GetUserNameA, GetUserNameW: returns the name of the user.</summary>
+    [ExportAnsiAndWide]
+    public static bool GetUserName(uint buf, uint pSize, bool wide) => Kernel32.NameOut(Environment.UserName, buf, pSize, wide, true);
 
     [Export]
     public static bool OpenProcessToken(uint h, uint access, uint ph) => FailB(ERROR_ACCESS_DENIED);

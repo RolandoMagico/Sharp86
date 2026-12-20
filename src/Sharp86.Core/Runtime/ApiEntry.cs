@@ -17,6 +17,9 @@ public sealed class ApiEntry
     /// <summary>The caller removes the arguments (cdecl) instead of the function (stdcall).</summary>
     public bool Cdecl;
 
+    /// <summary>The W version of a function with <see cref="ExportAnsiAndWideAttribute"/> is called.</summary>
+    public bool Wide;
+
     /// <summary>Size of the arguments on the stack in bytes.</summary>
     public int ArgBytes;
 

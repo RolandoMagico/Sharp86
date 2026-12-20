@@ -81,23 +81,12 @@ public static partial class Winmm
 
     // ------------------------------------------------------------------ exported functions
 
-    /// <summary>Old name of PlaySoundA.</summary>
+    /// <summary>PlaySoundA, PlaySoundW: plays a WAV file, a WAV image in memory or a system sound (through the host). PlaySound is the old name of PlaySoundA.</summary>
     [Export]
-    public static bool PlaySound(uint sound, uint module, uint flags) => PlaySoundCore(sound, flags, false);
+    [ExportAnsiAndWide]
+    public static bool PlaySound(uint sound, uint module, uint flags, bool wide) => PlaySoundCore(sound, flags, wide);
 
-    /// <summary>Plays a WAV file, a WAV image in memory or a system sound (through the host).</summary>
-    [Export]
-    public static bool PlaySoundA(uint sound, uint module, uint flags) => PlaySoundCore(sound, flags, false);
-
-    /// <summary>Plays a WAV file, a WAV image in memory or a system sound (through the host).</summary>
-    [Export]
-    public static bool PlaySoundW(uint sound, uint module, uint flags) => PlaySoundCore(sound, flags, true);
-
-    /// <summary>Plays a WAV file, memory image or system sound (older interface).</summary>
-    [Export]
-    public static bool sndPlaySoundA(uint sound, uint flags) => PlaySoundCore(sound, flags & 0xFF, false);
-
-    /// <summary>Plays a WAV file, memory image or system sound (older interface).</summary>
-    [Export]
-    public static bool sndPlaySoundW(uint sound, uint flags) => PlaySoundCore(sound, flags & 0xFF, true);
+    /// <summary>sndPlaySoundA, sndPlaySoundW: plays a WAV file, memory image or system sound (older interface).</summary>
+    [ExportAnsiAndWide]
+    public static bool sndPlaySound(uint sound, uint flags, bool wide) => PlaySoundCore(sound, flags & 0xFF, wide);
 }

@@ -77,15 +77,16 @@ public static partial class User32
 
     // ------------------------------------------------------------------ exported functions
 
-    [Export]
-    public static uint CharLowerA(uint p)
+    /// <summary>CharLowerA, CharLowerW: converts a character or a string to lower case.</summary>
+    [ExportAnsiAndWide]
+    public static uint CharLower(uint p, bool wide)
     {
         if (p < 0x10000)
         {
             return (uint)char.ToLowerInvariant((char)p);
         }
 
-        E.WriteAnsiString(p, A(p).ToLowerInvariant());
+        WriteString(p, Utf16OrAnsi(p, wide).ToLowerInvariant(), wide);
         return p;
     }
 
@@ -97,29 +98,13 @@ public static partial class User32
         return n;
     }
 
-    [Export]
-    public static uint CharLowerW(uint p)
-    {
-        if (p < 0x10000)
-        {
-            return (uint)char.ToLowerInvariant((char)p);
-        }
+    /// <summary>CharNextA, CharNextW: returns a pointer to the next character.</summary>
+    [ExportAnsiAndWide]
+    public static uint CharNext(uint p, bool wide) => (wide ? M.Read16(p) : M.Read8(p)) == 0 ? p : p + CharSize(wide);
 
-        M.WriteUtf16(p, U(p).ToLowerInvariant());
-        return p;
-    }
-
-    [Export]
-    public static uint CharNextA(uint p) => M.Read8(p) == 0 ? p : p + 1;
-
-    [Export]
-    public static uint CharNextW(uint p) => M.Read16(p) == 0 ? p : p + 2;
-
-    [Export]
-    public static uint CharPrevA(uint start, uint p) => p > start ? p - 1 : start;
-
-    [Export]
-    public static uint CharPrevW(uint start, uint p) => p > start ? p - 2 : start;
+    /// <summary>CharPrevA, CharPrevW: returns a pointer to the previous character.</summary>
+    [ExportAnsiAndWide]
+    public static uint CharPrev(uint start, uint p, bool wide) => p > start ? p - CharSize(wide) : start;
 
     [Export]
     public static bool CharToOemA(uint src, uint dst)
@@ -136,15 +121,16 @@ public static partial class User32
         return true;
     }
 
-    [Export]
-    public static uint CharUpperA(uint p)
+    /// <summary>CharUpperA, CharUpperW: converts a character or a string to upper case.</summary>
+    [ExportAnsiAndWide]
+    public static uint CharUpper(uint p, bool wide)
     {
         if (p < 0x10000)
         {
             return (uint)char.ToUpperInvariant((char)p);
         }
 
-        E.WriteAnsiString(p, A(p).ToUpperInvariant());
+        WriteString(p, Utf16OrAnsi(p, wide).ToUpperInvariant(), wide);
         return p;
     }
 
@@ -156,29 +142,13 @@ public static partial class User32
         return n;
     }
 
-    [Export]
-    public static uint CharUpperW(uint p)
-    {
-        if (p < 0x10000)
-        {
-            return (uint)char.ToUpperInvariant((char)p);
-        }
+    /// <summary>IsCharAlphaA, IsCharAlphaW: checks whether a character is a letter.</summary>
+    [ExportAnsiAndWide]
+    public static bool IsCharAlpha(uint c, bool wide) => char.IsLetter(wide ? (char)c : Emulator.Ansi.GetString([(byte)c])[0]);
 
-        M.WriteUtf16(p, U(p).ToUpperInvariant());
-        return p;
-    }
-
-    [Export]
-    public static bool IsCharAlphaA(uint c) => char.IsLetter(Emulator.Ansi.GetString([(byte)c])[0]);
-
-    [Export]
-    public static bool IsCharAlphaNumericA(uint c) => char.IsLetterOrDigit(Emulator.Ansi.GetString([(byte)c])[0]);
-
-    [Export]
-    public static bool IsCharAlphaNumericW(uint c) => char.IsLetterOrDigit((char)c);
-
-    [Export]
-    public static bool IsCharAlphaW(uint c) => char.IsLetter((char)c);
+    /// <summary>IsCharAlphaNumericA, IsCharAlphaNumericW: checks whether a character is a letter or a digit.</summary>
+    [ExportAnsiAndWide]
+    public static bool IsCharAlphaNumeric(uint c, bool wide) => char.IsLetterOrDigit(wide ? (char)c : Emulator.Ansi.GetString([(byte)c])[0]);
 
     [Export]
     public static bool IsCharLowerA(uint c) => char.IsLower(Emulator.Ansi.GetString([(byte)c])[0]);
@@ -186,30 +156,11 @@ public static partial class User32
     [Export]
     public static bool IsCharUpperA(uint c) => char.IsUpper(Emulator.Ansi.GetString([(byte)c])[0]);
 
-    /// <summary>Loads a string resource (ANSI).</summary>
-    [Export]
-    public static int LoadStringA(uint hInstance, uint id, uint buf, int max)
+    /// <summary>LoadStringA, LoadStringW: loads a string resource. LoadStringW with cchBufferMax 0 returns a pointer into the resource.</summary>
+    [ExportAnsiAndWide]
+    public static int LoadString(uint hInstance, uint id, uint buf, int max, bool wide)
     {
-        string? s = LoadStringCore(hInstance, id);
-        if (buf == 0 || max <= 0)
-        {
-            return 0;
-        }
-
-        if (s == null)
-        {
-            M.Write8(buf, 0);
-            return 0;
-        }
-
-        return WriteText(buf, s, (uint)max, false);
-    }
-
-    /// <summary>Loads a string resource (UTF-16; with cchBufferMax 0 it returns a pointer into the resource).</summary>
-    [Export]
-    public static int LoadStringW(uint hInstance, uint id, uint buf, int max)
-    {
-        if (max == 0)
+        if (wide && max == 0)
         {
             // returns a read-only pointer to the string inside the resource
             var (p, len) = LoadStringPointer(hInstance, id);
@@ -222,18 +173,18 @@ public static partial class User32
         }
 
         string? s = LoadStringCore(hInstance, id);
-        if (buf == 0 || max < 0)
+        if (buf == 0 || max <= 0)
         {
             return 0;
         }
 
         if (s == null)
         {
-            M.Write16(buf, 0);
+            WriteString(buf, string.Empty, wide);
             return 0;
         }
 
-        return WriteText(buf, s, (uint)max, true);
+        return WriteText(buf, s, (uint)max, wide);
     }
 
     [Export]
@@ -250,17 +201,12 @@ public static partial class User32
         return true;
     }
 
-    [Export]
+    /// <summary>wsprintfA, wsprintfW: formats a text with variable arguments.</summary>
+    [ExportAnsiAndWide]
     [Cdecl]
-    public static int wsprintfA(ApiCall c, uint buf, uint fmt) => WsOut(buf, CFormat.Printf(M, M.ReadAnsi(fmt), c.Args(2), false), false);
+    public static int wsprintf(ApiCall c, uint buf, uint fmt, bool wide) => WsOut(buf, CFormat.Printf(M, wide ? U(fmt) : M.ReadAnsi(fmt), c.Args(2), wide), wide);
 
-    [Export]
-    [Cdecl]
-    public static int wsprintfW(ApiCall c, uint buf, uint fmt) => WsOut(buf, CFormat.Printf(M, U(fmt), c.Args(2), true), true);
-
-    [Export]
-    public static int wvsprintfA(uint buf, uint fmt, uint va) => WsOut(buf, CFormat.Printf(M, M.ReadAnsi(fmt), new VaList(M, va), false), false);
-
-    [Export]
-    public static int wvsprintfW(uint buf, uint fmt, uint va) => WsOut(buf, CFormat.Printf(M, U(fmt), new VaList(M, va), true), true);
+    /// <summary>wvsprintfA, wvsprintfW: formats a text with an argument list.</summary>
+    [ExportAnsiAndWide]
+    public static int wvsprintf(uint buf, uint fmt, uint va, bool wide) => WsOut(buf, CFormat.Printf(M, wide ? U(fmt) : M.ReadAnsi(fmt), new VaList(M, va), wide), wide);
 }

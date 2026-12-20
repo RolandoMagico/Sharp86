@@ -176,21 +176,13 @@ public static partial class User32
         return true;
     }
 
-    /// <summary>Finds a top-level window by class name and/or title.</summary>
-    [Export]
-    public static uint FindWindowA(uint className, uint title) => FindWindowCore(0, 0, className, title, false)?.Handle ?? 0;
+    /// <summary>FindWindowA, FindWindowW: finds a top-level window by class name and/or title.</summary>
+    [ExportAnsiAndWide]
+    public static uint FindWindow(uint className, uint title, bool wide) => FindWindowCore(0, 0, className, title, wide)?.Handle ?? 0;
 
-    /// <summary>Finds a child (or top-level) window by class name and/or title, after a given window.</summary>
-    [Export]
-    public static uint FindWindowExA(uint parent, uint after, uint className, uint title) => FindWindowCore(parent, after, className, title, false)?.Handle ?? 0;
-
-    /// <summary>Finds a child (or top-level) window by class name and/or title, after a given window.</summary>
-    [Export]
-    public static uint FindWindowExW(uint parent, uint after, uint className, uint title) => FindWindowCore(parent, after, className, title, true)?.Handle ?? 0;
-
-    /// <summary>Finds a top-level window by class name and/or title.</summary>
-    [Export]
-    public static uint FindWindowW(uint className, uint title) => FindWindowCore(0, 0, className, title, true)?.Handle ?? 0;
+    /// <summary>FindWindowExA, FindWindowExW: finds a child (or top-level) window by class name and/or title, after a given window.</summary>
+    [ExportAnsiAndWide]
+    public static uint FindWindowEx(uint parent, uint after, uint className, uint title, bool wide) => FindWindowCore(parent, after, className, title, wide)?.Handle ?? 0;
 
     /// <summary>Returns the parent, root or root owner of a window.</summary>
     [Export]

@@ -17,21 +17,13 @@ public static partial class Winmm
     [Export]
     public static uint midiOutClose(uint h) => MMSYSERR_INVALHANDLE;
 
-    /// <summary>Stub: there is no MIDI output device.</summary>
-    [Export]
-    public static uint midiOutGetDevCapsA(uint id, uint caps, uint size) => MMSYSERR_BADDEVICEID;
+    /// <summary>midiOutGetDevCapsA, midiOutGetDevCapsW: stub: there is no MIDI output device.</summary>
+    [ExportAnsiAndWide]
+    public static uint midiOutGetDevCaps(uint id, uint caps, uint size) => MMSYSERR_BADDEVICEID;
 
-    /// <summary>Stub: there is no MIDI output device.</summary>
-    [Export]
-    public static uint midiOutGetDevCapsW(uint id, uint caps, uint size) => MMSYSERR_BADDEVICEID;
-
-    /// <summary>Returns the description of a MIDI error code.</summary>
-    [Export]
-    public static uint midiOutGetErrorTextA(uint error, uint text, uint size) => ErrorTextOut(error, text, size, false);
-
-    /// <summary>Returns the description of a MIDI error code.</summary>
-    [Export]
-    public static uint midiOutGetErrorTextW(uint error, uint text, uint size) => ErrorTextOut(error, text, size, true);
+    /// <summary>midiOutGetErrorTextA, midiOutGetErrorTextW: returns the description of a MIDI error code.</summary>
+    [ExportAnsiAndWide]
+    public static uint midiOutGetErrorText(uint error, uint text, uint size, bool wide) => ErrorTextOut(error, text, size, wide);
 
     /// <summary>Stub: no MIDI device can be open.</summary>
     [Export]

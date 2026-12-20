@@ -2,8 +2,8 @@ namespace Sharp86.Runtime;
 
 /// <summary>
 /// Marks a static class as the simulation of the given DLL. Its exported functions are the public static
-/// methods marked with <see cref="ExportAttribute"/> (or <see cref="ComMethodAttribute"/>); everything else in the
-/// class is state and helpers. Large DLLs are split into partial classes by topic.
+/// methods marked with <see cref="ExportAttribute"/>, <see cref="ExportAnsiAndWideAttribute"/> or
+/// <see cref="ComMethodAttribute"/>; everything else in the class is state and helpers. Large DLLs are split into partial classes by topic.
 /// </summary>
 /// <param name="name">File name of the DLL, e.g. "kernel32.dll".</param>
 [AttributeUsage(AttributeTargets.Class)]

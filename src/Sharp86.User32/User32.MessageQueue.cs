@@ -206,9 +206,9 @@ public static partial class User32
     [Export]
     public static bool GetInputState() => false;
 
-    /// <summary>Waits for the next message. When nothing can produce one any more (no user input exists headless), the main window is closed with WM_CLOSE so that the program can end normally.</summary>
-    [Export]
-    public static int GetMessageA(uint pMsg, uint hwnd, uint min, uint max)
+    /// <summary>GetMessageA, GetMessageW: waits for the next message. When nothing can produce one any more (no user input exists headless), the main window is closed with WM_CLOSE so that the program can end normally.</summary>
+    [ExportAnsiAndWide]
+    public static int GetMessage(uint pMsg, uint hwnd, uint min, uint max)
     {
         var m = WaitMessageCore(hwnd, min, max);
         WriteMsg(pMsg, m);
@@ -232,21 +232,6 @@ public static partial class User32
     /// <summary>Returns the time of the last message retrieved.</summary>
     [Export]
     public static uint GetMessageTime() => Ui.Last.Time;
-
-    /// <summary>Waits for the next message. When nothing can produce one any more (no user input exists headless), the main window is closed with WM_CLOSE so that the program can end normally.</summary>
-    [Export]
-    public static int GetMessageW(uint pMsg, uint hwnd, uint min, uint max)
-    {
-        var m = WaitMessageCore(hwnd, min, max);
-        WriteMsg(pMsg, m);
-        GetMessageHook(pMsg, true);
-        if (m.Message != WM_QUIT)
-        {
-            m = ReadMsg(pMsg);
-        }
-
-        return m.Message == WM_QUIT ? 0 : 1;
-    }
 
     /// <summary>Returns which kinds of messages are waiting.</summary>
     [Export]
@@ -324,24 +309,9 @@ public static partial class User32
         }
     }
 
-    /// <summary>Returns the next message without waiting (PM_REMOVE takes it out of the queue).</summary>
-    [Export]
-    public static bool PeekMessageA(uint pMsg, uint hwnd, uint min, uint max, uint flags)
-    {
-        E.Async.Service();
-        if (!TryGetMessage(hwnd, min, max, (flags & PM_REMOVE) != 0, out var m))
-        {
-            return false;
-        }
-
-        WriteMsg(pMsg, m);
-        GetMessageHook(pMsg, (flags & PM_REMOVE) != 0);
-        return true;
-    }
-
-    /// <summary>Returns the next message without waiting (PM_REMOVE takes it out of the queue).</summary>
-    [Export]
-    public static bool PeekMessageW(uint pMsg, uint hwnd, uint min, uint max, uint flags)
+    /// <summary>PeekMessageA, PeekMessageW: returns the next message without waiting (PM_REMOVE takes it out of the queue).</summary>
+    [ExportAnsiAndWide]
+    public static bool PeekMessage(uint pMsg, uint hwnd, uint min, uint max, uint flags)
     {
         E.Async.Service();
         if (!TryGetMessage(hwnd, min, max, (flags & PM_REMOVE) != 0, out var m))

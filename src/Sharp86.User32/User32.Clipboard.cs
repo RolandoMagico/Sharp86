@@ -81,13 +81,9 @@ public static partial class User32
     [Export]
     public static bool OpenClipboard(uint hwnd) => true;
 
-    /// <summary>Registers a named clipboard format.</summary>
-    [Export]
-    public static uint RegisterClipboardFormatA(uint name) => RegisteredClipboardFormat(ReadText(name, false));
-
-    /// <summary>Registers a named clipboard format.</summary>
-    [Export]
-    public static uint RegisterClipboardFormatW(uint name) => RegisteredClipboardFormat(ReadText(name, true));
+    /// <summary>RegisterClipboardFormatA, RegisterClipboardFormatW: registers a named clipboard format.</summary>
+    [ExportAnsiAndWide]
+    public static uint RegisterClipboardFormat(uint name, bool wide) => RegisteredClipboardFormat(ReadText(name, wide));
 
     /// <summary>Unregisters a clipboard change listener.</summary>
     [Export]

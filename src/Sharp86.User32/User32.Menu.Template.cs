@@ -37,21 +37,13 @@ public static partial class User32
 
     // ------------------------------------------------------------------ exported functions
 
-    /// <summary>Loads a menu from the module's resources.</summary>
-    [Export]
-    public static uint LoadMenuA(uint hInstance, uint name) => LoadMenuCore(hInstance, name, false);
+    /// <summary>LoadMenuA, LoadMenuW: loads a menu from the module's resources.</summary>
+    [ExportAnsiAndWide]
+    public static uint LoadMenu(uint hInstance, uint name, bool wide) => LoadMenuCore(hInstance, name, wide);
 
-    /// <summary>Creates a menu from a menu template in memory.</summary>
-    [Export]
-    public static uint LoadMenuIndirectA(uint template) => LoadMenuIndirectCore(template);
-
-    /// <summary>Creates a menu from a menu template in memory.</summary>
-    [Export]
-    public static uint LoadMenuIndirectW(uint template) => LoadMenuIndirectCore(template);
-
-    /// <summary>Loads a menu from the module's resources.</summary>
-    [Export]
-    public static uint LoadMenuW(uint hInstance, uint name) => LoadMenuCore(hInstance, name, true);
+    /// <summary>LoadMenuIndirectA, LoadMenuIndirectW: creates a menu from a menu template in memory.</summary>
+    [ExportAnsiAndWide]
+    public static uint LoadMenuIndirect(uint template) => LoadMenuIndirectCore(template);
 
     // ------------------------------------------------------------------ private helpers
 

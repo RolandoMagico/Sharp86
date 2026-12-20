@@ -24,35 +24,22 @@ public static partial class Gdi32
         return dc.Handle;
     }
 
-    [Export]
-    public static uint CreateDCA(uint pDriver, uint pDevice, uint pOutput, uint pInitData)
+    /// <summary>CreateDCA, CreateDCW: creates a device context for the screen.</summary>
+    [ExportAnsiAndWide]
+    public static uint CreateDC(uint pDriver, uint pDevice, uint pOutput, uint pInitData, bool wide)
     {
         var bmp = new GdiBitmap { Width = ScreenWidth, Height = ScreenHeight, Planes = 1, BitsPerPixel = 32 };
         var dc = new GdiDc();
         State.InitDcDefaults(dc, bmp);
         dc.Handle = E.Handles.Add(dc);
-        Trace($"CreateDCA(\"{A(pDriver)}\", \"{A(pDevice)}\") -> 0x{dc.Handle:X}");
+        Trace($"CreateDC(\"{Utf16OrAnsi(pDriver, wide)}\", \"{Utf16OrAnsi(pDevice, wide)}\") -> 0x{dc.Handle:X}");
         return dc.Handle;
     }
 
-    [Export]
-    public static uint CreateDCW(uint pDriver, uint pDevice, uint pOutput, uint pInitData)
-    {
-        var bmp = new GdiBitmap { Width = ScreenWidth, Height = ScreenHeight, Planes = 1, BitsPerPixel = 32 };
-        var dc = new GdiDc();
-        State.InitDcDefaults(dc, bmp);
-        dc.Handle = E.Handles.Add(dc);
-        Trace($"CreateDCW(\"{U(pDriver)}\", \"{U(pDevice)}\") -> 0x{dc.Handle:X}");
-        return dc.Handle;
-    }
-
-    [Export]
-    public static uint CreateICA(uint pDriver, uint pDevice, uint pOutput, uint pInitData) =>
-        CreateDCA(pDriver, pDevice, pOutput, pInitData);
-
-    [Export]
-    public static uint CreateICW(uint pDriver, uint pDevice, uint pOutput, uint pInitData) =>
-        CreateDCW(pDriver, pDevice, pOutput, pInitData);
+    /// <summary>CreateICA, CreateICW: creates an information context for the screen.</summary>
+    [ExportAnsiAndWide]
+    public static uint CreateIC(uint pDriver, uint pDevice, uint pOutput, uint pInitData, bool wide) =>
+        CreateDC(pDriver, pDevice, pOutput, pInitData, wide);
 
     [Export]
     public static bool DeleteDC(uint hdc)
@@ -206,11 +193,9 @@ public static partial class Gdi32
     [Export]
     public static uint GetTextColor(uint hdc) => GetDc(hdc)?.S.TextColor ?? CLR_INVALID;
 
-    [Export]
-    public static uint ResetDCA(uint hdc, uint pDevMode) => GetDc(hdc) != null ? hdc : 0;
-
-    [Export]
-    public static uint ResetDCW(uint hdc, uint pDevMode) => GetDc(hdc) != null ? hdc : 0;
+    /// <summary>ResetDCA, ResetDCW: updates a device context from a DEVMODE.</summary>
+    [ExportAnsiAndWide]
+    public static uint ResetDC(uint hdc, uint pDevMode) => GetDc(hdc) != null ? hdc : 0;
 
     [Export]
     public static bool RestoreDC(uint hdc, int nSavedDC)

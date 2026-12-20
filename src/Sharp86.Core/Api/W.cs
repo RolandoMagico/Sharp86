@@ -205,6 +205,43 @@ public static class W
         return (uint)n;
     }
 
+    /// <summary><see cref="OutW"/> or <see cref="OutA"/>, for code shared by the W and A versions of a function.</summary>
+    /// <param name="s">String to copy.</param>
+    /// <param name="buf">Guest address of the buffer.</param>
+    /// <param name="size">Size of the buffer in characters.</param>
+    /// <param name="wide">Write UTF-16 instead of ANSI.</param>
+    /// <returns>Length without NUL on success, otherwise the required size including NUL.</returns>
+    public static uint Out(string s, uint buf, uint size, bool wide) => wide ? OutW(s, buf, size) : OutA(s, buf, size);
+
+    /// <summary><see cref="OutTruncW"/> or <see cref="OutTruncA"/>, for code shared by the W and A versions of a function.</summary>
+    /// <param name="s">String to copy.</param>
+    /// <param name="buf">Guest address of the buffer.</param>
+    /// <param name="size">Size of the buffer in characters.</param>
+    /// <param name="wide">Write UTF-16 instead of ANSI.</param>
+    /// <returns>Number of characters without NUL; the size of the buffer if the string was truncated.</returns>
+    public static uint OutTrunc(string s, uint buf, uint size, bool wide) => wide ? OutTruncW(s, buf, size) : OutTruncA(s, buf, size);
+
+    /// <summary>Writes a string with a NUL at the end as UTF-16 (<paramref name="wide"/>) or ANSI.</summary>
+    /// <param name="p">Guest address that receives the string.</param>
+    /// <param name="s">String to write.</param>
+    /// <param name="wide">Write UTF-16 instead of ANSI.</param>
+    public static void WriteString(uint p, string s, bool wide)
+    {
+        if (wide)
+        {
+            M.WriteUtf16(p, s);
+        }
+        else
+        {
+            E.WriteAnsiString(p, s);
+        }
+    }
+
+    /// <summary>Size of a character in the W or A version of a function.</summary>
+    /// <param name="wide">UTF-16 instead of ANSI.</param>
+    /// <returns>2 for UTF-16, 1 for ANSI.</returns>
+    public static uint CharSize(bool wide) => wide ? 2u : 1u;
+
     /// <summary>Translates a .NET exception (mostly from file access) into a Win32 error code.</summary>
     /// <param name="ex">The exception.</param>
     /// <returns>The error code (ERROR_*).</returns>

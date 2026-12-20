@@ -69,19 +69,11 @@ public static partial class Comctl32
     [Export]
     public static int ImageList_GetImageCount(uint h) => List(h)?.Count ?? 0;
 
-    /// <summary>Creates an image list from a bitmap resource.</summary>
-    [Export]
-    public static uint ImageList_LoadImageA(uint hInst, uint name, int cx, int grow, uint mask, uint type, uint flags)
+    /// <summary>ImageList_LoadImageA, ImageList_LoadImageW: creates an image list from a bitmap resource.</summary>
+    [ExportAnsiAndWide]
+    public static uint ImageList_LoadImage(uint hInst, uint name, int cx, int grow, uint mask, uint type, uint flags, bool wide)
     {
-        uint bmp = User32.LoadBitmapCore(hInst, name, false);
-        return E.Handles.Add(new ImageList { Cx = cx, Cy = cx, Count = bmp != 0 ? 1 : 0 });
-    }
-
-    /// <summary>Creates an image list from a bitmap resource.</summary>
-    [Export]
-    public static uint ImageList_LoadImageW(uint hInst, uint name, int cx, int grow, uint mask, uint type, uint flags)
-    {
-        uint bmp = User32.LoadBitmapCore(hInst, name, true);
+        uint bmp = User32.LoadBitmapCore(hInst, name, wide);
         return E.Handles.Add(new ImageList { Cx = cx, Cy = cx, Count = bmp != 0 ? 1 : 0 });
     }
 

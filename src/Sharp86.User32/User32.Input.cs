@@ -292,21 +292,13 @@ public static partial class User32
     [Export]
     public static bool UnregisterHotKey(uint hwnd, int id) => true;
 
-    /// <summary>Translates a character into a virtual-key code and shift state (US keyboard layout).</summary>
-    [Export]
-    public static uint VkKeyScanA(uint ch) => VkKeyScanCore((char)ch);
+    /// <summary>VkKeyScanA, VkKeyScanW: translates a character into a virtual-key code and shift state (US keyboard layout).</summary>
+    [ExportAnsiAndWide]
+    public static uint VkKeyScan(uint ch) => VkKeyScanCore((char)ch);
 
-    /// <summary>Translates a character into a virtual-key code and shift state (US keyboard layout).</summary>
-    [Export]
-    public static uint VkKeyScanExA(uint ch, uint layout) => VkKeyScanCore((char)ch);
-
-    /// <summary>Translates a character into a virtual-key code and shift state (US keyboard layout).</summary>
-    [Export]
-    public static uint VkKeyScanExW(uint ch, uint layout) => VkKeyScanCore((char)ch);
-
-    /// <summary>Translates a character into a virtual-key code and shift state (US keyboard layout).</summary>
-    [Export]
-    public static uint VkKeyScanW(uint ch) => VkKeyScanCore((char)ch);
+    /// <summary>VkKeyScanExA, VkKeyScanExW: translates a character into a virtual-key code and shift state (US keyboard layout).</summary>
+    [ExportAnsiAndWide]
+    public static uint VkKeyScanEx(uint ch, uint layout) => VkKeyScanCore((char)ch);
 
     // ------------------------------------------------------------------ private helpers
 

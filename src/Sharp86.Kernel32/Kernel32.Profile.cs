@@ -173,56 +173,44 @@ public static partial class Kernel32
 
     // ------------------------------------------------------------------ exported functions
 
-    [Export]
-    public static uint GetPrivateProfileIntA(uint app, uint key, int def, uint file) => int.TryParse(IniGet(A(app), A(key), def.ToString(), A(file)), out int v) ? (uint)v : (uint)def;
+    /// <summary>GetPrivateProfileIntA, GetPrivateProfileIntW: reads a number from an INI file.</summary>
+    [ExportAnsiAndWide]
+    public static uint GetPrivateProfileInt(uint app, uint key, int def, uint file, bool wide) => int.TryParse(IniGet(Utf16OrAnsi(app, wide), Utf16OrAnsi(key, wide), def.ToString(), Utf16OrAnsi(file, wide)), out int v) ? (uint)v : (uint)def;
 
-    [Export]
-    public static uint GetPrivateProfileIntW(uint app, uint key, int def, uint file) => int.TryParse(IniGet(U(app), U(key), def.ToString(), U(file)), out int v) ? (uint)v : (uint)def;
-
-    [Export]
-    public static uint GetPrivateProfileStringA(uint app, uint key, uint def, uint buf, uint size, uint file)
+    /// <summary>GetPrivateProfileStringA, GetPrivateProfileStringW: reads a string from an INI file.</summary>
+    [ExportAnsiAndWide]
+    public static uint GetPrivateProfileString(uint app, uint key, uint def, uint buf, uint size, uint file, bool wide)
     {
-        string v = IniGet(app == 0 ? null : A(app), key == 0 ? null : A(key), def == 0 ? string.Empty : A(def), A(file));
-        return IniOut(v, buf, size, false, app == 0 || key == 0);
+        string v = IniGet(app == 0 ? null : Utf16OrAnsi(app, wide), key == 0 ? null : Utf16OrAnsi(key, wide), def == 0 ? string.Empty : Utf16OrAnsi(def, wide), Utf16OrAnsi(file, wide));
+        return IniOut(v, buf, size, wide, app == 0 || key == 0);
     }
 
+    /// <summary>GetProfileIntA, GetProfileIntW: reads a number from win.ini.</summary>
+    [ExportAnsiAndWide]
+    public static uint GetProfileInt(uint app, uint key, int def, bool wide) => GetPrivateProfileInt(app, key, def, 0, wide);
+
     [Export]
-    public static uint GetPrivateProfileStringW(uint app, uint key, uint def, uint buf, uint size, uint file)
+    public static uint GetProfileStringA(uint app, uint key, uint def, uint buf, uint size) => GetPrivateProfileString(app, key, def, buf, size, 0, false);
+
+    /// <summary>WritePrivateProfileSectionA, WritePrivateProfileSectionW: replaces all keys of a section of an INI file ("key=value" strings, double-null terminated).</summary>
+    [ExportAnsiAndWide]
+    public static bool WritePrivateProfileSection(uint app, uint data, uint file, bool wide)
     {
-        string v = IniGet(app == 0 ? null : U(app), key == 0 ? null : U(key), def == 0 ? string.Empty : U(def), U(file));
-        return IniOut(v, buf, size, true, app == 0 || key == 0);
-    }
-
-    /// <summary>Reads a number from win.ini.</summary>
-    [Export]
-    public static uint GetProfileIntA(uint app, uint key, int def) => GetPrivateProfileIntA(app, key, def, 0);
-
-    /// <summary>Reads a number from win.ini.</summary>
-    [Export]
-    public static uint GetProfileIntW(uint app, uint key, int def) => int.TryParse(IniGet(U(app), U(key), def.ToString(), string.Empty), out int v) ? (uint)v : (uint)def;
-
-    [Export]
-    public static uint GetProfileStringA(uint app, uint key, uint def, uint buf, uint size) => GetPrivateProfileStringA(app, key, def, buf, size, 0);
-
-    /// <summary>Replaces all keys of a section of an INI file ("key=value" strings, double-null terminated).</summary>
-    [Export]
-    public static bool WritePrivateProfileSectionA(uint app, uint data, uint file)
-    {
-        string section = A(app);
+        string section = Utf16OrAnsi(app, wide);
         var entries = new List<string>();
         for (uint p = data; ;)
         {
-            string line = A(p);
+            string line = Utf16OrAnsi(p, wide);
             if (line.Length == 0)
             {
                 break;
             }
 
             entries.Add(line);
-            p += (uint)(line.Length + 1) * 1u;
+            p += (uint)(line.Length + 1) * CharSize(wide);
         }
 
-        string ini = file == 0 ? string.Empty : A(file);
+        string ini = file == 0 ? string.Empty : Utf16OrAnsi(file, wide);
         IniWrite(section, null, null, ini);              // replace the whole section
         foreach (var e in entries)
         {
@@ -236,57 +224,15 @@ public static partial class Kernel32
         return true;
     }
 
-    /// <summary>Replaces all keys of a section of an INI file ("key=value" strings, double-null terminated).</summary>
-    [Export]
-    public static bool WritePrivateProfileSectionW(uint app, uint data, uint file)
-    {
-        string section = U(app);
-        var entries = new List<string>();
-        for (uint p = data; ;)
-        {
-            string line = U(p);
-            if (line.Length == 0)
-            {
-                break;
-            }
+    /// <summary>WritePrivateProfileStringA, WritePrivateProfileStringW: writes a string to an INI file.</summary>
+    [ExportAnsiAndWide]
+    public static bool WritePrivateProfileString(uint app, uint key, uint value, uint file, bool wide) => IniWrite(Utf16OrAnsi(app, wide), key == 0 ? null : Utf16OrAnsi(key, wide), value == 0 ? null : Utf16OrAnsi(value, wide), Utf16OrAnsi(file, wide));
 
-            entries.Add(line);
-            p += (uint)(line.Length + 1) * 2u;
-        }
+    /// <summary>WriteProfileSectionA, WriteProfileSectionW: replaces all keys of a section of win.ini.</summary>
+    [ExportAnsiAndWide]
+    public static bool WriteProfileSection(uint app, uint data, bool wide) => WritePrivateProfileSection(app, data, 0, wide);
 
-        string ini = file == 0 ? string.Empty : U(file);
-        IniWrite(section, null, null, ini);              // replace the whole section
-        foreach (var e in entries)
-        {
-            int eq = e.IndexOf('=');
-            if (eq > 0)
-            {
-                IniWrite(section, e[..eq], e[(eq + 1)..], ini);
-            }
-        }
-
-        return true;
-    }
-
-    [Export]
-    public static bool WritePrivateProfileStringA(uint app, uint key, uint value, uint file) => IniWrite(A(app), key == 0 ? null : A(key), value == 0 ? null : A(value), A(file));
-
-    [Export]
-    public static bool WritePrivateProfileStringW(uint app, uint key, uint value, uint file) => IniWrite(U(app), key == 0 ? null : U(key), value == 0 ? null : U(value), U(file));
-
-    /// <summary>Replaces all keys of a section of win.ini.</summary>
-    [Export]
-    public static bool WriteProfileSectionA(uint app, uint data) => WritePrivateProfileSectionA(app, data, 0);
-
-    /// <summary>Replaces all keys of a section of win.ini.</summary>
-    [Export]
-    public static bool WriteProfileSectionW(uint app, uint data) => WritePrivateProfileSectionW(app, data, 0);
-
-    /// <summary>Writes a value to win.ini.</summary>
-    [Export]
-    public static bool WriteProfileStringA(uint app, uint key, uint value) => WritePrivateProfileStringA(app, key, value, 0);
-
-    /// <summary>Writes a value to win.ini.</summary>
-    [Export]
-    public static bool WriteProfileStringW(uint app, uint key, uint value) => IniWrite(U(app), key == 0 ? null : U(key), value == 0 ? null : U(value), string.Empty);
+    /// <summary>WriteProfileStringA, WriteProfileStringW: writes a value to win.ini.</summary>
+    [ExportAnsiAndWide]
+    public static bool WriteProfileString(uint app, uint key, uint value, bool wide) => WritePrivateProfileString(app, key, value, 0, wide);
 }

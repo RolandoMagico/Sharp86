@@ -74,39 +74,22 @@ public static partial class Winmm
         return MMSYSERR_NOERROR;
     }
 
-    /// <summary>Returns the capabilities of the wave output device.</summary>
-    [Export]
-    public static uint waveOutGetDevCapsA(uint id, uint caps, uint size)
+    /// <summary>waveOutGetDevCapsA, waveOutGetDevCapsW: returns the capabilities of the wave output device.</summary>
+    [ExportAnsiAndWide]
+    public static uint waveOutGetDevCaps(uint id, uint caps, uint size, bool wide)
     {
         if (id != 0 && id != WAVE_MAPPER && WaveOut(id) == null)
         {
             return MMSYSERR_BADDEVICEID;
         }
 
-        WriteWaveOutCaps(caps, size, false);
+        WriteWaveOutCaps(caps, size, wide);
         return MMSYSERR_NOERROR;
     }
 
-    /// <summary>Returns the capabilities of the wave output device.</summary>
-    [Export]
-    public static uint waveOutGetDevCapsW(uint id, uint caps, uint size)
-    {
-        if (id != 0 && id != WAVE_MAPPER && WaveOut(id) == null)
-        {
-            return MMSYSERR_BADDEVICEID;
-        }
-
-        WriteWaveOutCaps(caps, size, true);
-        return MMSYSERR_NOERROR;
-    }
-
-    /// <summary>Returns the description of a waveOut error code.</summary>
-    [Export]
-    public static uint waveOutGetErrorTextA(uint error, uint text, uint size) => ErrorTextOut(error, text, size, false);
-
-    /// <summary>Returns the description of a waveOut error code.</summary>
-    [Export]
-    public static uint waveOutGetErrorTextW(uint error, uint text, uint size) => ErrorTextOut(error, text, size, true);
+    /// <summary>waveOutGetErrorTextA, waveOutGetErrorTextW: returns the description of a waveOut error code.</summary>
+    [ExportAnsiAndWide]
+    public static uint waveOutGetErrorText(uint error, uint text, uint size, bool wide) => ErrorTextOut(error, text, size, wide);
 
     /// <summary>Returns the device ID of a handle (always 0).</summary>
     [Export]

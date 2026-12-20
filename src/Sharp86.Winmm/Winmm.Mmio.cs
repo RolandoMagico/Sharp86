@@ -282,21 +282,13 @@ public static partial class Winmm
         return MMSYSERR_NOERROR;
     }
 
-    /// <summary>Installs a custom I/O procedure. Not supported, returns NULL.</summary>
-    [Export]
-    public static uint mmioInstallIOProcA(uint fcc, uint proc, uint flags) => 0;
+    /// <summary>mmioInstallIOProcA, mmioInstallIOProcW: installs a custom I/O procedure. Not supported, returns NULL.</summary>
+    [ExportAnsiAndWide]
+    public static uint mmioInstallIOProc(uint fcc, uint proc, uint flags) => 0;
 
-    /// <summary>Installs a custom I/O procedure. Not supported, returns NULL.</summary>
-    [Export]
-    public static uint mmioInstallIOProcW(uint fcc, uint proc, uint flags) => 0;
-
-    /// <summary>Opens a file (or memory buffer) for buffered RIFF I/O.</summary>
-    [Export]
-    public static uint mmioOpenA(uint name, uint info, uint flags) => MmioOpenCore(name == 0 ? null : A(name), info, flags, name, false);
-
-    /// <summary>Opens a file (or memory buffer) for buffered RIFF I/O.</summary>
-    [Export]
-    public static uint mmioOpenW(uint name, uint info, uint flags) => MmioOpenCore(name == 0 ? null : U(name), info, flags, name, true);
+    /// <summary>mmioOpenA, mmioOpenW: opens a file (or memory buffer) for buffered RIFF I/O.</summary>
+    [ExportAnsiAndWide]
+    public static uint mmioOpen(uint name, uint info, uint flags, bool wide) => MmioOpenCore(name == 0 ? null : Utf16OrAnsi(name, wide), info, flags, name, wide);
 
     /// <summary>Reads bytes; returns the number read, 0 at the end of file, -1 on error.</summary>
     [Export]
@@ -314,32 +306,13 @@ public static partial class Winmm
         return n;
     }
 
-    /// <summary>Renames a file.</summary>
-    [Export]
-    public static uint mmioRenameA(uint oldName, uint newName, uint info, uint flags)
+    /// <summary>mmioRenameA, mmioRenameW: renames a file.</summary>
+    [ExportAnsiAndWide]
+    public static uint mmioRename(uint oldName, uint newName, uint info, uint flags, bool wide)
     {
         try
         {
-            File.Move(E.Paths.ToHost(A(oldName)), E.Paths.ToHost(A(newName)));
-            return MMSYSERR_NOERROR;
-        }
-        catch (FileNotFoundException)
-        {
-            return MMIOERR_FILENOTFOUND;
-        }
-        catch (Exception)
-        {
-            return MMIOERR_CANNOTWRITE;
-        }
-    }
-
-    /// <summary>Renames a file.</summary>
-    [Export]
-    public static uint mmioRenameW(uint oldName, uint newName, uint info, uint flags)
-    {
-        try
-        {
-            File.Move(E.Paths.ToHost(U(oldName)), E.Paths.ToHost(U(newName)));
+            File.Move(E.Paths.ToHost(Utf16OrAnsi(oldName, wide)), E.Paths.ToHost(Utf16OrAnsi(newName, wide)));
             return MMSYSERR_NOERROR;
         }
         catch (FileNotFoundException)
@@ -384,13 +357,9 @@ public static partial class Winmm
     [Export]
     public static uint mmioSetInfo(uint h, uint info, uint flags) => Mmio(h) == null ? MMSYSERR_INVALHANDLE : MMSYSERR_NOERROR;
 
-    /// <summary>Converts a string into a four-character code.</summary>
-    [Export]
-    public static uint mmioStringToFOURCCA(uint s, uint flags) => StringToFourCC(A(s), flags);
-
-    /// <summary>Converts a string into a four-character code.</summary>
-    [Export]
-    public static uint mmioStringToFOURCCW(uint s, uint flags) => StringToFourCC(U(s), flags);
+    /// <summary>mmioStringToFOURCCA, mmioStringToFOURCCW: converts a string into a four-character code.</summary>
+    [ExportAnsiAndWide]
+    public static uint mmioStringToFOURCC(uint s, uint flags, bool wide) => StringToFourCC(Utf16OrAnsi(s, wide), flags);
 
     /// <summary>Writes bytes; returns the number written or -1.</summary>
     [Export]

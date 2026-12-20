@@ -9,13 +9,9 @@ public static partial class Winmm
     [Export]
     public static uint joyConfigChanged(uint flags) => MMSYSERR_NOERROR;
 
-    /// <summary>Stub: no joystick is connected.</summary>
-    [Export]
-    public static uint joyGetDevCapsA(uint id, uint caps, uint size) => id < 16 ? JOYERR_UNPLUGGED : JOYERR_PARMS;
-
-    /// <summary>Stub: no joystick is connected.</summary>
-    [Export]
-    public static uint joyGetDevCapsW(uint id, uint caps, uint size) => id < 16 ? JOYERR_UNPLUGGED : JOYERR_PARMS;
+    /// <summary>joyGetDevCapsA, joyGetDevCapsW: stub: no joystick is connected.</summary>
+    [ExportAnsiAndWide]
+    public static uint joyGetDevCaps(uint id, uint caps, uint size) => id < 16 ? JOYERR_UNPLUGGED : JOYERR_PARMS;
 
     /// <summary>Returns the number of joysticks the driver supports (16, as on Windows); none is connected.</summary>
     [Export]

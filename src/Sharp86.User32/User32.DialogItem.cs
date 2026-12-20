@@ -66,13 +66,9 @@ public static partial class User32
         return v;
     }
 
-    /// <summary>Copies the text of a dialog control.</summary>
-    [Export]
-    public static uint GetDlgItemTextA(uint hDlg, int id, uint buf, int max) => Win(hDlg)?.Children.FirstOrDefault(c => (int)c.Id == id) is { } c ? Send(c, WM_GETTEXT, (uint)Math.Max(0, max), buf, false) : Fail(1421);
-
-    /// <summary>Copies the text of a dialog control.</summary>
-    [Export]
-    public static uint GetDlgItemTextW(uint hDlg, int id, uint buf, int max) => Win(hDlg)?.Children.FirstOrDefault(c => (int)c.Id == id) is { } c ? Send(c, WM_GETTEXT, (uint)Math.Max(0, max), buf, true) : Fail(1421);
+    /// <summary>GetDlgItemTextA, GetDlgItemTextW: copies the text of a dialog control.</summary>
+    [ExportAnsiAndWide]
+    public static uint GetDlgItemText(uint hDlg, int id, uint buf, int max, bool wide) => Win(hDlg)?.Children.FirstOrDefault(c => (int)c.Id == id) is { } c ? Send(c, WM_GETTEXT, (uint)Math.Max(0, max), buf, wide) : Fail(1421);
 
     /// <summary>Returns the next (or previous) control of a group.</summary>
     [Export]
@@ -114,13 +110,9 @@ public static partial class User32
     [Export]
     public static uint IsDlgButtonChecked(uint hDlg, int id) => Win(hDlg)?.Children.FirstOrDefault(c => (int)c.Id == id) is { } c ? Send(c, BM_GETCHECK, 0, 0) : 0;
 
-    /// <summary>Sends a message to a dialog control.</summary>
-    [Export]
-    public static uint SendDlgItemMessageA(uint hDlg, int id, uint msg, uint wp, uint lp) => Win(hDlg)?.Children.FirstOrDefault(c => (int)c.Id == id) is { } c ? Send(c, msg, wp, lp, false) : 0;
-
-    /// <summary>Sends a message to a dialog control.</summary>
-    [Export]
-    public static uint SendDlgItemMessageW(uint hDlg, int id, uint msg, uint wp, uint lp) => Win(hDlg)?.Children.FirstOrDefault(c => (int)c.Id == id) is { } c ? Send(c, msg, wp, lp, true) : 0;
+    /// <summary>SendDlgItemMessageA, SendDlgItemMessageW: sends a message to a dialog control.</summary>
+    [ExportAnsiAndWide]
+    public static uint SendDlgItemMessage(uint hDlg, int id, uint msg, uint wp, uint lp, bool wide) => Win(hDlg)?.Children.FirstOrDefault(c => (int)c.Id == id) is { } c ? Send(c, msg, wp, lp, wide) : 0;
 
     /// <summary>Sets the text of a dialog control to a number.</summary>
     [Export]
@@ -138,11 +130,7 @@ public static partial class User32
         return true;
     }
 
-    /// <summary>Sets the text of a dialog control.</summary>
-    [Export]
-    public static bool SetDlgItemTextA(uint hDlg, int id, uint text) => Win(hDlg)?.Children.FirstOrDefault(c => (int)c.Id == id) is { } c ? Send(c, WM_SETTEXT, 0, text, false) != 0 : FailB(1421);
-
-    /// <summary>Sets the text of a dialog control.</summary>
-    [Export]
-    public static bool SetDlgItemTextW(uint hDlg, int id, uint text) => Win(hDlg)?.Children.FirstOrDefault(c => (int)c.Id == id) is { } c ? Send(c, WM_SETTEXT, 0, text, true) != 0 : FailB(1421);
+    /// <summary>SetDlgItemTextA, SetDlgItemTextW: sets the text of a dialog control.</summary>
+    [ExportAnsiAndWide]
+    public static bool SetDlgItemText(uint hDlg, int id, uint text, bool wide) => Win(hDlg)?.Children.FirstOrDefault(c => (int)c.Id == id) is { } c ? Send(c, WM_SETTEXT, 0, text, wide) != 0 : FailB(1421);
 }

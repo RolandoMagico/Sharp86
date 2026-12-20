@@ -64,9 +64,9 @@ public static partial class User32
 
     // ------------------------------------------------------------------ exported functions
 
-    /// <summary>Adds an item, separator or submenu at the end of a menu.</summary>
-    [Export]
-    public static bool AppendMenuA(uint menu, uint flags, uint id, uint item)
+    /// <summary>AppendMenuA, AppendMenuW: adds an item, separator or submenu at the end of a menu.</summary>
+    [ExportAnsiAndWide]
+    public static bool AppendMenu(uint menu, uint flags, uint id, uint item, bool wide)
     {
         var m = Menu(menu);
         if (m == null)
@@ -74,21 +74,7 @@ public static partial class User32
             return FailB(1401); // ERROR_INVALID_MENU_HANDLE
         }
 
-        m.Items.Add(MakeItem(flags, id, item, false));
-        return true;
-    }
-
-    /// <summary>Adds an item, separator or submenu at the end of a menu.</summary>
-    [Export]
-    public static bool AppendMenuW(uint menu, uint flags, uint id, uint item)
-    {
-        var m = Menu(menu);
-        if (m == null)
-        {
-            return FailB(1401); // ERROR_INVALID_MENU_HANDLE
-        }
-
-        m.Items.Add(MakeItem(flags, id, item, true));
+        m.Items.Add(MakeItem(flags, id, item, wide));
         return true;
     }
 
@@ -153,9 +139,9 @@ public static partial class User32
     [Export]
     public static uint GetMenuItemID(uint menu, int position) => Menu(menu) is { } m && position >= 0 && position < m.Items.Count && m.Items[position].Sub == null ? m.Items[position].Id : 0xFFFFFFFF;
 
-    /// <summary>Inserts an item before another item of a menu.</summary>
-    [Export]
-    public static bool InsertMenuA(uint menu, uint position, uint flags, uint id, uint item)
+    /// <summary>InsertMenuA, InsertMenuW: inserts an item before another item of a menu.</summary>
+    [ExportAnsiAndWide]
+    public static bool InsertMenu(uint menu, uint position, uint flags, uint id, uint item, bool wide)
     {
         var m = Menu(menu);
         if (m == null)
@@ -163,7 +149,7 @@ public static partial class User32
             return FailB(1401);
         }
 
-        var it = MakeItem(flags & ~MF_BYPOSITION, id, item, false);
+        var it = MakeItem(flags & ~MF_BYPOSITION, id, item, wide);
         if (position == 0xFFFFFFFF)
         {
             m.Items.Add(it);
@@ -183,39 +169,9 @@ public static partial class User32
         return true;
     }
 
-    /// <summary>Inserts an item before another item of a menu.</summary>
-    [Export]
-    public static bool InsertMenuW(uint menu, uint position, uint flags, uint id, uint item)
-    {
-        var m = Menu(menu);
-        if (m == null)
-        {
-            return FailB(1401);
-        }
-
-        var it = MakeItem(flags & ~MF_BYPOSITION, id, item, true);
-        if (position == 0xFFFFFFFF)
-        {
-            m.Items.Add(it);
-            return true;
-        }
-
-        var at = FindItem(m, position, flags);
-        if (at == null)
-        {
-            m.Items.Add(it);
-        }
-        else
-        {
-            at.Value.Menu.Items.Insert(at.Value.Index, it);
-        }
-
-        return true;
-    }
-
-    /// <summary>Replaces a menu item.</summary>
-    [Export]
-    public static bool ModifyMenuA(uint menu, uint position, uint flags, uint id, uint item)
+    /// <summary>ModifyMenuA, ModifyMenuW: replaces a menu item.</summary>
+    [ExportAnsiAndWide]
+    public static bool ModifyMenu(uint menu, uint position, uint flags, uint id, uint item, bool wide)
     {
         var m = Menu(menu);
         var at = m == null ? null : FindItem(m, position, flags);
@@ -224,22 +180,7 @@ public static partial class User32
             return false;
         }
 
-        at.Value.Menu.Items[at.Value.Index] = MakeItem(flags & ~MF_BYPOSITION, id, item, false);
-        return true;
-    }
-
-    /// <summary>Replaces a menu item.</summary>
-    [Export]
-    public static bool ModifyMenuW(uint menu, uint position, uint flags, uint id, uint item)
-    {
-        var m = Menu(menu);
-        var at = m == null ? null : FindItem(m, position, flags);
-        if (at == null)
-        {
-            return false;
-        }
-
-        at.Value.Menu.Items[at.Value.Index] = MakeItem(flags & ~MF_BYPOSITION, id, item, true);
+        at.Value.Menu.Items[at.Value.Index] = MakeItem(flags & ~MF_BYPOSITION, id, item, wide);
         return true;
     }
 

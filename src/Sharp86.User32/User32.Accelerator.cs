@@ -31,23 +31,9 @@ public static partial class User32
 
     // ------------------------------------------------------------------ exported functions
 
-    /// <summary>Creates an accelerator table.</summary>
-    [Export]
-    public static uint CreateAcceleratorTableA(uint entries, int count)
-    {
-        var t = new AcceleratorTable();
-        for (int i = 0; i < count; i++)
-        {
-            uint p = entries + ((uint)i * 6); // ACCEL: fVirt (BYTE), key (WORD), cmd (WORD)
-            t.Entries.Add((M.Read8(p), M.Read16(p + 2), M.Read16(p + 4)));
-        }
-
-        return E.Handles.Add(t);
-    }
-
-    /// <summary>Creates an accelerator table.</summary>
-    [Export]
-    public static uint CreateAcceleratorTableW(uint entries, int count)
+    /// <summary>CreateAcceleratorTableA, CreateAcceleratorTableW: creates an accelerator table.</summary>
+    [ExportAnsiAndWide]
+    public static uint CreateAcceleratorTable(uint entries, int count)
     {
         var t = new AcceleratorTable();
         for (int i = 0; i < count; i++)
@@ -63,17 +49,13 @@ public static partial class User32
     [Export]
     public static bool DestroyAcceleratorTable(uint table) => E.Handles.Get(table) is AcceleratorTable && E.Handles.Close(table);
 
-    /// <summary>Loads an accelerator table resource.</summary>
-    [Export]
-    public static uint LoadAcceleratorsA(uint hInstance, uint name) => LoadAcceleratorsCore(hInstance, name, false);
+    /// <summary>LoadAcceleratorsA, LoadAcceleratorsW: loads an accelerator table resource.</summary>
+    [ExportAnsiAndWide]
+    public static uint LoadAccelerators(uint hInstance, uint name, bool wide) => LoadAcceleratorsCore(hInstance, name, wide);
 
-    /// <summary>Loads an accelerator table resource.</summary>
-    [Export]
-    public static uint LoadAcceleratorsW(uint hInstance, uint name) => LoadAcceleratorsCore(hInstance, name, true);
-
-    /// <summary>Turns a key press that matches an accelerator into WM_COMMAND (or WM_SYSCOMMAND) for the window.</summary>
-    [Export]
-    public static int TranslateAcceleratorA(uint hwnd, uint hAccel, uint pMsg)
+    /// <summary>TranslateAcceleratorA, TranslateAcceleratorW: turns a key press that matches an accelerator into WM_COMMAND (or WM_SYSCOMMAND) for the window.</summary>
+    [ExportAnsiAndWide]
+    public static int TranslateAccelerator(uint hwnd, uint hAccel, uint pMsg, bool wide)
     {
         if (pMsg == 0 || E.Handles.Get(hAccel) is not AcceleratorTable table || Win(hwnd) is not { } w)
         {
@@ -100,43 +82,7 @@ public static partial class User32
                 continue;
             }
 
-            Send(w, WM_COMMAND, (1u << 16) | cmd, 0, false);
-            return 1;
-        }
-
-        return 0;
-    }
-
-    /// <summary>Turns a key press that matches an accelerator into WM_COMMAND (or WM_SYSCOMMAND) for the window.</summary>
-    [Export]
-    public static int TranslateAcceleratorW(uint hwnd, uint hAccel, uint pMsg)
-    {
-        if (pMsg == 0 || E.Handles.Get(hAccel) is not AcceleratorTable table || Win(hwnd) is not { } w)
-        {
-            return 0;
-        }
-
-        var m = ReadMsg(pMsg);
-        bool keyDown = m.Message is WM_KEYDOWN or WM_SYSKEYDOWN, charMsg = m.Message is WM_CHAR or WM_SYSCHAR;
-        if (!keyDown && !charMsg)
-        {
-            return 0;
-        }
-
-        foreach (var (virt, key, cmd) in table.Entries)
-        {
-            bool isVirt = (virt & 0x1) != 0; // FVIRTKEY
-            if (isVirt != keyDown || key != m.WParam)
-            {
-                continue;
-            }
-
-            if (isVirt && (((virt & 0x4) != 0) != IsDown(VK_SHIFT) || ((virt & 0x8) != 0) != IsDown(VK_CONTROL) || ((virt & 0x10) != 0) != IsDown(VK_MENU)))
-            {
-                continue;
-            }
-
-            Send(w, WM_COMMAND, (1u << 16) | cmd, 0, true);
+            Send(w, WM_COMMAND, (1u << 16) | cmd, 0, wide);
             return 1;
         }
 

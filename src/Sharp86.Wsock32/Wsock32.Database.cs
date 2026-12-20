@@ -14,12 +14,12 @@ public static partial class Wsock32
     /// <summary>Enumerates the installed protocols. Forwards to ws2_32!WSAEnumProtocolsA.</summary>
     [Export]
     [Ordinal(1111)]
-    public static int EnumProtocolsA(uint protocols, uint buffer, uint bufferLength) => Ws2_32.WSAEnumProtocolsA(protocols, buffer, bufferLength);
+    public static int EnumProtocolsA(uint protocols, uint buffer, uint bufferLength) => Ws2_32.WSAEnumProtocols(protocols, buffer, bufferLength);
 
     /// <summary>Enumerates the installed protocols. Forwards to ws2_32!WSAEnumProtocolsW.</summary>
     [Export]
     [Ordinal(1112)]
-    public static int EnumProtocolsW(uint protocols, uint buffer, uint bufferLength) => Ws2_32.WSAEnumProtocolsW(protocols, buffer, bufferLength);
+    public static int EnumProtocolsW(uint protocols, uint buffer, uint bufferLength) => Ws2_32.WSAEnumProtocols(protocols, buffer, bufferLength);
 
     /// <summary>Resolves a service address. Stub: returns SOCKET_ERROR.</summary>
     [Export]

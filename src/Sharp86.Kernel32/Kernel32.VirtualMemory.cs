@@ -19,11 +19,9 @@ public static partial class Kernel32
     [Export]
     public static bool IsBadReadPtr(uint p, uint n) => (p == 0 && n > 0) || !M.IsRangeMapped(p, n);
 
-    [Export]
-    public static bool IsBadStringPtrA(uint p, uint max) => p == 0 || !M.IsMapped(p);
-
-    [Export]
-    public static bool IsBadStringPtrW(uint p, uint max) => p == 0 || !M.IsMapped(p);
+    /// <summary>IsBadStringPtrA, IsBadStringPtrW: checks whether a string cannot be read.</summary>
+    [ExportAnsiAndWide]
+    public static bool IsBadStringPtr(uint p, uint max) => p == 0 || !M.IsMapped(p);
 
     [Export]
     public static bool IsBadWritePtr(uint p, uint n) => IsBadReadPtr(p, n);

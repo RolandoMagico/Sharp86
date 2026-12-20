@@ -5,13 +5,9 @@ namespace Sharp86.Dlls;
 /// <content>winmm.dll: mixer and auxiliary devices.</content>
 public static partial class Winmm
 {
-    /// <summary>Stub: there is no auxiliary audio device.</summary>
-    [Export]
-    public static uint auxGetDevCapsA(uint id, uint caps, uint size) => MMSYSERR_BADDEVICEID;
-
-    /// <summary>Stub: there is no auxiliary audio device.</summary>
-    [Export]
-    public static uint auxGetDevCapsW(uint id, uint caps, uint size) => MMSYSERR_BADDEVICEID;
+    /// <summary>auxGetDevCapsA, auxGetDevCapsW: stub: there is no auxiliary audio device.</summary>
+    [ExportAnsiAndWide]
+    public static uint auxGetDevCaps(uint id, uint caps, uint size) => MMSYSERR_BADDEVICEID;
 
     /// <summary>Returns the number of auxiliary audio devices. Stub: none.</summary>
     [Export]
@@ -33,41 +29,25 @@ public static partial class Winmm
     [Export]
     public static uint mixerClose(uint h) => MMSYSERR_INVALHANDLE;
 
-    /// <summary>Stub: there is no mixer device.</summary>
-    [Export]
-    public static uint mixerGetControlDetailsA(uint h, uint pmcd, uint flags) => MMSYSERR_INVALHANDLE;
+    /// <summary>mixerGetControlDetailsA, mixerGetControlDetailsW: stub: there is no mixer device.</summary>
+    [ExportAnsiAndWide]
+    public static uint mixerGetControlDetails(uint h, uint pmcd, uint flags) => MMSYSERR_INVALHANDLE;
 
-    /// <summary>Stub: there is no mixer device.</summary>
-    [Export]
-    public static uint mixerGetControlDetailsW(uint h, uint pmcd, uint flags) => MMSYSERR_INVALHANDLE;
-
-    /// <summary>Stub: there is no mixer device.</summary>
-    [Export]
-    public static uint mixerGetDevCapsA(uint id, uint caps, uint size) => MMSYSERR_BADDEVICEID;
-
-    /// <summary>Stub: there is no mixer device.</summary>
-    [Export]
-    public static uint mixerGetDevCapsW(uint id, uint caps, uint size) => MMSYSERR_BADDEVICEID;
+    /// <summary>mixerGetDevCapsA, mixerGetDevCapsW: stub: there is no mixer device.</summary>
+    [ExportAnsiAndWide]
+    public static uint mixerGetDevCaps(uint id, uint caps, uint size) => MMSYSERR_BADDEVICEID;
 
     /// <summary>Stub: there is no mixer device.</summary>
     [Export]
     public static uint mixerGetID(uint h, uint pId, uint flags) => MMSYSERR_INVALHANDLE;
 
-    /// <summary>Stub: there is no mixer device.</summary>
-    [Export]
-    public static uint mixerGetLineControlsA(uint h, uint pmlc, uint flags) => MMSYSERR_INVALHANDLE;
+    /// <summary>mixerGetLineControlsA, mixerGetLineControlsW: stub: there is no mixer device.</summary>
+    [ExportAnsiAndWide]
+    public static uint mixerGetLineControls(uint h, uint pmlc, uint flags) => MMSYSERR_INVALHANDLE;
 
-    /// <summary>Stub: there is no mixer device.</summary>
-    [Export]
-    public static uint mixerGetLineControlsW(uint h, uint pmlc, uint flags) => MMSYSERR_INVALHANDLE;
-
-    /// <summary>Stub: there is no mixer device.</summary>
-    [Export]
-    public static uint mixerGetLineInfoA(uint h, uint pml, uint flags) => MMSYSERR_INVALHANDLE;
-
-    /// <summary>Stub: there is no mixer device.</summary>
-    [Export]
-    public static uint mixerGetLineInfoW(uint h, uint pml, uint flags) => MMSYSERR_INVALHANDLE;
+    /// <summary>mixerGetLineInfoA, mixerGetLineInfoW: stub: there is no mixer device.</summary>
+    [ExportAnsiAndWide]
+    public static uint mixerGetLineInfo(uint h, uint pml, uint flags) => MMSYSERR_INVALHANDLE;
 
     /// <summary>Returns the number of mixer devices. Stub: none.</summary>
     [Export]

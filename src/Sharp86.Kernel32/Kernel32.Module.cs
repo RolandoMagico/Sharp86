@@ -128,45 +128,29 @@ public static partial class Kernel32
     [Export]
     public static void FreeLibraryAndExitThread(uint h, uint code) => ExitThread(code);
 
-    [Export]
-    public static uint GetModuleFileNameA(uint hModule, uint buf, uint size)
+    /// <summary>GetModuleFileNameA, GetModuleFileNameW: returns the path of a module.</summary>
+    [ExportAnsiAndWide]
+    public static uint GetModuleFileName(uint hModule, uint buf, uint size, bool wide)
     {
         if (E.ModuleByHandle(hModule) == null)
         {
             return Fail(ERROR_MOD_NOT_FOUND);
         }
 
-        return OutTruncA(ModulePath(hModule), buf, size);
+        return OutTrunc(ModulePath(hModule), buf, size, wide);
     }
 
-    [Export]
-    public static uint GetModuleFileNameExA(uint proc, uint mod, uint buf, uint size) => GetModuleFileNameA(mod, buf, size);
+    /// <summary>GetModuleFileNameExA, GetModuleFileNameExW: returns the path of a module (psapi).</summary>
+    [ExportAnsiAndWide]
+    public static uint GetModuleFileNameEx(uint proc, uint mod, uint buf, uint size, bool wide) => GetModuleFileName(mod, buf, size, wide);
 
-    [Export]
-    public static uint GetModuleFileNameExW(uint proc, uint mod, uint buf, uint size) => GetModuleFileNameW(mod, buf, size);
+    /// <summary>GetModuleHandleA, GetModuleHandleW: returns the handle of a loaded module.</summary>
+    [ExportAnsiAndWide]
+    public static uint GetModuleHandle(uint name, bool wide) => ModuleHandle(name == 0 ? null : Utf16OrAnsi(name, wide));
 
-    [Export]
-    public static uint GetModuleFileNameW(uint hModule, uint buf, uint size)
-    {
-        if (E.ModuleByHandle(hModule) == null)
-        {
-            return Fail(ERROR_MOD_NOT_FOUND);
-        }
-
-        return OutTruncW(ModulePath(hModule), buf, size);
-    }
-
-    [Export]
-    public static uint GetModuleHandleA(uint name) => ModuleHandle(name == 0 ? null : A(name));
-
-    [Export]
-    public static bool GetModuleHandleExA(uint flags, uint name, uint ph) => ModuleHandleEx(flags, name, ph, false);
-
-    [Export]
-    public static bool GetModuleHandleExW(uint flags, uint name, uint ph) => ModuleHandleEx(flags, name, ph, true);
-
-    [Export]
-    public static uint GetModuleHandleW(uint name) => ModuleHandle(name == 0 ? null : U(name));
+    /// <summary>GetModuleHandleExA, GetModuleHandleExW: returns the handle of a loaded module.</summary>
+    [ExportAnsiAndWide]
+    public static bool GetModuleHandleEx(uint flags, uint name, uint ph, bool wide) => ModuleHandleEx(flags, name, ph, wide);
 
     [Export]
     public static uint GetProcAddress(uint hModule, uint name)
@@ -203,21 +187,15 @@ public static partial class Kernel32
         return addr;
     }
 
-    [Export("K32GetModuleFileNameExA")]
-    public static uint K32GetModuleFileNameExA(uint proc, uint mod, uint buf, uint size) => GetModuleFileNameA(mod, buf, size);
+    /// <summary>K32GetModuleFileNameExA, K32GetModuleFileNameExW: returns the path of a module (psapi).</summary>
+    [ExportAnsiAndWide]
+    public static uint K32GetModuleFileNameEx(uint proc, uint mod, uint buf, uint size, bool wide) => GetModuleFileName(mod, buf, size, wide);
 
-    [Export("K32GetModuleFileNameExW")]
-    public static uint K32GetModuleFileNameExW(uint proc, uint mod, uint buf, uint size) => GetModuleFileNameW(mod, buf, size);
+    /// <summary>LoadLibraryA, LoadLibraryW: loads a DLL.</summary>
+    [ExportAnsiAndWide]
+    public static uint LoadLibrary(uint name, bool wide) => LoadLib(Utf16OrAnsi(name, wide));
 
-    [Export]
-    public static uint LoadLibraryA(uint name) => LoadLib(A(name));
-
-    [Export]
-    public static uint LoadLibraryExA(uint name, uint hFile, uint flags) => LoadLib(A(name));
-
-    [Export]
-    public static uint LoadLibraryExW(uint name, uint hFile, uint flags) => LoadLib(U(name));
-
-    [Export]
-    public static uint LoadLibraryW(uint name) => LoadLib(U(name));
+    /// <summary>LoadLibraryExA, LoadLibraryExW: loads a DLL.</summary>
+    [ExportAnsiAndWide]
+    public static uint LoadLibraryEx(uint name, uint hFile, uint flags, bool wide) => LoadLib(Utf16OrAnsi(name, wide));
 }

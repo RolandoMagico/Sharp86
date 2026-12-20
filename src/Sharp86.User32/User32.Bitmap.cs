@@ -77,17 +77,13 @@ public static partial class User32
     [Export]
     public static uint CopyImage(uint image, uint type, int cx, int cy, uint flags) => image;
 
-    /// <summary>Loads a bitmap resource.</summary>
-    [Export]
-    public static uint LoadBitmapA(uint hInstance, uint name) => LoadBitmapCore(hInstance, name, false);
+    /// <summary>LoadBitmapA, LoadBitmapW: loads a bitmap resource.</summary>
+    [ExportAnsiAndWide]
+    public static uint LoadBitmap(uint hInstance, uint name, bool wide) => LoadBitmapCore(hInstance, name, wide);
 
-    /// <summary>Loads a bitmap resource.</summary>
-    [Export]
-    public static uint LoadBitmapW(uint hInstance, uint name) => LoadBitmapCore(hInstance, name, true);
-
-    /// <summary>Loads a bitmap (from resources or a .bmp file), an icon or a cursor.</summary>
-    [Export]
-    public static uint LoadImageA(uint hInstance, uint name, uint type, int cx, int cy, uint flags)
+    /// <summary>LoadImageA, LoadImageW: loads a bitmap (from resources or a .bmp file), an icon or a cursor.</summary>
+    [ExportAnsiAndWide]
+    public static uint LoadImage(uint hInstance, uint name, uint type, int cx, int cy, uint flags, bool wide)
     {
         const uint LR_LOADFROMFILE = 0x10, LR_CREATEDIBSECTION = 0x2000;
         bool dib = (flags & LR_CREATEDIBSECTION) != 0;
@@ -95,41 +91,16 @@ public static partial class User32
         switch (type)
         {
             case 0: // IMAGE_BITMAP
-                return fromFile ? BitmapFromFile(ReadText(name, false), dib) : LoadBitmapCore(hInstance, name, false, dib);
+                return fromFile ? BitmapFromFile(ReadText(name, wide), dib) : LoadBitmapCore(hInstance, name, wide, dib);
             case 1 or 2: // IMAGE_ICON, IMAGE_CURSOR
                 if (fromFile)
                 {
-                    return File.Exists(E.Paths.ToHost(ReadText(name, false)))
-                        ? E.Handles.Add(new IconObject { Cursor = type == 2, Name = ReadText(name, false) })
+                    return File.Exists(E.Paths.ToHost(ReadText(name, wide)))
+                        ? E.Handles.Add(new IconObject { Cursor = type == 2, Name = ReadText(name, wide) })
                         : Fail(2);
                 }
 
-                return LoadIconCore(hInstance, name, false, cursor: type == 2);
-            default:
-                return Fail(87);
-        }
-    }
-
-    /// <summary>Loads a bitmap (from resources or a .bmp file), an icon or a cursor.</summary>
-    [Export]
-    public static uint LoadImageW(uint hInstance, uint name, uint type, int cx, int cy, uint flags)
-    {
-        const uint LR_LOADFROMFILE = 0x10, LR_CREATEDIBSECTION = 0x2000;
-        bool dib = (flags & LR_CREATEDIBSECTION) != 0;
-        bool fromFile = (flags & LR_LOADFROMFILE) != 0;
-        switch (type)
-        {
-            case 0: // IMAGE_BITMAP
-                return fromFile ? BitmapFromFile(ReadText(name, true), dib) : LoadBitmapCore(hInstance, name, true, dib);
-            case 1 or 2: // IMAGE_ICON, IMAGE_CURSOR
-                if (fromFile)
-                {
-                    return File.Exists(E.Paths.ToHost(ReadText(name, true)))
-                        ? E.Handles.Add(new IconObject { Cursor = type == 2, Name = ReadText(name, true) })
-                        : Fail(2);
-                }
-
-                return LoadIconCore(hInstance, name, true, cursor: type == 2);
+                return LoadIconCore(hInstance, name, wide, cursor: type == 2);
             default:
                 return Fail(87);
         }

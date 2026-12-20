@@ -81,11 +81,9 @@ public static partial class Kernel32
     [Export]
     public static uint CreateFile2(uint name, uint access, uint share, uint disp, uint ext) => CreateFileCore(U(name), access, disp, 0);
 
-    [Export]
-    public static uint CreateFileA(uint name, uint access, uint share, uint sa, uint disp, uint flags, uint tmpl) => CreateFileCore(A(name), access, disp, flags);
-
-    [Export]
-    public static uint CreateFileW(uint name, uint access, uint share, uint sa, uint disp, uint flags, uint tmpl) => CreateFileCore(U(name), access, disp, flags);
+    /// <summary>CreateFileA, CreateFileW: opens or creates a file.</summary>
+    [ExportAnsiAndWide]
+    public static uint CreateFile(uint name, uint access, uint share, uint sa, uint disp, uint flags, uint tmpl, bool wide) => CreateFileCore(Utf16OrAnsi(name, wide), access, disp, flags);
 
     [Export]
     public static bool CreatePipe(uint pr, uint pw, uint sa, uint size)
@@ -264,7 +262,7 @@ public static partial class Kernel32
         M.Fill(ofs, 0, 136);
         M.Write8(ofs, 136);
         M.Write8(ofs + 1, 1);
-        GetFullPathNameA(name, 128, ofs + 8, 0);
+        GetFullPathName(name, 128, ofs + 8, 0, false);
         if ((style & OF_PARSE) != 0)
         {
             return 0;
@@ -272,7 +270,7 @@ public static partial class Kernel32
 
         if ((style & OF_DELETE) != 0)
         {
-            if (DeleteFileA(name))
+            if (DeleteFile(name, false))
             {
                 return 1;
             }
@@ -282,7 +280,7 @@ public static partial class Kernel32
         }
 
         uint access = (style & 3) == OF_WRITE ? 0x40000000u : (style & 3) == OF_READWRITE ? 0xC0000000u : 0x80000000u;
-        uint h = CreateFileA(name, access, 3, 0, (style & OF_CREATE) != 0 ? 2u : 3u, 0x80, 0);
+        uint h = CreateFile(name, access, 3, 0, (style & OF_CREATE) != 0 ? 2u : 3u, 0x80, 0, false);
         if (h == 0xFFFFFFFF)
         {
             M.Write16(ofs + 2, (ushort)E.LastError);

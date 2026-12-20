@@ -96,9 +96,9 @@ public static partial class User32
 
     // ------------------------------------------------------------------ exported functions
 
-    /// <summary>Changes the display mode (NULL restores the desktop mode 1920x1080x32). Returns DISP_CHANGE_SUCCESSFUL or DISP_CHANGE_BADMODE.</summary>
-    [Export]
-    public static int ChangeDisplaySettingsA(uint devMode, uint flags)
+    /// <summary>ChangeDisplaySettingsA, ChangeDisplaySettingsW: changes the display mode (NULL restores the desktop mode 1920x1080x32). Returns DISP_CHANGE_SUCCESSFUL or DISP_CHANGE_BADMODE.</summary>
+    [ExportAnsiAndWide]
+    public static int ChangeDisplaySettings(uint devMode, uint flags, bool wide)
     {
         if (devMode == 0)
         {
@@ -106,7 +106,7 @@ public static partial class User32
             return 0;
         }
 
-        uint nameSize = 32u;
+        uint nameSize = 32 * CharSize(wide);
         uint fields = M.Read32(devMode + nameSize + 8);
         int width = (fields & 0x80000) != 0 ? (int)M.Read32(devMode + nameSize + 76) : ScreenWidth;
         int height = (fields & 0x100000) != 0 ? (int)M.Read32(devMode + nameSize + 80) : ScreenHeight;
@@ -124,93 +124,13 @@ public static partial class User32
         return 0;
     }
 
-    /// <summary>Changes the display mode (NULL restores the desktop mode 1920x1080x32). Returns DISP_CHANGE_SUCCESSFUL or DISP_CHANGE_BADMODE.</summary>
-    [Export]
-    public static int ChangeDisplaySettingsExA(uint device, uint devMode, uint hwnd, uint flags, uint param)
-    {
-        if (devMode == 0)
-        {
-            SetScreenMode(1920, 1080, 32);
-            return 0;
-        }
+    /// <summary>ChangeDisplaySettingsExA, ChangeDisplaySettingsExW: changes the display mode (NULL restores the desktop mode 1920x1080x32). Returns DISP_CHANGE_SUCCESSFUL or DISP_CHANGE_BADMODE.</summary>
+    [ExportAnsiAndWide]
+    public static int ChangeDisplaySettingsEx(uint device, uint devMode, uint hwnd, uint flags, uint param, bool wide) => ChangeDisplaySettings(devMode, flags, wide);
 
-        uint nameSize = 32u;
-        uint fields = M.Read32(devMode + nameSize + 8);
-        int width = (fields & 0x80000) != 0 ? (int)M.Read32(devMode + nameSize + 76) : ScreenWidth;
-        int height = (fields & 0x100000) != 0 ? (int)M.Read32(devMode + nameSize + 80) : ScreenHeight;
-        int bpp = (fields & 0x40000) != 0 ? (int)M.Read32(devMode + nameSize + 72) : ScreenBpp;
-        if (!IsSupportedMode(width, height, bpp))
-        {
-            return -2; // DISP_CHANGE_BADMODE
-        }
-
-        if ((flags & 0x2) == 0)
-        {
-            SetScreenMode(width, height, bpp); // CDS_TEST only checks
-        }
-
-        return 0;
-    }
-
-    /// <summary>Changes the display mode (NULL restores the desktop mode 1920x1080x32). Returns DISP_CHANGE_SUCCESSFUL or DISP_CHANGE_BADMODE.</summary>
-    [Export]
-    public static int ChangeDisplaySettingsExW(uint device, uint devMode, uint hwnd, uint flags, uint param)
-    {
-        if (devMode == 0)
-        {
-            SetScreenMode(1920, 1080, 32);
-            return 0;
-        }
-
-        uint nameSize = 64u;
-        uint fields = M.Read32(devMode + nameSize + 8);
-        int width = (fields & 0x80000) != 0 ? (int)M.Read32(devMode + nameSize + 76) : ScreenWidth;
-        int height = (fields & 0x100000) != 0 ? (int)M.Read32(devMode + nameSize + 80) : ScreenHeight;
-        int bpp = (fields & 0x40000) != 0 ? (int)M.Read32(devMode + nameSize + 72) : ScreenBpp;
-        if (!IsSupportedMode(width, height, bpp))
-        {
-            return -2; // DISP_CHANGE_BADMODE
-        }
-
-        if ((flags & 0x2) == 0)
-        {
-            SetScreenMode(width, height, bpp); // CDS_TEST only checks
-        }
-
-        return 0;
-    }
-
-    /// <summary>Changes the display mode (NULL restores the desktop mode 1920x1080x32). Returns DISP_CHANGE_SUCCESSFUL or DISP_CHANGE_BADMODE.</summary>
-    [Export]
-    public static int ChangeDisplaySettingsW(uint devMode, uint flags)
-    {
-        if (devMode == 0)
-        {
-            SetScreenMode(1920, 1080, 32);
-            return 0;
-        }
-
-        uint nameSize = 64u;
-        uint fields = M.Read32(devMode + nameSize + 8);
-        int width = (fields & 0x80000) != 0 ? (int)M.Read32(devMode + nameSize + 76) : ScreenWidth;
-        int height = (fields & 0x100000) != 0 ? (int)M.Read32(devMode + nameSize + 80) : ScreenHeight;
-        int bpp = (fields & 0x40000) != 0 ? (int)M.Read32(devMode + nameSize + 72) : ScreenBpp;
-        if (!IsSupportedMode(width, height, bpp))
-        {
-            return -2; // DISP_CHANGE_BADMODE
-        }
-
-        if ((flags & 0x2) == 0)
-        {
-            SetScreenMode(width, height, bpp); // CDS_TEST only checks
-        }
-
-        return 0;
-    }
-
-    /// <summary>Returns the display adapter (one).</summary>
-    [Export]
-    public static bool EnumDisplayDevicesA(uint device, uint index, uint dd, uint flags)
+    /// <summary>EnumDisplayDevicesA, EnumDisplayDevicesW: returns the display adapter (one).</summary>
+    [ExportAnsiAndWide]
+    public static bool EnumDisplayDevices(uint device, uint index, uint dd, uint flags, bool wide)
     {
         if (index > 0)
         {
@@ -218,26 +138,9 @@ public static partial class User32
         }
 
         // DISPLAY_DEVICE: cb, DeviceName[32], DeviceString[128], StateFlags, DeviceID[128], DeviceKey[128]
-        uint cs = false ? 2u : 1u;
-        WriteText(dd + 4, @"\\.\DISPLAY1", 32, false);
-        WriteText(dd + 4 + (32 * cs), "Sharp86 Display", 128, false);
-        M.Write32(dd + 4 + (160 * cs), 0x5); // ATTACHED_TO_DESKTOP | PRIMARY_DEVICE
-        return true;
-    }
-
-    /// <summary>Returns the display adapter (one).</summary>
-    [Export]
-    public static bool EnumDisplayDevicesW(uint device, uint index, uint dd, uint flags)
-    {
-        if (index > 0)
-        {
-            return false;
-        }
-
-        // DISPLAY_DEVICE: cb, DeviceName[32], DeviceString[128], StateFlags, DeviceID[128], DeviceKey[128]
-        uint cs = true ? 2u : 1u;
-        WriteText(dd + 4, @"\\.\DISPLAY1", 32, true);
-        WriteText(dd + 4 + (32 * cs), "Sharp86 Display", 128, true);
+        uint cs = wide ? 2u : 1u;
+        WriteText(dd + 4, @"\\.\DISPLAY1", 32, wide);
+        WriteText(dd + 4 + (32 * cs), "Sharp86 Display", 128, wide);
         M.Write32(dd + 4 + (160 * cs), 0x5); // ATTACHED_TO_DESKTOP | PRIMARY_DEVICE
         return true;
     }
@@ -253,13 +156,13 @@ public static partial class User32
         return true;
     }
 
-    /// <summary>Returns the current display mode (ENUM_CURRENT_SETTINGS) or one of the supported modes by index.</summary>
-    [Export]
-    public static bool EnumDisplaySettingsA(uint device, uint mode, uint devMode)
+    /// <summary>EnumDisplaySettingsA, EnumDisplaySettingsW: returns the current display mode (ENUM_CURRENT_SETTINGS) or one of the supported modes by index.</summary>
+    [ExportAnsiAndWide]
+    public static bool EnumDisplaySettings(uint device, uint mode, uint devMode, bool wide)
     {
         if (mode is 0xFFFFFFFF or 0xFFFFFFFE)
         {
-            WriteDevMode(devMode, false);
+            WriteDevMode(devMode, wide);
             return true;
         }
 
@@ -270,68 +173,26 @@ public static partial class User32
         }
 
         var (width, height, bpp) = modes[(int)mode];
-        WriteDevMode(devMode, false, width, height, bpp);
+        WriteDevMode(devMode, wide, width, height, bpp);
         return true;
     }
 
-    /// <summary>Returns the display mode (1920x1080, 32 bit, 60 Hz).</summary>
-    [Export]
-    public static bool EnumDisplaySettingsExA(uint device, uint mode, uint devMode, uint flags) => EnumDisplaySettingsA(device, mode, devMode);
+    /// <summary>EnumDisplaySettingsExA, EnumDisplaySettingsExW: returns the display mode (1920x1080, 32 bit, 60 Hz).</summary>
+    [ExportAnsiAndWide]
+    public static bool EnumDisplaySettingsEx(uint device, uint mode, uint devMode, uint flags, bool wide) => EnumDisplaySettings(device, mode, devMode, wide);
 
-    /// <summary>Returns the display mode (1920x1080, 32 bit, 60 Hz).</summary>
-    [Export]
-    public static bool EnumDisplaySettingsExW(uint device, uint mode, uint devMode, uint flags) => EnumDisplaySettingsW(device, mode, devMode);
-
-    /// <summary>Returns the current display mode (ENUM_CURRENT_SETTINGS) or one of the supported modes by index.</summary>
-    [Export]
-    public static bool EnumDisplaySettingsW(uint device, uint mode, uint devMode)
-    {
-        if (mode is 0xFFFFFFFF or 0xFFFFFFFE)
-        {
-            WriteDevMode(devMode, true);
-            return true;
-        }
-
-        var modes = DisplayModes().ToList();
-        if (mode >= modes.Count)
-        {
-            return false;
-        }
-
-        var (width, height, bpp) = modes[(int)mode];
-        WriteDevMode(devMode, true, width, height, bpp);
-        return true;
-    }
-
-    /// <summary>Returns the size and work area of the monitor.</summary>
-    [Export]
-    public static bool GetMonitorInfoA(uint monitor, uint info)
+    /// <summary>GetMonitorInfoA, GetMonitorInfoW: returns the size and work area of the monitor.</summary>
+    [ExportAnsiAndWide]
+    public static bool GetMonitorInfo(uint monitor, uint info, bool wide)
     {
         // MONITORINFO(EX): cbSize, rcMonitor, rcWork, dwFlags [, szDevice]
         uint size = M.Read32(info);
         Gdi32.WriteRect(info + 4, new(0, 0, 1920, 1080));
         Gdi32.WriteRect(info + 20, new(0, 0, 1920, 1040));
         M.Write32(info + 36, 1); // MONITORINFOF_PRIMARY
-        if (size >= (false ? 104u : 72u))
+        if (size >= (wide ? 104u : 72u))
         {
-            WriteText(info + 40, @"\\.\DISPLAY1", 32, false);
-        }
-
-        return true;
-    }
-
-    /// <summary>Returns the size and work area of the monitor.</summary>
-    [Export]
-    public static bool GetMonitorInfoW(uint monitor, uint info)
-    {
-        // MONITORINFO(EX): cbSize, rcMonitor, rcWork, dwFlags [, szDevice]
-        uint size = M.Read32(info);
-        Gdi32.WriteRect(info + 4, new(0, 0, 1920, 1080));
-        Gdi32.WriteRect(info + 20, new(0, 0, 1920, 1040));
-        M.Write32(info + 36, 1); // MONITORINFOF_PRIMARY
-        if (size >= (true ? 104u : 72u))
-        {
-            WriteText(info + 40, @"\\.\DISPLAY1", 32, true);
+            WriteText(info + 40, @"\\.\DISPLAY1", 32, wide);
         }
 
         return true;

@@ -312,7 +312,7 @@ is converted into the window's off-screen bitmap, so `--screenshot` shows the pi
 ### How an API call is intercepted
 
 1. At start-up the `ApiRegistry` scans the DLL projects for classes marked with `[Dll(...)]` and
-   registers their methods marked with `[Export]` or `[ComMethod]`.
+   registers their methods marked with `[Export]`, `[ExportAnsiAndWide]` or `[ComMethod]`.
 2. The loader reads the EXE's import table. Every function gets a thunk address
    (starting at `0xF0000000`) that is written into the IAT.
 3. When guest code executes e.g. `call [__imp__WriteFile@20]`, EIP lands in the thunk range and the
@@ -338,6 +338,10 @@ Add a method to the matching topic file of the DLL class, e.g. in `src/Sharp86.U
   (read an ANSI/UTF-16 string) and error helpers such as `FailB(ERROR_FILE_NOT_FOUND)`.
 * C runtime functions are cdecl: `[Dll("msvcrt.dll", Cdecl = true)]` on the class; single methods can deviate with
   `[Cdecl]` or `[Stdcall]`.
+* Functions with an ANSI and a Unicode version: one method with `[ExportAnsiAndWide]`, named without the suffix.
+  `RegOpenKey` is exported as `RegOpenKeyA` and `RegOpenKeyW`; a last parameter `bool wide` is true for the W version and not
+  read from the stack. `Utf16OrAnsi(p, wide)` reads the matching string, `Out` and `WriteString` write it. The summary
+  names both exports, so a search for the API name finds the method (see `Advapi32.Registry.cs`).
 * Different or additional export names: `[Export("??2@YAPAXI@Z")]` on the method.
 * Functions that programs import by number: `[Export]` and `[Ordinal(23)]` on the method (see `Sharp86.Wsock32`).
 * Variadic functions take a first parameter `ApiCall c` and read arguments with `c.Args(n)`.

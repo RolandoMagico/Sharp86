@@ -62,7 +62,8 @@ public sealed class ApiRegistry
     public uint ReturnGate => ThunkBase;
 
     /// <summary>Gets the number of implemented API functions (without COM methods).</summary>
-    public int ImplementedCount => this.methods.Where(kv => !kv.Key.Item2.Contains("::")).Select(kv => kv.Value).Distinct().Count();
+    public int ImplementedCount => this.methods.Where(kv => !kv.Key.Item2.Contains("::"))
+        .Select(kv => (kv.Value, ExportAnsiAndWideAttribute.IsWide(kv.Value, kv.Key.Item2))).Distinct().Count();
 
     /// <summary>Gets the number of implemented COM interface methods.</summary>
     public int ComMethodCount => this.methods.Where(kv => kv.Key.Item2.Contains("::")).Select(kv => kv.Value).Distinct().Count();
@@ -147,6 +148,8 @@ public sealed class ApiRegistry
         e = this.NewThunk(dll, name);
         e.Method = m;
         e.Cdecl = this.cdecl[(actual, name)];
+        e.Wide = ExportAnsiAndWideAttribute.IsWide(m, name);
+        bool ansiAndWide = m.IsDefined(typeof(ExportAnsiAndWideAttribute));
         var ps = m.GetParameters();
         e.Params = new ParamKind[ps.Length];
         int bytes = 0;
@@ -156,6 +159,7 @@ public sealed class ApiRegistry
             e.Params[i] = t switch
             {
                 _ when t == typeof(ApiCall) => ParamKind.Call,
+                _ when ansiAndWide && ps[i].Name == ExportAnsiAndWideAttribute.WideParameter => ParamKind.Wide,
                 _ when t == typeof(uint) => ParamKind.U32,
                 _ when t == typeof(int) => ParamKind.I32,
                 _ when t == typeof(bool) => ParamKind.Bool,
@@ -165,7 +169,7 @@ public sealed class ApiRegistry
                 _ when t == typeof(ulong) => ParamKind.U64,
                 _ => throw new InvalidOperationException($"Parameter type {t} in {m.Name} not supported"),
             };
-            bytes += e.Params[i] switch { ParamKind.Call => 0, ParamKind.F64 or ParamKind.I64 or ParamKind.U64 => 8, _ => 4 };
+            bytes += e.Params[i] switch { ParamKind.Call or ParamKind.Wide => 0, ParamKind.F64 or ParamKind.I64 or ParamKind.U64 => 8, _ => 4 };
         }
 
         e.ArgBytes = bytes;
@@ -222,6 +226,7 @@ public sealed class ApiRegistry
             switch (e.Params[i])
             {
                 case ParamKind.Call: args[i] = call; break;
+                case ParamKind.Wide: args[i] = e.Wide; break;
                 case ParamKind.U32: args[i] = mem.Read32(p); p += 4; break;
                 case ParamKind.I32: args[i] = (int)mem.Read32(p); p += 4; break;
                 case ParamKind.Bool: args[i] = mem.Read32(p) != 0; p += 4; break;
@@ -274,10 +279,11 @@ public sealed class ApiRegistry
     private void Register(string dll, bool cdeclDefault, MethodInfo m)
     {
         var exports = m.GetCustomAttributes<ExportAttribute>().ToArray();
+        bool ansiAndWide = m.IsDefined(typeof(ExportAnsiAndWideAttribute));
 
         // COM methods are only reachable through vtables, under the name "Interface::Method"
         var names = m.GetCustomAttributes<ComMethodAttribute>().Select(c => c.ExportName).ToList();
-        if (exports.Length == 0 && names.Count == 0)
+        if (exports.Length == 0 && names.Count == 0 && !ansiAndWide)
         {
             return;
         }
@@ -290,11 +296,21 @@ public sealed class ApiRegistry
         if (names.Count == 0)
         {
             names.AddRange(exports.Select(e => e.Name ?? m.Name));
+            if (ansiAndWide)
+            {
+                names.Add(m.Name + "A");
+                names.Add(m.Name + "W");
+            }
         }
 
         // Imports by ordinal arrive as "#<n>"; they are only valid for the DLL that defines them
         if (m.GetCustomAttribute<OrdinalAttribute>() is { } ordinal)
         {
+            if (ansiAndWide)
+            {
+                throw new InvalidOperationException($"{dll}!{m.Name}: an ordinal cannot stand for the A and the W version");
+            }
+
             names.Add("#" + ordinal.Ordinal);
         }
 
@@ -352,7 +368,7 @@ public sealed class ApiRegistry
 
     private void TraceCall(ApiEntry e, object?[] args, object? result, uint ret)
     {
-        var parts = args.Where(a => a is not ApiCall).Select(a => a switch
+        var parts = args.Where((_, i) => e.Params[i] is not (ParamKind.Call or ParamKind.Wide)).Select(a => a switch
         {
             uint u => "0x" + u.ToString("X"),
             int i => i.ToString(),

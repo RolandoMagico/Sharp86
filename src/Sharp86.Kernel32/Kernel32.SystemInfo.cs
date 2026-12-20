@@ -39,17 +39,13 @@ public static partial class Kernel32
     [Export]
     public static uint GetActiveProcessorCount(uint group) => 1;
 
-    [Export]
-    public static bool GetComputerNameA(uint buf, uint pSize) => NameOut(Environment.MachineName.ToUpperInvariant(), buf, pSize, false);
+    /// <summary>GetComputerNameA, GetComputerNameW: returns the name of the computer.</summary>
+    [ExportAnsiAndWide]
+    public static bool GetComputerName(uint buf, uint pSize, bool wide) => NameOut(Environment.MachineName.ToUpperInvariant(), buf, pSize, wide);
 
-    [Export]
-    public static bool GetComputerNameExA(uint type, uint buf, uint pSize) => NameOut(Environment.MachineName.ToUpperInvariant(), buf, pSize, false);
-
-    [Export]
-    public static bool GetComputerNameExW(uint type, uint buf, uint pSize) => NameOut(Environment.MachineName.ToUpperInvariant(), buf, pSize, true);
-
-    [Export]
-    public static bool GetComputerNameW(uint buf, uint pSize) => NameOut(Environment.MachineName.ToUpperInvariant(), buf, pSize, true);
+    /// <summary>GetComputerNameExA, GetComputerNameExW: returns the name of the computer.</summary>
+    [ExportAnsiAndWide]
+    public static bool GetComputerNameEx(uint type, uint buf, uint pSize, bool wide) => NameOut(Environment.MachineName.ToUpperInvariant(), buf, pSize, wide);
 
     [Export]
     public static uint GetCurrentProcessorNumber() => 0;
@@ -74,11 +70,9 @@ public static partial class Kernel32
         return true;
     }
 
-    [Export]
-    public static uint GetSystemDirectoryA(uint buf, uint size) => OutA(@"C:\windows\system32", buf, size);
-
-    [Export]
-    public static uint GetSystemDirectoryW(uint buf, uint size) => OutW(@"C:\windows\system32", buf, size);
+    /// <summary>GetSystemDirectoryA, GetSystemDirectoryW: returns the system directory.</summary>
+    [ExportAnsiAndWide]
+    public static uint GetSystemDirectory(uint buf, uint size, bool wide) => Out(@"C:\windows\system32", buf, size, wide);
 
     [Export]
     public static void GetSystemInfo(uint p)
@@ -96,11 +90,9 @@ public static partial class Kernel32
         M.Write16(p + 34, 0x0F06);
     }
 
-    [Export]
-    public static uint GetSystemWindowsDirectoryA(uint buf, uint size) => OutA(@"C:\windows", buf, size);
-
-    [Export]
-    public static uint GetSystemWindowsDirectoryW(uint buf, uint size) => OutW(@"C:\windows", buf, size);
+    /// <summary>GetSystemWindowsDirectoryA, GetSystemWindowsDirectoryW: returns the Windows directory.</summary>
+    [ExportAnsiAndWide]
+    public static uint GetSystemWindowsDirectory(uint buf, uint size, bool wide) => Out(@"C:\windows", buf, size, wide);
 
     [Export]
     public static uint GetSystemWow64DirectoryA(uint buf, uint size) => OutA(@"C:\windows\syswow64", buf, size);
@@ -108,17 +100,13 @@ public static partial class Kernel32
     [Export]
     public static uint GetVersion() => ((uint)E.Options.WindowsVersion.Build << 16) | ((uint)E.Options.WindowsVersion.Minor << 8) | (uint)E.Options.WindowsVersion.Major;
 
-    [Export]
-    public static bool GetVersionExA(uint p) => FillVersion(p, false);
+    /// <summary>GetVersionExA, GetVersionExW: returns the Windows version.</summary>
+    [ExportAnsiAndWide]
+    public static bool GetVersionEx(uint p, bool wide) => FillVersion(p, wide);
 
-    [Export]
-    public static bool GetVersionExW(uint p) => FillVersion(p, true);
-
-    [Export]
-    public static uint GetWindowsDirectoryA(uint buf, uint size) => OutA(@"C:\windows", buf, size);
-
-    [Export]
-    public static uint GetWindowsDirectoryW(uint buf, uint size) => OutW(@"C:\windows", buf, size);
+    /// <summary>GetWindowsDirectoryA, GetWindowsDirectoryW: returns the Windows directory.</summary>
+    [ExportAnsiAndWide]
+    public static uint GetWindowsDirectory(uint buf, uint size, bool wide) => Out(@"C:\windows", buf, size, wide);
 
     [Export]
     public static void GlobalMemoryStatus(uint p)
@@ -157,11 +145,9 @@ public static partial class Kernel32
     [Export]
     public static bool IsProcessorFeaturePresent(uint feature) => feature is 2 or 6 or 7 or 8 or 10 or 12 or 17 or 23;
 
-    [Export]
-    public static bool VerifyVersionInfoA(uint p, uint mask, ulong cond) => true;
-
-    [Export]
-    public static bool VerifyVersionInfoW(uint p, uint mask, ulong cond) => true;
+    /// <summary>VerifyVersionInfoA, VerifyVersionInfoW: compares the Windows version with a condition.</summary>
+    [ExportAnsiAndWide]
+    public static bool VerifyVersionInfo(uint p, uint mask, ulong cond) => true;
 
     [Export]
     public static ulong VerSetConditionMask(ulong mask, uint type, byte cond) => mask | 1;

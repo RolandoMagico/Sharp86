@@ -23,9 +23,9 @@ public static partial class Wininet
 
     // ------------------------------------------------------------------ exported functions
 
-    /// <summary>Creates an HTTP request handle.</summary>
-    [Export]
-    public static uint HttpOpenRequestA(uint connection, uint verb, uint objectName, uint version, uint referrer, uint acceptTypes, uint flags, uint context)
+    /// <summary>HttpOpenRequestA, HttpOpenRequestW: creates an HTTP request handle.</summary>
+    [ExportAnsiAndWide]
+    public static uint HttpOpenRequest(uint connection, uint verb, uint objectName, uint version, uint referrer, uint acceptTypes, uint flags, uint context)
     {
         if (E.Handles.Get(connection) is not InternetHandle c)
         {
@@ -35,78 +35,37 @@ public static partial class Wininet
         return NewHandle("request", c.Host);
     }
 
-    /// <summary>Creates an HTTP request handle.</summary>
-    [Export]
-    public static uint HttpOpenRequestW(uint connection, uint verb, uint objectName, uint version, uint referrer, uint acceptTypes, uint flags, uint context)
-    {
-        if (E.Handles.Get(connection) is not InternetHandle c)
-        {
-            return Fail(6);
-        }
+    /// <summary>HttpQueryInfoA, HttpQueryInfoW: returns response headers (there is no response: ERROR_HTTP_HEADER_NOT_FOUND).</summary>
+    [ExportAnsiAndWide]
+    public static bool HttpQueryInfo(uint request, uint level, uint buf, uint pLength, uint pIndex) => FailB(12150);
 
-        return NewHandle("request", c.Host);
-    }
-
-    /// <summary>Returns response headers (there is no response: ERROR_HTTP_HEADER_NOT_FOUND).</summary>
-    [Export]
-    public static bool HttpQueryInfoA(uint request, uint level, uint buf, uint pLength, uint pIndex) => FailB(12150);
-
-    /// <summary>Returns response headers (there is no response: ERROR_HTTP_HEADER_NOT_FOUND).</summary>
-    [Export]
-    public static bool HttpQueryInfoW(uint request, uint level, uint buf, uint pLength, uint pIndex) => FailB(12150);
-
-    /// <summary>Sends an HTTP request. There is no network: ERROR_INTERNET_NAME_NOT_RESOLVED.</summary>
-    [Export]
-    public static bool HttpSendRequestA(uint request, uint headers, uint headersLength, uint optional, uint optionalLength)
+    /// <summary>HttpSendRequestA, HttpSendRequestW: sends an HTTP request. There is no network: ERROR_INTERNET_NAME_NOT_RESOLVED.</summary>
+    [ExportAnsiAndWide]
+    public static bool HttpSendRequest(uint request, uint headers, uint headersLength, uint optional, uint optionalLength)
     {
         string host = E.Handles.Get(request) is InternetHandle r ? r.Host : "?";
         Trace($"HttpSendRequest to {host} -> ERROR_INTERNET_NAME_NOT_RESOLVED (network not available)");
         return FailB(ERROR_INTERNET_NAME_NOT_RESOLVED);
     }
 
-    /// <summary>Sends an HTTP request. There is no network: ERROR_INTERNET_NAME_NOT_RESOLVED.</summary>
-    [Export]
-    public static bool HttpSendRequestW(uint request, uint headers, uint headersLength, uint optional, uint optionalLength)
-    {
-        string host = E.Handles.Get(request) is InternetHandle r ? r.Host : "?";
-        Trace($"HttpSendRequest to {host} -> ERROR_INTERNET_NAME_NOT_RESOLVED (network not available)");
-        return FailB(ERROR_INTERNET_NAME_NOT_RESOLVED);
-    }
-
-    /// <summary>Checks whether a URL is reachable (no).</summary>
-    [Export]
-    public static bool InternetCheckConnectionA(uint url, uint flags, uint reserved) => FailB(ERROR_INTERNET_CANNOT_CONNECT);
-
-    /// <summary>Checks whether a URL is reachable (no).</summary>
-    [Export]
-    public static bool InternetCheckConnectionW(uint url, uint flags, uint reserved) => FailB(ERROR_INTERNET_CANNOT_CONNECT);
+    /// <summary>InternetCheckConnectionA, InternetCheckConnectionW: checks whether a URL is reachable (no).</summary>
+    [ExportAnsiAndWide]
+    public static bool InternetCheckConnection(uint url, uint flags, uint reserved) => FailB(ERROR_INTERNET_CANNOT_CONNECT);
 
     /// <summary>Closes an internet handle.</summary>
     [Export]
     public static bool InternetCloseHandle(uint handle) => E.Handles.Get(handle) is InternetHandle && E.Handles.Close(handle);
 
-    /// <summary>Creates a connection handle (no data is sent until a request).</summary>
-    [Export]
-    public static uint InternetConnectA(uint session, uint server, uint port, uint user, uint password, uint service, uint flags, uint context)
+    /// <summary>InternetConnectA, InternetConnectW: creates a connection handle (no data is sent until a request).</summary>
+    [ExportAnsiAndWide]
+    public static uint InternetConnect(uint session, uint server, uint port, uint user, uint password, uint service, uint flags, uint context, bool wide)
     {
         if (E.Handles.Get(session) is not InternetHandle)
         {
             return Fail(6);
         }
 
-        return NewHandle("connection", A(server));
-    }
-
-    /// <summary>Creates a connection handle (no data is sent until a request).</summary>
-    [Export]
-    public static uint InternetConnectW(uint session, uint server, uint port, uint user, uint password, uint service, uint flags, uint context)
-    {
-        if (E.Handles.Get(session) is not InternetHandle)
-        {
-            return Fail(6);
-        }
-
-        return NewHandle("connection", U(server));
+        return NewHandle("connection", Utf16OrAnsi(server, wide));
     }
 
     /// <summary>Reports whether the computer is online (no).</summary>
@@ -121,29 +80,17 @@ public static partial class Wininet
         return false;
     }
 
-    /// <summary>Opens an internet session (works; connections then fail because there is no network).</summary>
-    [Export]
-    public static uint InternetOpenA(uint agent, uint access, uint proxy, uint bypass, uint flags) => NewHandle("session");
+    /// <summary>InternetOpenA, InternetOpenW: opens an internet session (works; connections then fail because there is no network).</summary>
+    [ExportAnsiAndWide]
+    public static uint InternetOpen(uint agent, uint access, uint proxy, uint bypass, uint flags) => NewHandle("session");
 
-    /// <summary>Opens a URL. There is no network: NULL with ERROR_INTERNET_NAME_NOT_RESOLVED.</summary>
-    [Export]
-    public static uint InternetOpenUrlA(uint session, uint url, uint headers, uint headersLength, uint flags, uint context)
+    /// <summary>InternetOpenUrlA, InternetOpenUrlW: opens a URL. There is no network: NULL with ERROR_INTERNET_NAME_NOT_RESOLVED.</summary>
+    [ExportAnsiAndWide]
+    public static uint InternetOpenUrl(uint session, uint url, uint headers, uint headersLength, uint flags, uint context, bool wide)
     {
-        Trace($"InternetOpenUrl(A(url)) -> NULL (network not available)");
+        Trace($"InternetOpenUrl({Utf16OrAnsi(url, wide)}) -> NULL (network not available)");
         return Fail(ERROR_INTERNET_NAME_NOT_RESOLVED);
     }
-
-    /// <summary>Opens a URL. There is no network: NULL with ERROR_INTERNET_NAME_NOT_RESOLVED.</summary>
-    [Export]
-    public static uint InternetOpenUrlW(uint session, uint url, uint headers, uint headersLength, uint flags, uint context)
-    {
-        Trace($"InternetOpenUrl(U(url)) -> NULL (network not available)");
-        return Fail(ERROR_INTERNET_NAME_NOT_RESOLVED);
-    }
-
-    /// <summary>Opens an internet session (works; connections then fail because there is no network).</summary>
-    [Export]
-    public static uint InternetOpenW(uint agent, uint access, uint proxy, uint bypass, uint flags) => NewHandle("session");
 
     /// <summary>Reads response data (there is never a response).</summary>
     [Export]
@@ -157,13 +104,9 @@ public static partial class Wininet
         return FailB(ERROR_INTERNET_INCORRECT_HANDLE_TYPE);
     }
 
-    /// <summary>Sets an internet option (accepted).</summary>
-    [Export]
-    public static bool InternetSetOptionA(uint handle, uint option, uint buf, uint length) => true;
-
-    /// <summary>Sets an internet option (accepted).</summary>
-    [Export]
-    public static bool InternetSetOptionW(uint handle, uint option, uint buf, uint length) => true;
+    /// <summary>InternetSetOptionA, InternetSetOptionW: sets an internet option (accepted).</summary>
+    [ExportAnsiAndWide]
+    public static bool InternetSetOption(uint handle, uint option, uint buf, uint length) => true;
 
     /// <summary>An internet handle (session, connection or request).</summary>
     public sealed class InternetHandle

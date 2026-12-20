@@ -7,39 +7,27 @@ namespace Sharp86.Dlls;
 [Dll("comdlg32.dll")]
 public static partial class Comdlg32
 {
-    /// <summary>Shows the ChooseColor dialog. There is no user headless: it reports "cancelled" (CommDlgExtendedError 0).</summary>
-    [Export]
-    public static bool ChooseColorA(uint p) => false;
+    /// <summary>ChooseColorA, ChooseColorW: shows the ChooseColor dialog. There is no user headless: it reports "cancelled" (CommDlgExtendedError 0).</summary>
+    [ExportAnsiAndWide]
+    public static bool ChooseColor(uint p) => false;
 
-    /// <summary>Shows the ChooseColor dialog. There is no user headless: it reports "cancelled" (CommDlgExtendedError 0).</summary>
-    [Export]
-    public static bool ChooseColorW(uint p) => false;
-
-    /// <summary>Shows the ChooseFont dialog. There is no user headless: it reports "cancelled" (CommDlgExtendedError 0).</summary>
-    [Export]
-    public static bool ChooseFontA(uint p) => false;
-
-    /// <summary>Shows the ChooseFont dialog. There is no user headless: it reports "cancelled" (CommDlgExtendedError 0).</summary>
-    [Export]
-    public static bool ChooseFontW(uint p) => false;
+    /// <summary>ChooseFontA, ChooseFontW: shows the ChooseFont dialog. There is no user headless: it reports "cancelled" (CommDlgExtendedError 0).</summary>
+    [ExportAnsiAndWide]
+    public static bool ChooseFont(uint p) => false;
 
     /// <summary>Returns the error of the last common dialog (0: cancelled by the user).</summary>
     [Export]
     public static uint CommDlgExtendedError() => 0;
 
-    /// <summary>Shows the Find dialog (not available headless).</summary>
-    [Export]
-    public static uint FindTextA(uint p) => 0;
+    /// <summary>FindTextA, FindTextW: shows the Find dialog (not available headless).</summary>
+    [ExportAnsiAndWide]
+    public static uint FindText(uint p) => 0;
 
-    /// <summary>Shows the Find dialog (not available headless).</summary>
-    [Export]
-    public static uint FindTextW(uint p) => 0;
-
-    /// <summary>Returns the file name (without directory) of a path.</summary>
-    [Export]
-    public static int GetFileTitleA(uint file, uint buf, uint size)
+    /// <summary>GetFileTitleA, GetFileTitleW: returns the file name (without directory) of a path.</summary>
+    [ExportAnsiAndWide]
+    public static int GetFileTitle(uint file, uint buf, uint size, bool wide)
     {
-        string name = A(file).Replace('/', '\\');
+        string name = Utf16OrAnsi(file, wide).Replace('/', '\\');
         name = name[(name.LastIndexOf('\\') + 1)..];
         name = name[(name.LastIndexOf(':') + 1)..];
         if (name.Length == 0 || name.IndexOfAny(['*', '?', '<', '>', '|']) >= 0)
@@ -52,68 +40,27 @@ public static partial class Comdlg32
             return name.Length + 1;
         }
 
-        E.WriteAnsiString(buf, name);
+        WriteString(buf, name, wide);
         return 0;
     }
 
-    /// <summary>Returns the file name (without directory) of a path.</summary>
-    [Export]
-    public static int GetFileTitleW(uint file, uint buf, uint size)
-    {
-        string name = U(file).Replace('/', '\\');
-        name = name[(name.LastIndexOf('\\') + 1)..];
-        name = name[(name.LastIndexOf(':') + 1)..];
-        if (name.Length == 0 || name.IndexOfAny(['*', '?', '<', '>', '|']) >= 0)
-        {
-            return -1;
-        }
+    /// <summary>GetOpenFileNameA, GetOpenFileNameW: shows the OpenFile dialog. There is no user headless: it reports "cancelled" (CommDlgExtendedError 0).</summary>
+    [ExportAnsiAndWide]
+    public static bool GetOpenFileName(uint p) => false;
 
-        if (buf == 0 || size <= (uint)name.Length)
-        {
-            return name.Length + 1;
-        }
+    /// <summary>GetSaveFileNameA, GetSaveFileNameW: shows the SaveFile dialog. There is no user headless: it reports "cancelled" (CommDlgExtendedError 0).</summary>
+    [ExportAnsiAndWide]
+    public static bool GetSaveFileName(uint p) => false;
 
-        M.WriteUtf16(buf, name);
-        return 0;
-    }
+    /// <summary>PageSetupDlgA, PageSetupDlgW: shows the PageSetupDlg dialog. There is no user headless: it reports "cancelled" (CommDlgExtendedError 0).</summary>
+    [ExportAnsiAndWide]
+    public static bool PageSetupDlg(uint p) => false;
 
-    /// <summary>Shows the OpenFile dialog. There is no user headless: it reports "cancelled" (CommDlgExtendedError 0).</summary>
-    [Export]
-    public static bool GetOpenFileNameA(uint p) => false;
+    /// <summary>PrintDlgA, PrintDlgW: shows the PrintDlg dialog. There is no user headless: it reports "cancelled" (CommDlgExtendedError 0).</summary>
+    [ExportAnsiAndWide]
+    public static bool PrintDlg(uint p) => false;
 
-    /// <summary>Shows the OpenFile dialog. There is no user headless: it reports "cancelled" (CommDlgExtendedError 0).</summary>
-    [Export]
-    public static bool GetOpenFileNameW(uint p) => false;
-
-    /// <summary>Shows the SaveFile dialog. There is no user headless: it reports "cancelled" (CommDlgExtendedError 0).</summary>
-    [Export]
-    public static bool GetSaveFileNameA(uint p) => false;
-
-    /// <summary>Shows the SaveFile dialog. There is no user headless: it reports "cancelled" (CommDlgExtendedError 0).</summary>
-    [Export]
-    public static bool GetSaveFileNameW(uint p) => false;
-
-    /// <summary>Shows the PageSetupDlg dialog. There is no user headless: it reports "cancelled" (CommDlgExtendedError 0).</summary>
-    [Export]
-    public static bool PageSetupDlgA(uint p) => false;
-
-    /// <summary>Shows the PageSetupDlg dialog. There is no user headless: it reports "cancelled" (CommDlgExtendedError 0).</summary>
-    [Export]
-    public static bool PageSetupDlgW(uint p) => false;
-
-    /// <summary>Shows the PrintDlg dialog. There is no user headless: it reports "cancelled" (CommDlgExtendedError 0).</summary>
-    [Export]
-    public static bool PrintDlgA(uint p) => false;
-
-    /// <summary>Shows the PrintDlg dialog. There is no user headless: it reports "cancelled" (CommDlgExtendedError 0).</summary>
-    [Export]
-    public static bool PrintDlgW(uint p) => false;
-
-    /// <summary>Shows the Replace dialog (not available headless).</summary>
-    [Export]
-    public static uint ReplaceTextA(uint p) => 0;
-
-    /// <summary>Shows the Replace dialog (not available headless).</summary>
-    [Export]
-    public static uint ReplaceTextW(uint p) => 0;
+    /// <summary>ReplaceTextA, ReplaceTextW: shows the Replace dialog (not available headless).</summary>
+    [ExportAnsiAndWide]
+    public static uint ReplaceText(uint p) => 0;
 }

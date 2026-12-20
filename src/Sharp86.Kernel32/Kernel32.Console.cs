@@ -23,8 +23,9 @@ public static partial class Kernel32
         return true;
     }
 
-    [Export]
-    public static bool FillConsoleOutputCharacterA(uint h, uint ch, uint len, uint coord, uint pWritten)
+    /// <summary>FillConsoleOutputCharacterA, FillConsoleOutputCharacterW: fills a part of the console with a character; filling all of it with spaces clears the screen.</summary>
+    [ExportAnsiAndWide]
+    public static bool FillConsoleOutputCharacter(uint h, uint ch, uint len, uint coord, uint pWritten)
     {
         if (coord == 0 && len >= 80 * 20 && (byte)ch == ' ' && !Console.IsOutputRedirected)
         {
@@ -38,9 +39,6 @@ public static partial class Kernel32
 
         return true;
     }
-
-    [Export]
-    public static bool FillConsoleOutputCharacterW(uint h, uint ch, uint len, uint coord, uint pWritten) => FillConsoleOutputCharacterA(h, ch, len, coord, pWritten);
 
     [Export]
     public static bool FlushConsoleInputBuffer(uint h) => true;
@@ -115,11 +113,9 @@ public static partial class Kernel32
         return GetConsoleScreenBufferInfo(h, p + 4);
     }
 
-    [Export]
-    public static uint GetConsoleTitleA(uint buf, uint size) => OutA("sharp86", buf, size);
-
-    [Export]
-    public static uint GetConsoleTitleW(uint buf, uint size) => OutW("sharp86", buf, size);
+    /// <summary>GetConsoleTitleA, GetConsoleTitleW: returns the title of the console window.</summary>
+    [ExportAnsiAndWide]
+    public static uint GetConsoleTitle(uint buf, uint size, bool wide) => Out("sharp86", buf, size, wide);
 
     [Export]
     public static uint GetConsoleWindow() => 0;
@@ -134,15 +130,9 @@ public static partial class Kernel32
         return true;
     }
 
-    [Export]
-    public static bool PeekConsoleInputA(uint h, uint buf, uint n, uint pRead)
-    {
-        M.Write32(pRead, 0);
-        return true;
-    }
-
-    [Export]
-    public static bool PeekConsoleInputW(uint h, uint buf, uint n, uint pRead)
+    /// <summary>PeekConsoleInputA, PeekConsoleInputW: returns console input events without removing them.</summary>
+    [ExportAnsiAndWide]
+    public static bool PeekConsoleInput(uint h, uint buf, uint n, uint pRead)
     {
         M.Write32(pRead, 0);
         return true;
@@ -162,15 +152,9 @@ public static partial class Kernel32
         return true;
     }
 
-    [Export]
-    public static bool ReadConsoleInputA(uint h, uint buf, uint n, uint pRead)
-    {
-        M.Write32(pRead, 0);
-        return true;
-    }
-
-    [Export]
-    public static bool ReadConsoleInputW(uint h, uint buf, uint n, uint pRead)
+    /// <summary>ReadConsoleInputA, ReadConsoleInputW: reads console input events.</summary>
+    [ExportAnsiAndWide]
+    public static bool ReadConsoleInput(uint h, uint buf, uint n, uint pRead)
     {
         M.Write32(pRead, 0);
         return true;
@@ -239,23 +223,13 @@ public static partial class Kernel32
         return true;
     }
 
-    [Export]
-    public static bool SetConsoleTitleA(uint p)
+    /// <summary>SetConsoleTitleA, SetConsoleTitleW: sets the title of the console window.</summary>
+    [ExportAnsiAndWide]
+    public static bool SetConsoleTitle(uint p, bool wide)
     {
         if (!Console.IsOutputRedirected)
         {
-            E.Console.WriteText(false, $"\u001b]0;{A(p)}\u0007");
-        }
-
-        return true;
-    }
-
-    [Export]
-    public static bool SetConsoleTitleW(uint p)
-    {
-        if (!Console.IsOutputRedirected)
-        {
-            E.Console.WriteText(false, $"\u001b]0;{U(p)}\u0007");
+            E.Console.WriteText(false, $"\u001b]0;{Utf16OrAnsi(p, wide)}\u0007");
         }
 
         return true;
@@ -277,19 +251,9 @@ public static partial class Kernel32
         return true;
     }
 
-    [Export]
-    public static bool WriteConsoleOutputCharacterA(uint h, uint s, uint n, uint coord, uint pW)
-    {
-        if (pW != 0)
-        {
-            M.Write32(pW, n);
-        }
-
-        return true;
-    }
-
-    [Export]
-    public static bool WriteConsoleOutputCharacterW(uint h, uint s, uint n, uint coord, uint pW)
+    /// <summary>WriteConsoleOutputCharacterA, WriteConsoleOutputCharacterW: writes characters at a position of the console.</summary>
+    [ExportAnsiAndWide]
+    public static bool WriteConsoleOutputCharacter(uint h, uint s, uint n, uint coord, uint pW)
     {
         if (pW != 0)
         {

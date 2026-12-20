@@ -21,55 +21,32 @@ public static partial class Kernel32
 
     // ------------------------------------------------------------------ exported functions
 
-    [Export]
-    public static uint ExpandEnvironmentStringsA(uint src, uint dst, uint size)
+    /// <summary>ExpandEnvironmentStringsA, ExpandEnvironmentStringsW: replaces %names% by environment variables.</summary>
+    [ExportAnsiAndWide]
+    public static uint ExpandEnvironmentStrings(uint src, uint dst, uint size, bool wide)
     {
-        string r = ExpandEnv(A(src));
-        uint need = (uint)Emulator.Ansi.GetByteCount(r) + 1;
-        if (dst != 0 && size >= need)
-        {
-            OutA(r, dst, size);
-        }
-
-        return need;
-    }
-
-    [Export]
-    public static uint ExpandEnvironmentStringsW(uint src, uint dst, uint size)
-    {
-        string r = ExpandEnv(U(src));
+        string r = ExpandEnv(Utf16OrAnsi(src, wide));
         uint need = (uint)r.Length + 1;
         if (dst != 0 && size >= need)
         {
-            M.WriteUtf16(dst, r);
+            WriteString(dst, r, wide);
         }
 
         return need;
     }
 
-    [Export]
-    public static bool FreeEnvironmentStringsA(uint p) => E.ProcessHeap.Free(p) || true;
+    /// <summary>FreeEnvironmentStringsA, FreeEnvironmentStringsW: releases the result of GetEnvironmentStrings.</summary>
+    [ExportAnsiAndWide]
+    public static bool FreeEnvironmentStrings(uint p) => E.ProcessHeap.Free(p) || true;
 
-    [Export]
-    public static bool FreeEnvironmentStringsW(uint p) => E.ProcessHeap.Free(p) || true;
-
-    [Export]
-    public static uint GetCommandLineA()
+    /// <summary>GetCommandLineA, GetCommandLineW: returns the command line.</summary>
+    [ExportAnsiAndWide]
+    public static uint GetCommandLine(bool wide)
     {
-        if (!E.State.TryGetValue("cmdA", out var p))
+        string key = wide ? "cmdW" : "cmdA";
+        if (!E.State.TryGetValue(key, out var p))
         {
-            E.State["cmdA"] = p = AllocAnsiCp(E.CommandLine);
-        }
-
-        return (uint)p;
-    }
-
-    [Export]
-    public static uint GetCommandLineW()
-    {
-        if (!E.State.TryGetValue("cmdW", out var p))
-        {
-            E.State["cmdW"] = p = E.AllocUtf16(E.CommandLine);
+            E.State[key] = p = wide ? E.AllocUtf16(E.CommandLine) : AllocAnsiCp(E.CommandLine);
         }
 
         return (uint)p;
@@ -103,51 +80,29 @@ public static partial class Kernel32
         return p;
     }
 
-    [Export]
-    public static uint GetEnvironmentVariableA(uint name, uint buf, uint size) => E.Environment.TryGetValue(A(name), out var v) ? OutA(v, buf, size) : Fail(ERROR_ENVVAR_NOT_FOUND);
+    /// <summary>GetEnvironmentVariableA, GetEnvironmentVariableW: returns an environment variable.</summary>
+    [ExportAnsiAndWide]
+    public static uint GetEnvironmentVariable(uint name, uint buf, uint size, bool wide) => E.Environment.TryGetValue(Utf16OrAnsi(name, wide), out var v) ? Out(v, buf, size, wide) : Fail(ERROR_ENVVAR_NOT_FOUND);
 
-    [Export]
-    public static uint GetEnvironmentVariableW(uint name, uint buf, uint size) => E.Environment.TryGetValue(U(name), out var v) ? OutW(v, buf, size) : Fail(ERROR_ENVVAR_NOT_FOUND);
-
-    [Export]
-    public static void GetStartupInfoA(uint p)
+    /// <summary>GetStartupInfoA, GetStartupInfoW: returns the STARTUPINFO of the process.</summary>
+    [ExportAnsiAndWide]
+    public static void GetStartupInfo(uint p)
     {
         M.Fill(p, 0, 68);
         M.Write32(p, 68);
     }
 
-    [Export]
-    public static void GetStartupInfoW(uint p)
-    {
-        M.Fill(p, 0, 68);
-        M.Write32(p, 68);
-    }
-
-    [Export]
-    public static bool SetEnvironmentVariableA(uint name, uint value)
+    /// <summary>SetEnvironmentVariableA, SetEnvironmentVariableW: sets or deletes an environment variable.</summary>
+    [ExportAnsiAndWide]
+    public static bool SetEnvironmentVariable(uint name, uint value, bool wide)
     {
         if (value == 0)
         {
-            E.Environment.Remove(A(name));
+            E.Environment.Remove(Utf16OrAnsi(name, wide));
         }
         else
         {
-            E.Environment[A(name)] = A(value);
-        }
-
-        return true;
-    }
-
-    [Export]
-    public static bool SetEnvironmentVariableW(uint name, uint value)
-    {
-        if (value == 0)
-        {
-            E.Environment.Remove(U(name));
-        }
-        else
-        {
-            E.Environment[U(name)] = U(value);
+            E.Environment[Utf16OrAnsi(name, wide)] = Utf16OrAnsi(value, wide);
         }
 
         return true;

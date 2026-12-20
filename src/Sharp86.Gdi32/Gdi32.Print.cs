@@ -77,11 +77,9 @@ public static partial class Gdi32
         return true;
     }
 
-    [Export]
-    public static int StartDocA(uint hdc, uint lpdi) => GetDc(hdc) != null ? 1 : -1;
-
-    [Export]
-    public static int StartDocW(uint hdc, uint lpdi) => GetDc(hdc) != null ? 1 : -1;
+    /// <summary>StartDocA, StartDocW: starts a print job.</summary>
+    [ExportAnsiAndWide]
+    public static int StartDoc(uint hdc, uint lpdi) => GetDc(hdc) != null ? 1 : -1;
 
     [Export]
     public static int StartPage(uint hdc) => GetDc(hdc) != null ? 1 : -1;

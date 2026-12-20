@@ -157,11 +157,7 @@ public static partial class User32
 
     // ------------------------------------------------------------------ exported functions
 
-    /// <summary>Default processing of window messages.</summary>
-    [Export]
-    public static uint DefWindowProcA(uint hwnd, uint msg, uint wp, uint lp) => DefWindowProcCore(hwnd, msg, wp, lp, false);
-
-    /// <summary>Default processing of window messages.</summary>
-    [Export]
-    public static uint DefWindowProcW(uint hwnd, uint msg, uint wp, uint lp) => DefWindowProcCore(hwnd, msg, wp, lp, true);
+    /// <summary>DefWindowProcA, DefWindowProcW: default processing of window messages.</summary>
+    [ExportAnsiAndWide]
+    public static uint DefWindowProc(uint hwnd, uint msg, uint wp, uint lp, bool wide) => DefWindowProcCore(hwnd, msg, wp, lp, wide);
 }

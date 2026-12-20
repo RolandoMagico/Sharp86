@@ -122,21 +122,13 @@ public static partial class Ws2_32
     [Export]
     public static int WSAConnect(uint s, uint name, int nameLen, uint callerData, uint calleeData, uint sqos, uint gqos) => SocketError(WSAENOTSOCK);
 
-    /// <summary>Connects to a host by name. Stub: returns FALSE.</summary>
-    [Export]
-    public static bool WSAConnectByNameA(uint s, uint node, uint service, uint localLen, uint local, uint remoteLen, uint remote, uint timeout, uint reserved) => FailB(WSAENOTSOCK);
+    /// <summary>WSAConnectByNameA, WSAConnectByNameW: connects to a host by name. Stub: returns FALSE.</summary>
+    [ExportAnsiAndWide]
+    public static bool WSAConnectByName(uint s, uint node, uint service, uint localLen, uint local, uint remoteLen, uint remote, uint timeout, uint reserved) => FailB(WSAENOTSOCK);
 
-    /// <summary>Connects to a host by name. Stub: returns FALSE.</summary>
-    [Export]
-    public static bool WSAConnectByNameW(uint s, uint node, uint service, uint localLen, uint local, uint remoteLen, uint remote, uint timeout, uint reserved) => FailB(WSAENOTSOCK);
-
-    /// <summary>Stub: no socket can exist, returns SOCKET_ERROR (WSAENOTSOCK).</summary>
-    [Export]
-    public static int WSADuplicateSocketA(uint s, uint processId, uint protocolInfo) => SocketError(WSAENOTSOCK);
-
-    /// <summary>Stub: no socket can exist, returns SOCKET_ERROR (WSAENOTSOCK).</summary>
-    [Export]
-    public static int WSADuplicateSocketW(uint s, uint processId, uint protocolInfo) => SocketError(WSAENOTSOCK);
+    /// <summary>WSADuplicateSocketA, WSADuplicateSocketW: stub: no socket can exist, returns SOCKET_ERROR (WSAENOTSOCK).</summary>
+    [ExportAnsiAndWide]
+    public static int WSADuplicateSocket(uint s, uint processId, uint protocolInfo) => SocketError(WSAENOTSOCK);
 
     /// <summary>Stub: no socket can exist, returns SOCKET_ERROR (WSAENOTSOCK).</summary>
     [Export]
@@ -211,15 +203,11 @@ public static partial class Ws2_32
     [Export]
     public static int WSASendTo(uint s, uint buffers, uint count, uint pSent, uint flags, uint to, int toLen, uint overlapped, uint completion) => SocketError(WSAENOTSOCK);
 
-    /// <summary>Creates a socket (WinSock 2). Stub: the network is reported as down (WSAENETDOWN).</summary>
-    [Export]
-    public static uint WSASocketA(int af, int type, int protocol, uint protocolInfo, uint group, uint flags)
+    /// <summary>WSASocketA, WSASocketW: creates a socket (WinSock 2). Stub: the network is reported as down (WSAENETDOWN).</summary>
+    [ExportAnsiAndWide]
+    public static uint WSASocket(int af, int type, int protocol, uint protocolInfo, uint group, uint flags)
     {
         Trace($"WSASocket(af={af}, type={type}, protocol={protocol}) -> INVALID_SOCKET (network not available)");
         return FailSocket(WSAENETDOWN);
     }
-
-    /// <summary>Creates a socket (WinSock 2). Stub: the network is reported as down (WSAENETDOWN).</summary>
-    [Export]
-    public static uint WSASocketW(int af, int type, int protocol, uint protocolInfo, uint group, uint flags) => WSASocketA(af, type, protocol, protocolInfo, group, flags);
 }

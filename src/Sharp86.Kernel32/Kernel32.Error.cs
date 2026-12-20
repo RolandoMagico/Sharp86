@@ -82,11 +82,9 @@ public static partial class Kernel32
     [Export]
     public static void DebugBreak(ApiCall c) => throw new GuestException(GuestException.Breakpoint, "DebugBreak()");
 
-    [Export]
-    public static uint FormatMessageA(uint flags, uint source, uint msgId, uint lang, uint buf, uint size, uint args) => FormatMsg(flags, source, msgId, buf, size, false);
-
-    [Export]
-    public static uint FormatMessageW(uint flags, uint source, uint msgId, uint lang, uint buf, uint size, uint args) => FormatMsg(flags, source, msgId, buf, size, true);
+    /// <summary>FormatMessageA, FormatMessageW: returns the text of a message.</summary>
+    [ExportAnsiAndWide]
+    public static uint FormatMessage(uint flags, uint source, uint msgId, uint lang, uint buf, uint size, uint args, bool wide) => FormatMsg(flags, source, msgId, buf, size, wide);
 
     [Export]
     public static uint GetErrorMode() => E.State.TryGetValue("errmode", out var o) ? (uint)o : 0;
@@ -97,21 +95,13 @@ public static partial class Kernel32
     [Export]
     public static bool IsDebuggerPresent() => false;
 
-    [Export]
-    public static void OutputDebugStringA(uint s)
+    /// <summary>OutputDebugStringA, OutputDebugStringW: writes a text for a debugger.</summary>
+    [ExportAnsiAndWide]
+    public static void OutputDebugString(uint s, bool wide)
     {
         if (E.Options.Trace)
         {
-            E.Log("[debug] " + A(s).TrimEnd());
-        }
-    }
-
-    [Export]
-    public static void OutputDebugStringW(uint s)
-    {
-        if (E.Options.Trace)
-        {
-            E.Log("[debug] " + U(s).TrimEnd());
+            E.Log("[debug] " + Utf16OrAnsi(s, wide).TrimEnd());
         }
     }
 

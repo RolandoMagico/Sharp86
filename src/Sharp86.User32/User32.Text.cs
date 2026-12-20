@@ -115,25 +115,17 @@ public static partial class User32
 
     // ------------------------------------------------------------------ exported functions
 
-    /// <summary>Draws formatted text in a rectangle (alignment, word wrap, DT_CALCRECT).</summary>
-    [Export]
-    public static int DrawTextA(uint hdc, uint text, int count, uint rect, uint format) => DrawTextCore(hdc, count < 0 ? ReadText(text, false) : (false ? M.ReadUtf16(text, count) : A(text)[..Math.Min(count, A(text).Length)]), rect, format);
+    /// <summary>DrawTextA, DrawTextW: draws formatted text in a rectangle (alignment, word wrap, DT_CALCRECT).</summary>
+    [ExportAnsiAndWide]
+    public static int DrawText(uint hdc, uint text, int count, uint rect, uint format, bool wide) => DrawTextCore(hdc, count < 0 ? ReadText(text, wide) : (wide ? M.ReadUtf16(text, count) : A(text)[..Math.Min(count, A(text).Length)]), rect, format);
 
-    /// <summary>Draws formatted text in a rectangle (tab and margin parameters are ignored).</summary>
-    [Export]
-    public static int DrawTextExA(uint hdc, uint text, int count, uint rect, uint format, uint parms) => DrawTextCore(hdc, count < 0 ? ReadText(text, false) : (false ? M.ReadUtf16(text, count) : A(text)[..Math.Min(count, A(text).Length)]), rect, format);
+    /// <summary>DrawTextExA, DrawTextExW: draws formatted text in a rectangle (tab and margin parameters are ignored).</summary>
+    [ExportAnsiAndWide]
+    public static int DrawTextEx(uint hdc, uint text, int count, uint rect, uint format, uint parms, bool wide) => DrawTextCore(hdc, count < 0 ? ReadText(text, wide) : (wide ? M.ReadUtf16(text, count) : A(text)[..Math.Min(count, A(text).Length)]), rect, format);
 
-    /// <summary>Draws formatted text in a rectangle (tab and margin parameters are ignored).</summary>
-    [Export]
-    public static int DrawTextExW(uint hdc, uint text, int count, uint rect, uint format, uint parms) => DrawTextCore(hdc, count < 0 ? ReadText(text, true) : (true ? M.ReadUtf16(text, count) : A(text)[..Math.Min(count, A(text).Length)]), rect, format);
-
-    /// <summary>Draws formatted text in a rectangle (alignment, word wrap, DT_CALCRECT).</summary>
-    [Export]
-    public static int DrawTextW(uint hdc, uint text, int count, uint rect, uint format) => DrawTextCore(hdc, count < 0 ? ReadText(text, true) : (true ? M.ReadUtf16(text, count) : A(text)[..Math.Min(count, A(text).Length)]), rect, format);
-
-    /// <summary>Measures text with tab stops.</summary>
-    [Export]
-    public static uint GetTabbedTextExtentA(uint hdc, uint text, int count, int tabs, uint tabPositions)
+    /// <summary>GetTabbedTextExtentA, GetTabbedTextExtentW: measures text with tab stops.</summary>
+    [ExportAnsiAndWide]
+    public static uint GetTabbedTextExtent(uint hdc, uint text, int count, int tabs, uint tabPositions, bool wide)
     {
         var dc = Gdi32.GetDc(hdc);
         if (dc == null)
@@ -141,22 +133,7 @@ public static partial class User32
             return 0;
         }
 
-        string s = (count < 0 ? ReadText(text, false) : false ? M.ReadUtf16(text, count) : A(text)[..Math.Min(count, A(text).Length)]).Replace("\t", "        ");
-        var (cx, cy) = Gdi32.MeasureText(dc, s);
-        return (uint)(cx & 0xFFFF) | ((uint)cy << 16);
-    }
-
-    /// <summary>Measures text with tab stops.</summary>
-    [Export]
-    public static uint GetTabbedTextExtentW(uint hdc, uint text, int count, int tabs, uint tabPositions)
-    {
-        var dc = Gdi32.GetDc(hdc);
-        if (dc == null)
-        {
-            return 0;
-        }
-
-        string s = (count < 0 ? ReadText(text, true) : true ? M.ReadUtf16(text, count) : A(text)[..Math.Min(count, A(text).Length)]).Replace("\t", "        ");
+        string s = (count < 0 ? ReadText(text, wide) : wide ? M.ReadUtf16(text, count) : A(text)[..Math.Min(count, A(text).Length)]).Replace("\t", "        ");
         var (cx, cy) = Gdi32.MeasureText(dc, s);
         return (uint)(cx & 0xFFFF) | ((uint)cy << 16);
     }
@@ -184,9 +161,9 @@ public static partial class User32
         return true;
     }
 
-    /// <summary>Draws text with tab stops (tabs are expanded to 8 spaces).</summary>
-    [Export]
-    public static uint TabbedTextOutA(uint hdc, int x, int y, uint text, int count, int tabs, uint tabPositions, int origin)
+    /// <summary>TabbedTextOutA, TabbedTextOutW: draws text with tab stops (tabs are expanded to 8 spaces).</summary>
+    [ExportAnsiAndWide]
+    public static uint TabbedTextOut(uint hdc, int x, int y, uint text, int count, int tabs, uint tabPositions, int origin, bool wide)
     {
         var dc = Gdi32.GetDc(hdc);
         if (dc == null)
@@ -194,24 +171,7 @@ public static partial class User32
             return 0;
         }
 
-        string s = count < 0 ? ReadText(text, false) : false ? M.ReadUtf16(text, count) : A(text)[..Math.Min(count, A(text).Length)];
-        s = s.Replace("\t", "        ");
-        Gdi32.DrawExtTextOut(dc, x, y, 0, 0, s, 0);
-        var (cx, cy) = Gdi32.MeasureText(dc, s);
-        return (uint)(cx & 0xFFFF) | ((uint)cy << 16);
-    }
-
-    /// <summary>Draws text with tab stops (tabs are expanded to 8 spaces).</summary>
-    [Export]
-    public static uint TabbedTextOutW(uint hdc, int x, int y, uint text, int count, int tabs, uint tabPositions, int origin)
-    {
-        var dc = Gdi32.GetDc(hdc);
-        if (dc == null)
-        {
-            return 0;
-        }
-
-        string s = count < 0 ? ReadText(text, true) : true ? M.ReadUtf16(text, count) : A(text)[..Math.Min(count, A(text).Length)];
+        string s = count < 0 ? ReadText(text, wide) : wide ? M.ReadUtf16(text, count) : A(text)[..Math.Min(count, A(text).Length)];
         s = s.Replace("\t", "        ");
         Gdi32.DrawExtTextOut(dc, x, y, 0, 0, s, 0);
         var (cx, cy) = Gdi32.MeasureText(dc, s);

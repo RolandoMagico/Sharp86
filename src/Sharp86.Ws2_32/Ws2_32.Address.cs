@@ -301,9 +301,9 @@ public static partial class Ws2_32
     [Ordinal(15)]
     public static uint ntohs(uint v) => (uint)System.Buffers.Binary.BinaryPrimitives.ReverseEndianness((ushort)v);
 
-    /// <summary>Converts a sockaddr into a string ("a.b.c.d:port", "[v6]:port").</summary>
-    [Export]
-    public static int WSAAddressToStringA(uint addr, uint addrLength, uint protocolInfo, uint output, uint pLength)
+    /// <summary>WSAAddressToStringA, WSAAddressToStringW: converts a sockaddr into a string ("a.b.c.d:port", "[v6]:port").</summary>
+    [ExportAnsiAndWide]
+    public static int WSAAddressToString(uint addr, uint addrLength, uint protocolInfo, uint output, uint pLength, bool wide)
     {
         var parsed = ReadSockaddr(addr, addrLength);
         if (parsed == null || pLength == 0)
@@ -318,29 +318,7 @@ public static partial class Ws2_32
             return SocketError(WSAEFAULT);
         }
 
-        E.WriteAnsiString(output, s);
-        M.Write32(pLength, (uint)s.Length + 1);
-        return 0;
-    }
-
-    /// <summary>Converts a sockaddr into a string ("a.b.c.d:port", "[v6]:port").</summary>
-    [Export]
-    public static int WSAAddressToStringW(uint addr, uint addrLength, uint protocolInfo, uint output, uint pLength)
-    {
-        var parsed = ReadSockaddr(addr, addrLength);
-        if (parsed == null || pLength == 0)
-        {
-            return SocketError(WSAEINVAL);
-        }
-
-        string s = AddressToString(parsed.Value.Ip, parsed.Value.Port);
-        if (output == 0 || M.Read32(pLength) < s.Length + 1)
-        {
-            M.Write32(pLength, (uint)s.Length + 1);
-            return SocketError(WSAEFAULT);
-        }
-
-        M.WriteUtf16(output, s);
+        WriteString(output, s, wide);
         M.Write32(pLength, (uint)s.Length + 1);
         return 0;
     }
@@ -361,42 +339,16 @@ public static partial class Ws2_32
     [Export]
     public static int WSANtohs(uint s, uint value, uint pResult) => SocketError(WSAENOTSOCK);
 
-    /// <summary>Converts an address string ("a.b.c.d:port", "[v6]:port") into a sockaddr.</summary>
-    [Export]
-    public static int WSAStringToAddressA(uint text, int family, uint protocolInfo, uint addr, uint pLength)
+    /// <summary>WSAStringToAddressA, WSAStringToAddressW: converts an address string ("a.b.c.d:port", "[v6]:port") into a sockaddr.</summary>
+    [ExportAnsiAndWide]
+    public static int WSAStringToAddress(uint text, int family, uint protocolInfo, uint addr, uint pLength, bool wide)
     {
         if (text == 0 || addr == 0 || pLength == 0)
         {
             return SocketError(WSAEFAULT);
         }
 
-        var parsed = ParseAddressString(A(text), family);
-        if (parsed == null)
-        {
-            return SocketError(WSAEINVAL);
-        }
-
-        uint need = FamilyOf(parsed.Value.Ip) == AF_INET6 ? 28u : 16u;
-        if (M.Read32(pLength) < need)
-        {
-            M.Write32(pLength, need);
-            return SocketError(WSAEFAULT);
-        }
-
-        M.Write32(pLength, WriteSockaddr(addr, parsed.Value.Ip, parsed.Value.Port));
-        return 0;
-    }
-
-    /// <summary>Converts an address string ("a.b.c.d:port", "[v6]:port") into a sockaddr.</summary>
-    [Export]
-    public static int WSAStringToAddressW(uint text, int family, uint protocolInfo, uint addr, uint pLength)
-    {
-        if (text == 0 || addr == 0 || pLength == 0)
-        {
-            return SocketError(WSAEFAULT);
-        }
-
-        var parsed = ParseAddressString(U(text), family);
+        var parsed = ParseAddressString(Utf16OrAnsi(text, wide), family);
         if (parsed == null)
         {
             return SocketError(WSAEINVAL);

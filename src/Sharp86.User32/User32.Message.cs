@@ -134,21 +134,13 @@ public static partial class User32
 
     // ------------------------------------------------------------------ exported functions
 
-    /// <summary>Calls a window procedure (used when subclassing).</summary>
-    [Export]
-    public static uint CallWindowProcA(uint proc, uint hwnd, uint msg, uint wp, uint lp) => CallProc(proc, Win(hwnd), hwnd, msg, wp, lp, false);
+    /// <summary>CallWindowProcA, CallWindowProcW: calls a window procedure (used when subclassing).</summary>
+    [ExportAnsiAndWide]
+    public static uint CallWindowProc(uint proc, uint hwnd, uint msg, uint wp, uint lp, bool wide) => CallProc(proc, Win(hwnd), hwnd, msg, wp, lp, wide);
 
-    /// <summary>Calls a window procedure (used when subclassing).</summary>
-    [Export]
-    public static uint CallWindowProcW(uint proc, uint hwnd, uint msg, uint wp, uint lp) => CallProc(proc, Win(hwnd), hwnd, msg, wp, lp, true);
-
-    /// <summary>Calls the window procedure (or TIMERPROC) for a message.</summary>
-    [Export]
-    public static uint DispatchMessageA(uint pMsg) => DispatchCore(ReadMsg(pMsg), false);
-
-    /// <summary>Calls the window procedure (or TIMERPROC) for a message.</summary>
-    [Export]
-    public static uint DispatchMessageW(uint pMsg) => DispatchCore(ReadMsg(pMsg), true);
+    /// <summary>DispatchMessageA, DispatchMessageW: calls the window procedure (or TIMERPROC) for a message.</summary>
+    [ExportAnsiAndWide]
+    public static uint DispatchMessage(uint pMsg, bool wide) => DispatchCore(ReadMsg(pMsg), wide);
 
     /// <summary>Checks whether the current message came from another thread.</summary>
     [Export]
@@ -158,25 +150,11 @@ public static partial class User32
     [Export]
     public static uint InSendMessageEx(uint reserved) => 0;
 
-    /// <summary>Returns a unique message number for a name.</summary>
-    [Export]
-    public static uint RegisterWindowMessageA(uint name)
+    /// <summary>RegisterWindowMessageA, RegisterWindowMessageW: returns a unique message number for a name.</summary>
+    [ExportAnsiAndWide]
+    public static uint RegisterWindowMessage(uint name, bool wide)
     {
-        string n = ReadText(name, false);
-        var ui = Ui;
-        if (!ui.RegisteredMessages.TryGetValue(n, out uint id))
-        {
-            ui.RegisteredMessages[n] = id = ui.NextMessage++;
-        }
-
-        return id;
-    }
-
-    /// <summary>Returns a unique message number for a name.</summary>
-    [Export]
-    public static uint RegisterWindowMessageW(uint name)
-    {
-        string n = ReadText(name, true);
+        string n = ReadText(name, wide);
         var ui = Ui;
         if (!ui.RegisteredMessages.TryGetValue(n, out uint id))
         {
@@ -190,15 +168,15 @@ public static partial class User32
     [Export]
     public static bool ReplyMessage(uint result) => false;
 
-    /// <summary>Calls a window procedure directly and returns its result.</summary>
-    [Export]
-    public static uint SendMessageA(uint hwnd, uint msg, uint wp, uint lp) => SendTo(hwnd, msg, wp, lp, false);
+    /// <summary>SendMessageA, SendMessageW: calls a window procedure directly and returns its result.</summary>
+    [ExportAnsiAndWide]
+    public static uint SendMessage(uint hwnd, uint msg, uint wp, uint lp, bool wide) => SendTo(hwnd, msg, wp, lp, wide);
 
-    /// <summary>Sends a message (there is no other thread that could time out).</summary>
-    [Export]
-    public static uint SendMessageTimeoutA(uint hwnd, uint msg, uint wp, uint lp, uint flags, uint timeout, uint pResult)
+    /// <summary>SendMessageTimeoutA, SendMessageTimeoutW: sends a message (there is no other thread that could time out).</summary>
+    [ExportAnsiAndWide]
+    public static uint SendMessageTimeout(uint hwnd, uint msg, uint wp, uint lp, uint flags, uint timeout, uint pResult, bool wide)
     {
-        uint r = SendTo(hwnd, msg, wp, lp, false);
+        uint r = SendTo(hwnd, msg, wp, lp, wide);
         if (pResult != 0)
         {
             M.Write32(pResult, r);
@@ -207,36 +185,11 @@ public static partial class User32
         return 1;
     }
 
-    /// <summary>Sends a message (there is no other thread that could time out).</summary>
-    [Export]
-    public static uint SendMessageTimeoutW(uint hwnd, uint msg, uint wp, uint lp, uint flags, uint timeout, uint pResult)
+    /// <summary>SendNotifyMessageA, SendNotifyMessageW: sends a message without waiting for the result.</summary>
+    [ExportAnsiAndWide]
+    public static bool SendNotifyMessage(uint hwnd, uint msg, uint wp, uint lp, bool wide)
     {
-        uint r = SendTo(hwnd, msg, wp, lp, true);
-        if (pResult != 0)
-        {
-            M.Write32(pResult, r);
-        }
-
-        return 1;
-    }
-
-    /// <summary>Calls a window procedure directly and returns its result.</summary>
-    [Export]
-    public static uint SendMessageW(uint hwnd, uint msg, uint wp, uint lp) => SendTo(hwnd, msg, wp, lp, true);
-
-    /// <summary>Sends a message without waiting for the result.</summary>
-    [Export]
-    public static bool SendNotifyMessageA(uint hwnd, uint msg, uint wp, uint lp)
-    {
-        SendTo(hwnd, msg, wp, lp, false);
-        return true;
-    }
-
-    /// <summary>Sends a message without waiting for the result.</summary>
-    [Export]
-    public static bool SendNotifyMessageW(uint hwnd, uint msg, uint wp, uint lp)
-    {
-        SendTo(hwnd, msg, wp, lp, true);
+        SendTo(hwnd, msg, wp, lp, wide);
         return true;
     }
 

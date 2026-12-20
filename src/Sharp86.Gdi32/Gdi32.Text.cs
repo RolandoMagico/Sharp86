@@ -218,8 +218,9 @@ public static partial class Gdi32
 
     // ------------------------------------------------------------------ exported functions
 
-    [Export]
-    public static bool ExtTextOutA(uint hdc, int x, int y, uint options, uint pRect, uint pStr, uint c, uint pDx)
+    /// <summary>ExtTextOutA, ExtTextOutW: draws a text with options and character distances.</summary>
+    [ExportAnsiAndWide]
+    public static bool ExtTextOut(uint hdc, int x, int y, uint options, uint pRect, uint pStr, uint c, uint pDx, bool wide)
     {
         var dc = GetDc(hdc);
         if (dc == null)
@@ -227,19 +228,7 @@ public static partial class Gdi32
             return false;
         }
 
-        return DrawExtTextOut(dc, x, y, options, pRect, ReadText(pStr, (int)c, wide: false), pDx);
-    }
-
-    [Export]
-    public static bool ExtTextOutW(uint hdc, int x, int y, uint options, uint pRect, uint pStr, uint c, uint pDx)
-    {
-        var dc = GetDc(hdc);
-        if (dc == null)
-        {
-            return false;
-        }
-
-        return DrawExtTextOut(dc, x, y, options, pRect, ReadText(pStr, (int)c, wide: true), pDx);
+        return DrawExtTextOut(dc, x, y, options, pRect, ReadText(pStr, (int)c, wide: wide), pDx);
     }
 
     [Export]
@@ -248,11 +237,9 @@ public static partial class Gdi32
     [Export]
     public static int GetTextCharacterExtra(uint hdc) => GetDc(hdc)?.S.TextCharExtra ?? unchecked((int)0x80000000);
 
-    [Export]
-    public static bool PolyTextOutA(uint hdc, uint ppt, int nstrings) => PolyTextOutImpl(hdc, ppt, nstrings, wide: false);
-
-    [Export]
-    public static bool PolyTextOutW(uint hdc, uint ppt, int nstrings) => PolyTextOutImpl(hdc, ppt, nstrings, wide: true);
+    /// <summary>PolyTextOutA, PolyTextOutW: draws several texts.</summary>
+    [ExportAnsiAndWide]
+    public static bool PolyTextOut(uint hdc, uint ppt, int nstrings, bool wide) => PolyTextOutImpl(hdc, ppt, nstrings, wide: wide);
 
     [Export]
     public static uint SetTextAlign(uint hdc, uint align)
@@ -296,8 +283,9 @@ public static partial class Gdi32
         return true;
     }
 
-    [Export]
-    public static bool TextOutA(uint hdc, int x, int y, uint pStr, int c)
+    /// <summary>TextOutA, TextOutW: draws a text.</summary>
+    [ExportAnsiAndWide]
+    public static bool TextOut(uint hdc, int x, int y, uint pStr, int c, bool wide)
     {
         var dc = GetDc(hdc);
         if (dc == null)
@@ -305,18 +293,6 @@ public static partial class Gdi32
             return false;
         }
 
-        return DrawExtTextOut(dc, x, y, 0, 0, ReadText(pStr, c, wide: false), 0);
-    }
-
-    [Export]
-    public static bool TextOutW(uint hdc, int x, int y, uint pStr, int c)
-    {
-        var dc = GetDc(hdc);
-        if (dc == null)
-        {
-            return false;
-        }
-
-        return DrawExtTextOut(dc, x, y, 0, 0, ReadText(pStr, c, wide: true), 0);
+        return DrawExtTextOut(dc, x, y, 0, 0, ReadText(pStr, c, wide: wide), 0);
     }
 }

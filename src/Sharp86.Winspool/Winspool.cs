@@ -11,17 +11,13 @@ public static partial class Winspool
     [Export]
     public static bool ClosePrinter(uint printer) => true;
 
-    /// <summary>Returns or changes printer settings (there are no printers).</summary>
-    [Export]
-    public static int DocumentPropertiesA(uint hwnd, uint printer, uint device, uint devOut, uint devIn, uint mode) => -1;
+    /// <summary>DocumentPropertiesA, DocumentPropertiesW: returns or changes printer settings (there are no printers).</summary>
+    [ExportAnsiAndWide]
+    public static int DocumentProperties(uint hwnd, uint printer, uint device, uint devOut, uint devIn, uint mode) => -1;
 
-    /// <summary>Returns or changes printer settings (there are no printers).</summary>
-    [Export]
-    public static int DocumentPropertiesW(uint hwnd, uint printer, uint device, uint devOut, uint devIn, uint mode) => -1;
-
-    /// <summary>Lists the installed printers (none).</summary>
-    [Export]
-    public static bool EnumPrintersA(uint flags, uint name, uint level, uint buf, uint size, uint pNeeded, uint pReturned)
+    /// <summary>EnumPrintersA, EnumPrintersW: lists the installed printers (none).</summary>
+    [ExportAnsiAndWide]
+    public static bool EnumPrinters(uint flags, uint name, uint level, uint buf, uint size, uint pNeeded, uint pReturned)
     {
         if (pNeeded != 0)
         {
@@ -36,46 +32,13 @@ public static partial class Winspool
         return true;
     }
 
-    /// <summary>Lists the installed printers (none).</summary>
-    [Export]
-    public static bool EnumPrintersW(uint flags, uint name, uint level, uint buf, uint size, uint pNeeded, uint pReturned)
-    {
-        if (pNeeded != 0)
-        {
-            M.Write32(pNeeded, 0);
-        }
+    /// <summary>GetDefaultPrinterA, GetDefaultPrinterW: returns the default printer (there is none).</summary>
+    [ExportAnsiAndWide]
+    public static bool GetDefaultPrinter(uint buf, uint pSize) => FailB(1801);
 
-        if (pReturned != 0)
-        {
-            M.Write32(pReturned, 0);
-        }
-
-        return true;
-    }
-
-    /// <summary>Returns the default printer (there is none).</summary>
-    [Export]
-    public static bool GetDefaultPrinterA(uint buf, uint pSize) => FailB(1801);
-
-    /// <summary>Returns the default printer (there is none).</summary>
-    [Export]
-    public static bool GetDefaultPrinterW(uint buf, uint pSize) => FailB(1801);
-
-    /// <summary>Opens a printer (there are no printers).</summary>
-    [Export]
-    public static bool OpenPrinterA(uint name, uint phPrinter, uint defaults)
-    {
-        if (phPrinter != 0)
-        {
-            M.Write32(phPrinter, 0);
-        }
-
-        return FailB(1801); // ERROR_INVALID_PRINTER_NAME
-    }
-
-    /// <summary>Opens a printer (there are no printers).</summary>
-    [Export]
-    public static bool OpenPrinterW(uint name, uint phPrinter, uint defaults)
+    /// <summary>OpenPrinterA, OpenPrinterW: opens a printer (there are no printers).</summary>
+    [ExportAnsiAndWide]
+    public static bool OpenPrinter(uint name, uint phPrinter, uint defaults)
     {
         if (phPrinter != 0)
         {

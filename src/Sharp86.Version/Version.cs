@@ -170,11 +170,11 @@ public static partial class Version
 
     // ------------------------------------------------------------------ exported functions
 
-    /// <summary>Copies the version resource (VS_VERSIONINFO) of a file.</summary>
-    [Export]
-    public static bool GetFileVersionInfoA(uint file, uint handle, uint length, uint data)
+    /// <summary>GetFileVersionInfoA, GetFileVersionInfoW: copies the version resource (VS_VERSIONINFO) of a file.</summary>
+    [ExportAnsiAndWide]
+    public static bool GetFileVersionInfo(uint file, uint handle, uint length, uint data, bool wide)
     {
-        var res = ReadVersionResource(A(file));
+        var res = ReadVersionResource(Utf16OrAnsi(file, wide));
         if (res == null)
         {
             return FailB(1813);
@@ -189,16 +189,16 @@ public static partial class Version
         return true;
     }
 
-    /// <summary>Returns the buffer size needed for the version resource of a file.</summary>
-    [Export]
-    public static uint GetFileVersionInfoSizeA(uint file, uint pHandle)
+    /// <summary>GetFileVersionInfoSizeA, GetFileVersionInfoSizeW: returns the buffer size needed for the version resource of a file.</summary>
+    [ExportAnsiAndWide]
+    public static uint GetFileVersionInfoSize(uint file, uint pHandle, bool wide)
     {
         if (pHandle != 0)
         {
             M.Write32(pHandle, 0);
         }
 
-        var res = ReadVersionResource(A(file));
+        var res = ReadVersionResource(Utf16OrAnsi(file, wide));
         if (res == null)
         {
             return Fail(1813); // ERROR_RESOURCE_TYPE_NOT_FOUND
@@ -208,56 +208,18 @@ public static partial class Version
         return (uint)res.Length * 2;
     }
 
-    /// <summary>Returns the buffer size needed for the version resource of a file.</summary>
-    [Export]
-    public static uint GetFileVersionInfoSizeW(uint file, uint pHandle)
+    /// <summary>VerQueryValueA, VerQueryValueW: returns a value from a version resource ("\\", "\\VarFileInfo\\Translation", "\\StringFileInfo\\lang\\Name"); strings are returned as ANSI by VerQueryValueA.</summary>
+    [ExportAnsiAndWide]
+    public static bool VerQueryValue(uint block, uint subBlock, uint ppBuffer, uint pLength, bool wide)
     {
-        if (pHandle != 0)
-        {
-            M.Write32(pHandle, 0);
-        }
-
-        var res = ReadVersionResource(U(file));
-        if (res == null)
-        {
-            return Fail(1813); // ERROR_RESOURCE_TYPE_NOT_FOUND
-        }
-
-        // twice the size, as on Windows: room for the ANSI copies made by VerQueryValueA
-        return (uint)res.Length * 2;
-    }
-
-    /// <summary>Copies the version resource (VS_VERSIONINFO) of a file.</summary>
-    [Export]
-    public static bool GetFileVersionInfoW(uint file, uint handle, uint length, uint data)
-    {
-        var res = ReadVersionResource(U(file));
-        if (res == null)
-        {
-            return FailB(1813);
-        }
-
-        if (data == 0 || length == 0)
-        {
-            return FailB(122);
-        }
-
-        M.Write(data, res.AsSpan(0, (int)Math.Min(length, (uint)res.Length)));
-        return true;
-    }
-
-    /// <summary>Returns a value from a version resource; strings are returned as ANSI.</summary>
-    [Export]
-    public static bool VerQueryValueA(uint block, uint subBlock, uint ppBuffer, uint pLength)
-    {
-        var r = FindValue(block, A(subBlock));
+        var r = FindValue(block, Utf16OrAnsi(subBlock, wide));
         if (r == null)
         {
             return false;
         }
 
         uint value = r.Value.Value;
-        if (r.Value.Text)
+        if (!wide && r.Value.Text)
         {
             // ANSI copy in the second half of the buffer (GetFileVersionInfoSize returned twice the size)
             string s = M.ReadUtf16(value, (int)r.Value.Length);
@@ -267,25 +229,6 @@ public static partial class Version
         }
 
         M.Write32(ppBuffer, value);
-        if (pLength != 0)
-        {
-            M.Write32(pLength, r.Value.Length);
-        }
-
-        return r.Value.Length > 0 || !r.Value.Text;
-    }
-
-    /// <summary>Returns a value from a version resource ("\\", "\\VarFileInfo\\Translation", "\\StringFileInfo\\lang\\Name").</summary>
-    [Export]
-    public static bool VerQueryValueW(uint block, uint subBlock, uint ppBuffer, uint pLength)
-    {
-        var r = FindValue(block, U(subBlock));
-        if (r == null)
-        {
-            return false;
-        }
-
-        M.Write32(ppBuffer, r.Value.Value);
         if (pLength != 0)
         {
             M.Write32(pLength, r.Value.Length);

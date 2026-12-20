@@ -357,73 +357,41 @@ public static partial class User32
 
     // ------------------------------------------------------------------ exported functions
 
-    /// <summary>Creates a modeless dialog from a template in memory.</summary>
-    [Export]
-    public static uint CreateDialogIndirectParamA(uint hInstance, uint template, uint owner, uint dlgProc, uint param) => CreateDialogCore(hInstance, template, owner, dlgProc, param, false, modal: false);
+    /// <summary>CreateDialogIndirectParamA, CreateDialogIndirectParamW: creates a modeless dialog from a template in memory.</summary>
+    [ExportAnsiAndWide]
+    public static uint CreateDialogIndirectParam(uint hInstance, uint template, uint owner, uint dlgProc, uint param, bool wide) => CreateDialogCore(hInstance, template, owner, dlgProc, param, wide, modal: false);
 
-    /// <summary>Creates a modeless dialog from a template in memory.</summary>
-    [Export]
-    public static uint CreateDialogIndirectParamW(uint hInstance, uint template, uint owner, uint dlgProc, uint param) => CreateDialogCore(hInstance, template, owner, dlgProc, param, true, modal: false);
-
-    /// <summary>Creates a modeless dialog from a resource.</summary>
-    [Export]
-    public static uint CreateDialogParamA(uint hInstance, uint name, uint owner, uint dlgProc, uint param)
+    /// <summary>CreateDialogParamA, CreateDialogParamW: creates a modeless dialog from a resource.</summary>
+    [ExportAnsiAndWide]
+    public static uint CreateDialogParam(uint hInstance, uint name, uint owner, uint dlgProc, uint param, bool wide)
     {
-        uint t = DialogTemplate(hInstance, name, false);
-        return t == 0 ? 0 : CreateDialogCore(hInstance, t, owner, dlgProc, param, false, modal: false);
+        uint t = DialogTemplate(hInstance, name, wide);
+        return t == 0 ? 0 : CreateDialogCore(hInstance, t, owner, dlgProc, param, wide, modal: false);
     }
 
-    /// <summary>Creates a modeless dialog from a resource.</summary>
-    [Export]
-    public static uint CreateDialogParamW(uint hInstance, uint name, uint owner, uint dlgProc, uint param)
+    /// <summary>DefDlgProcA, DefDlgProcW: default window procedure of dialogs: calls the DLGPROC and implements the dialog behaviour.</summary>
+    [ExportAnsiAndWide]
+    public static uint DefDlgProc(uint hDlg, uint msg, uint wp, uint lp, bool wide) => DefDlgProcCore(hDlg, msg, wp, lp, wide);
+
+    /// <summary>DialogBoxIndirectParamA, DialogBoxIndirectParamW: shows a modal dialog from a template in memory.</summary>
+    [ExportAnsiAndWide]
+    public static int DialogBoxIndirectParam(uint hInstance, uint template, uint owner, uint dlgProc, uint param, bool wide) => (int)DialogBoxCore(hInstance, template, owner, dlgProc, param, wide);
+
+    /// <summary>DialogBoxParamA, DialogBoxParamW: shows a modal dialog from a resource and returns the value passed to EndDialog.</summary>
+    [ExportAnsiAndWide]
+    public static int DialogBoxParam(uint hInstance, uint name, uint owner, uint dlgProc, uint param, bool wide)
     {
-        uint t = DialogTemplate(hInstance, name, true);
-        return t == 0 ? 0 : CreateDialogCore(hInstance, t, owner, dlgProc, param, true, modal: false);
-    }
-
-    /// <summary>Default window procedure of dialogs: calls the DLGPROC and implements the dialog behaviour.</summary>
-    [Export]
-    public static uint DefDlgProcA(uint hDlg, uint msg, uint wp, uint lp) => DefDlgProcCore(hDlg, msg, wp, lp, false);
-
-    /// <summary>Default window procedure of dialogs: calls the DLGPROC and implements the dialog behaviour.</summary>
-    [Export]
-    public static uint DefDlgProcW(uint hDlg, uint msg, uint wp, uint lp) => DefDlgProcCore(hDlg, msg, wp, lp, true);
-
-    /// <summary>Shows a modal dialog from a template in memory.</summary>
-    [Export]
-    public static int DialogBoxIndirectParamA(uint hInstance, uint template, uint owner, uint dlgProc, uint param) => (int)DialogBoxCore(hInstance, template, owner, dlgProc, param, false);
-
-    /// <summary>Shows a modal dialog from a template in memory.</summary>
-    [Export]
-    public static int DialogBoxIndirectParamW(uint hInstance, uint template, uint owner, uint dlgProc, uint param) => (int)DialogBoxCore(hInstance, template, owner, dlgProc, param, true);
-
-    /// <summary>Shows a modal dialog from a resource and returns the value passed to EndDialog.</summary>
-    [Export]
-    public static int DialogBoxParamA(uint hInstance, uint name, uint owner, uint dlgProc, uint param)
-    {
-        uint t = DialogTemplate(hInstance, name, false);
-        return t == 0 ? -1 : (int)DialogBoxCore(hInstance, t, owner, dlgProc, param, false);
-    }
-
-    /// <summary>Shows a modal dialog from a resource and returns the value passed to EndDialog.</summary>
-    [Export]
-    public static int DialogBoxParamW(uint hInstance, uint name, uint owner, uint dlgProc, uint param)
-    {
-        uint t = DialogTemplate(hInstance, name, true);
-        return t == 0 ? -1 : (int)DialogBoxCore(hInstance, t, owner, dlgProc, param, true);
+        uint t = DialogTemplate(hInstance, name, wide);
+        return t == 0 ? -1 : (int)DialogBoxCore(hInstance, t, owner, dlgProc, param, wide);
     }
 
     /// <summary>Ends a modal dialog (the modal loop returns the result).</summary>
     [Export]
     public static bool EndDialog(uint hDlg, int result) => EndDialogCore(hDlg, (uint)result);
 
-    /// <summary>Handles keyboard navigation for a dialog (Enter, Escape, Tab) and dispatches its other messages.</summary>
-    [Export]
-    public static bool IsDialogMessageA(uint hDlg, uint pMsg) => pMsg != 0 && DialogMessageCore(hDlg, ReadMsg(pMsg), false);
-
-    /// <summary>Handles keyboard navigation for a dialog (Enter, Escape, Tab) and dispatches its other messages.</summary>
-    [Export]
-    public static bool IsDialogMessageW(uint hDlg, uint pMsg) => pMsg != 0 && DialogMessageCore(hDlg, ReadMsg(pMsg), true);
+    /// <summary>IsDialogMessageA, IsDialogMessageW: handles keyboard navigation for a dialog (Enter, Escape, Tab) and dispatches its other messages.</summary>
+    [ExportAnsiAndWide]
+    public static bool IsDialogMessage(uint hDlg, uint pMsg, bool wide) => pMsg != 0 && DialogMessageCore(hDlg, ReadMsg(pMsg), wide);
 
     public sealed class DialogState
     {

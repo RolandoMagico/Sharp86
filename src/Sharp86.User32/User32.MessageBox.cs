@@ -84,37 +84,23 @@ public static partial class User32
         return true;
     }
 
-    [Export]
-    public static int MessageBoxA(uint hwnd, uint text, uint caption, uint type) => Show(A(text), caption == 0 ? "Error" : A(caption), type);
+    /// <summary>MessageBoxA, MessageBoxW: shows a message box.</summary>
+    [ExportAnsiAndWide]
+    public static int MessageBox(uint hwnd, uint text, uint caption, uint type, bool wide) => Show(Utf16OrAnsi(text, wide), caption == 0 ? "Error" : Utf16OrAnsi(caption, wide), type);
 
-    [Export]
-    public static int MessageBoxExA(uint hwnd, uint text, uint caption, uint type, uint lang) => MessageBoxA(hwnd, text, caption, type);
+    /// <summary>MessageBoxExA, MessageBoxExW: shows a message box.</summary>
+    [ExportAnsiAndWide]
+    public static int MessageBoxEx(uint hwnd, uint text, uint caption, uint type, uint lang, bool wide) => MessageBox(hwnd, text, caption, type, wide);
 
-    [Export]
-    public static int MessageBoxExW(uint hwnd, uint text, uint caption, uint type, uint lang) => MessageBoxW(hwnd, text, caption, type);
+    /// <summary>MessageBoxIndirectA, MessageBoxIndirectW: shows a message box described by MSGBOXPARAMS.</summary>
+    [ExportAnsiAndWide]
+    public static int MessageBoxIndirect(uint p, bool wide) => Show(Utf16OrAnsi(M.Read32(p + 12), wide), Utf16OrAnsi(M.Read32(p + 16), wide), M.Read32(p + 20));
 
-    [Export]
-    public static int MessageBoxIndirectA(uint p) => Show(A(M.Read32(p + 12)), A(M.Read32(p + 16)), M.Read32(p + 20));
-
-    [Export]
-    public static int MessageBoxIndirectW(uint p) => Show(U(M.Read32(p + 12)), U(M.Read32(p + 16)), M.Read32(p + 20));
-
-    [Export]
-    public static int MessageBoxW(uint hwnd, uint text, uint caption, uint type) => Show(U(text), caption == 0 ? "Error" : U(caption), type);
-
-    /// <summary>Opens a WinHelp file (help cannot be shown; the call succeeds).</summary>
-    [Export]
-    public static bool WinHelpA(uint hwnd, uint file, uint command, uint data)
+    /// <summary>WinHelpA, WinHelpW: opens a WinHelp file (help cannot be shown; the call succeeds).</summary>
+    [ExportAnsiAndWide]
+    public static bool WinHelp(uint hwnd, uint file, uint command, uint data, bool wide)
     {
-        Trace($"WinHelp(\"{ReadText(file, false)}\", 0x{command:X}) – help files cannot be shown");
-        return true;
-    }
-
-    /// <summary>Opens a WinHelp file (help cannot be shown; the call succeeds).</summary>
-    [Export]
-    public static bool WinHelpW(uint hwnd, uint file, uint command, uint data)
-    {
-        Trace($"WinHelp(\"{ReadText(file, true)}\", 0x{command:X}) – help files cannot be shown");
+        Trace($"WinHelp(\"{ReadText(file, wide)}\", 0x{command:X}) – help files cannot be shown");
         return true;
     }
 }

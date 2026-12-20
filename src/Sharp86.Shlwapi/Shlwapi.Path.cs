@@ -48,180 +48,91 @@ public static partial class Shlwapi
 
     // ------------------------------------------------------------------ exported functions
 
-    [Export]
-    public static uint PathAddBackslashA(uint p)
+    /// <summary>PathAddBackslashA, PathAddBackslashW: adds a backslash to a path.</summary>
+    [ExportAnsiAndWide]
+    public static uint PathAddBackslash(uint p, bool wide)
     {
-        string s = A(p);
+        string s = Utf16OrAnsi(p, wide);
         if (!s.EndsWith('\\'))
         {
             s += "\\";
         }
 
-        E.WriteAnsiString(p, s);
-        return p + (uint)s.Length;
+        WriteString(p, s, wide);
+        return p + ((uint)s.Length * CharSize(wide));
     }
 
-    [Export]
-    public static uint PathAddBackslashW(uint p)
+    /// <summary>PathAppendA, PathAppendW: appends a path to another one.</summary>
+    [ExportAnsiAndWide]
+    public static bool PathAppend(uint p, uint more, bool wide)
     {
-        string s = U(p);
-        if (!s.EndsWith('\\'))
-        {
-            s += "\\";
-        }
-
-        M.WriteUtf16(p, s);
-        return p + ((uint)s.Length * 2);
-    }
-
-    [Export]
-    public static bool PathAppendA(uint p, uint more)
-    {
-        E.WriteAnsiString(p, Normalize(Combine(A(p), A(more))));
+        WriteString(p, Normalize(Combine(Utf16OrAnsi(p, wide), Utf16OrAnsi(more, wide))), wide);
         return true;
     }
 
-    [Export]
-    public static bool PathAppendW(uint p, uint more)
+    /// <summary>PathCanonicalizeA, PathCanonicalizeW: resolves "." and ".." in a path.</summary>
+    [ExportAnsiAndWide]
+    public static bool PathCanonicalize(uint dst, uint src, bool wide)
     {
-        M.WriteUtf16(p, Normalize(Combine(U(p), U(more))));
+        WriteString(dst, Normalize(Utf16OrAnsi(src, wide)), wide);
         return true;
     }
 
-    [Export]
-    public static bool PathCanonicalizeA(uint dst, uint src)
+    /// <summary>PathCombineA, PathCombineW: joins two paths.</summary>
+    [ExportAnsiAndWide]
+    public static uint PathCombine(uint dst, uint a, uint b, bool wide)
     {
-        E.WriteAnsiString(dst, Normalize(A(src)));
-        return true;
-    }
-
-    [Export]
-    public static bool PathCanonicalizeW(uint dst, uint src)
-    {
-        M.WriteUtf16(dst, Normalize(U(src)));
-        return true;
-    }
-
-    [Export]
-    public static uint PathCombineA(uint dst, uint a, uint b)
-    {
-        E.WriteAnsiString(dst, Normalize(Combine(A(a), A(b))));
+        WriteString(dst, Normalize(Combine(Utf16OrAnsi(a, wide), Utf16OrAnsi(b, wide))), wide);
         return dst;
     }
 
-    [Export]
-    public static uint PathCombineW(uint dst, uint a, uint b)
+    /// <summary>PathFileExistsA, PathFileExistsW: checks whether a file exists.</summary>
+    [ExportAnsiAndWide]
+    public static bool PathFileExists(uint p, bool wide)
     {
-        M.WriteUtf16(dst, Normalize(Combine(U(a), U(b))));
-        return dst;
-    }
-
-    [Export]
-    public static bool PathFileExistsA(uint p)
-    {
-        string h = E.Paths.ToHost(A(p));
+        string h = E.Paths.ToHost(Utf16OrAnsi(p, wide));
         return File.Exists(h) || Directory.Exists(h);
     }
 
-    [Export]
-    public static bool PathFileExistsW(uint p)
+    /// <summary>PathFindExtensionA, PathFindExtensionW: returns a pointer to the extension of a path.</summary>
+    [ExportAnsiAndWide]
+    public static uint PathFindExtension(uint p, bool wide)
     {
-        string h = E.Paths.ToHost(U(p));
-        return File.Exists(h) || Directory.Exists(h);
-    }
-
-    [Export]
-    public static uint PathFindExtensionA(uint p)
-    {
-        string s = A(p);
+        string s = Utf16OrAnsi(p, wide);
         int d = s.LastIndexOf('.');
-        return p + (uint)(d > s.LastIndexOf('\\') ? d : s.Length);
+        return p + ((uint)(d > s.LastIndexOf('\\') ? d : s.Length) * CharSize(wide));
     }
 
-    [Export]
-    public static uint PathFindExtensionW(uint p)
+    /// <summary>PathFindFileNameA, PathFindFileNameW: returns a pointer to the file name of a path.</summary>
+    [ExportAnsiAndWide]
+    public static uint PathFindFileName(uint p, bool wide)
     {
-        string s = U(p);
-        int d = s.LastIndexOf('.');
-        return p + ((uint)(d > s.LastIndexOf('\\') ? d : s.Length) * 2);
+        string s = Utf16OrAnsi(p, wide);
+        return p + ((uint)(s.LastIndexOfAny(['\\', '/']) + 1) * CharSize(wide));
     }
 
-    [Export]
-    public static uint PathFindFileNameA(uint p)
+    /// <summary>PathIsDirectoryA, PathIsDirectoryW: checks whether a path is a directory.</summary>
+    [ExportAnsiAndWide]
+    public static bool PathIsDirectory(uint p, bool wide) => Directory.Exists(E.Paths.ToHost(Utf16OrAnsi(p, wide)));
+
+    /// <summary>PathIsRelativeA, PathIsRelativeW: checks whether a path is relative.</summary>
+    [ExportAnsiAndWide]
+    public static bool PathIsRelative(uint p, bool wide)
     {
-        string s = A(p);
-        return p + (uint)(s.LastIndexOfAny(['\\', '/']) + 1);
-    }
-
-    [Export]
-    public static uint PathFindFileNameW(uint p)
-    {
-        string s = U(p);
-        return p + ((uint)(s.LastIndexOfAny(['\\', '/']) + 1) * 2);
-    }
-
-    [Export]
-    public static bool PathIsDirectoryA(uint p) => Directory.Exists(E.Paths.ToHost(A(p)));
-
-    [Export]
-    public static bool PathIsDirectoryW(uint p) => Directory.Exists(E.Paths.ToHost(U(p)));
-
-    [Export]
-    public static bool PathIsRelativeA(uint p)
-    {
-        string s = A(p);
+        string s = Utf16OrAnsi(p, wide);
         return !(s.Length > 1 && s[1] == ':') && !s.StartsWith('\\');
     }
 
-    [Export]
-    public static bool PathIsRelativeW(uint p)
+    /// <summary>PathIsUNCA, PathIsUNCW: checks whether a path is a UNC path ("\\\\server\\share").</summary>
+    [ExportAnsiAndWide]
+    public static bool PathIsUNC(uint path, bool wide) => Utf16OrAnsi(path, wide).StartsWith(@"\\\\") && !Utf16OrAnsi(path, wide).StartsWith(@"\\\\?\\");
+
+    /// <summary>PathMatchSpecA, PathMatchSpecW: checks a file name against wildcard patterns separated by semicolons ("*.bmp;*.png").</summary>
+    [ExportAnsiAndWide]
+    public static bool PathMatchSpec(uint file, uint spec, bool wide)
     {
-        string s = U(p);
-        return !(s.Length > 1 && s[1] == ':') && !s.StartsWith('\\');
-    }
-
-    /// <summary>Checks whether a path is a UNC path ("\\\\server\\share").</summary>
-    [Export]
-    public static bool PathIsUNCA(uint path) => A(path).StartsWith(@"\\\\") && !A(path).StartsWith(@"\\\\?\\");
-
-    /// <summary>Checks whether a path is a UNC path ("\\\\server\\share").</summary>
-    [Export]
-    public static bool PathIsUNCW(uint path) => U(path).StartsWith(@"\\\\") && !U(path).StartsWith(@"\\\\?\\");
-
-    /// <summary>Checks a file name against wildcard patterns separated by semicolons ("*.bmp;*.png").</summary>
-    [Export]
-    public static bool PathMatchSpecA(uint file, uint spec)
-    {
-        string name = A(file);
-        foreach (var s in A(spec).Split(';'))
-        {
-            string pattern = s.Trim();
-            if (pattern.Length == 0)
-            {
-                continue;
-            }
-
-            if (pattern == "*.*" || pattern == "*")
-            {
-                return true;
-            }
-
-            var re = "^" + System.Text.RegularExpressions.Regex.Escape(pattern).Replace("\\*", ".*").Replace("\\?", ".") + "$";
-            if (System.Text.RegularExpressions.Regex.IsMatch(name, re, System.Text.RegularExpressions.RegexOptions.IgnoreCase))
-            {
-                return true;
-            }
-        }
-
-        return false;
-    }
-
-    /// <summary>Checks a file name against wildcard patterns separated by semicolons ("*.bmp;*.png").</summary>
-    [Export]
-    public static bool PathMatchSpecW(uint file, uint spec)
-    {
-        string name = U(file);
-        foreach (var s in U(spec).Split(';'))
+        string name = Utf16OrAnsi(file, wide);
+        foreach (var s in Utf16OrAnsi(spec, wide).Split(';'))
         {
             string pattern = s.Trim();
             if (pattern.Length == 0)
@@ -254,71 +165,45 @@ public static partial class Shlwapi
         }
     }
 
-    [Export]
-    public static void PathRemoveExtensionA(uint p)
+    /// <summary>PathRemoveExtensionA, PathRemoveExtensionW: removes the extension of a path.</summary>
+    [ExportAnsiAndWide]
+    public static void PathRemoveExtension(uint p, bool wide)
     {
-        string s = A(p);
+        string s = Utf16OrAnsi(p, wide);
         int d = s.LastIndexOf('.');
         if (d > s.LastIndexOf('\\'))
         {
-            E.WriteAnsiString(p, s[..d]);
+            WriteString(p, s[..d], wide);
         }
     }
 
-    [Export]
-    public static void PathRemoveExtensionW(uint p)
+    /// <summary>PathRemoveFileSpecA, PathRemoveFileSpecW: removes the last part of a path.</summary>
+    [ExportAnsiAndWide]
+    public static bool PathRemoveFileSpec(uint p, bool wide)
     {
-        string s = U(p);
-        int d = s.LastIndexOf('.');
-        if (d > s.LastIndexOf('\\'))
-        {
-            M.WriteUtf16(p, s[..d]);
-        }
-    }
-
-    [Export]
-    public static bool PathRemoveFileSpecA(uint p)
-    {
-        string s = A(p);
-        E.WriteAnsiString(p, RemoveFileSpec(s));
+        string s = Utf16OrAnsi(p, wide);
+        WriteString(p, RemoveFileSpec(s), wide);
         return s.Contains('\\');
     }
 
-    [Export]
-    public static bool PathRemoveFileSpecW(uint p)
+    /// <summary>PathRenameExtensionA, PathRenameExtensionW: replaces the extension of a path.</summary>
+    [ExportAnsiAndWide]
+    public static bool PathRenameExtension(uint p, uint ext, bool wide)
     {
-        string s = U(p);
-        M.WriteUtf16(p, RemoveFileSpec(s));
-        return s.Contains('\\');
-    }
-
-    [Export]
-    public static bool PathRenameExtensionA(uint p, uint ext)
-    {
-        PathRemoveExtensionA(p);
-        E.WriteAnsiString(p, A(p) + A(ext));
+        PathRemoveExtension(p, wide);
+        WriteString(p, Utf16OrAnsi(p, wide) + Utf16OrAnsi(ext, wide), wide);
         return true;
     }
 
-    [Export]
-    public static bool PathRenameExtensionW(uint p, uint ext)
+    /// <summary>PathStripPathA, PathStripPathW: removes the directories of a path.</summary>
+    [ExportAnsiAndWide]
+    public static void PathStripPath(uint p, bool wide) => WriteString(p, Path.GetFileName(Utf16OrAnsi(p, wide).Replace('\\', '/')), wide);
+
+    /// <summary>PathStripToRootA, PathStripToRootW: removes everything from a path except its root ("C:\\", "\\\\server\\share").</summary>
+    [ExportAnsiAndWide]
+    public static bool PathStripToRoot(uint path, bool wide)
     {
-        PathRemoveExtensionW(p);
-        M.WriteUtf16(p, U(p) + U(ext));
-        return true;
-    }
-
-    [Export]
-    public static void PathStripPathA(uint p) => E.WriteAnsiString(p, Path.GetFileName(A(p).Replace('\\', '/')));
-
-    [Export]
-    public static void PathStripPathW(uint p) => M.WriteUtf16(p, Path.GetFileName(U(p).Replace('\\', '/')));
-
-    /// <summary>Removes everything from a path except its root ("C:\\", "\\\\server\\share").</summary>
-    [Export]
-    public static bool PathStripToRootA(uint path)
-    {
-        string p = A(path);
+        string p = Utf16OrAnsi(path, wide);
         string root;
         if (p.StartsWith(@"\\"))
         {
@@ -336,41 +221,11 @@ public static partial class Shlwapi
         }
         else
         {
-            E.WriteAnsiString(path, string.Empty);
+            WriteString(path, string.Empty, wide);
             return false;
         }
 
-        E.WriteAnsiString(path, root);
-        return true;
-    }
-
-    /// <summary>Removes everything from a path except its root ("C:\\", "\\\\server\\share").</summary>
-    [Export]
-    public static bool PathStripToRootW(uint path)
-    {
-        string p = U(path);
-        string root;
-        if (p.StartsWith(@"\\"))
-        {
-            int a = p.IndexOf('\\', 2);
-            int b = a < 0 ? -1 : p.IndexOf('\\', a + 1);
-            root = b < 0 ? p : p[..b];
-        }
-        else if (p.Length >= 2 && p[1] == ':')
-        {
-            root = p.Length >= 3 && p[2] == '\\' ? p[..3] : p[..2];
-        }
-        else if (p.StartsWith('\\'))
-        {
-            root = "\\";
-        }
-        else
-        {
-            M.WriteUtf16(path, string.Empty);
-            return false;
-        }
-
-        M.WriteUtf16(path, root);
+        WriteString(path, root, wide);
         return true;
     }
 

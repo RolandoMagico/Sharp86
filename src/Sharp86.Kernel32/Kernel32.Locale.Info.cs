@@ -164,24 +164,20 @@ public static partial class Kernel32
         return lcid;
     }
 
-    [Export]
-    public static bool EnumSystemLocalesA(uint proc, uint flags) => true;
+    /// <summary>EnumSystemLocalesA, EnumSystemLocalesW: enumerates the locales.</summary>
+    [ExportAnsiAndWide]
+    public static bool EnumSystemLocales(uint proc, uint flags) => true;
 
     [Export]
     public static bool EnumSystemLocalesEx(uint proc, uint flags, uint param, uint res) => true;
 
-    [Export]
-    public static bool EnumSystemLocalesW(uint proc, uint flags) => true;
-
-    [Export]
-    public static int GetLocaleInfoA(uint lcid, uint type, uint buf, int size) => LocaleInfo(LocaleFor(lcid), type, buf, size, false);
+    /// <summary>GetLocaleInfoA, GetLocaleInfoW: returns information about a locale.</summary>
+    [ExportAnsiAndWide]
+    public static int GetLocaleInfo(uint lcid, uint type, uint buf, int size, bool wide) => LocaleInfo(LocaleFor(lcid), type, buf, size, wide);
 
     [Export]
     public static int GetLocaleInfoEx(uint name, uint type, uint buf, int size) =>
         LocaleInfo(name == 0 ? DefaultLocale : Locales.ByName(M.ReadUtf16(name)) ?? DefaultLocale, type, buf, size, true);
-
-    [Export]
-    public static int GetLocaleInfoW(uint lcid, uint type, uint buf, int size) => LocaleInfo(LocaleFor(lcid), type, buf, size, true);
 
     [Export]
     public static uint GetSystemDefaultLangID() => DefaultLcid;

@@ -112,7 +112,7 @@ public static partial class Msvcrt
     public static int _access_s(uint p, int mode) => AccessCore(A(p)) == 0 ? 0 : 2;
 
     [Export]
-    public static int _chdir(uint p) => Kernel32.SetCurrentDirectoryA(p) ? 0 : -1;
+    public static int _chdir(uint p) => Kernel32.SetCurrentDirectory(p, false) ? 0 : -1;
 
     [Export]
     public static int _chmod(uint p, int mode) => AccessCore(A(p));
@@ -261,7 +261,7 @@ public static partial class Msvcrt
     public static int _waccess(uint p, int mode) => AccessCore(U(p));
 
     [Export]
-    public static int _wchdir(uint p) => Kernel32.SetCurrentDirectoryW(p) ? 0 : -1;
+    public static int _wchdir(uint p) => Kernel32.SetCurrentDirectory(p, true) ? 0 : -1;
 
     [Export]
     public static int _wchmod(uint p, int mode) => AccessCore(U(p));

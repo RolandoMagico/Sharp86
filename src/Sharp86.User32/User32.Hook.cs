@@ -147,13 +147,9 @@ public static partial class User32
 
     // ------------------------------------------------------------------ exported functions
 
-    /// <summary>Passes a message to the WH_SYSMSGFILTER and WH_MSGFILTER hooks; TRUE if one processed it.</summary>
-    [Export]
-    public static bool CallMsgFilterA(uint pMsg, int code) => MsgFilter(pMsg, code);
-
-    /// <summary>Passes a message to the WH_SYSMSGFILTER and WH_MSGFILTER hooks; TRUE if one processed it.</summary>
-    [Export]
-    public static bool CallMsgFilterW(uint pMsg, int code) => MsgFilter(pMsg, code);
+    /// <summary>CallMsgFilterA, CallMsgFilterW: passes a message to the WH_SYSMSGFILTER and WH_MSGFILTER hooks; TRUE if one processed it.</summary>
+    [ExportAnsiAndWide]
+    public static bool CallMsgFilter(uint pMsg, int code) => MsgFilter(pMsg, code);
 
     /// <summary>Passes a hook call on to the next hook in the chain.</summary>
     [Export]
@@ -163,21 +159,13 @@ public static partial class User32
     [Export]
     public static uint DefHookProc(int code, uint wp, uint lp, uint phhook) => CallNextHook(phhook != 0 ? M.Read32(phhook) : 0, code, wp, lp);
 
-    /// <summary>Installs a hook procedure (Windows 3.x API).</summary>
-    [Export]
-    public static uint SetWindowsHookA(int type, uint proc) => SetHook(type, proc, 0, E.ThreadId, false);
+    /// <summary>SetWindowsHookA, SetWindowsHookW: installs a hook procedure (Windows 3.x API).</summary>
+    [ExportAnsiAndWide]
+    public static uint SetWindowsHook(int type, uint proc, bool wide) => SetHook(type, proc, 0, E.ThreadId, wide);
 
-    /// <summary>Installs a hook procedure at the start of a hook chain (WH_CBT, WH_CALLWNDPROC, WH_GETMESSAGE, WH_MSGFILTER, …).</summary>
-    [Export]
-    public static uint SetWindowsHookExA(int type, uint proc, uint module, uint threadId) => SetHook(type, proc, module, threadId, false);
-
-    /// <summary>Installs a hook procedure at the start of a hook chain (WH_CBT, WH_CALLWNDPROC, WH_GETMESSAGE, WH_MSGFILTER, …).</summary>
-    [Export]
-    public static uint SetWindowsHookExW(int type, uint proc, uint module, uint threadId) => SetHook(type, proc, module, threadId, true);
-
-    /// <summary>Installs a hook procedure (Windows 3.x API).</summary>
-    [Export]
-    public static uint SetWindowsHookW(int type, uint proc) => SetHook(type, proc, 0, E.ThreadId, true);
+    /// <summary>SetWindowsHookExA, SetWindowsHookExW: installs a hook procedure at the start of a hook chain (WH_CBT, WH_CALLWNDPROC, WH_GETMESSAGE, WH_MSGFILTER, …).</summary>
+    [ExportAnsiAndWide]
+    public static uint SetWindowsHookEx(int type, uint proc, uint module, uint threadId, bool wide) => SetHook(type, proc, module, threadId, wide);
 
     /// <summary>Removes a hook procedure (Windows 3.x API).</summary>
     [Export]

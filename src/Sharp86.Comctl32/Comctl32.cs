@@ -44,21 +44,13 @@ public static partial class Comctl32
 
     // ------------------------------------------------------------------ exported functions
 
-    /// <summary>Creates a property sheet page.</summary>
-    [Export]
-    public static uint CreatePropertySheetPageA(uint page) => E.Handles.Add(new object());
+    /// <summary>CreatePropertySheetPageA, CreatePropertySheetPageW: creates a property sheet page.</summary>
+    [ExportAnsiAndWide]
+    public static uint CreatePropertySheetPage(uint page) => E.Handles.Add(new object());
 
-    /// <summary>Creates a property sheet page.</summary>
-    [Export]
-    public static uint CreatePropertySheetPageW(uint page) => E.Handles.Add(new object());
-
-    /// <summary>Creates a status bar at the bottom of a window.</summary>
-    [Export]
-    public static uint CreateStatusWindowA(uint style, uint text, uint parent, uint id) => CreateStatus(style, A(text), parent, id, false);
-
-    /// <summary>Creates a status bar at the bottom of a window.</summary>
-    [Export]
-    public static uint CreateStatusWindowW(uint style, uint text, uint parent, uint id) => CreateStatus(style, U(text), parent, id, true);
+    /// <summary>CreateStatusWindowA, CreateStatusWindowW: creates a status bar at the bottom of a window.</summary>
+    [ExportAnsiAndWide]
+    public static uint CreateStatusWindow(uint style, uint text, uint parent, uint id, bool wide) => CreateStatus(style, Utf16OrAnsi(text, wide), parent, id, wide);
 
     /// <summary>Creates a toolbar window.</summary>
     [Export]
@@ -111,13 +103,9 @@ public static partial class Comctl32
     {
     }
 
-    /// <summary>Shows a property sheet (not available headless: -1).</summary>
-    [Export]
-    public static int PropertySheetA(uint header) => -1;
-
-    /// <summary>Shows a property sheet (not available headless: -1).</summary>
-    [Export]
-    public static int PropertySheetW(uint header) => -1;
+    /// <summary>PropertySheetA, PropertySheetW: shows a property sheet (not available headless: -1).</summary>
+    [ExportAnsiAndWide]
+    public static int PropertySheet(uint header) => -1;
 
     /// <summary>Requests mouse leave/hover notifications (no mouse input headless).</summary>
     [Export]

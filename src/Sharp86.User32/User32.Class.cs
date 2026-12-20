@@ -158,65 +158,37 @@ public static partial class User32
 
     // ------------------------------------------------------------------ exported functions
 
-    /// <summary>Returns the WNDCLASS of a registered class.</summary>
-    [Export]
-    public static bool GetClassInfoA(uint hInstance, uint name, uint wc) => GetClassInfoCore(name, wc, false, false);
+    /// <summary>GetClassInfoA, GetClassInfoW: returns the WNDCLASS of a registered class.</summary>
+    [ExportAnsiAndWide]
+    public static bool GetClassInfo(uint hInstance, uint name, uint wc, bool wide) => GetClassInfoCore(name, wc, false, wide);
 
-    /// <summary>Returns the WNDCLASSEX of a registered class.</summary>
-    [Export]
-    public static bool GetClassInfoExA(uint hInstance, uint name, uint wc) => GetClassInfoCore(name, wc + 4, true, false);
+    /// <summary>GetClassInfoExA, GetClassInfoExW: returns the WNDCLASSEX of a registered class.</summary>
+    [ExportAnsiAndWide]
+    public static bool GetClassInfoEx(uint hInstance, uint name, uint wc, bool wide) => GetClassInfoCore(name, wc + 4, true, wide);
 
-    /// <summary>Returns the WNDCLASSEX of a registered class.</summary>
-    [Export]
-    public static bool GetClassInfoExW(uint hInstance, uint name, uint wc) => GetClassInfoCore(name, wc + 4, true, true);
+    /// <summary>GetClassLongA, GetClassLongW: reads a value of a window's class (GCL_*, or class extra bytes).</summary>
+    [ExportAnsiAndWide]
+    public static uint GetClassLong(uint hwnd, int index) => Win(hwnd) is { } w ? GetClassLongCore(w.Class, index) : Fail(ERROR_INVALID_WINDOW_HANDLE);
 
-    /// <summary>Returns the WNDCLASS of a registered class.</summary>
-    [Export]
-    public static bool GetClassInfoW(uint hInstance, uint name, uint wc) => GetClassInfoCore(name, wc, false, true);
-
-    /// <summary>Reads a value of a window's class (GCL_*, or class extra bytes).</summary>
-    [Export]
-    public static uint GetClassLongA(uint hwnd, int index) => Win(hwnd) is { } w ? GetClassLongCore(w.Class, index) : Fail(ERROR_INVALID_WINDOW_HANDLE);
-
-    /// <summary>Reads a value of a window's class (GCL_*, or class extra bytes).</summary>
-    [Export]
-    public static uint GetClassLongW(uint hwnd, int index) => Win(hwnd) is { } w ? GetClassLongCore(w.Class, index) : Fail(ERROR_INVALID_WINDOW_HANDLE);
-
-    /// <summary>Copies the class name of a window.</summary>
-    [Export]
-    public static int GetClassNameA(uint hwnd, uint buf, int max) => Win(hwnd) is { } w ? WriteText(buf, w.Class.Name, (uint)Math.Max(0, max), false) : (int)Fail(ERROR_INVALID_WINDOW_HANDLE);
-
-    /// <summary>Copies the class name of a window.</summary>
-    [Export]
-    public static int GetClassNameW(uint hwnd, uint buf, int max) => Win(hwnd) is { } w ? WriteText(buf, w.Class.Name, (uint)Math.Max(0, max), true) : (int)Fail(ERROR_INVALID_WINDOW_HANDLE);
+    /// <summary>GetClassNameA, GetClassNameW: copies the class name of a window.</summary>
+    [ExportAnsiAndWide]
+    public static int GetClassName(uint hwnd, uint buf, int max, bool wide) => Win(hwnd) is { } w ? WriteText(buf, w.Class.Name, (uint)Math.Max(0, max), wide) : (int)Fail(ERROR_INVALID_WINDOW_HANDLE);
 
     /// <summary>Reads a 16-bit value of a window's class (GCW_ATOM or class extra bytes).</summary>
     [Export]
     public static uint GetClassWord(uint hwnd, int index) => Win(hwnd) is { } w ? GetClassLongCore(w.Class, index) & 0xFFFF : Fail(ERROR_INVALID_WINDOW_HANDLE);
 
-    /// <summary>Registers a window class (WNDCLASS). Returns the class atom.</summary>
-    [Export]
-    public static uint RegisterClassA(uint wc) => RegisterClassCore(wc, false, false);
+    /// <summary>RegisterClassA, RegisterClassW: registers a window class (WNDCLASS). Returns the class atom.</summary>
+    [ExportAnsiAndWide]
+    public static uint RegisterClass(uint wc, bool wide) => RegisterClassCore(wc, false, wide);
 
-    /// <summary>Registers a window class (WNDCLASSEX, with small icon). Returns the class atom.</summary>
-    [Export]
-    public static uint RegisterClassExA(uint wc) => RegisterClassCore(wc + 4, true, false);
+    /// <summary>RegisterClassExA, RegisterClassExW: registers a window class (WNDCLASSEX, with small icon). Returns the class atom.</summary>
+    [ExportAnsiAndWide]
+    public static uint RegisterClassEx(uint wc, bool wide) => RegisterClassCore(wc + 4, true, wide);
 
-    /// <summary>Registers a window class (WNDCLASSEX, with small icon). Returns the class atom.</summary>
-    [Export]
-    public static uint RegisterClassExW(uint wc) => RegisterClassCore(wc + 4, true, true);
-
-    /// <summary>Registers a window class (WNDCLASS). Returns the class atom.</summary>
-    [Export]
-    public static uint RegisterClassW(uint wc) => RegisterClassCore(wc, false, true);
-
-    /// <summary>Changes a value of a window's class (GCL_*, or class extra bytes).</summary>
-    [Export]
-    public static uint SetClassLongA(uint hwnd, int index, uint value) => Win(hwnd) is { } w ? SetClassLongCore(w.Class, index, value) : Fail(ERROR_INVALID_WINDOW_HANDLE);
-
-    /// <summary>Changes a value of a window's class (GCL_*, or class extra bytes).</summary>
-    [Export]
-    public static uint SetClassLongW(uint hwnd, int index, uint value) => Win(hwnd) is { } w ? SetClassLongCore(w.Class, index, value) : Fail(ERROR_INVALID_WINDOW_HANDLE);
+    /// <summary>SetClassLongA, SetClassLongW: changes a value of a window's class (GCL_*, or class extra bytes).</summary>
+    [ExportAnsiAndWide]
+    public static uint SetClassLong(uint hwnd, int index, uint value) => Win(hwnd) is { } w ? SetClassLongCore(w.Class, index, value) : Fail(ERROR_INVALID_WINDOW_HANDLE);
 
     /// <summary>Changes a 16-bit value in the class extra bytes.</summary>
     [Export]
@@ -238,30 +210,11 @@ public static partial class User32
         return old;
     }
 
-    /// <summary>Unregisters a window class that has no windows left.</summary>
-    [Export]
-    public static bool UnregisterClassA(uint name, uint hInstance)
+    /// <summary>UnregisterClassA, UnregisterClassW: unregisters a window class that has no windows left.</summary>
+    [ExportAnsiAndWide]
+    public static bool UnregisterClass(uint name, uint hInstance, bool wide)
     {
-        var c = FindClass(name, false);
-        if (c == null || c.System)
-        {
-            return FailB(ERROR_CLASS_DOES_NOT_EXIST);
-        }
-
-        if (AllWindows().Any(w => w.Class == c))
-        {
-            return FailB(1412); // ERROR_CLASS_HAS_WINDOWS
-        }
-
-        Ui.Classes.Remove(c.Name);
-        return true;
-    }
-
-    /// <summary>Unregisters a window class that has no windows left.</summary>
-    [Export]
-    public static bool UnregisterClassW(uint name, uint hInstance)
-    {
-        var c = FindClass(name, true);
+        var c = FindClass(name, wide);
         if (c == null || c.System)
         {
             return FailB(ERROR_CLASS_DOES_NOT_EXIST);

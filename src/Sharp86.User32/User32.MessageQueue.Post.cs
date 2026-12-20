@@ -14,32 +14,9 @@ public static partial class User32
 
     // ------------------------------------------------------------------ exported functions
 
-    /// <summary>Puts a message into the queue.</summary>
-    [Export]
-    public static bool PostMessageA(uint hwnd, uint msg, uint wp, uint lp)
-    {
-        if (hwnd == HWND_BROADCAST)
-        {
-            foreach (var t in Ui.TopLevel)
-            {
-                Post(t.Handle, msg, wp, lp);
-            }
-
-            return true;
-        }
-
-        if (hwnd != 0 && Win(hwnd) == null)
-        {
-            return FailB(ERROR_INVALID_WINDOW_HANDLE);
-        }
-
-        Post(hwnd, msg, wp, lp);
-        return true;
-    }
-
-    /// <summary>Puts a message into the queue.</summary>
-    [Export]
-    public static bool PostMessageW(uint hwnd, uint msg, uint wp, uint lp)
+    /// <summary>PostMessageA, PostMessageW: puts a message into the queue.</summary>
+    [ExportAnsiAndWide]
+    public static bool PostMessage(uint hwnd, uint msg, uint wp, uint lp)
     {
         if (hwnd == HWND_BROADCAST)
         {
@@ -68,17 +45,9 @@ public static partial class User32
         Ui.QuitCode = (uint)code;
     }
 
-    /// <summary>Puts a message without a window into the queue (there is only one thread).</summary>
-    [Export]
-    public static bool PostThreadMessageA(uint threadId, uint msg, uint wp, uint lp)
-    {
-        Post(0, msg, wp, lp);
-        return true;
-    }
-
-    /// <summary>Puts a message without a window into the queue (there is only one thread).</summary>
-    [Export]
-    public static bool PostThreadMessageW(uint threadId, uint msg, uint wp, uint lp)
+    /// <summary>PostThreadMessageA, PostThreadMessageW: puts a message without a window into the queue (there is only one thread).</summary>
+    [ExportAnsiAndWide]
+    public static bool PostThreadMessage(uint threadId, uint msg, uint wp, uint lp)
     {
         Post(0, msg, wp, lp);
         return true;

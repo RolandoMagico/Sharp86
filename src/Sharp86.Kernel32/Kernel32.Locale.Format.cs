@@ -68,21 +68,15 @@ public static partial class Kernel32
 
     // ------------------------------------------------------------------ exported functions
 
-    [Export]
-    public static int GetDateFormatA(uint lcid, uint flags, uint st, uint fmt, uint buf, int size) => FormatOut(DateOrTime(LocaleFor(lcid), st, fmt == 0 ? ((flags & 2) != 0 ? LocaleFor(lcid).LongDate : LocaleFor(lcid).ShortDate) : A(fmt), true), buf, size, false);
+    /// <summary>GetDateFormatA, GetDateFormatW: formats a date.</summary>
+    [ExportAnsiAndWide]
+    public static int GetDateFormat(uint lcid, uint flags, uint st, uint fmt, uint buf, int size, bool wide) => FormatOut(DateOrTime(LocaleFor(lcid), st, fmt == 0 ? ((flags & 2) != 0 ? LocaleFor(lcid).LongDate : LocaleFor(lcid).ShortDate) : Utf16OrAnsi(fmt, wide), true), buf, size, wide);
 
-    [Export]
-    public static int GetDateFormatW(uint lcid, uint flags, uint st, uint fmt, uint buf, int size) => FormatOut(DateOrTime(LocaleFor(lcid), st, fmt == 0 ? ((flags & 2) != 0 ? LocaleFor(lcid).LongDate : LocaleFor(lcid).ShortDate) : U(fmt), true), buf, size, true);
+    /// <summary>GetNumberFormatA, GetNumberFormatW: formats a number.</summary>
+    [ExportAnsiAndWide]
+    public static int GetNumberFormat(uint lcid, uint flags, uint value, uint fmt, uint buf, int size, bool wide) => FormatOut(Utf16OrAnsi(value, wide), buf, size, wide);
 
-    [Export]
-    public static int GetNumberFormatA(uint lcid, uint flags, uint value, uint fmt, uint buf, int size) => FormatOut(A(value), buf, size, false);
-
-    [Export]
-    public static int GetNumberFormatW(uint lcid, uint flags, uint value, uint fmt, uint buf, int size) => FormatOut(U(value), buf, size, true);
-
-    [Export]
-    public static int GetTimeFormatA(uint lcid, uint flags, uint st, uint fmt, uint buf, int size) => FormatOut(DateOrTime(LocaleFor(lcid), st, fmt == 0 ? ((flags & 2) != 0 ? LocaleFor(lcid).TimeFormat.Replace(":ss", string.Empty) : LocaleFor(lcid).TimeFormat) : A(fmt), false), buf, size, false);
-
-    [Export]
-    public static int GetTimeFormatW(uint lcid, uint flags, uint st, uint fmt, uint buf, int size) => FormatOut(DateOrTime(LocaleFor(lcid), st, fmt == 0 ? ((flags & 2) != 0 ? LocaleFor(lcid).TimeFormat.Replace(":ss", string.Empty) : LocaleFor(lcid).TimeFormat) : U(fmt), false), buf, size, true);
+    /// <summary>GetTimeFormatA, GetTimeFormatW: formats a time.</summary>
+    [ExportAnsiAndWide]
+    public static int GetTimeFormat(uint lcid, uint flags, uint st, uint fmt, uint buf, int size, bool wide) => FormatOut(DateOrTime(LocaleFor(lcid), st, fmt == 0 ? ((flags & 2) != 0 ? LocaleFor(lcid).TimeFormat.Replace(":ss", string.Empty) : LocaleFor(lcid).TimeFormat) : Utf16OrAnsi(fmt, wide), false), buf, size, wide);
 }

@@ -98,21 +98,15 @@ public static partial class Kernel32
     [Export]
     public static bool FindClose(uint h) => E.Handles.Close(h);
 
-    [Export]
-    public static uint FindFirstFileA(uint pattern, uint data) => FindFirst(A(pattern), data, false);
+    /// <summary>FindFirstFileA, FindFirstFileW: starts a file search.</summary>
+    [ExportAnsiAndWide]
+    public static uint FindFirstFile(uint pattern, uint data, bool wide) => FindFirst(Utf16OrAnsi(pattern, wide), data, wide);
 
-    [Export]
-    public static uint FindFirstFileExA(uint pattern, uint level, uint data, uint op, uint filter, uint flags) => FindFirst(A(pattern), data, false);
+    /// <summary>FindFirstFileExA, FindFirstFileExW: starts a file search.</summary>
+    [ExportAnsiAndWide]
+    public static uint FindFirstFileEx(uint pattern, uint level, uint data, uint op, uint filter, uint flags, bool wide) => FindFirst(Utf16OrAnsi(pattern, wide), data, wide);
 
-    [Export]
-    public static uint FindFirstFileExW(uint pattern, uint level, uint data, uint op, uint filter, uint flags) => FindFirst(U(pattern), data, true);
-
-    [Export]
-    public static uint FindFirstFileW(uint pattern, uint data) => FindFirst(U(pattern), data, true);
-
-    [Export]
-    public static bool FindNextFileA(uint h, uint data) => FindNext(h, data, false);
-
-    [Export]
-    public static bool FindNextFileW(uint h, uint data) => FindNext(h, data, true);
+    /// <summary>FindNextFileA, FindNextFileW: returns the next result of a file search.</summary>
+    [ExportAnsiAndWide]
+    public static bool FindNextFile(uint h, uint data, bool wide) => FindNext(h, data, wide);
 }
