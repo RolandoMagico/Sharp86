@@ -1,4 +1,6 @@
+using System.Runtime.CompilerServices;
 using System.Runtime.InteropServices;
+using System.Runtime.Intrinsics;
 
 namespace Sharp86.Cpu;
 
@@ -20,11 +22,7 @@ public sealed partial class X86Cpu
 
     private static Span<uint> U32(Span<byte> b) => MemoryMarshal.Cast<byte, uint>(b);
 
-    private static Span<short> I16(Span<byte> b) => MemoryMarshal.Cast<byte, short>(b);
-
     private static Span<ushort> U16(Span<byte> b) => MemoryMarshal.Cast<byte, ushort>(b);
-
-    private static Span<long> I64(Span<byte> b) => MemoryMarshal.Cast<byte, long>(b);
 
     private static Span<ulong> U64(Span<byte> b) => MemoryMarshal.Cast<byte, ulong>(b);
 
@@ -51,101 +49,127 @@ public sealed partial class X86Cpu
         _ => !double.IsNaN(a) && !double.IsNaN(b),
     };
 
-    private static void ShiftPacked(byte op, int kind, Span<byte> d, int cnt)
+    /// <summary>Packed shifts. A count of at least the element size clears the elements (arithmetic: fills them with the sign).</summary>
+    /// <param name="op">Opcode of the shift by an immediate: 0x71 words, 0x72 dwords, 0x73 qwords or all 16 bytes.</param>
+    /// <param name="kind">Kind of shift (reg field of the ModR/M byte).</param>
+    /// <param name="v">The value.</param>
+    /// <param name="cnt">Number of bits; bytes for PSRLDQ and PSLLDQ.</param>
+    /// <returns>The shifted value; unchanged for invalid combinations.</returns>
+    private static Vector128<byte> ShiftPacked(byte op, int kind, Vector128<byte> v, int cnt) => (op, kind) switch
     {
-        switch (op)
+        (0x71, 2) => cnt > 15 ? default : (v.AsUInt16() >> cnt).AsByte(), // PSRLW
+        (0x71, 4) => (v.AsInt16() >> Math.Min(cnt, 15)).AsByte(), // PSRAW
+        (0x71, 6) => cnt > 15 ? default : (v.AsUInt16() << cnt).AsByte(), // PSLLW
+        (0x72, 2) => cnt > 31 ? default : (v.AsUInt32() >> cnt).AsByte(), // PSRLD
+        (0x72, 4) => (v.AsInt32() >> Math.Min(cnt, 31)).AsByte(), // PSRAD
+        (0x72, 6) => cnt > 31 ? default : (v.AsUInt32() << cnt).AsByte(), // PSLLD
+        (0x73, 2) => cnt > 63 ? default : (v.AsUInt64() >> cnt).AsByte(), // PSRLQ
+        (0x73, 3) => cnt > 15 ? default : Unsafe.BitCast<UInt128, Vector128<byte>>(Unsafe.BitCast<Vector128<byte>, UInt128>(v) >> (cnt * 8)), // PSRLDQ
+        (0x73, 6) => cnt > 63 ? default : (v.AsUInt64() << cnt).AsByte(), // PSLLQ
+        (0x73, 7) => cnt > 15 ? default : Unsafe.BitCast<UInt128, Vector128<byte>>(Unsafe.BitCast<Vector128<byte>, UInt128>(v) << (cnt * 8)), // PSLLDQ
+        _ => v,
+    };
+
+    /// <summary>Packed integer operations with two operands (opcodes 66 0F xx).</summary>
+    /// <param name="op">Second opcode byte.</param>
+    /// <param name="a">First operand (the destination register).</param>
+    /// <param name="b">Second operand.</param>
+    /// <returns>The result, or null for an unknown opcode.</returns>
+    private static Vector128<byte>? PackedInt(byte op, Vector128<byte> a, Vector128<byte> b)
+    {
+        int count = (int)Math.Min(b.AsUInt64()[0], 255); // for the shifts
+        return op switch
         {
-            case 0x71:
-                {
-                    var w = U16(d);
-                    var sw = I16(d);
-                    for (int i = 0; i < 8; i++)
-                    {
-                        if (kind == 2)
-                        {
-                            w[i] = cnt > 15 ? (ushort)0 : (ushort)(w[i] >> cnt);
-                        }
-                        else if (kind == 4)
-                        {
-                            sw[i] = (short)(sw[i] >> Math.Min(cnt, 15));
-                        }
-                        else if (kind == 6)
-                        {
-                            w[i] = cnt > 15 ? (ushort)0 : (ushort)(w[i] << cnt);
-                        }
-                    }
+            // interleave, pack with saturation
+            0x60 => (Vector128.WidenLower(a) | (Vector128.WidenLower(b) << 8)).AsByte(), // PUNPCKLBW
+            0x61 => (Vector128.WidenLower(a.AsUInt16()) | (Vector128.WidenLower(b.AsUInt16()) << 16)).AsByte(), // PUNPCKLWD
+            0x62 => (Vector128.WidenLower(a.AsUInt32()) | (Vector128.WidenLower(b.AsUInt32()) << 32)).AsByte(), // PUNPCKLDQ
+            0x6C => Vector128.Create(a.GetLower(), b.GetLower()), // PUNPCKLQDQ
+            0x68 => (Vector128.WidenUpper(a) | (Vector128.WidenUpper(b) << 8)).AsByte(), // PUNPCKHBW
+            0x69 => (Vector128.WidenUpper(a.AsUInt16()) | (Vector128.WidenUpper(b.AsUInt16()) << 16)).AsByte(), // PUNPCKHWD
+            0x6A => (Vector128.WidenUpper(a.AsUInt32()) | (Vector128.WidenUpper(b.AsUInt32()) << 32)).AsByte(), // PUNPCKHDQ
+            0x6D => Vector128.Create(a.GetUpper(), b.GetUpper()), // PUNPCKHQDQ
+            0x63 => Vector128.NarrowWithSaturation(a.AsInt16(), b.AsInt16()).AsByte(), // PACKSSWB
+            0x67 => Vector128.NarrowWithSaturation(ClampNegative(a), ClampNegative(b)), // PACKUSWB
+            0x6B => Vector128.NarrowWithSaturation(a.AsInt32(), b.AsInt32()).AsByte(), // PACKSSDW
 
-                    break;
-                }
+            // compare
+            0x64 => Vector128.GreaterThan(a.AsSByte(), b.AsSByte()).AsByte(), // PCMPGTB
+            0x65 => Vector128.GreaterThan(a.AsInt16(), b.AsInt16()).AsByte(), // PCMPGTW
+            0x66 => Vector128.GreaterThan(a.AsInt32(), b.AsInt32()).AsByte(), // PCMPGTD
+            0x74 => Vector128.Equals(a, b), // PCMPEQB
+            0x75 => Vector128.Equals(a.AsUInt16(), b.AsUInt16()).AsByte(), // PCMPEQW
+            0x76 => Vector128.Equals(a.AsUInt32(), b.AsUInt32()).AsByte(), // PCMPEQD
 
-            case 0x72:
-                {
-                    var u = U32(d);
-                    var si = I32(d);
-                    for (int i = 0; i < 4; i++)
-                    {
-                        if (kind == 2)
-                        {
-                            u[i] = cnt > 31 ? 0 : u[i] >> cnt;
-                        }
-                        else if (kind == 4)
-                        {
-                            si[i] = si[i] >> Math.Min(cnt, 31);
-                        }
-                        else if (kind == 6)
-                        {
-                            u[i] = cnt > 31 ? 0 : u[i] << cnt;
-                        }
-                    }
+            // shift by a register
+            0xD1 => ShiftPacked(0x71, 2, a, count), // PSRLW
+            0xD2 => ShiftPacked(0x72, 2, a, count), // PSRLD
+            0xD3 => ShiftPacked(0x73, 2, a, count), // PSRLQ
+            0xE1 => ShiftPacked(0x71, 4, a, count), // PSRAW
+            0xE2 => ShiftPacked(0x72, 4, a, count), // PSRAD
+            0xF1 => ShiftPacked(0x71, 6, a, count), // PSLLW
+            0xF2 => ShiftPacked(0x72, 6, a, count), // PSLLD
+            0xF3 => ShiftPacked(0x73, 6, a, count), // PSLLQ
 
-                    break;
-                }
+            // add, subtract
+            0xFC => a + b, // PADDB
+            0xFD => (a.AsUInt16() + b.AsUInt16()).AsByte(), // PADDW
+            0xFE => (a.AsUInt32() + b.AsUInt32()).AsByte(), // PADDD
+            0xD4 => (a.AsUInt64() + b.AsUInt64()).AsByte(), // PADDQ
+            0xF8 => a - b, // PSUBB
+            0xF9 => (a.AsUInt16() - b.AsUInt16()).AsByte(), // PSUBW
+            0xFA => (a.AsUInt32() - b.AsUInt32()).AsByte(), // PSUBD
+            0xFB => (a.AsUInt64() - b.AsUInt64()).AsByte(), // PSUBQ
+            0xDC => Vector128.AddSaturate(a, b), // PADDUSB
+            0xDD => Vector128.AddSaturate(a.AsUInt16(), b.AsUInt16()).AsByte(), // PADDUSW
+            0xEC => Vector128.AddSaturate(a.AsSByte(), b.AsSByte()).AsByte(), // PADDSB
+            0xED => Vector128.AddSaturate(a.AsInt16(), b.AsInt16()).AsByte(), // PADDSW
+            0xD8 => Vector128.SubtractSaturate(a, b), // PSUBUSB
+            0xD9 => Vector128.SubtractSaturate(a.AsUInt16(), b.AsUInt16()).AsByte(), // PSUBUSW
+            0xE8 => Vector128.SubtractSaturate(a.AsSByte(), b.AsSByte()).AsByte(), // PSUBSB
+            0xE9 => Vector128.SubtractSaturate(a.AsInt16(), b.AsInt16()).AsByte(), // PSUBSW
 
-            default:
-                {
-                    var q = U64(d);
-                    if (kind == 2)
-                    {
-                        for (int i = 0; i < 2; i++)
-                        {
-                            q[i] = cnt > 63 ? 0 : q[i] >> cnt;
-                        }
-                    }
-                    else if (kind == 6)
-                    {
-                        for (int i = 0; i < 2; i++)
-                        {
-                            q[i] = cnt > 63 ? 0 : q[i] << cnt;
-                        }
-                    }
-                    else if (kind == 3 || kind == 7)
-                    {
-                        Span<byte> tmp = stackalloc byte[16];
-                        d.CopyTo(tmp);
-                        d.Clear();
-                        int n = Math.Min(cnt, 16);
-                        if (kind == 3)
-                        {
-                            tmp[n..].CopyTo(d);           // PSRLDQ
-                        }
-                        else
-                        {
-                            tmp[..(16 - n)].CopyTo(d[n..]);         // PSLLDQ
-                        }
-                    }
+            // multiply
+            0xD5 => (a.AsInt16() * b.AsInt16()).AsByte(), // PMULLW
+            0xE4 => MultiplyHigh(a.AsUInt16(), b.AsUInt16()).AsByte(), // PMULHUW
+            0xE5 => MultiplyHigh(a.AsInt16(), b.AsInt16()).AsByte(), // PMULHW
+            0xF4 => ((a.AsUInt64() & Vector128.Create<ulong>(uint.MaxValue)) * (b.AsUInt64() & Vector128.Create<ulong>(uint.MaxValue))).AsByte(), // PMULUDQ
+            0xF5 => ((EvenWords(a) * EvenWords(b)) + (OddWords(a) * OddWords(b))).AsByte(), // PMADDWD
 
-                    break;
-                }
-        }
+            // minimum, maximum, average, sum of the differences
+            0xDA => Vector128.Min(a, b), // PMINUB
+            0xDE => Vector128.Max(a, b), // PMAXUB
+            0xEA => Vector128.Min(a.AsInt16(), b.AsInt16()).AsByte(), // PMINSW
+            0xEE => Vector128.Max(a.AsInt16(), b.AsInt16()).AsByte(), // PMAXSW
+            0xE0 => (a | b) - ((a ^ b) >> 1), // PAVGB
+            0xE3 => ((a | b).AsUInt16() - ((a ^ b).AsUInt16() >> 1)).AsByte(), // PAVGW
+            0xF6 => SumOfDifferences(Vector128.Max(a, b) - Vector128.Min(a, b)), // PSADBW
+
+            // logic
+            0xDB => a & b, // PAND
+            0xDF => ~a & b, // PANDN
+            0xEB => a | b, // POR
+            0xEF => a ^ b, // PXOR
+            _ => null,
+        };
+
+        static Vector128<ushort> ClampNegative(Vector128<byte> v) => Vector128.Max(v.AsInt16(), Vector128<short>.Zero).AsUInt16();
+
+        static Vector128<int> EvenWords(Vector128<byte> v) => (v.AsInt32() << 16) >> 16;
+
+        static Vector128<int> OddWords(Vector128<byte> v) => v.AsInt32() >> 16;
+
+        static Vector128<byte> SumOfDifferences(Vector128<byte> v) =>
+            Vector128.Create<ulong>([Vector128.Sum(Vector128.WidenLower(v)), Vector128.Sum(Vector128.WidenUpper(v))]).AsByte();
     }
 
-    private static byte SatU8(int v) => (byte)Math.Clamp(v, 0, 255);
+    private static Vector128<short> MultiplyHigh(Vector128<short> a, Vector128<short> b) => Vector128.Narrow(
+        (Vector128.WidenLower(a) * Vector128.WidenLower(b)) >> 16,
+        (Vector128.WidenUpper(a) * Vector128.WidenUpper(b)) >> 16);
 
-    private static sbyte SatI8(int v) => (sbyte)Math.Clamp(v, -128, 127);
-
-    private static short SatI16(int v) => (short)Math.Clamp(v, short.MinValue, short.MaxValue);
-
-    private static ushort SatU16(int v) => (ushort)Math.Clamp(v, 0, 65535);
+    private static Vector128<ushort> MultiplyHigh(Vector128<ushort> a, Vector128<ushort> b) => Vector128.Narrow(
+        (Vector128.WidenLower(a) * Vector128.WidenLower(b)) >> 16,
+        (Vector128.WidenUpper(a) * Vector128.WidenUpper(b)) >> 16);
 
     /// <summary>Loads the source operand (xmm or memory) into buf. bytes = size of the memory operand.</summary>
     private void LoadSrc(Span<byte> buf, int bytes)
@@ -197,7 +221,7 @@ public sealed partial class X86Cpu
         return (int)r;
     }
 
-    [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.AggressiveOptimization)]
+    [MethodImpl(MethodImplOptions.AggressiveOptimization)]
     private bool TryExecuteSse(byte op)
     {
         bool p66 = this.opSize, pF3 = this.rep == 0xF3, pF2 = this.rep == 0xF2;
@@ -452,13 +476,10 @@ public sealed partial class X86Cpu
                 {
                     this.DecodeModRM();
                     this.LoadSrc(s, 16);
-                    var d = U64(this.Xmm(this.reg));
-                    var sv = U64(s);
-                    for (int i = 0; i < 2; i++)
-                    {
-                        d[i] = op switch { 0x54 => d[i] & sv[i], 0x55 => ~d[i] & sv[i], 0x56 => d[i] | sv[i], _ => d[i] ^ sv[i] };
-                    }
-
+                    var d = this.Xmm(this.reg);
+                    var a = Vector128.Create<byte>(d);
+                    var b = Vector128.Create<byte>(s);
+                    (op switch { 0x54 => a & b, 0x55 => ~a & b, 0x56 => a | b, _ => a ^ b }).CopyTo(d);
                     return true;
                 }
 
@@ -676,7 +697,7 @@ public sealed partial class X86Cpu
                     this.DecodeModRM();
                     int cnt = this.Fetch8();
                     var d = this.Xmm(this.rm);
-                    ShiftPacked(op, this.reg, d, cnt);
+                    ShiftPacked(op, this.reg, Vector128.Create<byte>(d), cnt).CopyTo(d);
                     return true;
                 }
 
@@ -773,14 +794,7 @@ public sealed partial class X86Cpu
                     }
 
                     this.DecodeModRM();
-                    var x = this.Xmm(this.rm);
-                    uint m = 0;
-                    for (int i = 0; i < 16; i++)
-                    {
-                        m |= (uint)(x[i] >> 7) << i;
-                    }
-
-                    this.R[this.reg] = m;
+                    this.R[this.reg] = Vector128.Create<byte>(this.Xmm(this.rm)).ExtractMostSignificantBits();
                     return true;
                 }
 
@@ -846,614 +860,13 @@ public sealed partial class X86Cpu
             this.DecodeModRM();
             this.LoadSrc(s, 16);
             var d = this.Xmm(this.reg);
-            d.CopyTo(t);
-            return this.PackedInt(op, d, t, s);
-        }
-
-        return false;
-    }
-
-    private bool PackedInt(byte op, Span<byte> d, Span<byte> a, Span<byte> b)
-    {
-        var sb = MemoryMarshal.Cast<byte, sbyte>(d);
-        switch (op)
-        {
-            case 0x60:
-                for (int i = 0; i < 8; i++)
-                {
-                    d[i * 2] = a[i];
-                    d[(i * 2) + 1] = b[i];
-                }
-
-                return true;
-            case 0x61:
-                {
-                    var dw = U16(d);
-                    var aw = U16(a);
-                    var bw = U16(b);
-                    for (int i = 0; i < 4; i++)
-                    {
-                        dw[i * 2] = aw[i];
-                        dw[(i * 2) + 1] = bw[i];
-                    }
-
-                    return true;
-                }
-
-            case 0x62:
-                {
-                    var dd = U32(d);
-                    var ad = U32(a);
-                    var bd = U32(b);
-                    for (int i = 0; i < 2; i++)
-                    {
-                        dd[i * 2] = ad[i];
-                        dd[(i * 2) + 1] = bd[i];
-                    }
-
-                    return true;
-                }
-
-            case 0x68:
-                for (int i = 0; i < 8; i++)
-                {
-                    d[i * 2] = a[8 + i];
-                    d[(i * 2) + 1] = b[8 + i];
-                }
-
-                return true;
-            case 0x69:
-                {
-                    var dw = U16(d);
-                    var aw = U16(a);
-                    var bw = U16(b);
-                    for (int i = 0; i < 4; i++)
-                    {
-                        dw[i * 2] = aw[4 + i];
-                        dw[(i * 2) + 1] = bw[4 + i];
-                    }
-
-                    return true;
-                }
-
-            case 0x6A:
-                {
-                    var dd = U32(d);
-                    var ad = U32(a);
-                    var bd = U32(b);
-                    for (int i = 0; i < 2; i++)
-                    {
-                        dd[i * 2] = ad[2 + i];
-                        dd[(i * 2) + 1] = bd[2 + i];
-                    }
-
-                    return true;
-                }
-
-            case 0x6C:
-                {
-                    var q = U64(d);
-                    q[0] = U64(a)[0];
-                    q[1] = U64(b)[0];
-                    return true;
-                }
-
-            case 0x6D:
-                {
-                    var q = U64(d);
-                    q[0] = U64(a)[1];
-                    q[1] = U64(b)[1];
-                    return true;
-                }
-
-            case 0x63:
-                {
-                    var aw = I16(a);
-                    var bw = I16(b);
-                    for (int i = 0; i < 8; i++)
-                    {
-                        sb[i] = SatI8(aw[i]);
-                        sb[8 + i] = SatI8(bw[i]);
-                    }
-
-                    return true;
-                }
-
-            case 0x67:
-                {
-                    var aw = I16(a);
-                    var bw = I16(b);
-                    for (int i = 0; i < 8; i++)
-                    {
-                        d[i] = SatU8(aw[i]);
-                        d[8 + i] = SatU8(bw[i]);
-                    }
-
-                    return true;
-                }
-
-            case 0x6B:
-                {
-                    var ad = I32(a);
-                    var bd = I32(b);
-                    var dw = I16(d);
-                    for (int i = 0; i < 4; i++)
-                    {
-                        dw[i] = SatI16(ad[i]);
-                        dw[4 + i] = SatI16(bd[i]);
-                    }
-
-                    return true;
-                }
-
-            case 0x64:
-                {
-                    var asb = MemoryMarshal.Cast<byte, sbyte>(a);
-                    var bsb = MemoryMarshal.Cast<byte, sbyte>(b);
-                    for (int i = 0; i < 16; i++)
-                    {
-                        d[i] = asb[i] > bsb[i] ? (byte)0xFF : (byte)0;
-                    }
-
-                    return true;
-                }
-
-            case 0x65:
-                {
-                    var aw = I16(a);
-                    var bw = I16(b);
-                    var dw = U16(d);
-                    for (int i = 0; i < 8; i++)
-                    {
-                        dw[i] = aw[i] > bw[i] ? (ushort)0xFFFF : (ushort)0;
-                    }
-
-                    return true;
-                }
-
-            case 0x66:
-                {
-                    var ad = I32(a);
-                    var bd = I32(b);
-                    var du = U32(d);
-                    for (int i = 0; i < 4; i++)
-                    {
-                        du[i] = ad[i] > bd[i] ? uint.MaxValue : 0;
-                    }
-
-                    return true;
-                }
-
-            case 0x74:
-                for (int i = 0; i < 16; i++)
-                {
-                    d[i] = a[i] == b[i] ? (byte)0xFF : (byte)0;
-                }
-
-                return true;
-            case 0x75:
-                {
-                    var aw = U16(a);
-                    var bw = U16(b);
-                    var dw = U16(d);
-                    for (int i = 0; i < 8; i++)
-                    {
-                        dw[i] = aw[i] == bw[i] ? (ushort)0xFFFF : (ushort)0;
-                    }
-
-                    return true;
-                }
-
-            case 0x76:
-                {
-                    var ad = U32(a);
-                    var bd = U32(b);
-                    var du = U32(d);
-                    for (int i = 0; i < 4; i++)
-                    {
-                        du[i] = ad[i] == bd[i] ? uint.MaxValue : 0;
-                    }
-
-                    return true;
-                }
-
-            case 0xD1:
-            case 0xD2:
-            case 0xD3:
-            case 0xE1:
-            case 0xE2:
-            case 0xF1:
-            case 0xF2:
-            case 0xF3:
-                {
-                    ulong c = U64(b)[0];
-                    int cnt = c > 255 ? 255 : (int)c;
-                    a.CopyTo(d);
-                    (byte grp, int kind) = op switch
-                    {
-                        0xD1 => ((byte)0x71, 2),
-                        0xD2 => ((byte)0x72, 2),
-                        0xD3 => ((byte)0x73, 2),
-                        0xE1 => ((byte)0x71, 4),
-                        0xE2 => ((byte)0x72, 4),
-                        0xF1 => ((byte)0x71, 6),
-                        0xF2 => ((byte)0x72, 6),
-                        _ => ((byte)0x73, 6),
-                    };
-                    ShiftPacked(grp, kind, d, cnt);
-                    return true;
-                }
-
-            case 0xD4:
-                {
-                    var q = U64(d);
-                    var aq = U64(a);
-                    var bq = U64(b);
-                    for (int i = 0; i < 2; i++)
-                    {
-                        q[i] = aq[i] + bq[i];
-                    }
-
-                    return true;
-                }
-
-            case 0xFB:
-                {
-                    var q = U64(d);
-                    var aq = U64(a);
-                    var bq = U64(b);
-                    for (int i = 0; i < 2; i++)
-                    {
-                        q[i] = aq[i] - bq[i];
-                    }
-
-                    return true;
-                }
-
-            case 0xD5:
-                {
-                    var dw = I16(d);
-                    var aw = I16(a);
-                    var bw = I16(b);
-                    for (int i = 0; i < 8; i++)
-                    {
-                        dw[i] = (short)(aw[i] * bw[i]);
-                    }
-
-                    return true;
-                }
-
-            case 0xE5:
-                {
-                    var dw = I16(d);
-                    var aw = I16(a);
-                    var bw = I16(b);
-                    for (int i = 0; i < 8; i++)
-                    {
-                        dw[i] = (short)((aw[i] * bw[i]) >> 16);
-                    }
-
-                    return true;
-                }
-
-            case 0xE4:
-                {
-                    var dw = U16(d);
-                    var aw = U16(a);
-                    var bw = U16(b);
-                    for (int i = 0; i < 8; i++)
-                    {
-                        dw[i] = (ushort)(((uint)aw[i] * bw[i]) >> 16);
-                    }
-
-                    return true;
-                }
-
-            case 0xF4:
-                {
-                    var q = U64(d);
-                    var ad = U32(a);
-                    var bd = U32(b);
-                    q[0] = (ulong)ad[0] * bd[0];
-                    q[1] = (ulong)ad[2] * bd[2];
-                    return true;
-                }
-
-            case 0xF5:
-                {
-                    var di = I32(d);
-                    var aw = I16(a);
-                    var bw = I16(b);
-                    for (int i = 0; i < 4; i++)
-                    {
-                        di[i] = (aw[i * 2] * bw[i * 2]) + (aw[(i * 2) + 1] * bw[(i * 2) + 1]);
-                    }
-
-                    return true;
-                }
-
-            case 0xF6:
-                {
-                    var q = U64(d);
-                    ulong s0 = 0, s1 = 0;
-                    for (int i = 0; i < 8; i++)
-                    {
-                        s0 += (ulong)Math.Abs(a[i] - b[i]);
-                        s1 += (ulong)Math.Abs(a[8 + i] - b[8 + i]);
-                    }
-
-                    q[0] = s0;
-                    q[1] = s1;
-                    return true;
-                }
-
-            case 0xD8:
-                for (int i = 0; i < 16; i++)
-                {
-                    d[i] = SatU8(a[i] - b[i]);
-                }
-
-                return true;
-            case 0xD9:
-                {
-                    var dw = U16(d);
-                    var aw = U16(a);
-                    var bw = U16(b);
-                    for (int i = 0; i < 8; i++)
-                    {
-                        dw[i] = SatU16(aw[i] - bw[i]);
-                    }
-
-                    return true;
-                }
-
-            case 0xDA:
-                for (int i = 0; i < 16; i++)
-                {
-                    d[i] = Math.Min(a[i], b[i]);
-                }
-
-                return true;
-            case 0xDE:
-                for (int i = 0; i < 16; i++)
-                {
-                    d[i] = Math.Max(a[i], b[i]);
-                }
-
-                return true;
-            case 0xDB:
-                {
-                    var q = U64(d);
-                    var aq = U64(a);
-                    var bq = U64(b);
-                    for (int i = 0; i < 2; i++)
-                    {
-                        q[i] = aq[i] & bq[i];
-                    }
-
-                    return true;
-                }
-
-            case 0xDF:
-                {
-                    var q = U64(d);
-                    var aq = U64(a);
-                    var bq = U64(b);
-                    for (int i = 0; i < 2; i++)
-                    {
-                        q[i] = ~aq[i] & bq[i];
-                    }
-
-                    return true;
-                }
-
-            case 0xEB:
-                {
-                    var q = U64(d);
-                    var aq = U64(a);
-                    var bq = U64(b);
-                    for (int i = 0; i < 2; i++)
-                    {
-                        q[i] = aq[i] | bq[i];
-                    }
-
-                    return true;
-                }
-
-            case 0xEF:
-                {
-                    var q = U64(d);
-                    var aq = U64(a);
-                    var bq = U64(b);
-                    for (int i = 0; i < 2; i++)
-                    {
-                        q[i] = aq[i] ^ bq[i];
-                    }
-
-                    return true;
-                }
-
-            case 0xDC:
-                for (int i = 0; i < 16; i++)
-                {
-                    d[i] = SatU8(a[i] + b[i]);
-                }
-
-                return true;
-            case 0xDD:
-                {
-                    var dw = U16(d);
-                    var aw = U16(a);
-                    var bw = U16(b);
-                    for (int i = 0; i < 8; i++)
-                    {
-                        dw[i] = SatU16(aw[i] + bw[i]);
-                    }
-
-                    return true;
-                }
-
-            case 0xE0:
-                for (int i = 0; i < 16; i++)
-                {
-                    d[i] = (byte)((a[i] + b[i] + 1) >> 1);
-                }
-
-                return true;
-            case 0xE3:
-                {
-                    var dw = U16(d);
-                    var aw = U16(a);
-                    var bw = U16(b);
-                    for (int i = 0; i < 8; i++)
-                    {
-                        dw[i] = (ushort)((aw[i] + bw[i] + 1) >> 1);
-                    }
-
-                    return true;
-                }
-
-            case 0xE8:
-                {
-                    var asb = MemoryMarshal.Cast<byte, sbyte>(a);
-                    var bsb = MemoryMarshal.Cast<byte, sbyte>(b);
-                    for (int i = 0; i < 16; i++)
-                    {
-                        sb[i] = SatI8(asb[i] - bsb[i]);
-                    }
-
-                    return true;
-                }
-
-            case 0xEC:
-                {
-                    var asb = MemoryMarshal.Cast<byte, sbyte>(a);
-                    var bsb = MemoryMarshal.Cast<byte, sbyte>(b);
-                    for (int i = 0; i < 16; i++)
-                    {
-                        sb[i] = SatI8(asb[i] + bsb[i]);
-                    }
-
-                    return true;
-                }
-
-            case 0xE9:
-                {
-                    var dw = I16(d);
-                    var aw = I16(a);
-                    var bw = I16(b);
-                    for (int i = 0; i < 8; i++)
-                    {
-                        dw[i] = SatI16(aw[i] - bw[i]);
-                    }
-
-                    return true;
-                }
-
-            case 0xED:
-                {
-                    var dw = I16(d);
-                    var aw = I16(a);
-                    var bw = I16(b);
-                    for (int i = 0; i < 8; i++)
-                    {
-                        dw[i] = SatI16(aw[i] + bw[i]);
-                    }
-
-                    return true;
-                }
-
-            case 0xEA:
-                {
-                    var dw = I16(d);
-                    var aw = I16(a);
-                    var bw = I16(b);
-                    for (int i = 0; i < 8; i++)
-                    {
-                        dw[i] = Math.Min(aw[i], bw[i]);
-                    }
-
-                    return true;
-                }
-
-            case 0xEE:
-                {
-                    var dw = I16(d);
-                    var aw = I16(a);
-                    var bw = I16(b);
-                    for (int i = 0; i < 8; i++)
-                    {
-                        dw[i] = Math.Max(aw[i], bw[i]);
-                    }
-
-                    return true;
-                }
-
-            case 0xF8:
-                for (int i = 0; i < 16; i++)
-                {
-                    d[i] = (byte)(a[i] - b[i]);
-                }
-
-                return true;
-            case 0xF9:
-                {
-                    var dw = U16(d);
-                    var aw = U16(a);
-                    var bw = U16(b);
-                    for (int i = 0; i < 8; i++)
-                    {
-                        dw[i] = (ushort)(aw[i] - bw[i]);
-                    }
-
-                    return true;
-                }
-
-            case 0xFA:
-                {
-                    var du = U32(d);
-                    var ad = U32(a);
-                    var bd = U32(b);
-                    for (int i = 0; i < 4; i++)
-                    {
-                        du[i] = ad[i] - bd[i];
-                    }
-
-                    return true;
-                }
-
-            case 0xFC:
-                for (int i = 0; i < 16; i++)
-                {
-                    d[i] = (byte)(a[i] + b[i]);
-                }
-
-                return true;
-            case 0xFD:
-                {
-                    var dw = U16(d);
-                    var aw = U16(a);
-                    var bw = U16(b);
-                    for (int i = 0; i < 8; i++)
-                    {
-                        dw[i] = (ushort)(aw[i] + bw[i]);
-                    }
-
-                    return true;
-                }
-
-            case 0xFE:
-                {
-                    var du = U32(d);
-                    var ad = U32(a);
-                    var bd = U32(b);
-                    for (int i = 0; i < 4; i++)
-                    {
-                        du[i] = ad[i] + bd[i];
-                    }
-
-                    return true;
-                }
+            if (PackedInt(op, Vector128.Create<byte>(d), Vector128.Create<byte>(s)) is not { } result)
+            {
+                return false;
+            }
+
+            result.CopyTo(d);
+            return true;
         }
 
         return false;
