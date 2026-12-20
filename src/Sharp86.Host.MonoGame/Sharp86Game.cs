@@ -28,6 +28,8 @@ internal sealed class Sharp86Game : Game
     private KeyboardState keys;
     private MouseState mouse;
     private bool mouseInitialized;
+    private bool mouseActive;           // the window was active at the last mouse poll
+    private int pressedButtons;         // bit mask of the buttons whose press was sent to the program
 
     private bool fullscreen;
     private bool? userFullscreen;       // set by Alt+Enter; overrides the program's request
@@ -264,8 +266,18 @@ internal sealed class Sharp86Game : Game
             this.fracX = this.fracY = 0;
         }
 
-        int fx = Math.Clamp((m.X - this.dest.X) * this.frameW / this.dest.Width, 0, this.frameW - 1);
-        int fy = Math.Clamp((m.Y - this.dest.Y) * this.frameH / this.dest.Height, 0, this.frameH - 1);
+        // Mouse.GetState also reports clicks that go to other programs. The click that activates the window is
+        // not sent either: the first poll after the activation only takes over the current state.
+        if (!this.IsActive || !this.mouseActive)
+        {
+            this.mouseActive = this.IsActive;
+            this.ReleaseButtons();
+            this.fracX = this.fracY = 0;
+            this.mouse = m;
+            return;
+        }
+
+        var (fx, fy) = this.FramePosition(m);
         var client = this.Window.ClientBounds;
         if (MouseLog && (m.X != this.mouse.X || m.Y != this.mouse.Y))
         {
@@ -294,12 +306,16 @@ internal sealed class Sharp86Game : Game
                 return;
             }
 
-            if (now == ButtonState.Pressed && !inside)
+            // a release is only sent if the program also got the press
+            bool pressed = now == ButtonState.Pressed;
+            int bit = 1 << index;
+            if (pressed ? !inside : (this.pressedButtons & bit) == 0)
             {
                 return;
             }
 
-            this.display.Enqueue(new InputEvent(now == ButtonState.Pressed ? InputKind.MouseDown : InputKind.MouseUp, index, fx, fy));
+            this.pressedButtons ^= bit;
+            this.display.Enqueue(new InputEvent(pressed ? InputKind.MouseDown : InputKind.MouseUp, index, fx, fy));
         }
 
         Button(m.LeftButton, this.mouse.LeftButton, 0);
@@ -319,6 +335,26 @@ internal sealed class Sharp86Game : Game
             {
                 Mouse.SetPosition(cx, cy);
                 this.mouse = Mouse.GetState();
+            }
+        }
+    }
+
+    /// <summary>Converts a mouse position in the window to frame pixels, limited to the frame.</summary>
+    private (int X, int Y) FramePosition(MouseState m) =>
+        (Math.Clamp((m.X - this.dest.X) * this.frameW / this.dest.Width, 0, this.frameW - 1),
+         Math.Clamp((m.Y - this.dest.Y) * this.frameH / this.dest.Height, 0, this.frameH - 1));
+
+    /// <summary>Releases the buttons the program still sees as pressed, at the last position it knows.</summary>
+    private void ReleaseButtons()
+    {
+        var (fx, fy) = this.FramePosition(this.mouse);
+        for (int index = 0; this.pressedButtons != 0; index++)
+        {
+            int bit = 1 << index;
+            if ((this.pressedButtons & bit) != 0)
+            {
+                this.pressedButtons &= ~bit;
+                this.display.Enqueue(new InputEvent(InputKind.MouseUp, index, fx, fy));
             }
         }
     }
