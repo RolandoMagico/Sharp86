@@ -369,15 +369,12 @@ public static partial class Kernel32
     [Export]
     public static uint SetFilePointer(uint h, int dist, uint pHigh, uint method)
     {
-        var s = E.Handles.Get<FileObject>(h)?.Stream;
-        if (s == null)
+        long off = pHigh != 0 ? ((long)(int)M.Read32(pHigh) << 32) | (uint)dist : dist;
+        if (!Seek(h, off, method, out long pos))
         {
-            E.LastError = ERROR_INVALID_HANDLE;
             return 0xFFFFFFFF;
         }
 
-        long off = pHigh != 0 ? ((long)(int)M.Read32(pHigh) << 32) | (uint)dist : dist;
-        long pos = s.Seek(off, (SeekOrigin)method);
         M.WriteOptional32(pHigh, (uint)(pos >> 32));
 
         E.LastError = 0;
@@ -387,15 +384,12 @@ public static partial class Kernel32
     [Export]
     public static bool SetFilePointerEx(uint h, long dist, uint pNew, uint method)
     {
-        var s = E.Handles.Get<FileObject>(h)?.Stream;
-        if (s == null)
+        if (!Seek(h, dist, method, out long pos))
         {
-            return FailB(ERROR_INVALID_HANDLE);
+            return false;
         }
 
-        long pos = s.Seek(dist, (SeekOrigin)method);
         M.WriteOptional64(pNew, (ulong)pos);
-
         return true;
     }
 
@@ -461,5 +455,29 @@ public static partial class Kernel32
         M.WriteOptional32(pWritten, n);
 
         return true;
+    }
+
+    /// <summary>
+    /// Moves the file position. A position before the start of the file is an error the program can handle: fopen with
+    /// "w+" of Microsoft's C runtime seeks to 1 byte before the end even in an empty file and expects ERROR_NEGATIVE_SEEK.
+    /// </summary>
+    private static bool Seek(uint h, long offset, uint method, out long position)
+    {
+        position = 0;
+        var s = E.Handles.Get<FileObject>(h)?.Stream;
+        if (s == null)
+        {
+            return FailB(ERROR_INVALID_HANDLE);
+        }
+
+        try
+        {
+            position = s.Seek(offset, (SeekOrigin)method);
+            return true;
+        }
+        catch (IOException)
+        {
+            return FailB(ERROR_NEGATIVE_SEEK);
+        }
     }
 }

@@ -132,7 +132,16 @@ public static partial class Msvcrt
         }
 
         fd.Stream.Flush();
-        fd.Stream.Seek(off, (SeekOrigin)origin);
+        try
+        {
+            fd.Stream.Seek(off, (SeekOrigin)origin);
+        }
+        catch (IOException)
+        {
+            SetErrno(22); // EINVAL: before the start of the file
+            return -1;
+        }
+
         if (Files.TryGetValue(f, out var e))
         {
             Files[f] = (e.Fd, -1);

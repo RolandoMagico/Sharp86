@@ -130,7 +130,15 @@ public static partial class Msvcrt
             return -1;
         }
 
-        return d.Stream.Seek(off, (SeekOrigin)origin);
+        try
+        {
+            return d.Stream.Seek(off, (SeekOrigin)origin);
+        }
+        catch (IOException)
+        {
+            SetErrno(22); // EINVAL: before the start of the file
+            return -1;
+        }
     }
 
     // ------------------------------------------------------------------ exported functions

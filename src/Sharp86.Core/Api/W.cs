@@ -65,6 +65,9 @@ public static class W
     /// <summary>The exported function was not found.</summary>
     public const uint ERROR_PROC_NOT_FOUND = 127;
 
+    /// <summary>The file position would be before the start of the file.</summary>
+    public const uint ERROR_NEGATIVE_SEEK = 131;
+
     /// <summary>The directory is not empty.</summary>
     public const uint ERROR_DIR_NOT_EMPTY = 145;
 
