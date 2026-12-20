@@ -7,7 +7,7 @@ namespace Sharp86.Dlls;
 public static partial class Ddraw
 {
     /// <summary>Returns the clip list (the window's client area in screen coordinates).</summary>
-    [ComMethod("IDirectDrawClipper", "GetClipList")]
+    [ComMethod("IDirectDrawClipper")]
     public static uint IDirectDrawClipper_GetClipList(uint self, uint rect, uint rgnData, uint pSize)
     {
         var c = Clip(self);
@@ -66,7 +66,7 @@ public static partial class Ddraw
     }
 
     /// <summary>Returns the window the clipper follows.</summary>
-    [ComMethod("IDirectDrawClipper", "GetHWnd")]
+    [ComMethod("IDirectDrawClipper")]
     public static uint IDirectDrawClipper_GetHWnd(uint self, uint pHwnd)
     {
         M.WriteOptional32(pHwnd, Clip(self)?.Hwnd ?? 0);
@@ -75,11 +75,11 @@ public static partial class Ddraw
     }
 
     /// <summary>Initializes a clipper (already initialized).</summary>
-    [ComMethod("IDirectDrawClipper", "Initialize")]
+    [ComMethod("IDirectDrawClipper")]
     public static uint IDirectDrawClipper_Initialize(uint self, uint dd, uint flags) => DDERR_ALREADYINITIALIZED;
 
     /// <summary>Reports whether the clip list changed.</summary>
-    [ComMethod("IDirectDrawClipper", "IsClipListChanged")]
+    [ComMethod("IDirectDrawClipper")]
     public static uint IDirectDrawClipper_IsClipListChanged(uint self, uint pChanged)
     {
         M.WriteOptional32(pChanged, 0);
@@ -88,7 +88,7 @@ public static partial class Ddraw
     }
 
     /// <summary>Sets an explicit clip list (RGNDATA).</summary>
-    [ComMethod("IDirectDrawClipper", "SetClipList")]
+    [ComMethod("IDirectDrawClipper")]
     public static uint IDirectDrawClipper_SetClipList(uint self, uint rgnData, uint flags)
     {
         var c = Clip(self);
@@ -114,7 +114,7 @@ public static partial class Ddraw
     }
 
     /// <summary>Makes the clipper follow a window's client area.</summary>
-    [ComMethod("IDirectDrawClipper", "SetHWnd")]
+    [ComMethod("IDirectDrawClipper")]
     public static uint IDirectDrawClipper_SetHWnd(uint self, uint flags, uint hwnd)
     {
         var c = Clip(self);

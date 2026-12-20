@@ -146,19 +146,11 @@ public static partial class Ddraw
     // ------------------------------------------------------------------ exported functions
 
     /// <summary>Marks an overlay rectangle as changed (overlays are not supported).</summary>
-    [ComMethod("IDirectDrawSurface", "AddOverlayDirtyRect")]
-    [ComMethod("IDirectDrawSurface2", "AddOverlayDirtyRect")]
-    [ComMethod("IDirectDrawSurface3", "AddOverlayDirtyRect")]
-    [ComMethod("IDirectDrawSurface4", "AddOverlayDirtyRect")]
-    [ComMethod("IDirectDrawSurface7", "AddOverlayDirtyRect")]
+    [ComMethod("IDirectDrawSurface", "IDirectDrawSurface2", "IDirectDrawSurface3", "IDirectDrawSurface4", "IDirectDrawSurface7")]
     public static uint IDirectDrawSurface_AddOverlayDirtyRect(uint self, uint rect) => DDERR_UNSUPPORTED;
 
     /// <summary>Copies (stretching if needed) or fills a rectangle; honours colour keys and the clipper.</summary>
-    [ComMethod("IDirectDrawSurface", "Blt")]
-    [ComMethod("IDirectDrawSurface2", "Blt")]
-    [ComMethod("IDirectDrawSurface3", "Blt")]
-    [ComMethod("IDirectDrawSurface4", "Blt")]
-    [ComMethod("IDirectDrawSurface7", "Blt")]
+    [ComMethod("IDirectDrawSurface", "IDirectDrawSurface2", "IDirectDrawSurface3", "IDirectDrawSurface4", "IDirectDrawSurface7")]
     public static uint IDirectDrawSurface_Blt(uint self, uint destRect, uint src, uint srcRect, uint flags, uint fx)
     {
         var d = Surf(self);
@@ -171,19 +163,11 @@ public static partial class Ddraw
     }
 
     /// <summary>Performs several blits (not supported by DirectDraw either).</summary>
-    [ComMethod("IDirectDrawSurface", "BltBatch")]
-    [ComMethod("IDirectDrawSurface2", "BltBatch")]
-    [ComMethod("IDirectDrawSurface3", "BltBatch")]
-    [ComMethod("IDirectDrawSurface4", "BltBatch")]
-    [ComMethod("IDirectDrawSurface7", "BltBatch")]
+    [ComMethod("IDirectDrawSurface", "IDirectDrawSurface2", "IDirectDrawSurface3", "IDirectDrawSurface4", "IDirectDrawSurface7")]
     public static uint IDirectDrawSurface_BltBatch(uint self, uint batch, uint count, uint flags) => DDERR_UNSUPPORTED;
 
     /// <summary>Copies a rectangle without stretching or clipping (optionally with a colour key).</summary>
-    [ComMethod("IDirectDrawSurface", "BltFast")]
-    [ComMethod("IDirectDrawSurface2", "BltFast")]
-    [ComMethod("IDirectDrawSurface3", "BltFast")]
-    [ComMethod("IDirectDrawSurface4", "BltFast")]
-    [ComMethod("IDirectDrawSurface7", "BltFast")]
+    [ComMethod("IDirectDrawSurface", "IDirectDrawSurface2", "IDirectDrawSurface3", "IDirectDrawSurface4", "IDirectDrawSurface7")]
     public static uint IDirectDrawSurface_BltFast(uint self, uint x, uint y, uint src, uint srcRect, uint trans)
     {
         var d = Surf(self);
@@ -199,75 +183,39 @@ public static partial class Ddraw
     }
 
     /// <summary>Enumerates overlays (none).</summary>
-    [ComMethod("IDirectDrawSurface", "EnumOverlayZOrders")]
-    [ComMethod("IDirectDrawSurface2", "EnumOverlayZOrders")]
-    [ComMethod("IDirectDrawSurface3", "EnumOverlayZOrders")]
-    [ComMethod("IDirectDrawSurface4", "EnumOverlayZOrders")]
-    [ComMethod("IDirectDrawSurface7", "EnumOverlayZOrders")]
+    [ComMethod("IDirectDrawSurface", "IDirectDrawSurface2", "IDirectDrawSurface3", "IDirectDrawSurface4", "IDirectDrawSurface7")]
     public static uint IDirectDrawSurface_EnumOverlayZOrders(uint self, uint flags, uint context, uint callback) => DD_OK;
 
     /// <summary>Shows the next back buffer (rotates the flipping chain) and waits for the vertical blank.</summary>
-    [ComMethod("IDirectDrawSurface", "Flip")]
-    [ComMethod("IDirectDrawSurface2", "Flip")]
-    [ComMethod("IDirectDrawSurface3", "Flip")]
-    [ComMethod("IDirectDrawSurface4", "Flip")]
-    [ComMethod("IDirectDrawSurface7", "Flip")]
+    [ComMethod("IDirectDrawSurface", "IDirectDrawSurface2", "IDirectDrawSurface3", "IDirectDrawSurface4", "IDirectDrawSurface7")]
     public static uint IDirectDrawSurface_Flip(uint self, uint target, uint flags) => Surf(self) is { } s ? FlipCore(s, flags) : DDERR_INVALIDOBJECT;
 
     /// <summary>Reports whether a blit is possible / finished (always).</summary>
-    [ComMethod("IDirectDrawSurface", "GetBltStatus")]
-    [ComMethod("IDirectDrawSurface2", "GetBltStatus")]
-    [ComMethod("IDirectDrawSurface3", "GetBltStatus")]
-    [ComMethod("IDirectDrawSurface4", "GetBltStatus")]
-    [ComMethod("IDirectDrawSurface7", "GetBltStatus")]
+    [ComMethod("IDirectDrawSurface", "IDirectDrawSurface2", "IDirectDrawSurface3", "IDirectDrawSurface4", "IDirectDrawSurface7")]
     public static uint IDirectDrawSurface_GetBltStatus(uint self, uint flags) => DD_OK;
 
     /// <summary>Reports whether a flip is possible / finished (always).</summary>
-    [ComMethod("IDirectDrawSurface", "GetFlipStatus")]
-    [ComMethod("IDirectDrawSurface2", "GetFlipStatus")]
-    [ComMethod("IDirectDrawSurface3", "GetFlipStatus")]
-    [ComMethod("IDirectDrawSurface4", "GetFlipStatus")]
-    [ComMethod("IDirectDrawSurface7", "GetFlipStatus")]
+    [ComMethod("IDirectDrawSurface", "IDirectDrawSurface2", "IDirectDrawSurface3", "IDirectDrawSurface4", "IDirectDrawSurface7")]
     public static uint IDirectDrawSurface_GetFlipStatus(uint self, uint flags) => DD_OK;
 
     /// <summary>Returns the position of an overlay (overlays are not supported).</summary>
-    [ComMethod("IDirectDrawSurface", "GetOverlayPosition")]
-    [ComMethod("IDirectDrawSurface2", "GetOverlayPosition")]
-    [ComMethod("IDirectDrawSurface3", "GetOverlayPosition")]
-    [ComMethod("IDirectDrawSurface4", "GetOverlayPosition")]
-    [ComMethod("IDirectDrawSurface7", "GetOverlayPosition")]
+    [ComMethod("IDirectDrawSurface", "IDirectDrawSurface2", "IDirectDrawSurface3", "IDirectDrawSurface4", "IDirectDrawSurface7")]
     public static uint IDirectDrawSurface_GetOverlayPosition(uint self, uint pX, uint pY) => DDERR_UNSUPPORTED;
 
     /// <summary>Moves an overlay (overlays are not supported).</summary>
-    [ComMethod("IDirectDrawSurface", "SetOverlayPosition")]
-    [ComMethod("IDirectDrawSurface2", "SetOverlayPosition")]
-    [ComMethod("IDirectDrawSurface3", "SetOverlayPosition")]
-    [ComMethod("IDirectDrawSurface4", "SetOverlayPosition")]
-    [ComMethod("IDirectDrawSurface7", "SetOverlayPosition")]
+    [ComMethod("IDirectDrawSurface", "IDirectDrawSurface2", "IDirectDrawSurface3", "IDirectDrawSurface4", "IDirectDrawSurface7")]
     public static uint IDirectDrawSurface_SetOverlayPosition(uint self, uint x, uint y) => DDERR_UNSUPPORTED;
 
     /// <summary>Positions an overlay (overlays are not supported).</summary>
-    [ComMethod("IDirectDrawSurface", "UpdateOverlay")]
-    [ComMethod("IDirectDrawSurface2", "UpdateOverlay")]
-    [ComMethod("IDirectDrawSurface3", "UpdateOverlay")]
-    [ComMethod("IDirectDrawSurface4", "UpdateOverlay")]
-    [ComMethod("IDirectDrawSurface7", "UpdateOverlay")]
+    [ComMethod("IDirectDrawSurface", "IDirectDrawSurface2", "IDirectDrawSurface3", "IDirectDrawSurface4", "IDirectDrawSurface7")]
     public static uint IDirectDrawSurface_UpdateOverlay(uint self, uint srcRect, uint dest, uint destRect, uint flags, uint fx) => DDERR_UNSUPPORTED;
 
     /// <summary>Redraws overlays (not supported).</summary>
-    [ComMethod("IDirectDrawSurface", "UpdateOverlayDisplay")]
-    [ComMethod("IDirectDrawSurface2", "UpdateOverlayDisplay")]
-    [ComMethod("IDirectDrawSurface3", "UpdateOverlayDisplay")]
-    [ComMethod("IDirectDrawSurface4", "UpdateOverlayDisplay")]
-    [ComMethod("IDirectDrawSurface7", "UpdateOverlayDisplay")]
+    [ComMethod("IDirectDrawSurface", "IDirectDrawSurface2", "IDirectDrawSurface3", "IDirectDrawSurface4", "IDirectDrawSurface7")]
     public static uint IDirectDrawSurface_UpdateOverlayDisplay(uint self, uint flags) => DDERR_UNSUPPORTED;
 
     /// <summary>Changes the z-order of an overlay (not supported).</summary>
-    [ComMethod("IDirectDrawSurface", "UpdateOverlayZOrder")]
-    [ComMethod("IDirectDrawSurface2", "UpdateOverlayZOrder")]
-    [ComMethod("IDirectDrawSurface3", "UpdateOverlayZOrder")]
-    [ComMethod("IDirectDrawSurface4", "UpdateOverlayZOrder")]
-    [ComMethod("IDirectDrawSurface7", "UpdateOverlayZOrder")]
+    [ComMethod("IDirectDrawSurface", "IDirectDrawSurface2", "IDirectDrawSurface3", "IDirectDrawSurface4", "IDirectDrawSurface7")]
     public static uint IDirectDrawSurface_UpdateOverlayZOrder(uint self, uint flags, uint reference) => DDERR_UNSUPPORTED;
 
     // ------------------------------------------------------------------ private helpers

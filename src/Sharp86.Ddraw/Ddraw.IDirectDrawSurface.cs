@@ -7,11 +7,7 @@ namespace Sharp86.Dlls;
 public static partial class Ddraw
 {
     /// <summary>Attaches a surface (e.g. a z-buffer).</summary>
-    [ComMethod("IDirectDrawSurface", "AddAttachedSurface")]
-    [ComMethod("IDirectDrawSurface2", "AddAttachedSurface")]
-    [ComMethod("IDirectDrawSurface3", "AddAttachedSurface")]
-    [ComMethod("IDirectDrawSurface4", "AddAttachedSurface")]
-    [ComMethod("IDirectDrawSurface7", "AddAttachedSurface")]
+    [ComMethod("IDirectDrawSurface", "IDirectDrawSurface2", "IDirectDrawSurface3", "IDirectDrawSurface4", "IDirectDrawSurface7")]
     public static uint IDirectDrawSurface_AddAttachedSurface(uint self, uint attach)
     {
         var s = Surf(self);
@@ -31,11 +27,7 @@ public static partial class Ddraw
     }
 
     /// <summary>Detaches a surface.</summary>
-    [ComMethod("IDirectDrawSurface", "DeleteAttachedSurface")]
-    [ComMethod("IDirectDrawSurface2", "DeleteAttachedSurface")]
-    [ComMethod("IDirectDrawSurface3", "DeleteAttachedSurface")]
-    [ComMethod("IDirectDrawSurface4", "DeleteAttachedSurface")]
-    [ComMethod("IDirectDrawSurface7", "DeleteAttachedSurface")]
+    [ComMethod("IDirectDrawSurface", "IDirectDrawSurface2", "IDirectDrawSurface3", "IDirectDrawSurface4", "IDirectDrawSurface7")]
     public static uint IDirectDrawSurface_DeleteAttachedSurface(uint self, uint flags, uint attach)
     {
         var s = Surf(self);
@@ -57,11 +49,7 @@ public static partial class Ddraw
     }
 
     /// <summary>Calls a callback for every attached surface.</summary>
-    [ComMethod("IDirectDrawSurface", "EnumAttachedSurfaces")]
-    [ComMethod("IDirectDrawSurface2", "EnumAttachedSurfaces")]
-    [ComMethod("IDirectDrawSurface3", "EnumAttachedSurfaces")]
-    [ComMethod("IDirectDrawSurface4", "EnumAttachedSurfaces")]
-    [ComMethod("IDirectDrawSurface7", "EnumAttachedSurfaces")]
+    [ComMethod("IDirectDrawSurface", "IDirectDrawSurface2", "IDirectDrawSurface3", "IDirectDrawSurface4", "IDirectDrawSurface7")]
     public static uint IDirectDrawSurface_EnumAttachedSurfaces(uint self, uint context, uint callback)
     {
         var s = Surf(self);
@@ -98,11 +86,7 @@ public static partial class Ddraw
     }
 
     /// <summary>Returns an attached surface with the given capabilities (the back buffer of a flipping chain).</summary>
-    [ComMethod("IDirectDrawSurface", "GetAttachedSurface")]
-    [ComMethod("IDirectDrawSurface2", "GetAttachedSurface")]
-    [ComMethod("IDirectDrawSurface3", "GetAttachedSurface")]
-    [ComMethod("IDirectDrawSurface4", "GetAttachedSurface")]
-    [ComMethod("IDirectDrawSurface7", "GetAttachedSurface")]
+    [ComMethod("IDirectDrawSurface", "IDirectDrawSurface2", "IDirectDrawSurface3", "IDirectDrawSurface4", "IDirectDrawSurface7")]
     public static uint IDirectDrawSurface_GetAttachedSurface(uint self, uint caps, uint ppSurface)
     {
         var s = Surf(self);
@@ -130,11 +114,7 @@ public static partial class Ddraw
     }
 
     /// <summary>Returns the capabilities (DDSCAPS) of the surface.</summary>
-    [ComMethod("IDirectDrawSurface", "GetCaps")]
-    [ComMethod("IDirectDrawSurface2", "GetCaps")]
-    [ComMethod("IDirectDrawSurface3", "GetCaps")]
-    [ComMethod("IDirectDrawSurface4", "GetCaps")]
-    [ComMethod("IDirectDrawSurface7", "GetCaps")]
+    [ComMethod("IDirectDrawSurface", "IDirectDrawSurface2", "IDirectDrawSurface3", "IDirectDrawSurface4", "IDirectDrawSurface7")]
     public static uint IDirectDrawSurface_GetCaps(uint self, uint caps)
     {
         var s = Surf(self);
@@ -153,11 +133,7 @@ public static partial class Ddraw
     }
 
     /// <summary>Returns a GDI DC that draws directly into the surface memory.</summary>
-    [ComMethod("IDirectDrawSurface", "GetDC")]
-    [ComMethod("IDirectDrawSurface2", "GetDC")]
-    [ComMethod("IDirectDrawSurface3", "GetDC")]
-    [ComMethod("IDirectDrawSurface4", "GetDC")]
-    [ComMethod("IDirectDrawSurface7", "GetDC")]
+    [ComMethod("IDirectDrawSurface", "IDirectDrawSurface2", "IDirectDrawSurface3", "IDirectDrawSurface4", "IDirectDrawSurface7")]
     public static uint IDirectDrawSurface_GetDC(uint self, uint phdc)
     {
         var s = Surf(self);
@@ -176,10 +152,7 @@ public static partial class Ddraw
     }
 
     /// <summary>Returns the DirectDraw object that created the surface.</summary>
-    [ComMethod("IDirectDrawSurface2", "GetDDInterface")]
-    [ComMethod("IDirectDrawSurface3", "GetDDInterface")]
-    [ComMethod("IDirectDrawSurface4", "GetDDInterface")]
-    [ComMethod("IDirectDrawSurface7", "GetDDInterface")]
+    [ComMethod("IDirectDrawSurface2", "IDirectDrawSurface3", "IDirectDrawSurface4", "IDirectDrawSurface7")]
     public static uint IDirectDrawSurface_GetDDInterface(uint self, uint ppDD)
     {
         var s = Surf(self);
@@ -194,11 +167,7 @@ public static partial class Ddraw
     }
 
     /// <summary>Returns the pixel format of the surface.</summary>
-    [ComMethod("IDirectDrawSurface", "GetPixelFormat")]
-    [ComMethod("IDirectDrawSurface2", "GetPixelFormat")]
-    [ComMethod("IDirectDrawSurface3", "GetPixelFormat")]
-    [ComMethod("IDirectDrawSurface4", "GetPixelFormat")]
-    [ComMethod("IDirectDrawSurface7", "GetPixelFormat")]
+    [ComMethod("IDirectDrawSurface", "IDirectDrawSurface2", "IDirectDrawSurface3", "IDirectDrawSurface4", "IDirectDrawSurface7")]
     public static uint IDirectDrawSurface_GetPixelFormat(uint self, uint pf)
     {
         var s = Surf(self);
@@ -212,11 +181,7 @@ public static partial class Ddraw
     }
 
     /// <summary>Returns the description of the surface (size, pitch, pixel format, capabilities).</summary>
-    [ComMethod("IDirectDrawSurface", "GetSurfaceDesc")]
-    [ComMethod("IDirectDrawSurface2", "GetSurfaceDesc")]
-    [ComMethod("IDirectDrawSurface3", "GetSurfaceDesc")]
-    [ComMethod("IDirectDrawSurface4", "GetSurfaceDesc")]
-    [ComMethod("IDirectDrawSurface7", "GetSurfaceDesc")]
+    [ComMethod("IDirectDrawSurface", "IDirectDrawSurface2", "IDirectDrawSurface3", "IDirectDrawSurface4", "IDirectDrawSurface7")]
     public static uint IDirectDrawSurface_GetSurfaceDesc(uint self, uint desc)
     {
         var s = Surf(self);
@@ -230,27 +195,15 @@ public static partial class Ddraw
     }
 
     /// <summary>Initializes a surface (already initialized).</summary>
-    [ComMethod("IDirectDrawSurface", "Initialize")]
-    [ComMethod("IDirectDrawSurface2", "Initialize")]
-    [ComMethod("IDirectDrawSurface3", "Initialize")]
-    [ComMethod("IDirectDrawSurface4", "Initialize")]
-    [ComMethod("IDirectDrawSurface7", "Initialize")]
+    [ComMethod("IDirectDrawSurface", "IDirectDrawSurface2", "IDirectDrawSurface3", "IDirectDrawSurface4", "IDirectDrawSurface7")]
     public static uint IDirectDrawSurface_Initialize(uint self, uint dd, uint desc) => DDERR_ALREADYINITIALIZED;
 
     /// <summary>Checks whether the surface memory was lost (never).</summary>
-    [ComMethod("IDirectDrawSurface", "IsLost")]
-    [ComMethod("IDirectDrawSurface2", "IsLost")]
-    [ComMethod("IDirectDrawSurface3", "IsLost")]
-    [ComMethod("IDirectDrawSurface4", "IsLost")]
-    [ComMethod("IDirectDrawSurface7", "IsLost")]
+    [ComMethod("IDirectDrawSurface", "IDirectDrawSurface2", "IDirectDrawSurface3", "IDirectDrawSurface4", "IDirectDrawSurface7")]
     public static uint IDirectDrawSurface_IsLost(uint self) => DD_OK;
 
     /// <summary>Returns a pointer to the surface memory (it stays valid; the surface lives in guest memory).</summary>
-    [ComMethod("IDirectDrawSurface", "Lock")]
-    [ComMethod("IDirectDrawSurface2", "Lock")]
-    [ComMethod("IDirectDrawSurface3", "Lock")]
-    [ComMethod("IDirectDrawSurface4", "Lock")]
-    [ComMethod("IDirectDrawSurface7", "Lock")]
+    [ComMethod("IDirectDrawSurface", "IDirectDrawSurface2", "IDirectDrawSurface3", "IDirectDrawSurface4", "IDirectDrawSurface7")]
     public static uint IDirectDrawSurface_Lock(uint self, uint rect, uint desc, uint flags, uint hEvent)
     {
         var s = Surf(self);
@@ -267,25 +220,15 @@ public static partial class Ddraw
     }
 
     /// <summary>Locks system memory pages for DMA (nothing to do).</summary>
-    [ComMethod("IDirectDrawSurface2", "PageLock")]
-    [ComMethod("IDirectDrawSurface3", "PageLock")]
-    [ComMethod("IDirectDrawSurface4", "PageLock")]
-    [ComMethod("IDirectDrawSurface7", "PageLock")]
+    [ComMethod("IDirectDrawSurface2", "IDirectDrawSurface3", "IDirectDrawSurface4", "IDirectDrawSurface7")]
     public static uint IDirectDrawSurface_PageLock(uint self, uint flags) => DD_OK;
 
     /// <summary>Unlocks system memory pages.</summary>
-    [ComMethod("IDirectDrawSurface2", "PageUnlock")]
-    [ComMethod("IDirectDrawSurface3", "PageUnlock")]
-    [ComMethod("IDirectDrawSurface4", "PageUnlock")]
-    [ComMethod("IDirectDrawSurface7", "PageUnlock")]
+    [ComMethod("IDirectDrawSurface2", "IDirectDrawSurface3", "IDirectDrawSurface4", "IDirectDrawSurface7")]
     public static uint IDirectDrawSurface_PageUnlock(uint self, uint flags) => DD_OK;
 
     /// <summary>Releases the DC from GetDC.</summary>
-    [ComMethod("IDirectDrawSurface", "ReleaseDC")]
-    [ComMethod("IDirectDrawSurface2", "ReleaseDC")]
-    [ComMethod("IDirectDrawSurface3", "ReleaseDC")]
-    [ComMethod("IDirectDrawSurface4", "ReleaseDC")]
-    [ComMethod("IDirectDrawSurface7", "ReleaseDC")]
+    [ComMethod("IDirectDrawSurface", "IDirectDrawSurface2", "IDirectDrawSurface3", "IDirectDrawSurface4", "IDirectDrawSurface7")]
     public static uint IDirectDrawSurface_ReleaseDC(uint self, uint hdc)
     {
         var s = Surf(self);
@@ -310,16 +253,11 @@ public static partial class Ddraw
     }
 
     /// <summary>Restores lost surface memory (it is never lost).</summary>
-    [ComMethod("IDirectDrawSurface", "Restore")]
-    [ComMethod("IDirectDrawSurface2", "Restore")]
-    [ComMethod("IDirectDrawSurface3", "Restore")]
-    [ComMethod("IDirectDrawSurface4", "Restore")]
-    [ComMethod("IDirectDrawSurface7", "Restore")]
+    [ComMethod("IDirectDrawSurface", "IDirectDrawSurface2", "IDirectDrawSurface3", "IDirectDrawSurface4", "IDirectDrawSurface7")]
     public static uint IDirectDrawSurface_Restore(uint self) => DD_OK;
 
     /// <summary>Lets the surface use memory provided by the program.</summary>
-    [ComMethod("IDirectDrawSurface4", "SetSurfaceDesc")]
-    [ComMethod("IDirectDrawSurface7", "SetSurfaceDesc")]
+    [ComMethod("IDirectDrawSurface4", "IDirectDrawSurface7")]
     public static uint IDirectDrawSurface_SetSurfaceDesc(uint self, uint desc, uint flags)
     {
         var s = Surf(self);
@@ -352,11 +290,7 @@ public static partial class Ddraw
     }
 
     /// <summary>Ends direct access to the surface memory.</summary>
-    [ComMethod("IDirectDrawSurface", "Unlock")]
-    [ComMethod("IDirectDrawSurface2", "Unlock")]
-    [ComMethod("IDirectDrawSurface3", "Unlock")]
-    [ComMethod("IDirectDrawSurface4", "Unlock")]
-    [ComMethod("IDirectDrawSurface7", "Unlock")]
+    [ComMethod("IDirectDrawSurface", "IDirectDrawSurface2", "IDirectDrawSurface3", "IDirectDrawSurface4", "IDirectDrawSurface7")]
     public static uint IDirectDrawSurface_Unlock(uint self, uint rect)
     {
         var s = Surf(self);

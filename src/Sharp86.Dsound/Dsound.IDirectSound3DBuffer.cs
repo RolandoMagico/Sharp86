@@ -7,7 +7,7 @@ namespace Sharp86.Dlls;
 public static partial class Dsound
 {
     /// <summary>Returns all 3D parameters (DS3DBUFFER). Stored only; positional audio is not applied when mixing.</summary>
-    [ComMethod("IDirectSound3DBuffer", "GetAllParameters")]
+    [ComMethod("IDirectSound3DBuffer")]
     public static uint IDirectSound3DBuffer_GetAllParameters(uint self, uint p)
     {
         var b = Buffer(self);
@@ -29,7 +29,7 @@ public static partial class Dsound
     }
 
     /// <summary>Returns the cone angles. Stored only; positional audio is not applied when mixing.</summary>
-    [ComMethod("IDirectSound3DBuffer", "GetConeAngles")]
+    [ComMethod("IDirectSound3DBuffer")]
     public static uint IDirectSound3DBuffer_GetConeAngles(uint self, uint pInside, uint pOutside)
     {
         var b = Buffer(self);
@@ -45,7 +45,7 @@ public static partial class Dsound
     }
 
     /// <summary>Returns the cone orientation. Stored only; positional audio is not applied when mixing.</summary>
-    [ComMethod("IDirectSound3DBuffer", "GetConeOrientation")]
+    [ComMethod("IDirectSound3DBuffer")]
     public static uint IDirectSound3DBuffer_GetConeOrientation(uint self, uint pVector)
     {
         var b = Buffer(self);
@@ -59,7 +59,7 @@ public static partial class Dsound
     }
 
     /// <summary>Returns the volume outside the cone. Stored only; positional audio is not applied when mixing.</summary>
-    [ComMethod("IDirectSound3DBuffer", "GetConeOutsideVolume")]
+    [ComMethod("IDirectSound3DBuffer")]
     public static uint IDirectSound3DBuffer_GetConeOutsideVolume(uint self, uint pVolume)
     {
         var b = Buffer(self);
@@ -73,7 +73,7 @@ public static partial class Dsound
     }
 
     /// <summary>Returns the maximum distance. Stored only; positional audio is not applied when mixing.</summary>
-    [ComMethod("IDirectSound3DBuffer", "GetMaxDistance")]
+    [ComMethod("IDirectSound3DBuffer")]
     public static uint IDirectSound3DBuffer_GetMaxDistance(uint self, uint pValue)
     {
         var b = Buffer(self);
@@ -87,7 +87,7 @@ public static partial class Dsound
     }
 
     /// <summary>Returns the minimum distance. Stored only; positional audio is not applied when mixing.</summary>
-    [ComMethod("IDirectSound3DBuffer", "GetMinDistance")]
+    [ComMethod("IDirectSound3DBuffer")]
     public static uint IDirectSound3DBuffer_GetMinDistance(uint self, uint pValue)
     {
         var b = Buffer(self);
@@ -101,7 +101,7 @@ public static partial class Dsound
     }
 
     /// <summary>Returns the 3D processing mode. Stored only; positional audio is not applied when mixing.</summary>
-    [ComMethod("IDirectSound3DBuffer", "GetMode")]
+    [ComMethod("IDirectSound3DBuffer")]
     public static uint IDirectSound3DBuffer_GetMode(uint self, uint pMode)
     {
         var b = Buffer(self);
@@ -115,7 +115,7 @@ public static partial class Dsound
     }
 
     /// <summary>Returns the sound source position. Stored only; positional audio is not applied when mixing.</summary>
-    [ComMethod("IDirectSound3DBuffer", "GetPosition")]
+    [ComMethod("IDirectSound3DBuffer")]
     public static uint IDirectSound3DBuffer_GetPosition(uint self, uint pVector)
     {
         var b = Buffer(self);
@@ -129,7 +129,7 @@ public static partial class Dsound
     }
 
     /// <summary>Returns the sound source velocity. Stored only; positional audio is not applied when mixing.</summary>
-    [ComMethod("IDirectSound3DBuffer", "GetVelocity")]
+    [ComMethod("IDirectSound3DBuffer")]
     public static uint IDirectSound3DBuffer_GetVelocity(uint self, uint pVector)
     {
         var b = Buffer(self);
@@ -143,7 +143,7 @@ public static partial class Dsound
     }
 
     /// <summary>Sets all 3D parameters (DS3DBUFFER). Stored only; positional audio is not applied when mixing.</summary>
-    [ComMethod("IDirectSound3DBuffer", "SetAllParameters")]
+    [ComMethod("IDirectSound3DBuffer")]
     public static uint IDirectSound3DBuffer_SetAllParameters(uint self, uint p, uint apply)
     {
         var b = Buffer(self);
@@ -166,7 +166,7 @@ public static partial class Dsound
     }
 
     /// <summary>Sets the cone angles. Stored only; positional audio is not applied when mixing.</summary>
-    [ComMethod("IDirectSound3DBuffer", "SetConeAngles")]
+    [ComMethod("IDirectSound3DBuffer")]
     public static uint IDirectSound3DBuffer_SetConeAngles(uint self, uint inside, uint outside, uint apply)
     {
         var b = Buffer(self);
@@ -181,7 +181,7 @@ public static partial class Dsound
     }
 
     /// <summary>Sets the cone orientation. Stored only; positional audio is not applied when mixing.</summary>
-    [ComMethod("IDirectSound3DBuffer", "SetConeOrientation")]
+    [ComMethod("IDirectSound3DBuffer")]
     public static uint IDirectSound3DBuffer_SetConeOrientation(uint self, float x, float y, float z, uint apply)
     {
         var b = Buffer(self);
@@ -195,7 +195,7 @@ public static partial class Dsound
     }
 
     /// <summary>Sets the volume outside the cone. Stored only; positional audio is not applied when mixing.</summary>
-    [ComMethod("IDirectSound3DBuffer", "SetConeOutsideVolume")]
+    [ComMethod("IDirectSound3DBuffer")]
     public static uint IDirectSound3DBuffer_SetConeOutsideVolume(uint self, int volume, uint apply)
     {
         var b = Buffer(self);
@@ -209,7 +209,7 @@ public static partial class Dsound
     }
 
     /// <summary>Sets the maximum distance. Stored only; positional audio is not applied when mixing.</summary>
-    [ComMethod("IDirectSound3DBuffer", "SetMaxDistance")]
+    [ComMethod("IDirectSound3DBuffer")]
     public static uint IDirectSound3DBuffer_SetMaxDistance(uint self, float value, uint apply)
     {
         var b = Buffer(self);
@@ -223,7 +223,7 @@ public static partial class Dsound
     }
 
     /// <summary>Sets the minimum distance. Stored only; positional audio is not applied when mixing.</summary>
-    [ComMethod("IDirectSound3DBuffer", "SetMinDistance")]
+    [ComMethod("IDirectSound3DBuffer")]
     public static uint IDirectSound3DBuffer_SetMinDistance(uint self, float value, uint apply)
     {
         var b = Buffer(self);
@@ -237,7 +237,7 @@ public static partial class Dsound
     }
 
     /// <summary>Sets the 3D processing mode. Stored only; positional audio is not applied when mixing.</summary>
-    [ComMethod("IDirectSound3DBuffer", "SetMode")]
+    [ComMethod("IDirectSound3DBuffer")]
     public static uint IDirectSound3DBuffer_SetMode(uint self, uint mode, uint apply)
     {
         var b = Buffer(self);
@@ -251,7 +251,7 @@ public static partial class Dsound
     }
 
     /// <summary>Sets the sound source position. Stored only; positional audio is not applied when mixing.</summary>
-    [ComMethod("IDirectSound3DBuffer", "SetPosition")]
+    [ComMethod("IDirectSound3DBuffer")]
     public static uint IDirectSound3DBuffer_SetPosition(uint self, float x, float y, float z, uint apply)
     {
         var b = Buffer(self);
@@ -265,7 +265,7 @@ public static partial class Dsound
     }
 
     /// <summary>Sets the sound source velocity. Stored only; positional audio is not applied when mixing.</summary>
-    [ComMethod("IDirectSound3DBuffer", "SetVelocity")]
+    [ComMethod("IDirectSound3DBuffer")]
     public static uint IDirectSound3DBuffer_SetVelocity(uint self, float x, float y, float z, uint apply)
     {
         var b = Buffer(self);

@@ -7,11 +7,11 @@ namespace Sharp86.Dlls;
 public static partial class Dsound
 {
     /// <summary>Applies deferred 3D settings. Stored only; positional audio is not applied when mixing.</summary>
-    [ComMethod("IDirectSound3DListener", "CommitDeferredSettings")]
+    [ComMethod("IDirectSound3DListener")]
     public static uint IDirectSound3DListener_CommitDeferredSettings(uint self) => DS_OK;
 
     /// <summary>Returns all listener parameters (DS3DLISTENER). Stored only; positional audio is not applied when mixing.</summary>
-    [ComMethod("IDirectSound3DListener", "GetAllParameters")]
+    [ComMethod("IDirectSound3DListener")]
     public static uint IDirectSound3DListener_GetAllParameters(uint self, uint p)
     {
         var b = Buffer(self);
@@ -31,7 +31,7 @@ public static partial class Dsound
     }
 
     /// <summary>Returns the distance factor. Stored only; positional audio is not applied when mixing.</summary>
-    [ComMethod("IDirectSound3DListener", "GetDistanceFactor")]
+    [ComMethod("IDirectSound3DListener")]
     public static uint IDirectSound3DListener_GetDistanceFactor(uint self, uint pValue)
     {
         var b = Buffer(self);
@@ -45,7 +45,7 @@ public static partial class Dsound
     }
 
     /// <summary>Returns the Doppler factor. Stored only; positional audio is not applied when mixing.</summary>
-    [ComMethod("IDirectSound3DListener", "GetDopplerFactor")]
+    [ComMethod("IDirectSound3DListener")]
     public static uint IDirectSound3DListener_GetDopplerFactor(uint self, uint pValue)
     {
         var b = Buffer(self);
@@ -59,7 +59,7 @@ public static partial class Dsound
     }
 
     /// <summary>Returns the listener orientation. Stored only; positional audio is not applied when mixing.</summary>
-    [ComMethod("IDirectSound3DListener", "GetOrientation")]
+    [ComMethod("IDirectSound3DListener")]
     public static uint IDirectSound3DListener_GetOrientation(uint self, uint pFront, uint pTop)
     {
         var b = Buffer(self);
@@ -74,7 +74,7 @@ public static partial class Dsound
     }
 
     /// <summary>Returns the listener position. Stored only; positional audio is not applied when mixing.</summary>
-    [ComMethod("IDirectSound3DListener", "GetPosition")]
+    [ComMethod("IDirectSound3DListener")]
     public static uint IDirectSound3DListener_GetPosition(uint self, uint pVector)
     {
         var b = Buffer(self);
@@ -88,7 +88,7 @@ public static partial class Dsound
     }
 
     /// <summary>Returns the rolloff factor. Stored only; positional audio is not applied when mixing.</summary>
-    [ComMethod("IDirectSound3DListener", "GetRolloffFactor")]
+    [ComMethod("IDirectSound3DListener")]
     public static uint IDirectSound3DListener_GetRolloffFactor(uint self, uint pValue)
     {
         var b = Buffer(self);
@@ -102,7 +102,7 @@ public static partial class Dsound
     }
 
     /// <summary>Returns the listener velocity. Stored only; positional audio is not applied when mixing.</summary>
-    [ComMethod("IDirectSound3DListener", "GetVelocity")]
+    [ComMethod("IDirectSound3DListener")]
     public static uint IDirectSound3DListener_GetVelocity(uint self, uint pVector)
     {
         var b = Buffer(self);
@@ -116,7 +116,7 @@ public static partial class Dsound
     }
 
     /// <summary>Sets all listener parameters (DS3DLISTENER). Stored only; positional audio is not applied when mixing.</summary>
-    [ComMethod("IDirectSound3DListener", "SetAllParameters")]
+    [ComMethod("IDirectSound3DListener")]
     public static uint IDirectSound3DListener_SetAllParameters(uint self, uint p, uint apply)
     {
         var b = Buffer(self);
@@ -137,7 +137,7 @@ public static partial class Dsound
     }
 
     /// <summary>Sets the distance factor. Stored only; positional audio is not applied when mixing.</summary>
-    [ComMethod("IDirectSound3DListener", "SetDistanceFactor")]
+    [ComMethod("IDirectSound3DListener")]
     public static uint IDirectSound3DListener_SetDistanceFactor(uint self, float value, uint apply)
     {
         var b = Buffer(self);
@@ -151,7 +151,7 @@ public static partial class Dsound
     }
 
     /// <summary>Sets the Doppler factor. Stored only; positional audio is not applied when mixing.</summary>
-    [ComMethod("IDirectSound3DListener", "SetDopplerFactor")]
+    [ComMethod("IDirectSound3DListener")]
     public static uint IDirectSound3DListener_SetDopplerFactor(uint self, float value, uint apply)
     {
         var b = Buffer(self);
@@ -165,7 +165,7 @@ public static partial class Dsound
     }
 
     /// <summary>Sets the listener orientation. Stored only; positional audio is not applied when mixing.</summary>
-    [ComMethod("IDirectSound3DListener", "SetOrientation")]
+    [ComMethod("IDirectSound3DListener")]
     public static uint IDirectSound3DListener_SetOrientation(uint self, float xf, float yf, float zf, float xt, float yt, float zt, uint apply)
     {
         var b = Buffer(self);
@@ -180,7 +180,7 @@ public static partial class Dsound
     }
 
     /// <summary>Sets the listener position. Stored only; positional audio is not applied when mixing.</summary>
-    [ComMethod("IDirectSound3DListener", "SetPosition")]
+    [ComMethod("IDirectSound3DListener")]
     public static uint IDirectSound3DListener_SetPosition(uint self, float x, float y, float z, uint apply)
     {
         var b = Buffer(self);
@@ -194,7 +194,7 @@ public static partial class Dsound
     }
 
     /// <summary>Sets the rolloff factor. Stored only; positional audio is not applied when mixing.</summary>
-    [ComMethod("IDirectSound3DListener", "SetRolloffFactor")]
+    [ComMethod("IDirectSound3DListener")]
     public static uint IDirectSound3DListener_SetRolloffFactor(uint self, float value, uint apply)
     {
         var b = Buffer(self);
@@ -208,7 +208,7 @@ public static partial class Dsound
     }
 
     /// <summary>Sets the listener velocity. Stored only; positional audio is not applied when mixing.</summary>
-    [ComMethod("IDirectSound3DListener", "SetVelocity")]
+    [ComMethod("IDirectSound3DListener")]
     public static uint IDirectSound3DListener_SetVelocity(uint self, float x, float y, float z, uint apply)
     {
         var b = Buffer(self);

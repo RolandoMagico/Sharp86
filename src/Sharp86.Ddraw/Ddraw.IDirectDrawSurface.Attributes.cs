@@ -7,8 +7,7 @@ namespace Sharp86.Dlls;
 public static partial class Ddraw
 {
     /// <summary>Changes the uniqueness value.</summary>
-    [ComMethod("IDirectDrawSurface4", "ChangeUniquenessValue")]
-    [ComMethod("IDirectDrawSurface7", "ChangeUniquenessValue")]
+    [ComMethod("IDirectDrawSurface4", "IDirectDrawSurface7")]
     public static uint IDirectDrawSurface_ChangeUniquenessValue(uint self)
     {
         if (Surf(self) is { } s)
@@ -20,16 +19,11 @@ public static partial class Ddraw
     }
 
     /// <summary>Frees private data of the surface.</summary>
-    [ComMethod("IDirectDrawSurface4", "FreePrivateData")]
-    [ComMethod("IDirectDrawSurface7", "FreePrivateData")]
+    [ComMethod("IDirectDrawSurface4", "IDirectDrawSurface7")]
     public static uint IDirectDrawSurface_FreePrivateData(uint self, uint guid) => DD_OK;
 
     /// <summary>Returns the attached clipper.</summary>
-    [ComMethod("IDirectDrawSurface", "GetClipper")]
-    [ComMethod("IDirectDrawSurface2", "GetClipper")]
-    [ComMethod("IDirectDrawSurface3", "GetClipper")]
-    [ComMethod("IDirectDrawSurface4", "GetClipper")]
-    [ComMethod("IDirectDrawSurface7", "GetClipper")]
+    [ComMethod("IDirectDrawSurface", "IDirectDrawSurface2", "IDirectDrawSurface3", "IDirectDrawSurface4", "IDirectDrawSurface7")]
     public static uint IDirectDrawSurface_GetClipper(uint self, uint ppClipper)
     {
         var s = Surf(self);
@@ -46,11 +40,7 @@ public static partial class Ddraw
     }
 
     /// <summary>Returns a colour key of the surface.</summary>
-    [ComMethod("IDirectDrawSurface", "GetColorKey")]
-    [ComMethod("IDirectDrawSurface2", "GetColorKey")]
-    [ComMethod("IDirectDrawSurface3", "GetColorKey")]
-    [ComMethod("IDirectDrawSurface4", "GetColorKey")]
-    [ComMethod("IDirectDrawSurface7", "GetColorKey")]
+    [ComMethod("IDirectDrawSurface", "IDirectDrawSurface2", "IDirectDrawSurface3", "IDirectDrawSurface4", "IDirectDrawSurface7")]
     public static uint IDirectDrawSurface_GetColorKey(uint self, uint flags, uint key)
     {
         var s = Surf(self);
@@ -77,7 +67,7 @@ public static partial class Ddraw
     }
 
     /// <summary>Returns the maximum mipmap level of detail.</summary>
-    [ComMethod("IDirectDrawSurface7", "GetLOD")]
+    [ComMethod("IDirectDrawSurface7")]
     public static uint IDirectDrawSurface_GetLOD(uint self, uint pLod)
     {
         M.WriteOptional32(pLod, 0);
@@ -86,11 +76,7 @@ public static partial class Ddraw
     }
 
     /// <summary>Returns the attached palette.</summary>
-    [ComMethod("IDirectDrawSurface", "GetPalette")]
-    [ComMethod("IDirectDrawSurface2", "GetPalette")]
-    [ComMethod("IDirectDrawSurface3", "GetPalette")]
-    [ComMethod("IDirectDrawSurface4", "GetPalette")]
-    [ComMethod("IDirectDrawSurface7", "GetPalette")]
+    [ComMethod("IDirectDrawSurface", "IDirectDrawSurface2", "IDirectDrawSurface3", "IDirectDrawSurface4", "IDirectDrawSurface7")]
     public static uint IDirectDrawSurface_GetPalette(uint self, uint ppPalette)
     {
         var s = Surf(self);
@@ -107,7 +93,7 @@ public static partial class Ddraw
     }
 
     /// <summary>Returns the texture management priority.</summary>
-    [ComMethod("IDirectDrawSurface7", "GetPriority")]
+    [ComMethod("IDirectDrawSurface7")]
     public static uint IDirectDrawSurface_GetPriority(uint self, uint pPriority)
     {
         M.WriteOptional32(pPriority, 0);
@@ -116,13 +102,11 @@ public static partial class Ddraw
     }
 
     /// <summary>Returns private data of the surface (none).</summary>
-    [ComMethod("IDirectDrawSurface4", "GetPrivateData")]
-    [ComMethod("IDirectDrawSurface7", "GetPrivateData")]
+    [ComMethod("IDirectDrawSurface4", "IDirectDrawSurface7")]
     public static uint IDirectDrawSurface_GetPrivateData(uint self, uint guid, uint buf, uint pSize) => DDERR_NOTFOUND;
 
     /// <summary>Returns a value that changes whenever the surface contents change.</summary>
-    [ComMethod("IDirectDrawSurface4", "GetUniquenessValue")]
-    [ComMethod("IDirectDrawSurface7", "GetUniquenessValue")]
+    [ComMethod("IDirectDrawSurface4", "IDirectDrawSurface7")]
     public static uint IDirectDrawSurface_GetUniquenessValue(uint self, uint pValue)
     {
         M.WriteOptional32(pValue, Surf(self)?.Uniqueness ?? 0);
@@ -131,11 +115,7 @@ public static partial class Ddraw
     }
 
     /// <summary>Attaches a clipper (or detaches it with NULL).</summary>
-    [ComMethod("IDirectDrawSurface", "SetClipper")]
-    [ComMethod("IDirectDrawSurface2", "SetClipper")]
-    [ComMethod("IDirectDrawSurface3", "SetClipper")]
-    [ComMethod("IDirectDrawSurface4", "SetClipper")]
-    [ComMethod("IDirectDrawSurface7", "SetClipper")]
+    [ComMethod("IDirectDrawSurface", "IDirectDrawSurface2", "IDirectDrawSurface3", "IDirectDrawSurface4", "IDirectDrawSurface7")]
     public static uint IDirectDrawSurface_SetClipper(uint self, uint clipper)
     {
         var s = Surf(self);
@@ -149,11 +129,7 @@ public static partial class Ddraw
     }
 
     /// <summary>Sets (or removes) the source or destination colour key.</summary>
-    [ComMethod("IDirectDrawSurface", "SetColorKey")]
-    [ComMethod("IDirectDrawSurface2", "SetColorKey")]
-    [ComMethod("IDirectDrawSurface3", "SetColorKey")]
-    [ComMethod("IDirectDrawSurface4", "SetColorKey")]
-    [ComMethod("IDirectDrawSurface7", "SetColorKey")]
+    [ComMethod("IDirectDrawSurface", "IDirectDrawSurface2", "IDirectDrawSurface3", "IDirectDrawSurface4", "IDirectDrawSurface7")]
     public static uint IDirectDrawSurface_SetColorKey(uint self, uint flags, uint key)
     {
         var s = Surf(self);
@@ -187,15 +163,11 @@ public static partial class Ddraw
     }
 
     /// <summary>Sets the maximum mipmap level of detail.</summary>
-    [ComMethod("IDirectDrawSurface7", "SetLOD")]
+    [ComMethod("IDirectDrawSurface7")]
     public static uint IDirectDrawSurface_SetLOD(uint self, uint lod) => DD_OK;
 
     /// <summary>Attaches a palette (to an 8-bit surface; for the primary surface it becomes the display palette).</summary>
-    [ComMethod("IDirectDrawSurface", "SetPalette")]
-    [ComMethod("IDirectDrawSurface2", "SetPalette")]
-    [ComMethod("IDirectDrawSurface3", "SetPalette")]
-    [ComMethod("IDirectDrawSurface4", "SetPalette")]
-    [ComMethod("IDirectDrawSurface7", "SetPalette")]
+    [ComMethod("IDirectDrawSurface", "IDirectDrawSurface2", "IDirectDrawSurface3", "IDirectDrawSurface4", "IDirectDrawSurface7")]
     public static uint IDirectDrawSurface_SetPalette(uint self, uint palette)
     {
         var s = Surf(self);
@@ -228,11 +200,10 @@ public static partial class Ddraw
     }
 
     /// <summary>Sets the texture management priority.</summary>
-    [ComMethod("IDirectDrawSurface7", "SetPriority")]
+    [ComMethod("IDirectDrawSurface7")]
     public static uint IDirectDrawSurface_SetPriority(uint self, uint priority) => DD_OK;
 
     /// <summary>Stores private data with the surface (accepted, not kept).</summary>
-    [ComMethod("IDirectDrawSurface4", "SetPrivateData")]
-    [ComMethod("IDirectDrawSurface7", "SetPrivateData")]
+    [ComMethod("IDirectDrawSurface4", "IDirectDrawSurface7")]
     public static uint IDirectDrawSurface_SetPrivateData(uint self, uint guid, uint data, uint size, uint flags) => DD_OK;
 }

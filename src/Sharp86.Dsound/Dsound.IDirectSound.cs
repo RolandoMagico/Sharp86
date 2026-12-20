@@ -9,7 +9,7 @@ public static partial class Dsound
     // ------------------------------------------------------------------ exported functions
 
     /// <summary>Reports whether the driver is certified (it is not).</summary>
-    [ComMethod("IDirectSound8", "VerifyCertification")]
+    [ComMethod("IDirectSound8")]
     public static uint IDirectSound8_VerifyCertification(uint self, uint pCertified)
     {
         if (pCertified == 0)
@@ -22,13 +22,11 @@ public static partial class Dsound
     }
 
     /// <summary>Moves hardware memory together (nothing to do with software mixing).</summary>
-    [ComMethod("IDirectSound", "Compact")]
-    [ComMethod("IDirectSound8", "Compact")]
+    [ComMethod("IDirectSound", "IDirectSound8")]
     public static uint IDirectSound_Compact(uint self) => Device(self) == null ? DSERR_INVALIDPARAM : DS_OK;
 
     /// <summary>Creates the primary buffer or a secondary sound buffer.</summary>
-    [ComMethod("IDirectSound", "CreateSoundBuffer")]
-    [ComMethod("IDirectSound8", "CreateSoundBuffer")]
+    [ComMethod("IDirectSound", "IDirectSound8")]
     public static uint IDirectSound_CreateSoundBuffer(uint self, uint desc, uint ppBuffer, uint outer)
     {
         var dev = Device(self);
@@ -47,8 +45,7 @@ public static partial class Dsound
     }
 
     /// <summary>Creates a second buffer that shares the audio data of the original (independent position and state).</summary>
-    [ComMethod("IDirectSound", "DuplicateSoundBuffer")]
-    [ComMethod("IDirectSound8", "DuplicateSoundBuffer")]
+    [ComMethod("IDirectSound", "IDirectSound8")]
     public static uint IDirectSound_DuplicateSoundBuffer(uint self, uint original, uint ppDuplicate)
     {
         var dev = Device(self);
@@ -75,8 +72,7 @@ public static partial class Dsound
     }
 
     /// <summary>Returns the device capabilities (software mixing only).</summary>
-    [ComMethod("IDirectSound", "GetCaps")]
-    [ComMethod("IDirectSound8", "GetCaps")]
+    [ComMethod("IDirectSound", "IDirectSound8")]
     public static uint IDirectSound_GetCaps(uint self, uint caps)
     {
         if (Device(self) == null || caps == 0 || M.Read32(caps) < 96)
@@ -93,8 +89,7 @@ public static partial class Dsound
     }
 
     /// <summary>Returns the speaker configuration (stereo).</summary>
-    [ComMethod("IDirectSound", "GetSpeakerConfig")]
-    [ComMethod("IDirectSound8", "GetSpeakerConfig")]
+    [ComMethod("IDirectSound", "IDirectSound8")]
     public static uint IDirectSound_GetSpeakerConfig(uint self, uint pConfig)
     {
         var dev = Device(self);
@@ -108,13 +103,11 @@ public static partial class Dsound
     }
 
     /// <summary>Objects from DirectSoundCreate are already initialized.</summary>
-    [ComMethod("IDirectSound", "Initialize")]
-    [ComMethod("IDirectSound8", "Initialize")]
+    [ComMethod("IDirectSound", "IDirectSound8")]
     public static uint IDirectSound_Initialize(uint self, uint guid) => DSERR_ALREADYINITIALIZED;
 
     /// <summary>Sets the cooperative level (normal, priority, exclusive, write-primary).</summary>
-    [ComMethod("IDirectSound", "SetCooperativeLevel")]
-    [ComMethod("IDirectSound8", "SetCooperativeLevel")]
+    [ComMethod("IDirectSound", "IDirectSound8")]
     public static uint IDirectSound_SetCooperativeLevel(uint self, uint hwnd, uint level)
     {
         var dev = Device(self);
@@ -128,8 +121,7 @@ public static partial class Dsound
     }
 
     /// <summary>Stores the speaker configuration (mixing stays stereo).</summary>
-    [ComMethod("IDirectSound", "SetSpeakerConfig")]
-    [ComMethod("IDirectSound8", "SetSpeakerConfig")]
+    [ComMethod("IDirectSound", "IDirectSound8")]
     public static uint IDirectSound_SetSpeakerConfig(uint self, uint config)
     {
         var dev = Device(self);

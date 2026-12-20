@@ -11,7 +11,7 @@ public static class ComUnknown
     /// <param name="riid">Guest address of the requested interface ID.</param>
     /// <param name="ppv">Guest address that receives the interface pointer.</param>
     /// <returns>S_OK, E_NOINTERFACE or E_POINTER.</returns>
-    [ComMethod("IUnknown", "QueryInterface")]
+    [ComMethod("IUnknown")]
     public static uint QueryInterface(uint self, uint riid, uint ppv)
     {
         if (ppv == 0)
@@ -41,7 +41,7 @@ public static class ComUnknown
     /// <summary>Adds a reference.</summary>
     /// <param name="self">Guest interface pointer.</param>
     /// <returns>The new reference count.</returns>
-    [ComMethod("IUnknown", "AddRef")]
+    [ComMethod("IUnknown")]
     public static uint AddRef(uint self)
     {
         var obj = E.Com.Get(self);
@@ -51,7 +51,7 @@ public static class ComUnknown
     /// <summary>Removes a reference; the object is destroyed when the count reaches 0.</summary>
     /// <param name="self">Guest interface pointer.</param>
     /// <returns>The new reference count.</returns>
-    [ComMethod("IUnknown", "Release")]
+    [ComMethod("IUnknown")]
     public static uint Release(uint self)
     {
         var obj = E.Com.Get(self);

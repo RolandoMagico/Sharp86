@@ -282,7 +282,7 @@ public sealed class ApiRegistry
         bool ansiAndWide = m.IsDefined(typeof(ExportAnsiAndWideAttribute));
 
         // COM methods are only reachable through vtables, under the name "Interface::Method"
-        var names = m.GetCustomAttributes<ComMethodAttribute>().Select(c => c.ExportName).ToList();
+        var names = m.GetCustomAttribute<ComMethodAttribute>()?.ExportNames(m.Name).ToList() ?? [];
         if (exports.Length == 0 && names.Count == 0 && !ansiAndWide)
         {
             return;

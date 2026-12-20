@@ -7,7 +7,7 @@ namespace Sharp86.Dlls;
 public static partial class Ddraw
 {
     /// <summary>Returns the palette capabilities.</summary>
-    [ComMethod("IDirectDrawPalette", "GetCaps")]
+    [ComMethod("IDirectDrawPalette")]
     public static uint IDirectDrawPalette_GetCaps(uint self, uint pCaps)
     {
         M.WriteOptional32(pCaps, Pal(self)?.Caps ?? 0);
@@ -16,7 +16,7 @@ public static partial class Ddraw
     }
 
     /// <summary>Returns palette entries (PALETTEENTRY).</summary>
-    [ComMethod("IDirectDrawPalette", "GetEntries")]
+    [ComMethod("IDirectDrawPalette")]
     public static uint IDirectDrawPalette_GetEntries(uint self, uint flags, uint start, uint count, uint entries)
     {
         var p = Pal(self);
@@ -34,11 +34,11 @@ public static partial class Ddraw
     }
 
     /// <summary>Initializes a palette (already initialized).</summary>
-    [ComMethod("IDirectDrawPalette", "Initialize")]
+    [ComMethod("IDirectDrawPalette")]
     public static uint IDirectDrawPalette_Initialize(uint self, uint dd, uint flags, uint entries) => DDERR_ALREADYINITIALIZED;
 
     /// <summary>Changes palette entries (on the primary surface this changes the colours on screen).</summary>
-    [ComMethod("IDirectDrawPalette", "SetEntries")]
+    [ComMethod("IDirectDrawPalette")]
     public static uint IDirectDrawPalette_SetEntries(uint self, uint flags, uint start, uint count, uint entries)
     {
         var p = Pal(self);
