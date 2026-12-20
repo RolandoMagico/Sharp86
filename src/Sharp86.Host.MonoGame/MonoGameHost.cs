@@ -65,15 +65,7 @@ public sealed class MonoGameHost : IHost
             try
             {
                 using var game = new Sharp86Game(this.display, this.finished, this.windowed);
-                MonoGameAudio.GameLoopRunning = true;
-                try
-                {
-                    game.Run();
-                }
-                finally
-                {
-                    MonoGameAudio.GameLoopRunning = false;
-                }
+                game.Run();
             }
             catch (Exception ex)
             {

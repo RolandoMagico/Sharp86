@@ -1,20 +1,14 @@
-using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Audio;
 
 namespace Sharp86.Host.MonoGame;
 
 /// <summary>
-/// Sound output with MonoGame (OpenAL). Streams go to DynamicSoundEffectInstance as 16-bit PCM; their progress
+/// Sound output: PlaySound uses MonoGame, streams go directly to OpenAL as 16-bit PCM; their progress
 /// (PlayedBytes, which drives WOM_DONE and DirectSound's play cursor) is measured in real time like the silent
 /// stream, so timing stays stable. Without an audio device everything stays silent but keeps its timing.
 /// </summary>
 public sealed class MonoGameAudio : IHostAudio
 {
-    /// <summary>Set while the window runs (its game loop then updates MonoGame's audio buffers).</summary>
-    internal static volatile bool GameLoopRunning;
-
-    private static readonly object DispatchLock = new();
-
     private readonly HeadlessAudio fallback = new(OperatingSystem.IsMacOS());
     private readonly bool available;
     private SoundEffectInstance? sound;
@@ -39,7 +33,7 @@ public sealed class MonoGameAudio : IHostAudio
     /// <inheritdoc/>
     public IAudioStream? OpenStream(AudioFormat format)
     {
-        if (!this.available || format.SampleRate is < 8000 or > 48000 || format.Channels < 1)
+        if (!this.available || !OpenAl.Initialize() || format.SampleRate is < 8000 or > 48000 || format.Channels < 1)
         {
             return new TimedNullStream(format);
         }
@@ -88,27 +82,13 @@ public sealed class MonoGameAudio : IHostAudio
     /// <inheritdoc/>
     public void StopSound()
     {
-        this.sound?.Stop();
-        this.sound?.Dispose();
+        if (this.sound is { IsDisposed: false })
+        {
+            // MonoGame disposes it when the window closes
+            this.sound.Dispose();
+        }
+
         this.sound = null;
         this.fallback.StopSound();
-    }
-
-    /// <summary>Lets MonoGame recycle played buffers when no window runs (console programs with sound).</summary>
-    internal static void Dispatch()
-    {
-        if (GameLoopRunning)
-        {
-            return;
-        }
-
-        lock (DispatchLock)
-        {
-            try
-            {
-                FrameworkDispatcher.Update();
-            }
-            catch (Exception) { }
-        }
     }
 }

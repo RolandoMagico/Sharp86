@@ -1,14 +1,18 @@
-using Microsoft.Xna.Framework.Audio;
-
 namespace Sharp86.Host.MonoGame;
 
-/// <summary>A PCM stream played through a DynamicSoundEffectInstance (converted to 16 bit, mono or stereo).</summary>
+/// <summary>
+/// A PCM stream played through OpenAL (converted to 16 bit, mono or stereo). It is used by the emulator thread only
+/// and does not depend on the window.
+/// </summary>
 internal sealed class MonoGameStream : IAudioStream
 {
     private readonly TimedNullStream timing;
-    private readonly DynamicSoundEffectInstance instance;
     private readonly int outChannels;
+    private readonly uint source;
+    private readonly Queue<uint> queued = new();
+    private readonly Stack<uint> free = new();
     private bool paused;
+    private bool disposed;
     private (float Left, float Right) volume = (1, 1);
 
     /// <summary>Initializes a new instance of the <see cref="MonoGameStream"/> class for the given format.</summary>
@@ -18,7 +22,12 @@ internal sealed class MonoGameStream : IAudioStream
         this.Format = format;
         this.timing = new TimedNullStream(format);
         this.outChannels = format.Channels >= 2 ? 2 : 1;
-        this.instance = new DynamicSoundEffectInstance(format.SampleRate, this.outChannels == 2 ? AudioChannels.Stereo : AudioChannels.Mono);
+        using var al = OpenAl.Enter();
+        this.source = OpenAl.CreateSource();
+        if (this.source == 0)
+        {
+            throw new InvalidOperationException("OpenAL has no free source.");
+        }
     }
 
     /// <inheritdoc/>
@@ -28,14 +37,7 @@ internal sealed class MonoGameStream : IAudioStream
     public long SubmittedBytes => this.timing.SubmittedBytes;
 
     /// <inheritdoc/>
-    public long PlayedBytes
-    {
-        get
-        {
-            MonoGameAudio.Dispatch();
-            return this.timing.PlayedBytes;
-        }
-    }
+    public long PlayedBytes => this.timing.PlayedBytes;
 
     /// <inheritdoc/>
     public (float Left, float Right) Volume
@@ -48,9 +50,18 @@ internal sealed class MonoGameStream : IAudioStream
         set
         {
             this.volume = value;
+            if (this.disposed)
+            {
+                return;
+            }
+
             float max = Math.Max(value.Left, value.Right);
-            this.instance.Volume = Math.Clamp(max, 0f, 1f);
-            this.instance.Pan = max <= 0 ? 0 : Math.Clamp((value.Right - value.Left) / max, -1f, 1f);
+            float pan = max <= 0 ? 0 : Math.Clamp((value.Right - value.Left) / max, -1f, 1f);
+            using var al = OpenAl.Enter();
+            OpenAl.Set(this.source, OpenAl.Gain, Math.Clamp(max, 0f, 1f));
+
+            // on a circle around the listener: -1 = left, 0 = in front, 1 = right (only mono sources have a position)
+            OpenAl.Set(this.source, OpenAl.Position, MathF.Sin(pan * MathF.PI / 2), 0, -MathF.Cos(pan * MathF.PI / 2));
         }
     }
 
@@ -59,15 +70,29 @@ internal sealed class MonoGameStream : IAudioStream
     {
         this.timing.Submit(pcm);
         byte[] data = this.Convert(pcm);
-        if (data.Length == 0)
+        if (data.Length == 0 || this.disposed)
         {
             return;
         }
 
-        this.instance.SubmitBuffer(data);
-        if (!this.paused && this.instance.State != SoundState.Playing)
+        using var al = OpenAl.Enter();
+        this.Recycle();
+        uint buffer = this.free.Count > 0 ? this.free.Pop() : OpenAl.CreateBuffer();
+        if (buffer == 0)
         {
-            this.instance.Play();
+            return;
+        }
+
+        if (!OpenAl.Queue(this.source, buffer, this.outChannels == 2 ? OpenAl.FormatStereo16 : OpenAl.FormatMono16, data, this.Format.SampleRate))
+        {
+            this.free.Push(buffer);
+            return;
+        }
+
+        this.queued.Enqueue(buffer);
+        if (!this.paused && OpenAl.Get(this.source, OpenAl.SourceState) != OpenAl.Playing)
+        {
+            OpenAl.Play(this.source);
         }
     }
 
@@ -76,7 +101,11 @@ internal sealed class MonoGameStream : IAudioStream
     {
         this.paused = true;
         this.timing.Pause();
-        this.instance.Pause();
+        if (!this.disposed)
+        {
+            using var al = OpenAl.Enter();
+            OpenAl.Pause(this.source);
+        }
     }
 
     /// <inheritdoc/>
@@ -84,9 +113,16 @@ internal sealed class MonoGameStream : IAudioStream
     {
         this.paused = false;
         this.timing.Resume();
-        if (this.instance.PendingBufferCount > 0)
+        if (this.disposed)
         {
-            this.instance.Resume();
+            return;
+        }
+
+        using var al = OpenAl.Enter();
+        this.Recycle();
+        if (this.queued.Count > 0 && OpenAl.Get(this.source, OpenAl.SourceState) != OpenAl.Playing)
+        {
+            OpenAl.Play(this.source);
         }
     }
 
@@ -94,15 +130,51 @@ internal sealed class MonoGameStream : IAudioStream
     public void Reset()
     {
         this.timing.Reset();
-        this.instance.Stop();
+        if (!this.disposed)
+        {
+            using var al = OpenAl.Enter();
+            this.Clear();
+        }
     }
 
     /// <inheritdoc/>
     public void Dispose()
     {
-        this.instance.Stop();
-        this.instance.Dispose();
+        if (this.disposed)
+        {
+            return;
+        }
+
+        this.disposed = true;
+        using var al = OpenAl.Enter();
+        this.Clear();
+        OpenAl.DeleteSource(this.source);
+        while (this.free.Count > 0)
+        {
+            OpenAl.DeleteBuffer(this.free.Pop());
+        }
+
         this.timing.Dispose();
+    }
+
+    /// <summary>Makes the buffers that have been played available again.</summary>
+    private void Recycle()
+    {
+        while (this.queued.Count > 0 && OpenAl.Unqueue(this.source) != 0)
+        {
+            this.free.Push(this.queued.Dequeue());
+        }
+    }
+
+    /// <summary>Stops the source and takes all buffers out of its queue.</summary>
+    private void Clear()
+    {
+        OpenAl.Stop(this.source);
+        OpenAl.Set(this.source, OpenAl.Buffer, 0);
+        while (this.queued.Count > 0)
+        {
+            this.free.Push(this.queued.Dequeue());
+        }
     }
 
     /// <summary>Converts any PCM format to 16-bit little-endian with one or two channels.</summary>
