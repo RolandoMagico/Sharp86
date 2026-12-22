@@ -209,7 +209,7 @@ internal sealed class Sharp86Game : Game
         }
 
         this.texture.SetData(this.pixels);
-        string caption = string.IsNullOrEmpty(title) ? "Sharp86" : title + " – Sharp86";
+        string caption = string.IsNullOrEmpty(title) ? "Sharp86" : title;
         if (this.Window.Title != caption)
         {
             this.Window.Title = caption;
