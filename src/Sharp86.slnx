@@ -5,11 +5,14 @@
   <Project Path="Sharp86.Core/Sharp86.Core.csproj" />
   <Project Path="Sharp86.Ddraw/Sharp86.Ddraw.csproj" />
   <Project Path="Sharp86.Dsound/Sharp86.Dsound.csproj" />
+  <Project Path="Sharp86.Dplayx/Sharp86.Dplayx.csproj" />
   <Project Path="Sharp86.Gdi32/Sharp86.Gdi32.csproj" />
   <Project Path="Sharp86.Host.MonoGame/Sharp86.Host.MonoGame.csproj" />
+  <Project Path="Sharp86.Imm32/Sharp86.Imm32.csproj" />
   <Project Path="Sharp86.Kernel32/Sharp86.Kernel32.csproj" />
   <Project Path="Sharp86.Lz32/Sharp86.Lz32.csproj" />
   <Project Path="Sharp86.Msvcrt/Sharp86.Msvcrt.csproj" />
+  <Project Path="Sharp86.Msvfw32/Sharp86.Msvfw32.csproj" />
   <Project Path="Sharp86.Ntdll/Sharp86.Ntdll.csproj" />
   <Project Path="Sharp86.Ole32/Sharp86.Ole32.csproj" />
   <Project Path="Sharp86.Oleacc/Sharp86.Oleacc.csproj" />

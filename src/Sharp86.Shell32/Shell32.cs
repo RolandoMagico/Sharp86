@@ -9,6 +9,9 @@ public static partial class Shell32
 {
     public static string FolderFor(uint csidl) => (csidl & 0xFF) switch
     {
+        0x02 or 0x17 => @"C:\users\public\Start Menu\Programs",
+        0x07 or 0x18 => @"C:\users\public\Start Menu\Programs\Startup",
+        0x0B or 0x16 => @"C:\users\public\Start Menu",
         0x05 or 0x0C => E.Paths.ToWin(Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments)), // My Documents
         0x10 => E.Paths.ToWin(Environment.GetFolderPath(Environment.SpecialFolder.Desktop)),
         0x1A or 0x23 => @"C:\users\public\AppData\Roaming",

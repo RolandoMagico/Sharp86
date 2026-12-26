@@ -4,7 +4,7 @@ using static Sharp86.Api.W;
 
 namespace Sharp86.Dlls;
 
-/// <content>user32.dll: message boxes and WinHelp.</content>
+/// <content>user32.dll: message boxes, WinHelp and shutdown.</content>
 public static partial class User32
 {
     public const int IDOK = 1;
@@ -76,6 +76,14 @@ public static partial class User32
     }
 
     // ------------------------------------------------------------------ exported functions
+
+    /// <summary>Restarts or shuts down Windows (e.g. after a setup). Nothing happens, but the call succeeds.</summary>
+    [Export]
+    public static bool ExitWindowsEx(uint flags, uint reason)
+    {
+        E.Log("sharp86: the program asked to restart or shut down Windows; ignored.");
+        return true;
+    }
 
     [Export]
     public static bool MessageBeep(uint type)

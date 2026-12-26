@@ -205,6 +205,14 @@ public static partial class Version
         return (uint)res.Length * 2;
     }
 
+    /// <summary>VerLanguageNameA, VerLanguageNameW: returns the name of a language, e.g. "German (Germany)".</summary>
+    [ExportAnsiAndWide]
+    public static uint VerLanguageName(uint lang, uint buf, uint size, bool wide)
+    {
+        var locale = Locales.All.FirstOrDefault(l => l.Lcid == (lang & 0xFFFF));
+        return OutTrunc(locale == null ? "Language Neutral" : $"{locale.EnglishLanguage} ({locale.EnglishCountry})", buf, size, wide);
+    }
+
     /// <summary>VerQueryValueA, VerQueryValueW: returns a value from a version resource ("\\", "\\VarFileInfo\\Translation", "\\StringFileInfo\\lang\\Name"); strings are returned as ANSI by VerQueryValueA.</summary>
     [ExportAnsiAndWide]
     public static bool VerQueryValue(uint block, uint subBlock, uint ppBuffer, uint pLength, bool wide)

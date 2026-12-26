@@ -22,6 +22,9 @@
     <ProjectReference Include="../Sharp86.Dsound/Sharp86.Dsound.csproj" />
     <ProjectReference Include="../Sharp86.Version/Sharp86.Version.csproj" />
     <ProjectReference Include="../Sharp86.Lz32/Sharp86.Lz32.csproj" />
+    <ProjectReference Include="../Sharp86.Dplayx/Sharp86.Dplayx.csproj" />
+    <ProjectReference Include="../Sharp86.Imm32/Sharp86.Imm32.csproj" />
+    <ProjectReference Include="../Sharp86.Msvfw32/Sharp86.Msvfw32.csproj" />
     <ProjectReference Include="../Sharp86.Comctl32/Sharp86.Comctl32.csproj" />
     <ProjectReference Include="../Sharp86.Comdlg32/Sharp86.Comdlg32.csproj" />
     <ProjectReference Include="../Sharp86.Winspool/Sharp86.Winspool.csproj" />

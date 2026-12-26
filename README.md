@@ -94,6 +94,9 @@ src/
   Sharp86.Gdi32/             gdi32.dll (DCs, bitmaps/DIBs, Blt/ROP3, shapes, regions, fonts, paths)  283 APIs
   Sharp86.Version/           version.dll (file version resources)                       6 APIs
   Sharp86.Lz32/              lz32.dll (files compressed with COMPRESS.EXE)             12 APIs
+  Sharp86.Dplayx/            dplayx.dll (DirectPlay, multiplayer games: no connections available)  5 APIs
+  Sharp86.Imm32/             imm32.dll (input methods for Asian languages: none)     5 APIs
+  Sharp86.Msvfw32/           msvfw32.dll (Video for Windows: no codecs, no playback)  3 APIs
   Sharp86.Comctl32/          comctl32.dll (control classes, image lists)               31 APIs
   Sharp86.Comdlg32/          comdlg32.dll (common dialogs: cancelled headless)         19 APIs
   Sharp86.Winspool/          winspool.drv (printing: no printers)                       9 APIs

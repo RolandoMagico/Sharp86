@@ -1,0 +1,9 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Simulation of dplayx.dll (DirectPlay, multiplayer games: no connections available): all exported functions are methods of one class. -->
+  <PropertyGroup>
+    <RootNamespace>Sharp86.Dlls</RootNamespace>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../Sharp86.Core/Sharp86.Core.csproj" />
+  </ItemGroup>
+</Project>
