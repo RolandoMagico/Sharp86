@@ -41,6 +41,7 @@ public static partial class User32
     public const uint WM_SETCURSOR = 0x20;
     public const uint WM_MOUSEACTIVATE = 0x21;
     public const uint WM_GETMINMAXINFO = 0x24;
+    public const uint WM_DRAWITEM = 0x2B;
     public const uint WM_SETFONT = 0x30;
     public const uint WM_GETFONT = 0x31;
     public const uint WM_WINDOWPOSCHANGING = 0x46;
@@ -96,6 +97,7 @@ public static partial class User32
     public const uint WS_EX_DLGMODALFRAME = 0x1;
     public const uint WS_EX_NOPARENTNOTIFY = 0x4;
     public const uint WS_EX_TOPMOST = 0x8;
+    public const uint WS_EX_TRANSPARENT = 0x20;
     public const uint WS_EX_CLIENTEDGE = 0x200;
     public const uint WS_EX_STATICEDGE = 0x20000;
     public const uint CS_OWNDC = 0x20;
@@ -250,6 +252,7 @@ public static partial class User32
         public bool NeedsErase;
         public Gdi32.GdiRect Update;
         public Gdi32.GdiBitmap Surface = null!;
+        public bool CopyParentPixels; // transparent button: show what the parent paints next
 
         public bool Visible => (this.Style & WS_VISIBLE) != 0;
 

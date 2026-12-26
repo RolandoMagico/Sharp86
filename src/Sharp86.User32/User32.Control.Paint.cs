@@ -7,6 +7,9 @@ public static partial class User32
 {
     private const int ListItemHeight = 16;
 
+    /// <summary>The button its parent is drawing at the moment (WM_DRAWITEM).</summary>
+    private static Window? ownerDrawn;
+
     /// <summary>
     /// As on Windows, a list box shows its vertical scroll bar only while the items do not fit
     /// (LBS_DISABLENOSCROLL keeps it); hiding it removes WS_VSCROLL and widens the client area.
@@ -79,7 +82,11 @@ public static partial class User32
                 }
 
             case "BUTTON":
-                if (type == 7)
+                if (type == 11)
+                {
+                    DrawOwnerDrawButton(w, hdc, r, d); // BS_OWNERDRAW
+                }
+                else if (type == 7)
                 {
                     // BS_GROUPBOX
                     FillRectCore(hdc, r, brush);
@@ -168,6 +175,44 @@ public static partial class User32
                 FillRectCore(hdc, r, brush);
                 break;
         }
+    }
+
+    /// <summary>
+    /// Lets the parent draw a button (WM_DRAWITEM). Windows does not erase it, so what the parent has drawn below
+    /// stays visible where the program draws nothing.
+    /// </summary>
+    private static void DrawOwnerDrawButton(Window w, uint hdc, Gdi32.GdiRect r, ControlData d)
+    {
+        const uint ODT_BUTTON = 4, ODA_DRAWENTIRE = 1, ODS_SELECTED = 0x1, ODS_DISABLED = 0x4, ODS_FOCUS = 0x10;
+        if (w.Parent == null)
+        {
+            return;
+        }
+
+        CopyFromParent(w);
+
+        // DRAWITEMSTRUCT: CtlType, CtlID, itemID, itemAction, itemState, hwndItem, hDC, rcItem, itemData
+        uint item = E.ProcessHeap.Alloc(48, true);
+        M.Write32(item, ODT_BUTTON);
+        M.Write32(item + 4, w.Id);
+        M.Write32(item + 12, ODA_DRAWENTIRE);
+        M.Write32(item + 16, (d.Highlighted ? ODS_SELECTED : 0) | ((w.Style & WS_DISABLED) != 0 ? ODS_DISABLED : 0) | (Ui.Focus == w.Handle ? ODS_FOCUS : 0));
+        M.Write32(item + 20, w.Handle);
+        M.Write32(item + 24, hdc);
+        Gdi32.WriteRect(item + 28, r);
+        ownerDrawn = w;
+        Send(w.Parent, WM_DRAWITEM, w.Id, item);
+        ownerDrawn = null;
+        E.ProcessHeap.Free(item);
+    }
+
+    /// <summary>Copies what the parent shows below a child window into the child.</summary>
+    private static void CopyFromParent(Window w)
+    {
+        uint hdc = GetWindowDcHandle(w), parentDc = GetWindowDcHandle(w.Parent!);
+        Gdi32.BitBlt(hdc, 0, 0, w.ClientWidth, w.ClientHeight, parentDc, w.X + w.Insets.L, w.Y + w.Insets.T, Gdi32.SRCCOPY);
+        ReleaseDcCore(hdc);
+        ReleaseDcCore(parentDc);
     }
 
     private static void DrawTextIn(uint hdc, string text, Gdi32.GdiRect r, uint fmt)

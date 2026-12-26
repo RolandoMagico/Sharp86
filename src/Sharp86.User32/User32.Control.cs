@@ -107,15 +107,21 @@ public static partial class User32
                     case WM_LBUTTONDOWN:
                         Ui.Capture = hwnd;
                         d.Pressed = true;
+                        Send(w, BM_SETSTATE, 1, 0, wide); // a message, because programs with their own window procedure rely on it
                         return 0;
                     case WM_CAPTURECHANGED:
                         d.Pressed = false; // like Windows: a button that loses the capture is no longer pressed
+                        Send(w, BM_SETSTATE, 0, 0, wide);
+                        return 0;
+                    case WM_SETFOCUS or WM_KILLFOCUS or WM_ENABLE:
+                        Invalidate(w, null, true);
                         return 0;
                     case WM_LBUTTONUP:
                         {
                             // clicked only if it was pressed and kept the capture (not by a stray button-up message)
                             bool pressed = d.Pressed;
                             d.Pressed = false;
+                            Send(w, BM_SETSTATE, 0, 0, wide);
                             if (Ui.Capture == hwnd)
                             {
                                 Ui.Capture = 0;
@@ -140,8 +146,11 @@ public static partial class User32
                         d.Check = wp;
                         Invalidate(w, null, true);
                         return 0;
-                    case BM_GETSTATE: return d.Check;
-                    case BM_SETSTATE: return 0;
+                    case BM_GETSTATE: return d.Check | (d.Highlighted ? 4u : 0); // BST_PUSHED
+                    case BM_SETSTATE:
+                        d.Highlighted = wp != 0;
+                        Invalidate(w, null, true);
+                        return 0;
                     case BM_CLICK:
                         if (type is 3 or 6)
                         {
@@ -479,6 +488,7 @@ public static partial class User32
         public uint SelEnd;
         public uint Limit = 30000;
         public bool Pressed; // button: pressed with the mouse and holding the capture
+        public bool Highlighted; // button: looks pressed (BM_SETSTATE)
         public bool Modified;
         public bool WantsVScroll; // list box created with WS_VSCROLL: the bar is shown only while needed
     }

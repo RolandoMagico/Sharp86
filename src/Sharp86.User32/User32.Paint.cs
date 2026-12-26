@@ -53,6 +53,25 @@ public static partial class User32
             : r;
         w.NeedsPaint = true;
         w.NeedsErase |= erase;
+
+        // Transparent children show what the parent draws below them. A button that is just being drawn by the parent
+        // (WM_DRAWITEM) is not drawn again, or a parent that invalidates itself there would never stop painting.
+        foreach (var c in w.Children.Where(c => (c.ExStyle & WS_EX_TRANSPARENT) != 0))
+        {
+            if (r.Intersect(new(c.X, c.Y, c.X + c.Width, c.Y + c.Height)).IsEmpty)
+            {
+                continue;
+            }
+
+            if (c == ownerDrawn)
+            {
+                c.CopyParentPixels = true;
+            }
+            else
+            {
+                Invalidate(c, null, erase);
+            }
+        }
     }
 
     public static void Validate(Window w, Gdi32.GdiRect? rect)
@@ -148,6 +167,12 @@ public static partial class User32
     public static bool EndPaint(uint hwnd, uint ps)
     {
         ReleaseDcCore(M.Read32(ps));
+        foreach (var c in Win(hwnd)?.Children.Where(c => c.CopyParentPixels) ?? [])
+        {
+            c.CopyParentPixels = false;
+            CopyFromParent(c);
+        }
+
         return true;
     }
 
