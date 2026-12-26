@@ -406,7 +406,7 @@ To add a test: put the source into `tests/src`, add a build line to `build-tests
 * `gdi32.dll`: device contexts (`CreateCompatibleDC`, `SaveDC`/`RestoreDC`, `GetDeviceCaps`),
   bitmaps & `CreateDIBSection` backed by guest memory, `BitBlt`/`StretchBlt`/`PatBlt` with full
   ROP3, `GetDIBits`/`SetDIBits`, pens/brushes (incl. hatch & pattern), lines/polygons/ellipses/flood
-  fill, regions & clipping, embedded 8×16 bitmap font (`TextOut`, `GetTextMetrics`,
+  fill, regions & clipping, TrueType fonts of macOS (StbTrueTypeSharp, smoothed; embedded 8×16 bitmap font for `System` and as fallback) (`TextOut`, `GetTextMetrics`,
   `EnumFontFamiliesEx`), paths, coordinate transforms & palettes
 * Win32 GUI programs: `RegisterClassEx`, a main window with a menu from resources, child controls
   (button, sorted list box, edit, static), `WM_CREATE`/`WM_SIZE`/`WM_PAINT`/`WM_TIMER`/`WM_COMMAND`,
@@ -431,7 +431,7 @@ To add a test: put the source into `tests/src`, add a build line to `build-tests
 ## Limitations
 
 * **Windows are composed into one MonoGame window** (no real macOS windows per Win32 window); menus cannot be
-  opened with the mouse yet. With `--no-gui` there is no input and a program that waits for input gets `WM_CLOSE`. Text uses the built-in 8x16 bitmap font of `gdi32` (Latin letters, including accented ones). Common controls
+  opened with the mouse yet. With `--no-gui` there is no input and a program that waits for input gets `WM_CLOSE`. Fonts come from `/System/Library/Fonts/Supplemental`; a missing font is replaced by Arial, Times New Roman or Courier New. Common controls
   (`comctl32.dll`), Direct3D and OpenGL are missing (`opengl32.dll` only reports that it is unavailable). A real display backend (e.g. MonoGame) can later blit the
   window surfaces and feed input into the message queue.
 * **Threads run sequentially**: `CreateThread` runs the thread function to completion immediately.

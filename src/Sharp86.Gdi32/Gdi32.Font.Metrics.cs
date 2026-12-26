@@ -40,11 +40,10 @@ public static partial class Gdi32
         }
 
         string s = ReadText(pStr, cchString, wide);
-        int adv = Math.Max(1, dc.S.Font.CharWidth + dc.S.TextCharExtra);
-        int fit = 0;
+        int fit = 0, cur = 0;
         for (int i = 0; i < s.Length; i++)
         {
-            int cur = (i + 1) * adv;
+            cur += dc.S.Font.GlyphOf(s[i]).Advance + dc.S.TextCharExtra;
             if (alpDx != 0)
             {
                 M.Write32(alpDx + ((uint)i * 4), (uint)cur);
@@ -58,26 +57,22 @@ public static partial class Gdi32
 
         M.WriteOptional32(lpnFit, (uint)fit);
 
-        WriteSize(psz, s.Length * adv, dc.S.Font.PixelHeight);
+        WriteSize(psz, cur, dc.S.Font.PixelHeight);
         return true;
     }
 
-    public static (int Cx, int Cy) MeasureText(GdiDc dc, string text)
-    {
-        int chW = dc.S.Font.CharWidth;
-        int chH = dc.S.Font.PixelHeight;
-        int cx = text.Length == 0 ? 0 : text.Length * (chW + dc.S.TextCharExtra);
-        return (Math.Max(0, cx), chH);
-    }
+    public static (int Cx, int Cy) MeasureText(GdiDc dc, string text) =>
+        (Math.Max(0, text.Sum(c => dc.S.Font.GlyphOf(c).Advance + dc.S.TextCharExtra)), dc.S.Font.PixelHeight);
 
     public static void WriteTextMetrics(GdiDc dc, uint ptm, bool wide)
     {
         var f = dc.S.Font;
         int h = f.PixelHeight;
-        int ascent = Math.Max(1, (int)Math.Round(h * 13.0 / 16.0));
+        int ascent = f.Ascent;
         int descent = Math.Max(1, h - ascent);
         int aveW = f.CharWidth;
-        int maxW = aveW + (f.IsBold ? 1 : 0);
+        int maxW = f.Face != null ? h : aveW + (f.IsBold ? 1 : 0);
+        int pitch = f.Face is { IsFixedPitch: false } ? 0x07 : 0x06; // TMPF_VECTOR | TMPF_TRUETYPE, TMPF_FIXED_PITCH = variable width
 
         M.Write32(ptm + 0, (uint)h);
         M.Write32(ptm + 4, (uint)ascent);
@@ -99,7 +94,7 @@ public static partial class Gdi32
             M.Write8(ptm + 52, f.Italic);
             M.Write8(ptm + 53, f.Underline);
             M.Write8(ptm + 54, f.StrikeOut);
-            M.Write8(ptm + 55, (byte)((f.PitchAndFamily & 0xF0) | 0x06)); // TMPF_VECTOR | TMPF_TRUETYPE
+            M.Write8(ptm + 55, (byte)((f.PitchAndFamily & 0xF0) | pitch));
             M.Write8(ptm + 56, f.CharSet);
         }
         else
@@ -111,7 +106,7 @@ public static partial class Gdi32
             M.Write8(ptm + 48, f.Italic);
             M.Write8(ptm + 49, f.Underline);
             M.Write8(ptm + 50, f.StrikeOut);
-            M.Write8(ptm + 51, (byte)((f.PitchAndFamily & 0xF0) | 0x06));
+            M.Write8(ptm + 51, (byte)((f.PitchAndFamily & 0xF0) | pitch));
             M.Write8(ptm + 52, f.CharSet);
         }
     }
@@ -140,13 +135,13 @@ public static partial class Gdi32
             return false;
         }
 
-        uint b = (uint)Math.Max(1, dc.S.Font.CharWidth - 1);
         for (uint i = 0; i <= last - first; i++)
         {
             uint p = pAbc + (i * 12);
-            M.Write32(p + 0, 0);
-            M.Write32(p + 4, b);
-            M.Write32(p + 8, 1);
+            var glyph = dc.S.Font.GlyphOf((char)(first + i));
+            M.Write32(p + 0, (uint)glyph.Left);
+            M.Write32(p + 4, (uint)glyph.Width);
+            M.Write32(p + 8, (uint)(glyph.Advance - glyph.Left - glyph.Width));
         }
 
         return true;
@@ -162,14 +157,13 @@ public static partial class Gdi32
             return false;
         }
 
-        uint bBits = BitConverter.SingleToUInt32Bits(Math.Max(1f, dc.S.Font.CharWidth - 1));
-        uint cBits = BitConverter.SingleToUInt32Bits(1f);
         for (uint i = 0; i <= last - first; i++)
         {
             uint p = pAbcf + (i * 12);
-            M.Write32(p + 0, 0);
-            M.Write32(p + 4, bBits);
-            M.Write32(p + 8, cBits);
+            var glyph = dc.S.Font.GlyphOf((char)(first + i));
+            M.Write32(p + 0, BitConverter.SingleToUInt32Bits(glyph.Left));
+            M.Write32(p + 4, BitConverter.SingleToUInt32Bits(glyph.Width));
+            M.Write32(p + 8, BitConverter.SingleToUInt32Bits(glyph.Advance - glyph.Left - glyph.Width));
         }
 
         return true;
@@ -185,10 +179,9 @@ public static partial class Gdi32
             return false;
         }
 
-        uint w = (uint)dc.S.Font.CharWidth;
         for (uint i = 0; i <= last - first; i++)
         {
-            M.Write32(pBuffer + (i * 4), w);
+            M.Write32(pBuffer + (i * 4), (uint)dc.S.Font.GlyphOf((char)(first + i)).Advance);
         }
 
         return true;
@@ -212,14 +205,15 @@ public static partial class Gdi32
             return GDI_ERROR;
         }
 
-        int w = dc.S.Font.CharWidth, h = dc.S.Font.PixelHeight;
+        var glyph = dc.S.Font.GlyphOf((char)uChar);
+        int w = glyph.Width, h = glyph.Height;
         if (lpgm != 0)
         {
-            M.Write32(lpgm + 0, (uint)w);
-            M.Write32(lpgm + 4, (uint)h);
-            M.Write32(lpgm + 8, 0);
-            M.Write32(lpgm + 12, (uint)(int)Math.Round(h * 13.0 / 16.0));
-            M.Write16(lpgm + 16, (ushort)w);
+            M.Write32(lpgm + 0, (uint)Math.Max(1, w));
+            M.Write32(lpgm + 4, (uint)Math.Max(1, h));
+            M.Write32(lpgm + 8, (uint)glyph.Left);
+            M.Write32(lpgm + 12, (uint)(dc.S.Font.Ascent - glyph.Top));
+            M.Write16(lpgm + 16, (ushort)glyph.Advance);
             M.Write16(lpgm + 18, 0);
         }
 
@@ -228,7 +222,8 @@ public static partial class Gdi32
             return 0; // GGO_METRICS
         }
 
-        int stride = ((w + 31) / 32) * 4;
+        int levels = format switch { 4 => 4, 5 => 16, 6 => 64, _ => 0 }; // GGO_GRAY2_BITMAP, GGO_GRAY4_BITMAP, GGO_GRAY8_BITMAP: a byte per pixel
+        int stride = levels != 0 ? (w + 3) & ~3 : ((w + 31) / 32) * 4;
         uint need = (uint)(stride * h);
         if (pvBuffer == 0)
         {
@@ -240,21 +235,21 @@ public static partial class Gdi32
             return GDI_ERROR;
         }
 
-        var rows = GlyphRows((char)uChar);
-        M.Fill(pvBuffer, 0, need);
-        for (int py = 0; py < h; py++)
+        var bits = new byte[need];
+        for (int i = 0; i < glyph.Alpha.Length; i++)
         {
-            byte rowBits = rows[py * 16 / h];
-            for (int px = 0; px < w; px++)
+            int x = i % w, row = i / w * stride;
+            if (levels != 0)
             {
-                if ((rowBits & (0x80 >> (px * 8 / w))) != 0)
-                {
-                    uint p = pvBuffer + (uint)((py * stride) + (px >> 3));
-                    M.Write8(p, (byte)(M.Read8(p) | (0x80 >> (px & 7))));
-                }
+                bits[row + x] = (byte)(((glyph.Alpha[i] * levels) + 127) / 255);
+            }
+            else if (glyph.Alpha[i] >= 128)
+            {
+                bits[row + (x >> 3)] |= (byte)(0x80 >> (x & 7));
             }
         }
 
+        M.Write(pvBuffer, bits);
         return need;
     }
 

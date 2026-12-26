@@ -65,13 +65,56 @@ public static partial class Gdi32
         public byte PitchAndFamily = 0x30; // FF_MODERN
         public string FaceName = "System";
 
+        private readonly Dictionary<char, Glyph> glyphs = [];
+
         public override uint ObjectType => OBJ_FONT;
 
-        public int PixelHeight => this.Height == 0 ? 16 : Math.Max(1, Math.Abs(this.Height));
+        /// <summary>Gets the TrueType font; null = the built-in 8x16 font.</summary>
+        public Typeface? Face => Typeface.Find(this.FaceName, this.PitchAndFamily, this.IsBold, this.Italic != 0);
 
-        public int CharWidth => this.Width != 0 ? Math.Max(1, Math.Abs(this.Width)) : Math.Max(1, (int)Math.Round(this.PixelHeight * 0.5));
+        public int PixelHeight => this.Face is { } face ? this.Ascent + face.DescentAt(face.ScaleFor(this.Height)) : this.Height == 0 ? 16 : Math.Max(1, Math.Abs(this.Height));
+
+        public int Ascent => this.Face is { } face ? face.AscentAt(face.ScaleFor(this.Height)) : Math.Max(1, (int)Math.Round(this.PixelHeight * 13.0 / 16.0));
+
+        /// <summary>Gets the average width of the characters.</summary>
+        public int CharWidth => Math.Max(1, this.Width != 0 ? Math.Abs(this.Width) : (int)Math.Round(this.Face is { } face ? face.AverageWidthAt(face.ScaleFor(this.Height)) : this.PixelHeight * 0.5));
 
         public bool IsBold => this.Weight >= 700;
+
+        /// <summary>Gets a value indicating whether the characters have to be slanted, because the font has no italic ones.</summary>
+        public bool IsSlanted => this.Italic != 0 && this.Face is not { Italic: true };
+
+        /// <summary>Returns the picture of a character.</summary>
+        public Glyph GlyphOf(char ch)
+        {
+            if (!this.glyphs.TryGetValue(ch, out var glyph))
+            {
+                this.glyphs[ch] = glyph = this.DrawGlyph(ch);
+            }
+
+            return glyph;
+        }
+
+        private Glyph DrawGlyph(char ch)
+        {
+            if (this.Face is { } face)
+            {
+                float scale = face.ScaleFor(this.Height);
+                return face.Draw(ch, this.Width == 0 ? scale : scale * this.CharWidth / face.AverageWidthAt(scale), scale, this.IsBold && !face.Bold);
+            }
+
+            int w = this.CharWidth, h = this.PixelHeight;
+            var alpha = new byte[w * h];
+            var rows = GlyphRows(ch);
+            for (int i = 0; i < alpha.Length; i++)
+            {
+                int bits = rows[i / w * 16 / h], x = i % w;
+                bool on = (bits & (0x80 >> (x * 8 / w))) != 0 || (this.IsBold && x > 0 && (bits & (0x80 >> ((x - 1) * 8 / w))) != 0);
+                alpha[i] = on ? (byte)255 : (byte)0;
+            }
+
+            return new Glyph(0, 0, w, h, w, alpha);
+        }
     }
 
     public sealed class GdiPalette : GdiObject

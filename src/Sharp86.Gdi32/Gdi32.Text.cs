@@ -65,13 +65,13 @@ public static partial class Gdi32
         }
 
         var dp = dc.LpToDp(x, y);
-        int chW = dc.S.Font.CharWidth;
-        int chH = dc.S.Font.PixelHeight;
+        var font = dc.S.Font;
+        int chH = font.PixelHeight;
         int totalW = 0;
         var widths = new int[text.Length];
         for (int i = 0; i < text.Length; i++)
         {
-            widths[i] = pDx != 0 ? (int)M.Read32(pDx + ((uint)i * 4)) : (chW + dc.S.TextCharExtra);
+            widths[i] = pDx != 0 ? (int)M.Read32(pDx + ((uint)i * 4)) : (font.GlyphOf(text[i]).Advance + dc.S.TextCharExtra);
             totalW += widths[i];
         }
 
@@ -94,7 +94,7 @@ public static partial class Gdi32
         }
         else if (vAlign == TA_BASELINE)
         {
-            drawY -= (int)Math.Round(chH * 13.0 / 16.0);
+            drawY -= font.Ascent;
         }
 
         GdiRect? clipRect = null;
@@ -106,18 +106,7 @@ public static partial class Gdi32
             var devR = new GdiRect(tl.X, tl.Y, br.X, br.Y).Normalized();
             if ((options & ETO_OPAQUE) != 0)
             {
-                uint bk = ColorRefToBgra(dc.S.BkColor);
-                var clamped = devR.Intersect(new(0, 0, dc.Surface.Width, dc.Surface.Height));
-                for (int ry = clamped.Top; ry < clamped.Bottom; ry++)
-                {
-                    for (int rx = clamped.Left; rx < clamped.Right; rx++)
-                    {
-                        if (IsPointVisible(dc, rx, ry))
-                        {
-                            dc.Surface.SetPixelBgra(rx, ry, bk);
-                        }
-                    }
-                }
+                FillText(devR, null);
             }
 
             if ((options & ETO_CLIPPED) != 0)
@@ -126,84 +115,39 @@ public static partial class Gdi32
             }
         }
 
-        uint fg = ColorRefToBgra(dc.S.TextColor);
-        uint bg = ColorRefToBgra(dc.S.BkColor);
-        bool opaque = dc.S.BkMode == OPAQUE;
-        bool bold = dc.S.Font.IsBold;
-        bool italic = dc.S.Font.Italic != 0;
+        if (dc.S.BkMode == OPAQUE)
+        {
+            FillText(new(drawX, drawY, drawX + totalW, drawY + chH), clipRect);
+        }
 
+        uint fg = ColorRefToBgra(dc.S.TextColor);
+        bool smooth = font.Quality != 3 && dc.Surface.BitsPerPixel > 1; // NONANTIALIASED_QUALITY
+        bool slanted = font.IsSlanted;
+        int underlineY = Math.Min(chH - 1, font.Ascent + 1);
         int curX = drawX;
         for (int ci = 0; ci < text.Length; ci++)
         {
-            int adv = widths[ci];
-            var rows = GlyphRows(text[ci]);
-            int cellW = Math.Max(chW, adv);
-            for (int py = 0; py < chH; py++)
+            var glyph = font.GlyphOf(text[ci]);
+            for (int i = 0; i < glyph.Alpha.Length; i++)
             {
-                int srcY = py * 16 / chH;
-                byte rowBits = rows[srcY];
-                int slant = italic ? (chH - py) / 5 : 0;
-                for (int px = 0; px < cellW; px++)
+                int row = glyph.Top + (i / glyph.Width);
+                DrawPixel(curX + glyph.Left + (i % glyph.Width) + (slanted ? (chH - row) / 5 : 0), drawY + row, glyph.Alpha[i]);
+            }
+
+            for (int px = 0; px < widths[ci]; px++)
+            {
+                if (font.Underline != 0)
                 {
-                    int dx = curX + px + slant;
-                    int dy = drawY + py;
-                    if (clipRect is GdiRect cr && !cr.Contains(dx, dy))
-                    {
-                        continue;
-                    }
+                    DrawPixel(curX + px, drawY + underlineY, 255);
+                }
 
-                    if (!IsPointVisible(dc, dx, dy))
-                    {
-                        continue;
-                    }
-
-                    bool on = false;
-                    if (px < chW)
-                    {
-                        int srcX = px * 8 / chW;
-                        on = (rowBits & (0x80 >> srcX)) != 0;
-                        if (!on && bold && px > 0)
-                        {
-                            on = (rowBits & (0x80 >> ((px - 1) * 8 / chW))) != 0;
-                        }
-                    }
-
-                    if (on)
-                    {
-                        dc.Surface.SetPixelBgra(dx, dy, fg);
-                    }
-                    else if (opaque)
-                    {
-                        dc.Surface.SetPixelBgra(dx, dy, bg);
-                    }
+                if (font.StrikeOut != 0)
+                {
+                    DrawPixel(curX + px, drawY + (chH / 2), 255);
                 }
             }
 
-            if (dc.S.Font.Underline != 0)
-            {
-                int uy = drawY + Math.Min(chH - 1, (int)Math.Round(chH * 14.0 / 16.0));
-                for (int px = 0; px < adv; px++)
-                {
-                    if ((clipRect == null || clipRect.Value.Contains(curX + px, uy)) && IsPointVisible(dc, curX + px, uy))
-                    {
-                        dc.Surface.SetPixelBgra(curX + px, uy, fg);
-                    }
-                }
-            }
-
-            if (dc.S.Font.StrikeOut != 0)
-            {
-                int sy = drawY + (chH / 2);
-                for (int px = 0; px < adv; px++)
-                {
-                    if ((clipRect == null || clipRect.Value.Contains(curX + px, sy)) && IsPointVisible(dc, curX + px, sy))
-                    {
-                        dc.Surface.SetPixelBgra(curX + px, sy, fg);
-                    }
-                }
-            }
-
-            curX += adv;
+            curX += widths[ci];
         }
 
         if ((dc.S.TextAlign & TA_UPDATECP) != 0)
@@ -214,6 +158,32 @@ public static partial class Gdi32
         }
 
         return true;
+
+        void FillText(GdiRect area, GdiRect? clip)
+        {
+            uint bg = ColorRefToBgra(dc.S.BkColor);
+            area = area.Intersect(clip ?? area).Intersect(new(0, 0, dc.Surface.Width, dc.Surface.Height));
+            for (int py = area.Top; py < area.Bottom; py++)
+            {
+                for (int px = area.Left; px < area.Right; px++)
+                {
+                    if (IsPointVisible(dc, px, py))
+                    {
+                        dc.Surface.SetPixelBgra(px, py, bg);
+                    }
+                }
+            }
+        }
+
+        void DrawPixel(int px, int py, byte alpha)
+        {
+            if (alpha < (smooth ? 1 : 128) || clipRect?.Contains(px, py) == false || !IsPointVisible(dc, px, py))
+            {
+                return;
+            }
+
+            dc.Surface.SetPixelBgra(px, py, smooth && alpha < 255 ? Mix(dc.Surface.GetPixelBgra(px, py), fg, alpha) : fg);
+        }
     }
 
     // ------------------------------------------------------------------ exported functions
@@ -294,5 +264,14 @@ public static partial class Gdi32
         }
 
         return DrawExtTextOut(dc, x, y, 0, 0, ReadText(pStr, c, wide: wide), 0);
+    }
+
+    // ------------------------------------------------------------------ private helpers
+
+    /// <summary>Mixes two colors; alpha 255 = only the upper one.</summary>
+    private static uint Mix(uint lower, uint upper, uint alpha)
+    {
+        uint Channel(int shift) => (((((lower >> shift) & 0xFF) * (255 - alpha)) + (((upper >> shift) & 0xFF) * alpha) + 127) / 255) << shift;
+        return 0xFF000000u | Channel(16) | Channel(8) | Channel(0);
     }
 }
