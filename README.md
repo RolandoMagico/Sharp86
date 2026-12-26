@@ -93,6 +93,7 @@ src/
   Sharp86.Dsound/            dsound.dll (DirectSound: COM objects, software mixer)     76 APIs
   Sharp86.Gdi32/             gdi32.dll (DCs, bitmaps/DIBs, Blt/ROP3, shapes, regions, fonts, paths)  283 APIs
   Sharp86.Version/           version.dll (file version resources)                       6 APIs
+  Sharp86.Lz32/              lz32.dll (files compressed with COMPRESS.EXE)             12 APIs
   Sharp86.Comctl32/          comctl32.dll (control classes, image lists)               31 APIs
   Sharp86.Comdlg32/          comdlg32.dll (common dialogs: cancelled headless)         19 APIs
   Sharp86.Winspool/          winspool.drv (printing: no printers)                       9 APIs
@@ -109,8 +110,8 @@ tests/
   run-tests.sh               run all tests in the emulator
 ```
 
-Dependencies: every DLL project references `Sharp86.Core`. `Msvcrt`, `Advapi32`, `Ntdll` and
-`Shlwapi` additionally reference `Sharp86.Kernel32`, just as the real DLLs import kernel32.
+Dependencies: every DLL project references `Sharp86.Core`. `Msvcrt`, `Advapi32`, `Ntdll`,
+`Shlwapi` and `Lz32` additionally reference `Sharp86.Kernel32`, just as the real DLLs import kernel32.
 
 ### One class per DLL
 

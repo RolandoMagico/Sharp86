@@ -1,0 +1,10 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Simulation of lz32.dll (files compressed with COMPRESS.EXE): all exported functions are methods of one class. -->
+  <PropertyGroup>
+    <RootNamespace>Sharp86.Dlls</RootNamespace>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../Sharp86.Core/Sharp86.Core.csproj" />
+    <ProjectReference Include="../Sharp86.Kernel32/Sharp86.Kernel32.csproj" />
+  </ItemGroup>
+</Project>

@@ -20,6 +20,7 @@ internal static class ApiModules
         typeof(Winmm).Assembly,
         typeof(Dsound).Assembly,
         typeof(Dlls.Version).Assembly,
+        typeof(Lz32).Assembly,
         typeof(Comctl32).Assembly,
         typeof(Comdlg32).Assembly,
         typeof(Winspool).Assembly,

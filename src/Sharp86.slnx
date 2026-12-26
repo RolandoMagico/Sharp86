@@ -8,6 +8,7 @@
   <Project Path="Sharp86.Gdi32/Sharp86.Gdi32.csproj" />
   <Project Path="Sharp86.Host.MonoGame/Sharp86.Host.MonoGame.csproj" />
   <Project Path="Sharp86.Kernel32/Sharp86.Kernel32.csproj" />
+  <Project Path="Sharp86.Lz32/Sharp86.Lz32.csproj" />
   <Project Path="Sharp86.Msvcrt/Sharp86.Msvcrt.csproj" />
   <Project Path="Sharp86.Ntdll/Sharp86.Ntdll.csproj" />
   <Project Path="Sharp86.Ole32/Sharp86.Ole32.csproj" />
