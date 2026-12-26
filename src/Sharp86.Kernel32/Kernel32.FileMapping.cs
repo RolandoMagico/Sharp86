@@ -1,3 +1,4 @@
+using Sharp86.Core;
 using Sharp86.Runtime;
 using static Sharp86.Api.W;
 
@@ -97,30 +98,22 @@ public static partial class Kernel32
 
         if (m.View == 0)
         {
-            m.View = E.Space.Allocate(0, m.Size, true, 0x04);
+            m.View = E.Space.Allocate(0, m.Size, true, 0x04, AddressSpace.MEM_MAPPED);
             if (m.View == 0)
             {
                 return Fail(ERROR_NOT_ENOUGH_MEMORY);
             }
 
-            if (m.File?.Stream is { } s)
+            if (m.File != null)
             {
-                var buf = new byte[m.Size];
-                long pos = s.Position;
-                s.Position = 0;
-                int read = 0;
-                while (read < buf.Length)
+                if (m.File.Stream is { CanWrite: true } s)
                 {
-                    int n = s.Read(buf, read, buf.Length - read);
-                    if (n <= 0)
-                    {
-                        break;
-                    }
-
-                    read += n;
+                    s.Flush();
                 }
 
-                s.Position = pos;
+                var buf = new byte[m.Size];
+                using var file = OpenMappedFile(m, FileAccess.Read);
+                file.ReadAtLeast(buf, buf.Length, false);
                 M.Write(m.View, buf);
             }
         }
@@ -133,16 +126,13 @@ public static partial class Kernel32
 
     public static void FlushMapping(MappingObject m)
     {
-        if (!m.Writable || m.File?.Stream is not { } s || m.View == 0)
+        if (!m.Writable || m.File == null || m.View == 0 || !File.Exists(m.File.HostPath))
         {
             return;
         }
 
-        long pos = s.Position;
-        s.Position = 0;
-        s.Write(M.ReadBytes(m.View, (int)m.Size));
-        s.Flush();
-        s.Position = pos;
+        using var file = OpenMappedFile(m, FileAccess.Write);
+        file.Write(M.ReadBytes(m.View, (int)m.Size));
     }
 
     public static bool UnmapViewCore(uint addr)
@@ -209,6 +199,11 @@ public static partial class Kernel32
     /// <summary>Unmaps a view; changes of a writable view are written back to the file.</summary>
     [Export]
     public static bool UnmapViewOfFile(uint address) => UnmapViewCore(address);
+
+    // ------------------------------------------------------------------ private helpers
+
+    /// <summary>Opens the file of a mapping: the program may have closed its own handle long ago.</summary>
+    private static FileStream OpenMappedFile(MappingObject m, FileAccess access) => new(m.File!.HostPath, FileMode.Open, access, FileShare.ReadWrite | FileShare.Delete);
 
     /// <summary>
     /// A file mapping. The whole mapping lives in one guest memory block that is filled from the file when the

@@ -92,6 +92,11 @@ public static partial class Kernel32
     [Export]
     public static bool VirtualFree(uint addr, uint size, uint type)
     {
+        if (E.Space.Find(addr) is { Type: not AddressSpace.MEM_PRIVATE })
+        {
+            return FailB(ERROR_INVALID_PARAMETER); // e.g. a mapped file: Age of Empires tries this and relies on the error
+        }
+
         if ((type & 0x8000) != 0)
         {
             return E.Space.Release(addr) || FailB(487); // MEM_RELEASE
