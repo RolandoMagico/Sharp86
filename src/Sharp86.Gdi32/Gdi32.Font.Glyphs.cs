@@ -295,6 +295,10 @@ public static partial class Gdi32
 
     private static readonly byte[] FallbackGlyph = [0x00, 0x00, 0x7E, 0x42, 0x42, 0x42, 0x42, 0x42, 0x42, 0x42, 0x42, 0x7E, 0x00, 0x00, 0x00, 0x00];
 
+    /// <summary>
+    /// Returns the 16 rows of a character. Letters with an accent (e.g. umlauts) are put together from the letter and
+    /// the accent, the other special characters are in <see cref="SpecialGlyphs"/>.
+    /// </summary>
     public static ReadOnlySpan<byte> GlyphRows(char ch)
     {
         if (ch >= 0x20 && ch <= 0x7E)
@@ -302,6 +306,11 @@ public static partial class Gdi32
             return Font8x16.AsSpan((ch - 0x20) * 16, 16);
         }
 
-        return FallbackGlyph;
+        if (!SpecialGlyphs.TryGetValue(ch, out var rows))
+        {
+            SpecialGlyphs[ch] = rows = ComposeGlyph(ch) ?? FallbackGlyph;
+        }
+
+        return rows;
     }
 }

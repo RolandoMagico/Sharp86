@@ -431,7 +431,7 @@ To add a test: put the source into `tests/src`, add a build line to `build-tests
 ## Limitations
 
 * **Windows are composed into one MonoGame window** (no real macOS windows per Win32 window); menus cannot be
-  opened with the mouse yet. With `--no-gui` there is no input and a program that waits for input gets `WM_CLOSE`. Text uses the built-in 8x16 bitmap font of `gdi32` (Latin letters, no umlauts yet). Common controls
+  opened with the mouse yet. With `--no-gui` there is no input and a program that waits for input gets `WM_CLOSE`. Text uses the built-in 8x16 bitmap font of `gdi32` (Latin letters, including accented ones). Common controls
   (`comctl32.dll`), Direct3D and OpenGL are missing (`opengl32.dll` only reports that it is unavailable). A real display backend (e.g. MonoGame) can later blit the
   window surfaces and feed input into the message queue.
 * **Threads run sequentially**: `CreateThread` runs the thread function to completion immediately.
