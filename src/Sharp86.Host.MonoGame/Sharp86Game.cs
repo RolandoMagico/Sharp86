@@ -99,8 +99,8 @@ internal sealed class Sharp86Game : Game
     /// <summary>
     /// Scales the frame to the window keeping the aspect ratio:
     /// integer factor: sharp pixels (nearest neighbour);
-    /// larger non-integer factor: "sharp bilinear" – enlarge by the integer part with nearest neighbour, then filter
-    /// the small rest linearly (even pixel sizes without blurring);
+    /// larger non-integer factor: "sharp bilinear" – enlarge by the next integer factor with nearest neighbour, then
+    /// shrink linearly to the final size (even pixel sizes, only the pixel edges are smoothed);
     /// shrinking (frame larger than the window, e.g. 1920x1080 in fullscreen on a smaller display): linear filtering,
     /// so no pixel rows or columns are dropped.
     /// </summary>
@@ -113,8 +113,8 @@ internal sealed class Sharp86Game : Game
             float s = Math.Min((float)vp.Width / this.frameW, (float)vp.Height / this.frameH);
             int w = (int)Math.Round(this.frameW * s), h = (int)Math.Round(this.frameH * s);
             this.dest = new Rectangle((vp.Width - w) / 2, (vp.Height - h) / 2, w, h);
-            int k = (int)s;
-            bool integer = k >= 1 && w == this.frameW * k && h == this.frameH * k;
+            int k = (int)Math.Ceiling(s);
+            bool integer = w == this.frameW * k && h == this.frameH * k;
             Texture2D source = this.texture;
             if (!integer && k >= 2)
             {

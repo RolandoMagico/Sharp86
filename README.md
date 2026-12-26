@@ -189,7 +189,7 @@ screen), a MonoGame window opens. The emulator runs on a worker thread, the wind
 requires); console programs never get a window. User32 composes the visible windows – frame, caption, menu bar,
 child controls, dialogs, or the DirectDraw picture – into one frame and presents it at up to 60 frames per second;
 MonoGame scales it to the window keeping the aspect ratio (integer scale at start, freely resizable): integer factors
-with sharp pixels, other enlargements "sharp bilinear" (integer pre-scale, then linear for the rest), and frames larger
+with sharp pixels, other enlargements "sharp bilinear" (enlarged by the next integer factor, then shrunk linearly), and frames larger
 than the window (a 1920x1080 game in fullscreen on a smaller display) with linear filtering, so no rows are dropped. Keyboard and mouse
 events become `WM_KEYDOWN`/`WM_CHAR`/`WM_LBUTTONDOWN`/`WM_MOUSEMOVE`/`WM_MOUSEWHEEL`…, `GetAsyncKeyState`,
 `GetKeyState` and `GetCursorPos`; buttons, edit fields and list boxes react to clicks and typing, dialogs to
